@@ -1,0 +1,2592 @@
+[
+  {
+    "timestamp": "2026-07-29T20:32:47.475Z",
+    "action": "edit",
+    "user": "iandra.joice",
+    "detalhes": {
+      "antes": {
+        "usuario": "iandra.joice",
+        "pauta": "REUNIÃO CVÓ",
+        "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+        "data": "2026-08-03",
+        "horario_inicial": "16:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "iandra.joice",
+        "pauta": "REUNIÃO CVÓ",
+        "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+        "data": "2026-08-04",
+        "horario_inicial": "16:00",
+        "horario_final": "18:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-07-30T14:02:21.435Z",
+    "action": "create",
+    "user": "elen.silva",
+    "detalhes": {
+      "usuario": "elen.silva",
+      "pauta": "treinamento farmácia",
+      "responsavel": "Núcleo Técnico Farmacêutico - HRMJ",
+      "data": "2026-07-30",
+      "horario_inicial": "11:05",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-07-30T16:29:23.110Z",
+    "action": "create",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "usuario": "nayana.lobato",
+      "pauta": "Documentos Gestão Assistencial",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-07-30",
+      "horario_inicial": "13:30",
+      "horario_final": "18:30"
+    }
+  },
+  {
+    "timestamp": "2026-07-30T18:01:49.221Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - TIME DE APOIO",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-05",
+        "horario_inicial": "16:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - TIME DE APOIO",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-05",
+        "horario_inicial": "16:00",
+        "horario_final": "18:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-07-30T18:02:17.103Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Alinhamento ONA - TIME DE APOIO",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-07-31",
+      "horario_inicial": "10:30",
+      "horario_final": "13:00"
+    }
+  },
+  {
+    "timestamp": "2026-07-31T12:31:47.478Z",
+    "action": "create",
+    "user": "elen.silva",
+    "detalhes": {
+      "usuario": "elen.silva",
+      "pauta": "CFT",
+      "responsavel": "Núcleo Técnico Farmacêutico - HRMJ",
+      "data": "2026-07-31",
+      "horario_inicial": "16:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-04T12:39:45.967Z",
+    "action": "create",
+    "user": "mayara.melo",
+    "detalhes": {
+      "usuario": "mayara.melo",
+      "pauta": "Alinhamento entre Nutrição clinica e Express",
+      "responsavel": "Operações - HRMJ",
+      "data": "2026-08-18",
+      "horario_inicial": "15:30",
+      "horario_final": "16:30"
+    }
+  },
+  {
+    "timestamp": "2026-08-04T13:41:15.065Z",
+    "action": "create",
+    "user": "polianna.cante",
+    "detalhes": {
+      "usuario": "polianna.cante",
+      "pauta": "REUNIÃO ALINHAMENTO SND",
+      "responsavel": "Operações - HRMJ",
+      "data": "2026-08-07",
+      "horario_inicial": "11:00",
+      "horario_final": "13:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-05T11:27:32.745Z",
+    "action": "create",
+    "user": "emilza.barbosa",
+    "detalhes": {
+      "usuario": "emilza.barbosa",
+      "pauta": "Processo Seletivo",
+      "responsavel": "Gente e Gestão RH - HRMJ",
+      "data": "2026-08-05",
+      "horario_inicial": "09:00",
+      "horario_final": "11:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-05T13:49:23.279Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Alta Gestão",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-08-05",
+      "horario_inicial": "11:00",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-05T13:50:08.576Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - TIME DE APOIO",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-05",
+        "horario_inicial": "16:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - TIME DE APOIO",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-06",
+        "horario_inicial": "15:00",
+        "horario_final": "17:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-05T13:51:09.201Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de alinhamento NQSP",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-08-05",
+      "horario_inicial": "14:00",
+      "horario_final": "15:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-05T13:51:46.689Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de Alinhamento Semanal",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-08-05",
+      "horario_inicial": "15:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-05T13:52:40.739Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião com Secretária de óbidos",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-08-07",
+      "horario_inicial": "14:00",
+      "horario_final": "15:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-05T14:24:09.128Z",
+    "action": "create",
+    "user": "ingrid.souza",
+    "detalhes": {
+      "usuario": "ingrid.souza",
+      "pauta": "Alinhamento dos critérios para classificação, criticidade e priorização de atendimento dos Itens não estocáveis",
+      "responsavel": "CAF - Central de Abastecimento Farmacêutico - HRMJ",
+      "data": "2026-08-05",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-05T17:45:46.889Z",
+    "action": "create",
+    "user": "emilza.barbosa",
+    "detalhes": {
+      "usuario": "emilza.barbosa",
+      "pauta": "Processo Seletivo",
+      "responsavel": "Gente e Gestão RH - HRMJ",
+      "data": "2026-08-06",
+      "horario_inicial": "09:00",
+      "horario_final": "11:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-05T18:09:24.566Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião de alinhamento NQSP",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-05",
+        "horario_inicial": "14:00",
+        "horario_final": "15:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Processo Seletivo",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-05",
+        "horario_inicial": "14:00",
+        "horario_final": "15:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-05T19:57:19.797Z",
+    "action": "delete",
+    "user": "ingrid.souza",
+    "detalhes": {
+      "usuario": "ingrid.souza",
+      "pauta": "Alinhamento dos critérios para classificação, criticidade e priorização de atendimento dos Itens não estocáveis",
+      "responsavel": "CAF - Central de Abastecimento Farmacêutico - HRMJ",
+      "data": "2026-08-05",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-05T20:06:23.425Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de Alinhamento NQSP",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-08-05",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-05T20:52:23.636Z",
+    "action": "create",
+    "user": "ingrid.souza",
+    "detalhes": {
+      "usuario": "ingrid.souza",
+      "pauta": "Alinhamento dos critérios para classificação, criticidade e priorização de atendimento dos itens não estocáveis",
+      "responsavel": "CAF - Central de Abastecimento Farmacêutico - HRMJ",
+      "data": "2026-08-06",
+      "horario_inicial": "11:00",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-05T20:53:00.181Z",
+    "action": "edit",
+    "user": "ingrid.souza",
+    "detalhes": {
+      "antes": {
+        "usuario": "ingrid.souza",
+        "pauta": "Alinhamento dos critérios para classificação, criticidade e priorização de atendimento dos itens não estocáveis",
+        "responsavel": "CAF - Central de Abastecimento Farmacêutico - HRMJ",
+        "data": "2026-08-06",
+        "horario_inicial": "11:00",
+        "horario_final": "12:00"
+      },
+      "depois": {
+        "usuario": "ingrid.souza",
+        "pauta": "Alinhamento criticidade e priorização de atendimento dos itens não estocáveis",
+        "responsavel": "CAF - Central de Abastecimento Farmacêutico - HRMJ",
+        "data": "2026-08-06",
+        "horario_inicial": "11:00",
+        "horario_final": "12:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-06T15:37:24.405Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - TIME DE APOIO",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-06",
+        "horario_inicial": "15:00",
+        "horario_final": "17:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - TIME DE APOIO",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-07",
+        "horario_inicial": "15:00",
+        "horario_final": "17:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-06T15:45:54.007Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - FAR/SUP.",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-06",
+        "horario_inicial": "17:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - FAR/SUP.",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-07",
+        "horario_inicial": "10:00",
+        "horario_final": "11:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-06T16:17:17.498Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "REUNIÃO COMISSÃO DRG",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-08-06",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-06T16:27:15.916Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "PLANOS DOGMAIS",
+      "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+      "data": "2026-08-06",
+      "horario_inicial": "14:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-07T12:45:12.862Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "REUNIÃO ALINHAMENTO ONA TRÍADE",
+      "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+      "data": "2026-08-07",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-10T11:59:39.557Z",
+    "action": "create",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "usuario": "nayana.lobato",
+      "pauta": "Reunião de indicadores - Gestão Assistencial",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-08-12",
+      "horario_inicial": "09:30",
+      "horario_final": "11:30"
+    }
+  },
+  {
+    "timestamp": "2026-08-10T14:44:15.725Z",
+    "action": "delete",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "usuario": "nayana.lobato",
+      "pauta": "Check-in semanal - Gestão Assistencial ",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-08-10",
+      "horario_inicial": "13:00",
+      "horario_final": "14:30"
+    }
+  },
+  {
+    "timestamp": "2026-08-10T16:24:06.799Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Semanal Alta Gestão",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-08-10",
+      "horario_inicial": "16:00",
+      "horario_final": "17:00",
+      "recorrencia": "weekly",
+      "quantidade": 6
+    }
+  },
+  {
+    "timestamp": "2026-08-10T16:25:46.464Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião Semanal Alta Gestão",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-17",
+        "horario_inicial": "16:00",
+        "horario_final": "17:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião Semanal Alta Gestão",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-18",
+        "horario_inicial": "16:30",
+        "horario_final": "17:30"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-10T20:48:32.994Z",
+    "action": "create",
+    "user": "emily.silva",
+    "detalhes": {
+      "usuario": "emily.silva",
+      "pauta": "Reunião com a GFD",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-08-13",
+      "horario_inicial": "15:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-11T14:29:34.928Z",
+    "action": "create",
+    "user": "louise.souza",
+    "detalhes": {
+      "usuario": "louise.souza",
+      "pauta": "Treinamento - SAE - HRMJ",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-08-11",
+      "horario_inicial": "14:30",
+      "horario_final": "16:30"
+    }
+  },
+  {
+    "timestamp": "2026-08-11T15:01:18.942Z",
+    "action": "create",
+    "user": "claudio.almeida",
+    "detalhes": {
+      "usuario": "claudio.almeida",
+      "pauta": "INDICADORES PMG",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-08-12",
+      "horario_inicial": "15:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-18T12:20:26.286Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "PMG",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-08-27",
+      "horario_inicial": "09:00",
+      "horario_final": "13:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-18T12:21:01.688Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Consultoria PMG",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-08-25",
+      "horario_inicial": "16:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-18T14:47:58.977Z",
+    "action": "create",
+    "user": "kesley.lima",
+    "detalhes": {
+      "usuario": "kesley.lima",
+      "pauta": "Reunião Mensal  Enfermeiros UTI",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-08-18",
+      "horario_inicial": "14:00",
+      "horario_final": "15:30"
+    }
+  },
+  {
+    "timestamp": "2026-08-18T18:00:14.834Z",
+    "action": "delete",
+    "user": "mayara.melo",
+    "detalhes": {
+      "usuario": "mayara.melo",
+      "pauta": "Alinhamento entre Nutrição clinica e Express",
+      "responsavel": "Operações - HRMJ",
+      "data": "2026-08-18",
+      "horario_inicial": "15:30",
+      "horario_final": "16:30"
+    }
+  },
+  {
+    "timestamp": "2026-08-18T18:01:38.988Z",
+    "action": "create",
+    "user": "mayara.melo",
+    "detalhes": {
+      "usuario": "mayara.melo",
+      "pauta": "Alinhamento nutrição",
+      "responsavel": "Operações - HRMJ",
+      "data": "2026-08-19",
+      "horario_inicial": "15:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-18T19:01:37.381Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião Semanal Alta Gestão",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-18",
+        "horario_inicial": "16:30",
+        "horario_final": "17:30"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião Semanal Alta Gestão",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-18",
+        "horario_inicial": "16:15",
+        "horario_final": "18:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-19T19:24:34.446Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - TIME DE APOIO",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-19",
+        "horario_inicial": "16:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - TIME DE APOIO",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-21",
+        "horario_inicial": "14:00",
+        "horario_final": "17:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-20T18:19:08.685Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - FAR/SUP.",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-20",
+        "horario_inicial": "17:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - FAR/SUP.",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-21",
+        "horario_inicial": "11:00",
+        "horario_final": "13:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-20T18:19:29.804Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - TIME DE APOIO",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-21",
+        "horario_inicial": "14:00",
+        "horario_final": "17:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - TIME DE APOIO",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-21",
+        "horario_inicial": "14:00",
+        "horario_final": "17:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-20T18:48:36.309Z",
+    "action": "create",
+    "user": "deborah.paternostro",
+    "detalhes": {
+      "usuario": "deborah.paternostro",
+      "pauta": "Alinhamento Fluxo - AUMED",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-08-21",
+      "horario_inicial": "09:30",
+      "horario_final": "10:30"
+    }
+  },
+  {
+    "timestamp": "2026-08-20T20:58:15.257Z",
+    "action": "delete",
+    "user": "deborah.paternostro",
+    "detalhes": {
+      "usuario": "deborah.paternostro",
+      "pauta": "Alinhamento Fluxo - AUMED",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-08-21",
+      "horario_inicial": "09:30",
+      "horario_final": "10:30"
+    }
+  },
+  {
+    "timestamp": "2026-08-24T13:33:09.044Z",
+    "action": "create",
+    "user": "stella.correa",
+    "detalhes": {
+      "usuario": "stella.correa",
+      "pauta": "Reunião mensal da fisioterapia",
+      "responsavel": "Fisioterapia - HRMJ",
+      "data": "2026-08-25",
+      "horario_inicial": "14:30",
+      "horario_final": "15:30"
+    }
+  },
+  {
+    "timestamp": "2026-08-26T12:53:28.296Z",
+    "action": "create",
+    "user": "janaina.tavares",
+    "detalhes": {
+      "usuario": "janaina.tavares",
+      "pauta": "Reunião de alinhamento setorial",
+      "responsavel": "Gestão Administrativa / Financeiro - HRMJ",
+      "data": "2026-08-26",
+      "horario_inicial": "10:00",
+      "horario_final": "11:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-27T16:42:09.345Z",
+    "action": "create",
+    "user": "kesley.lima",
+    "detalhes": {
+      "usuario": "kesley.lima",
+      "pauta": "Plano de ação - Gestão assistencial",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-08-27",
+      "horario_inicial": "14:00",
+      "horario_final": "16:30"
+    }
+  },
+  {
+    "timestamp": "2026-08-28T13:28:23.441Z",
+    "action": "create",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "usuario": "nayana.lobato",
+      "pauta": "Definição de perfil epidemiológico - Áreas assistenciais",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-08-28",
+      "horario_inicial": "14:30",
+      "horario_final": "15:30"
+    }
+  },
+  {
+    "timestamp": "2026-08-31T14:52:02.109Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião Semanal Alta Gestão",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-31",
+        "horario_inicial": "16:00",
+        "horario_final": "17:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião Semanal Alta Gestão",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-08-31",
+        "horario_inicial": "17:00",
+        "horario_final": "18:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-31T14:53:35.413Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de Alinhamento Semanal Farmácia/Suprimentos/OPME",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-08-31",
+      "horario_inicial": "14:30",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-31T16:15:06.760Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "ALINHAMENTO DOGMAIS ONA - COMUNICAÇÃO",
+      "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+      "data": "2026-09-01",
+      "horario_inicial": "13:30",
+      "horario_final": "14:45"
+    }
+  },
+  {
+    "timestamp": "2026-08-31T16:16:23.277Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "ALINHAMENTO DOGMAIS ONA - At. Ambulatorial/Radiologia e Diag.\r\nPor Imagem",
+      "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+      "data": "2026-09-02",
+      "horario_inicial": "10:30",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-31T16:22:03.273Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "ALINHAMENTO DOGMAIS ONA - Processamento de Roupas e Enxoval",
+      "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+      "data": "2026-09-03",
+      "horario_inicial": "10:30",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-31T16:23:26.345Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "ALINHAMENTO DOGMAIS ONA - Nutrição",
+      "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+      "data": "2026-09-04",
+      "horario_inicial": "10:30",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-31T17:20:58.044Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "REUNIÃO COMISSÃO DE VERIFICAÇÃO DE ÓBITOS",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-09-03",
+      "horario_inicial": "14:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-31T17:21:37.176Z",
+    "action": "delete",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "REUNIÃO CVÓ",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-09-04",
+      "horario_inicial": "15:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-08-31T17:49:49.554Z",
+    "action": "create",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "usuario": "nayana.lobato",
+      "pauta": "Alinhamento ONA  - GESTÃO ASSISTENCIAL",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-09-09",
+      "horario_inicial": "16:00",
+      "horario_final": "18:00",
+      "recorrencia": "weekly",
+      "quantidade": 18
+    }
+  },
+  {
+    "timestamp": "2026-08-31T17:50:23.771Z",
+    "action": "delete",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "usuario": "nayana.lobato",
+      "pauta": "Alinhamento ONA  - GESTÃO ASSISTENCIAL",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2027-01-06",
+      "horario_inicial": "16:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-01T12:50:34.194Z",
+    "action": "create",
+    "user": "jaciane.valerio",
+    "detalhes": {
+      "usuario": "jaciane.valerio",
+      "pauta": "Recrutamento e Seleção",
+      "responsavel": "Gente e Gestão RH - HRMJ",
+      "data": "2026-09-01",
+      "horario_inicial": "15:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-02T12:45:13.919Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - TIME DE APOIO",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-02",
+        "horario_inicial": "16:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - TIME DE APOIO",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-04",
+        "horario_inicial": "14:00",
+        "horario_final": "16:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-02T13:59:08.596Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Alinhamento Coord Sup.",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-02",
+      "horario_inicial": "15:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-02T17:59:56.885Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento Coord Sup.",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-02",
+        "horario_inicial": "15:00",
+        "horario_final": "16:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento OPME",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-02",
+        "horario_inicial": "15:20",
+        "horario_final": "16:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-02T18:00:35.725Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Alinhamento AT",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-02",
+      "horario_inicial": "16:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-02T18:01:23.784Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Alinhamento ORBIS/Facilites",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-02",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-02T18:11:31.966Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento AT",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-02",
+        "horario_inicial": "16:00",
+        "horario_final": "17:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ORBIS/Facilites",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-02",
+        "horario_inicial": "16:00",
+        "horario_final": "17:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-02T18:12:05.700Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ORBIS/Facilites",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-02",
+        "horario_inicial": "17:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento AT",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-02",
+        "horario_inicial": "17:00",
+        "horario_final": "18:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-02T19:50:31.295Z",
+    "action": "create",
+    "user": "claudio.almeida",
+    "detalhes": {
+      "usuario": "claudio.almeida",
+      "pauta": "REUNIÃO MENSAL - TIME DT",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-09-04",
+      "horario_inicial": "09:30",
+      "horario_final": "10:30"
+    }
+  },
+  {
+    "timestamp": "2026-09-04T13:16:37.111Z",
+    "action": "create",
+    "user": "janaina.tavares",
+    "detalhes": {
+      "usuario": "janaina.tavares",
+      "pauta": "Alinhamento sobre disponibilização e orientação aos usuários quanto aos enxovais de acompanhantes",
+      "responsavel": "Gestão Administrativa / Financeiro - HRMJ",
+      "data": "2026-09-08",
+      "horario_inicial": "16:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-04T14:38:58.421Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião Semanal Alta Gestão",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-07",
+        "horario_inicial": "16:00",
+        "horario_final": "17:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião Semanal Alta Gestão",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-08",
+        "horario_inicial": "17:00",
+        "horario_final": "18:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-04T14:55:41.681Z",
+    "action": "delete",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Alinhamento ONA - TIME DE APOIO",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-04",
+      "horario_inicial": "14:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-04T15:01:54.458Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de alinhamento diário - ORBIS",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-08",
+      "horario_inicial": "09:30",
+      "horario_final": "10:00",
+      "recorrencia": "daily",
+      "quantidade": 5
+    }
+  },
+  {
+    "timestamp": "2026-09-04T15:02:22.244Z",
+    "action": "delete",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de alinhamento diário - ORBIS",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-12",
+      "horario_inicial": "09:30",
+      "horario_final": "10:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-04T15:03:18.850Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de alinhamento diário - ORBIS",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-14",
+      "horario_inicial": "09:30",
+      "horario_final": "10:00",
+      "recorrencia": "daily",
+      "quantidade": 6
+    }
+  },
+  {
+    "timestamp": "2026-09-04T15:03:32.171Z",
+    "action": "delete",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de alinhamento diário - ORBIS",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-19",
+      "horario_inicial": "09:30",
+      "horario_final": "10:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-04T15:06:02.487Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Semanal Alta Gestão",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-14",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-04T21:17:04.435Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Semanal Alta Gestão",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-21",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-04T21:19:22.092Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Semanal Alta Gestão",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-28",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-04T21:21:46.109Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Semanal Alta Gestão",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-05",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-08T13:05:28.287Z",
+    "action": "create",
+    "user": "emilza.barbosa",
+    "detalhes": {
+      "usuario": "emilza.barbosa",
+      "pauta": "Processo Seletivo - Enfermeiro DRG",
+      "responsavel": "Gente e Gestão RH - HRMJ",
+      "data": "2026-09-08",
+      "horario_inicial": "14:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T12:47:31.895Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Alinhamento Semanal ADM",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-09",
+      "horario_inicial": "10:00",
+      "horario_final": "11:30"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T12:48:38.319Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - FAR/SUP.",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-10",
+        "horario_inicial": "17:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Alinhamento ONA - FAR/SUP.",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-10",
+        "horario_inicial": "16:30",
+        "horario_final": "18:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T12:51:26.771Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Semanal NIR",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-09",
+      "horario_inicial": "14:00",
+      "horario_final": "15:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T20:20:26.912Z",
+    "action": "delete",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "usuario": "nayana.lobato",
+      "pauta": "Alinhamento ONA  - GESTÃO ASSISTENCIAL",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-09-09",
+      "horario_inicial": "16:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T20:21:51.315Z",
+    "action": "create",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "usuario": "nayana.lobato",
+      "pauta": "Rito de resultados - Gestão Assistencial",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-09-11",
+      "horario_inicial": "14:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T20:26:35.729Z",
+    "action": "edit",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "antes": {
+        "usuario": "nayana.lobato",
+        "pauta": "Rito de resultados - Gestão Assistencial",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-09-11",
+        "horario_inicial": "14:00",
+        "horario_final": "16:00"
+      },
+      "depois": {
+        "usuario": "nayana.lobato",
+        "pauta": "Rito de resultados - Gestão Assistencial",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-09-11",
+        "horario_inicial": "14:00",
+        "horario_final": "16:30"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-10T17:51:12.124Z",
+    "action": "create",
+    "user": "janaina.tavares",
+    "detalhes": {
+      "usuario": "janaina.tavares",
+      "pauta": "Reunião Projeto Saúde ao Alcance de todos",
+      "responsavel": "Gestão Administrativa / Financeiro - HRMJ",
+      "data": "2026-09-10",
+      "horario_inicial": "15:00",
+      "horario_final": "15:45"
+    }
+  },
+  {
+    "timestamp": "2026-09-10T19:21:48.023Z",
+    "action": "create",
+    "user": "janaina.tavares",
+    "detalhes": {
+      "usuario": "janaina.tavares",
+      "pauta": "Reorganização do fluxo de atendimento ambulatorial",
+      "responsavel": "Gestão Administrativa / Financeiro - HRMJ",
+      "data": "2026-09-17",
+      "horario_inicial": "15:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-11T11:22:16.137Z",
+    "action": "edit",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "antes": {
+        "usuario": "nayana.lobato",
+        "pauta": "Check-in semanal - Gestão Assistencial ",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-09-14",
+        "horario_inicial": "13:00",
+        "horario_final": "14:30"
+      },
+      "depois": {
+        "usuario": "nayana.lobato",
+        "pauta": "Check-in semanal - Gestão Assistencial ",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-09-14",
+        "horario_inicial": "13:00",
+        "horario_final": "15:30"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-11T16:43:41.659Z",
+    "action": "delete",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "usuario": "nayana.lobato",
+      "pauta": "Rito de resultados - Gestão Assistencial",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-09-11",
+      "horario_inicial": "14:00",
+      "horario_final": "16:30"
+    }
+  },
+  {
+    "timestamp": "2026-09-11T16:53:55.646Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Manual de Controle de Acesso",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-11",
+      "horario_inicial": "14:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-11T16:57:15.429Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Semanal Farmácia/Suprimentos/OPME",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-11",
+      "horario_inicial": "16:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-11T19:03:42.043Z",
+    "action": "edit",
+    "user": "janaina.tavares",
+    "detalhes": {
+      "antes": {
+        "usuario": "janaina.tavares",
+        "pauta": "Reorganização do fluxo de atendimento ambulatorial",
+        "responsavel": "Gestão Administrativa / Financeiro - HRMJ",
+        "data": "2026-09-17",
+        "horario_inicial": "15:00",
+        "horario_final": "17:00"
+      },
+      "depois": {
+        "usuario": "janaina.tavares",
+        "pauta": "Reorganização do fluxo de atendimento ambulatorial",
+        "responsavel": "Gestão Administrativa / Financeiro - HRMJ",
+        "data": "2026-09-17",
+        "horario_inicial": "14:00",
+        "horario_final": "15:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-11T19:03:51.754Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Manual de Controle de Acesso",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-17",
+      "horario_inicial": "16:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-14T16:23:48.495Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião Semanal Alta Gestão",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-14",
+        "horario_inicial": "16:00",
+        "horario_final": "17:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião Semanal Suprimentos/Farmácia/OPME",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-14",
+        "horario_inicial": "16:00",
+        "horario_final": "17:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-14T16:29:25.140Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Semanal Suprimentos/Farmácia/OPME",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-18",
+      "horario_inicial": "14:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-14T16:30:58.415Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Quinzenal de Alinhamento – Time de Apoio",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-15",
+      "horario_inicial": "16:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-14T17:39:03.256Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de Alinhamento OPME",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-14",
+      "horario_inicial": "15:30",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-14T17:41:01.993Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de Alinhamento TI",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-15",
+      "horario_inicial": "15:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-14T17:45:40.238Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião de alinhamento diário - ORBIS",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-17",
+        "horario_inicial": "09:30",
+        "horario_final": "10:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião de alinhamento diário - ORBIS",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-17",
+        "horario_inicial": "10:00",
+        "horario_final": "10:30"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-14T17:48:02.006Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de Alinhamento Semanal - TIME DG ADM",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-15",
+      "horario_inicial": "10:00",
+      "horario_final": "11:30"
+    }
+  },
+  {
+    "timestamp": "2026-09-14T17:56:39.695Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Semanal SESMT",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-16",
+      "horario_inicial": "10:30",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-14T17:57:52.264Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião de Alinhamento TI",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-15",
+        "horario_inicial": "15:00",
+        "horario_final": "16:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Projeto Transformação Digital: Módulo de Impressão Retida",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-15",
+        "horario_inicial": "15:00",
+        "horario_final": "16:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-14T18:12:30.469Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Manual de Controle de Acesso",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-17",
+        "horario_inicial": "16:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Manual de Controle de Acesso",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-09-17",
+        "horario_inicial": "15:00",
+        "horario_final": "17:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-15T15:39:57.852Z",
+    "action": "create",
+    "user": "samily.karine",
+    "detalhes": {
+      "usuario": "samily.karine",
+      "pauta": "Alinhamento sobre Vaga normais e vagas de PPI - Métodos endoscópicos",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-09-15",
+      "horario_inicial": "14:00",
+      "horario_final": "15:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-15T20:55:39.273Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Quinzenal de Alinhamento – Time de Apoio",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-16",
+      "horario_inicial": "14:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-16T18:51:03.475Z",
+    "action": "create",
+    "user": "leo.barbosa",
+    "detalhes": {
+      "usuario": "leo.barbosa",
+      "pauta": "Reunião Quinzenal de Alinhamento – Time de Apoio",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-17",
+      "horario_inicial": "10:31",
+      "horario_final": "11:30"
+    }
+  },
+  {
+    "timestamp": "2026-09-18T14:24:07.132Z",
+    "action": "create",
+    "user": "vitoria.souza",
+    "detalhes": {
+      "usuario": "vitoria.souza",
+      "pauta": "Reunião mensal CT",
+      "responsavel": "Agência Transfusional - HRMJ",
+      "data": "2026-09-23",
+      "horario_inicial": "15:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-22T13:26:41.778Z",
+    "action": "create",
+    "user": "leo.barbosa",
+    "detalhes": {
+      "usuario": "leo.barbosa",
+      "pauta": "Alinhamento ONA - Atendimento/Sustesntabilidade",
+      "responsavel": "Gestão Administrativa / Financeiro - HRMJ",
+      "data": "2026-09-22",
+      "horario_inicial": "14:00",
+      "horario_final": "16:00",
+      "recorrencia": "daily",
+      "quantidade": 4
+    }
+  },
+  {
+    "timestamp": "2026-09-22T17:11:15.044Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Revisão do Manual de Controle de Acesso",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-22",
+      "horario_inicial": "16:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-22T17:19:51.980Z",
+    "action": "edit",
+    "user": "leo.barbosa",
+    "detalhes": {
+      "antes": {
+        "usuario": "leo.barbosa",
+        "pauta": "Alinhamento ONA - Atendimento/Sustesntabilidade",
+        "responsavel": "Gestão Administrativa / Financeiro - HRMJ",
+        "data": "2026-09-22",
+        "horario_inicial": "14:00",
+        "horario_final": "16:00"
+      },
+      "depois": {
+        "usuario": "leo.barbosa",
+        "pauta": "Alinhamento ONA - Atendimento/Sustesntabilidade",
+        "responsavel": "Gestão Administrativa / Financeiro - HRMJ",
+        "data": "2026-09-22",
+        "horario_inicial": "14:00",
+        "horario_final": "16:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-23T11:33:54.531Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de Alinhamento ORBIS e ADM DG",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-23",
+      "horario_inicial": "09:30",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-24T12:23:03.826Z",
+    "action": "create",
+    "user": "vitoria.souza",
+    "detalhes": {
+      "usuario": "vitoria.souza",
+      "pauta": "REUNIÃO  MENSAL CT",
+      "responsavel": "Agência Transfusional - HRMJ",
+      "data": "2026-09-24",
+      "horario_inicial": "16:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-24T12:50:03.159Z",
+    "action": "create",
+    "user": "deborah.paternostro",
+    "detalhes": {
+      "usuario": "deborah.paternostro",
+      "pauta": "REUNIÃO DIRETORIA",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-24",
+      "horario_inicial": "09:30",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-25T12:31:40.027Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de Alinhamento ORBIS",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-25",
+      "horario_inicial": "09:30",
+      "horario_final": "11:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-25T12:32:26.025Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de Alinhamento SESMT",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-25",
+      "horario_inicial": "11:00",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-28T11:48:44.372Z",
+    "action": "create",
+    "user": "anniele.gato",
+    "detalhes": {
+      "usuario": "anniele.gato",
+      "pauta": "reunião da CARP",
+      "responsavel": "Auditoria de Prontuários - HRMJ",
+      "data": "2026-10-02",
+      "horario_inicial": "16:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-28T11:51:40.348Z",
+    "action": "delete",
+    "user": "anniele.gato",
+    "detalhes": {
+      "usuario": "anniele.gato",
+      "pauta": "reunião da CARP",
+      "responsavel": "Auditoria de Prontuários - HRMJ",
+      "data": "2026-10-02",
+      "horario_inicial": "16:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-28T11:56:08.546Z",
+    "action": "create",
+    "user": "ueliton.martins",
+    "detalhes": {
+      "usuario": "ueliton.martins",
+      "pauta": "Reunião de comunicação",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-28",
+      "horario_inicial": "09:00",
+      "horario_final": "10:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-28T12:21:02.554Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião ADM",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-28",
+      "horario_inicial": "11:00",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-28T12:21:32.954Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião ADM",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-09-28",
+      "horario_inicial": "15:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-29T18:00:27.183Z",
+    "action": "create",
+    "user": "dmyttri.lobato",
+    "detalhes": {
+      "usuario": "dmyttri.lobato",
+      "pauta": "Reunião CCIH",
+      "responsavel": "CCIH - Serviço de Controle de Infecção Hospitalar - HRMJ",
+      "data": "2026-09-30",
+      "horario_inicial": "15:00",
+      "horario_final": "15:30"
+    }
+  },
+  {
+    "timestamp": "2026-09-30T11:40:14.588Z",
+    "action": "create",
+    "user": "stella.correa",
+    "detalhes": {
+      "usuario": "stella.correa",
+      "pauta": "Reunião mensal da fisioterapia",
+      "responsavel": "Fisioterapia - HRMJ",
+      "data": "2026-10-06",
+      "horario_inicial": "15:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-09-30T14:16:29.732Z",
+    "action": "create",
+    "user": "jaciane.valerio",
+    "detalhes": {
+      "usuario": "jaciane.valerio",
+      "pauta": "Recrutamento e Seleção",
+      "responsavel": "Gente e Gestão RH - HRMJ",
+      "data": "2026-09-30",
+      "horario_inicial": "14:00",
+      "horario_final": "15:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-01T11:56:19.432Z",
+    "action": "create",
+    "user": "jaciane.valerio",
+    "detalhes": {
+      "usuario": "jaciane.valerio",
+      "pauta": "Recrutamento e Seleção",
+      "responsavel": "Gente e Gestão RH - HRMJ",
+      "data": "2026-10-01",
+      "horario_inicial": "10:00",
+      "horario_final": "11:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-01T14:08:38.350Z",
+    "action": "create",
+    "user": "sharla.cardoso",
+    "detalhes": {
+      "usuario": "sharla.cardoso",
+      "pauta": "Alinhamento ONA ",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-10-01",
+      "horario_inicial": "11:15",
+      "horario_final": "12:30"
+    }
+  },
+  {
+    "timestamp": "2026-10-01T16:46:54.455Z",
+    "action": "create",
+    "user": "jaciane.valerio",
+    "detalhes": {
+      "usuario": "jaciane.valerio",
+      "pauta": "Recrutamento e Seleção",
+      "responsavel": "Gente e Gestão RH - HRMJ",
+      "data": "2026-10-01",
+      "horario_inicial": "14:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-01T19:40:36.178Z",
+    "action": "delete",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "REUNIÃO CVÓ",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-10-02",
+      "horario_inicial": "10:00",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-01T19:40:40.763Z",
+    "action": "delete",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "REUNIÃO CVÓ",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-11-03",
+      "horario_inicial": "16:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-02T12:16:58.053Z",
+    "action": "create",
+    "user": "jaciane.valerio",
+    "detalhes": {
+      "usuario": "jaciane.valerio",
+      "pauta": "Recrutamento e Seleção",
+      "responsavel": "Gente e Gestão RH - HRMJ",
+      "data": "2026-10-02",
+      "horario_inicial": "15:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-02T15:48:34.504Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "REUNIÃO CVÓ",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-10-05",
+      "horario_inicial": "10:00",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-02T16:08:45.015Z",
+    "action": "delete",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "REUNIÃO CVÓ",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-10-05",
+      "horario_inicial": "10:00",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-05T11:43:07.596Z",
+    "action": "create",
+    "user": "jaciane.valerio",
+    "detalhes": {
+      "usuario": "jaciane.valerio",
+      "pauta": "Recrutamento e Seleção",
+      "responsavel": "Gente e Gestão RH - HRMJ",
+      "data": "2026-10-05",
+      "horario_inicial": "15:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-05T14:10:06.712Z",
+    "action": "edit",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "antes": {
+        "usuario": "nayana.lobato",
+        "pauta": "Check-in semanal - Gestão Assistencial ",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-05",
+        "horario_inicial": "13:00",
+        "horario_final": "14:30"
+      },
+      "depois": {
+        "usuario": "nayana.lobato",
+        "pauta": "Check-in semanal - Gestão Assistencial ",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-06",
+        "horario_inicial": "13:00",
+        "horario_final": "14:30"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-06T13:57:23.842Z",
+    "action": "delete",
+    "user": "stella.correa",
+    "detalhes": {
+      "usuario": "stella.correa",
+      "pauta": "Reunião mensal da fisioterapia",
+      "responsavel": "Fisioterapia - HRMJ",
+      "data": "2026-10-06",
+      "horario_inicial": "15:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-06T21:31:28.369Z",
+    "action": "create",
+    "user": "jaciane.valerio",
+    "detalhes": {
+      "usuario": "jaciane.valerio",
+      "pauta": "Recrutamento e Seleção",
+      "responsavel": "Gente e Gestão RH - HRMJ",
+      "data": "2026-10-07",
+      "horario_inicial": "09:00",
+      "horario_final": "11:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-07T12:00:37.952Z",
+    "action": "delete",
+    "user": "jaciane.valerio",
+    "detalhes": {
+      "usuario": "jaciane.valerio",
+      "pauta": "Recrutamento e Seleção",
+      "responsavel": "Gente e Gestão RH - HRMJ",
+      "data": "2026-10-07",
+      "horario_inicial": "09:00",
+      "horario_final": "11:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-08T17:04:23.383Z",
+    "action": "create",
+    "user": "deborah.paternostro",
+    "detalhes": {
+      "usuario": "deborah.paternostro",
+      "pauta": "REUNIÃO",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-08",
+      "horario_inicial": "14:00",
+      "horario_final": "15:30"
+    }
+  },
+  {
+    "timestamp": "2026-10-13T10:53:01.596Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Alta Gestão",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-19",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-13T10:53:59.959Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Alta Gestão",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-13",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-13T11:30:27.195Z",
+    "action": "create",
+    "user": "stella.correa",
+    "detalhes": {
+      "usuario": "stella.correa",
+      "pauta": "Reunião Mensal da Fisioterapia",
+      "responsavel": "Fisioterapia - HRMJ",
+      "data": "2026-10-13",
+      "horario_inicial": "15:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-13T12:40:09.410Z",
+    "action": "create",
+    "user": "deborah.paternostro",
+    "detalhes": {
+      "usuario": "deborah.paternostro",
+      "pauta": "REUNIÃO",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-13",
+      "horario_inicial": "11:00",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-13T15:56:46.177Z",
+    "action": "create",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "usuario": "nayana.lobato",
+      "pauta": "Check-in semanal",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-10-13",
+      "horario_inicial": "13:00",
+      "horario_final": "15:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-14T15:38:26.263Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião semanal ADM",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-14",
+      "horario_inicial": "15:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-14T18:34:07.120Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião semanal ADM",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-14",
+        "horario_inicial": "15:00",
+        "horario_final": "16:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião semanal ADM",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-14",
+        "horario_inicial": "09:30",
+        "horario_final": "16:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-14T18:35:06.322Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião semanal ADM",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-14",
+        "horario_inicial": "09:30",
+        "horario_final": "16:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Reunião semanal ADM",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-15",
+        "horario_inicial": "09:30",
+        "horario_final": "11:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-14T18:36:28.302Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião de alinhamento SESMT",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-15",
+      "horario_inicial": "11:00",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-14T19:44:20.903Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "HRMJ - ISMS - Mentoria PMG",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-15",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-15T13:04:23.389Z",
+    "action": "create",
+    "user": "samily.karine",
+    "detalhes": {
+      "usuario": "samily.karine",
+      "pauta": "Treinamento CSMED - equipe de enfermagem SADT",
+      "responsavel": "SADT - HRMJ",
+      "data": "2026-10-16",
+      "horario_inicial": "08:30",
+      "horario_final": "09:30"
+    }
+  },
+  {
+    "timestamp": "2026-10-15T18:50:33.077Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "HRMJ - ISMS - Mentoria PMG",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-15",
+        "horario_inicial": "17:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "HRMJ - ISMS - Mentoria PMG",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-15",
+        "horario_inicial": "16:55",
+        "horario_final": "18:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-15T19:31:57.758Z",
+    "action": "delete",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Alta Gestão",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-19",
+      "horario_inicial": "17:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-15T19:32:44.779Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Diretoria Geral - ONA",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-19",
+      "horario_inicial": "16:00",
+      "horario_final": "20:00",
+      "recorrencia": "daily",
+      "quantidade": 6
+    }
+  },
+  {
+    "timestamp": "2026-10-15T19:34:02.739Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Diretoria Geral - ONA",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-24",
+        "horario_inicial": "16:00",
+        "horario_final": "20:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Diretoria Geral - ONA",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-24",
+        "horario_inicial": "14:00",
+        "horario_final": "16:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-16T13:25:17.982Z",
+    "action": "create",
+    "user": "samily.karine",
+    "detalhes": {
+      "usuario": "samily.karine",
+      "pauta": "SLIDE - ONA",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-10-16",
+      "horario_inicial": "10:30",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-16T13:49:27.997Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Mensal - TIME DG",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-16",
+      "horario_inicial": "14:00",
+      "horario_final": "15:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-16T13:52:46.312Z",
+    "action": "create",
+    "user": "louise.souza",
+    "detalhes": {
+      "usuario": "louise.souza",
+      "pauta": "APRESENTAÇÕES ONA",
+      "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+      "data": "2026-10-27",
+      "horario_inicial": "08:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-17T13:14:23.118Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Diretoria Geral - ONA",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-24",
+        "horario_inicial": "14:00",
+        "horario_final": "16:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Diretoria Geral - ONA",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-21",
+        "horario_inicial": "14:00",
+        "horario_final": "16:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-19T11:39:35.959Z",
+    "action": "edit",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "antes": {
+        "usuario": "nayana.lobato",
+        "pauta": "Check-in semanal - Gestão Assistencial ",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-19",
+        "horario_inicial": "13:00",
+        "horario_final": "14:30"
+      },
+      "depois": {
+        "usuario": "nayana.lobato",
+        "pauta": "Check-in semanal - Gestão Assistencial ",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-19",
+        "horario_inicial": "13:00",
+        "horario_final": "16:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-19T11:39:44.862Z",
+    "action": "edit",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "antes": {
+        "usuario": "nayana.lobato",
+        "pauta": "Check-in semanal - Gestão Assistencial ",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-19",
+        "horario_inicial": "13:00",
+        "horario_final": "16:00"
+      },
+      "depois": {
+        "usuario": "nayana.lobato",
+        "pauta": "Check-in semanal - Gestão Assistencial ",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-19",
+        "horario_inicial": "09:00",
+        "horario_final": "16:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-19T11:42:20.498Z",
+    "action": "create",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "usuario": "nayana.lobato",
+      "pauta": "ONA - Gestão Assistencial",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-10-20",
+      "horario_inicial": "13:00",
+      "horario_final": "16:00",
+      "recorrencia": "daily",
+      "quantidade": 5
+    }
+  },
+  {
+    "timestamp": "2026-10-19T13:44:42.745Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "APRESENTAÇÕES ONA",
+      "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+      "data": "2026-10-28",
+      "horario_inicial": "08:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-20T11:42:55.176Z",
+    "action": "edit",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "antes": {
+        "usuario": "nayana.lobato",
+        "pauta": "ONA - Gestão Assistencial",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-20",
+        "horario_inicial": "13:00",
+        "horario_final": "16:00"
+      },
+      "depois": {
+        "usuario": "nayana.lobato",
+        "pauta": "ONA - Gestão Assistencial",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-20",
+        "horario_inicial": "09:00",
+        "horario_final": "16:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-20T11:43:39.407Z",
+    "action": "edit",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "antes": {
+        "usuario": "nayana.lobato",
+        "pauta": "Alinhamento ONA  - GESTÃO ASSISTENCIAL",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-21",
+        "horario_inicial": "16:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "nayana.lobato",
+        "pauta": "Alinhamento ONA  - GESTÃO ASSISTENCIAL",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-21",
+        "horario_inicial": "16:00",
+        "horario_final": "20:30"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-20T11:44:24.104Z",
+    "action": "create",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "usuario": "nayana.lobato",
+      "pauta": "Alinhamento - ONA gestão Assistencial",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-10-21",
+      "horario_inicial": "09:00",
+      "horario_final": "14:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-20T11:44:37.256Z",
+    "action": "edit",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "antes": {
+        "usuario": "nayana.lobato",
+        "pauta": "ONA - Gestão Assistencial",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-22",
+        "horario_inicial": "13:00",
+        "horario_final": "16:00"
+      },
+      "depois": {
+        "usuario": "nayana.lobato",
+        "pauta": "ONA - Gestão Assistencial",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-22",
+        "horario_inicial": "09:00",
+        "horario_final": "16:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-20T11:44:47.839Z",
+    "action": "edit",
+    "user": "nayana.lobato",
+    "detalhes": {
+      "antes": {
+        "usuario": "nayana.lobato",
+        "pauta": "ONA - Gestão Assistencial",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-23",
+        "horario_inicial": "13:00",
+        "horario_final": "16:00"
+      },
+      "depois": {
+        "usuario": "nayana.lobato",
+        "pauta": "ONA - Gestão Assistencial",
+        "responsavel": "Gestão Assistencial - HRMJ",
+        "data": "2026-10-23",
+        "horario_inicial": "09:00",
+        "horario_final": "16:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-20T17:39:57.920Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "APRESENTAÇÕES ONA",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-25",
+      "horario_inicial": "08:00",
+      "horario_final": "18:00",
+      "recorrencia": "daily",
+      "quantidade": 3
+    }
+  },
+  {
+    "timestamp": "2026-10-21T12:34:04.818Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Diretoria Geral - ONA",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-24",
+      "horario_inicial": "09:00",
+      "horario_final": "13:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-21T16:54:48.799Z",
+    "action": "delete",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Diretoria Geral - ONA",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-21",
+      "horario_inicial": "14:00",
+      "horario_final": "16:00"
+    }
+  }
+]

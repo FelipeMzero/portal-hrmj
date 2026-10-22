@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estoque & Consumo de Insumos de TI — HRMJ</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  
+  <!-- Typography & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <!-- Chart.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #166534;
+      --primary-dark: #14532d;
+      --primary-light: #22c55e;
+      --primary-glow: rgba(22, 101, 52, 0.18);
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+    
+    /* Header Bar */
+    .app-header {
+      background: linear-gradient(135deg, #14532d 0%, #166534 50%, #15803d 100%);
+      color: white;
+      padding: 0 1.5rem;
+      box-shadow: 0 4px 20px rgba(20, 83, 45, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .header-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+    .brand-logo-img { height: 42px; width: auto; object-fit: contain; }
+    .brand-divider { width: 1px; height: 28px; background: rgba(255,255,255,0.25); }
+    .brand-titles h1 { font-size: 1.15rem; font-weight: 800; color: white; letter-spacing: -0.01em; }
+    .brand-titles span { font-size: 0.75rem; color: rgba(255,255,255,0.8); font-weight: 500; display: block; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    
+    .btn-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn-ctrl-primary { background: #166534; color: white; box-shadow: 0 4px 12px rgba(22,101,52,0.3); }
+    .btn-ctrl-primary:hover { background: #14532d; transform: translateY(-1px); }
+    .btn-ctrl-success { background: #15803d; color: white; box-shadow: 0 4px 12px rgba(21,128,61,0.3); }
+    .btn-ctrl-success:hover { background: #166534; transform: translateY(-1px); }
+    .btn-ctrl-danger { background: #dc2626; color: white; }
+    .btn-ctrl-danger:hover { background: #b91c1c; }
+    .btn-ctrl-outline { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-ctrl-outline:hover { background: rgba(255,255,255,0.25); }
+
+    /* Layout Container */
+    .main-container { max-width: 1440px; margin: 2rem auto; padding: 0 1.5rem; }
+    
+    /* Alert Messages */
+    .alert-banner {
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert-success { background: #dcfce7; border: 1px solid #86efac; color: #15803d; }
+    .alert-danger { background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+    .kpi-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .kpi-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .kpi-icon-printers { background: rgba(22,101,52,0.1); color: #166534; }
+    .kpi-icon-toners { background: rgba(2,132,199,0.1); color: #0284c7; }
+    .kpi-icon-boxes { background: rgba(217,119,6,0.1); color: #d97706; }
+    .kpi-icon-gastos { background: rgba(220,38,38,0.1); color: #dc2626; }
+    .kpi-info span { font-size: 0.78rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-info strong { font-size: 1.7rem; font-weight: 900; color: var(--text); display: block; line-height: 1.2; }
+
+    /* Charts Row */
+    .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+    @media (max-width: 1024px) { .charts-row { grid-template-columns: 1fr; } }
+    .chart-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+    }
+    .card-header-titles h3 { font-size: 1.1rem; font-weight: 800; color: var(--primary-dark); }
+    .card-header-titles p { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+    .chart-wrapper { position: relative; height: 280px; width: 100%; margin-top: 1rem; }
+
+    /* Sections Cards */
+    .panel-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+      margin-bottom: 2rem;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 0.78rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .form-control, .form-select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #fafcfb;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .form-control:focus, .form-select:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 3px var(--primary-glow); }
+
+    /* Tables */
+    .table-responsive { overflow-x: auto; border: 1.5px solid var(--border); border-radius: 12px; }
+    .data-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 0.9rem; }
+    .data-table th { background: #f8faf9; padding: 12px 16px; font-size: 0.78rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--border); }
+    .data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text); }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: rgba(22,101,52,0.02); }
+
+    /* Badges */
+    .badge-printer-type { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; }
+    .type-pb { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .type-color { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+
+    .color-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-weight: 800; font-size: 0.78rem; }
+    .chip-bk { background: #0f172a; color: white; }
+    .chip-c { background: #0284c7; color: white; }
+    .chip-m { background: #e11d48; color: white; }
+    .chip-y { background: #eab308; color: #422006; }
+    .chip-box { background: #d97706; color: white; }
+
+    .stock-badge { padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; display: inline-block; }
+    .stock-ok { background: #dcfce7; color: #15803d; }
+    .stock-warn { background: #fef3c7; color: #b45309; }
+    .stock-critical { background: #fee2e2; color: #b91c1c; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-box {
+      background: white;
+      border-radius: var(--radius-lg);
+      max-width: 650px;
+      width: 100%;
+      padding: 2rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+    .modal-header h3 { font-size: 1.25rem; font-weight: 800; color: var(--primary-dark); }
+    .modal-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted); }
+
+    /* Print & Export Report Styles */
+    .print-only { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #relatorio-print-area, #relatorio-print-area * { visibility: visible; }
+      #relatorio-print-area { position: absolute; left: 0; top: 0; width: 100%; display: block !important; padding: 20px; background: white; }
+      .app-header, .btn-ctrl, .header-actions, .alert-banner, .modal-backdrop, .main-container { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header Bar -->
+<header class="app-header">
+  <div class="header-container">
+    <div class="brand-group">
+      <a href="/" title="Voltar ao Portal">
+        <img src="/images/hrmj.png" alt="HRMJ" class="brand-logo-img">
+      </a>
+      <div class="brand-divider"></div>
+      <div class="brand-titles">
+        <h1>Controle de Estoque & Consumo de Insumos da TI</h1>
+        <span>Hospital Regional Menino Jesus · HRMJ</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-ctrl btn-ctrl-outline" onclick="imprimirRelatorioEstoque()" title="Imprimir Relatório Oficial de Insumos e Caixas por Modelo">
+        <i class="fas fa-print"></i> Relatório Impressão
+      </button>
+      <button class="btn-ctrl btn-ctrl-outline" onclick="exportarEstoqueCSV()" title="Exportar dados para Excel / CSV">
+        <i class="fas fa-file-csv"></i> Exportar CSV
+      </button>
+      <button class="btn-ctrl btn-ctrl-success" onclick="abrirModalGasto()">
+        <i class="fas fa-minus-circle"></i> Registrar Gasto
+      </button>
+      <button class="btn-ctrl btn-ctrl-outline" onclick="abrirModalImpressora()">
+        <i class="fas fa-plus-circle"></i> Nova Impressora
+      </button>
+      <a href="/adm" class="btn-ctrl btn-ctrl-outline">
+        <i class="fas fa-arrow-left"></i> Painel TI
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="main-container">
+
+  <% if (success) { %>
+    <div class="alert-banner alert-success">
+      <i class="fas fa-circle-check"></i> <%= success %>
+    </div>
+  <% } %>
+  <% if (error) { %>
+    <div class="alert-banner alert-danger">
+      <i class="fas fa-triangle-exclamation"></i> <%= error %>
+    </div>
+  <% } %>
+
+  <!-- KPI Cards Grid -->
+  <%
+    var totalImpressoras = 0;
+    var totalTonersPB = 0;
+    var totalTonersColor = 0;
+    var totalCaixasManutencao = 0;
+    var totalGastosRegistrados = (gastos || []).length;
+
+    (impressoras || []).forEach(p => {
+      totalImpressoras += (p.qtd_impressoras || 0);
+      totalCaixasManutencao += (p.caixa_manutencao_qtd || 0);
+      if (p.tintas) {
+        totalTonersPB += (p.tintas.preto || 0);
+        if (p.tipo === 'colorida') {
+          totalTonersColor += (p.tintas.ciano || 0) + (p.tintas.magenta || 0) + (p.tintas.amarelo || 0);
+        }
+      }
+    });
+  %>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon-printers"><i class="fas fa-print"></i></div>
+      <div class="kpi-info">
+        <span>Impressoras Ativas</span>
+        <strong><%= totalImpressoras %> <small style="font-size:0.9rem;font-weight:600;color:var(--text-muted);">máquinas</small></strong>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon-toners"><i class="fas fa-fill-drip"></i></div>
+      <div class="kpi-info">
+        <span>Tintas P&B / Coloridas</span>
+        <strong><%= totalTonersPB %> <small style="font-size:0.85rem;font-weight:700;color:#0f172a;">BK</small> / <%= totalTonersColor %> <small style="font-size:0.85rem;font-weight:700;color:#0284c7;">Color</small></strong>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon-boxes"><i class="fas fa-box-archive"></i></div>
+      <div class="kpi-info">
+        <span>Caixas de Manutenção</span>
+        <strong><%= totalCaixasManutencao %> <small style="font-size:0.9rem;font-weight:600;color:var(--text-muted);">unidades</small></strong>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon-gastos"><i class="fas fa-arrow-trend-down"></i></div>
+      <div class="kpi-info">
+        <span>Saídas Registradas</span>
+        <strong><%= totalGastosRegistrados %> <small style="font-size:0.9rem;font-weight:600;color:var(--text-muted);">registros</small></strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="charts-row" style="grid-template-columns: 1fr 1fr 1fr;">
+    <div class="chart-card">
+      <div class="card-header-titles">
+        <h3><i class="fas fa-chart-bar" style="color:var(--primary);"></i> Estoque de Tintas por Modelo</h3>
+        <p>Preto (BK), Ciano (C), Magenta (M) e Amarelo (Y)</p>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="chartTintas"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-header-titles">
+        <h3><i class="fas fa-chart-pie" style="color:#d97706;"></i> Caixas de Manutenção</h3>
+        <p>Disponibilidade por modelo de impressora</p>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="chartCaixas"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-header-titles">
+        <h3><i class="fas fa-hospital-user" style="color:#166534;"></i> Consumo por Setor</h3>
+        <p>Total de insumos baixados por unidade</p>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="chartSetores"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABELA COMPARATIVA DE TROCAS DO MÊS POR SETOR & IMPRESSORA -->
+  <div class="panel-card">
+    <div class="panel-header">
+      <div class="card-header-titles">
+        <h3><i class="fas fa-calendar-check" style="color:var(--primary);"></i> Comparativo de Trocas do Mês por Setor & Impressora Vinculada</h3>
+        <p>Acompanhamento mensal de trocas de tintas P&B, Coloridas e Caixas de Manutenção para o mês atual</p>
+      </div>
+      <div>
+        <button class="btn-ctrl btn-ctrl-primary" onclick="abrirModalVincularSetor()">
+          <i class="fas fa-link"></i> Vincular Impressora a Setor
+        </button>
+      </div>
+    </div>
+
+    <%
+      var nowIso = new Date().toISOString();
+      var currentMonthPrefix = nowIso.slice(0, 7); // "2026-08"
+
+      // Mapa de trocas do mês corrente por setor + modelo
+      var trocasMesMap = {};
+      (gastos || []).forEach(g => {
+        if (g.dateStr && g.dateStr.startsWith(currentMonthPrefix)) {
+          var key = (g.setor || 'Outros').trim() + '___' + (g.impressoraId || g.modelo);
+          if (!trocasMesMap[key]) {
+            trocasMesMap[key] = { bk: 0, color: 0, caixas: 0, total: 0 };
+          }
+          var q = parseInt(g.quantidade) || 1;
+          trocasMesMap[key].total += q;
+          if (g.tipoMaterial === 'caixa_manutencao') trocasMesMap[key].caixas += q;
+          else if (g.tipoMaterial === 'preto') trocasMesMap[key].bk += q;
+          else trocasMesMap[key].color += q;
+        }
+      });
+    %>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Setor Hospitalar</th>
+            <th>Impressora Vinculada</th>
+            <th>Tipo</th>
+            <th>Trocas BK (Preto)</th>
+            <th>Trocas Coloridas (CMY)</th>
+            <th>Caixas de Manutenção</th>
+            <th>Total Trocas do Mês</th>
+            <th>Status / Frequência</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (setoresImpressoras && setoresImpressoras.length > 0) { %>
+            <% setoresImpressoras.forEach(link => { 
+                 var key = (link.setor || '').trim() + '___' + link.modeloId;
+                 var keyFallback = (link.setor || '').trim() + '___' + link.modelo;
+                 var stats = trocasMesMap[key] || trocasMesMap[keyFallback] || { bk: 0, color: 0, caixas: 0, total: 0 };
+                 var isColor = link.tipo === 'colorida';
+                 var freqText = stats.total === 0 ? '🟢 Sem Trocas' : stats.total <= 2 ? '🟢 Consumo Normal' : stats.total <= 5 ? '🟡 Consumo Moderado' : '🔴 Frequência Alta';
+                 var freqClass = stats.total === 0 ? 'stock-ok' : stats.total <= 2 ? 'stock-ok' : stats.total <= 5 ? 'stock-warn' : 'stock-critical';
+            %>
+            <tr>
+              <td>
+                <strong style="font-size:0.95rem;color:var(--primary-dark);"><%= link.setor %></strong>
+                <% if (link.localizacao) { %>
+                  <div style="font-size:0.75rem;color:var(--text-muted);"><%= link.localizacao %></div>
+                <% } %>
+              </td>
+              <td>
+                <strong><%= link.modelo %></strong>
+                <span style="font-size:0.75rem;color:var(--text-muted);display:block;">
+                  IP: <code><%= link.ip || link.tombamento || '-' %></code> <%= link.nomeRede ? ('· ' + link.nomeRede) : '' %>
+                </span>
+              </td>
+              <td>
+                <span class="badge-printer-type <%= isColor ? 'type-color' : 'type-pb' %>">
+                  <i class="fas <%= isColor ? 'fa-palette' : 'fa-print' %>"></i>
+                  <%= isColor ? 'Colorida' : 'P&B' %>
+                </span>
+              </td>
+              <td>
+                <span class="color-chip chip-bk">BK: <%= stats.bk %> un</span>
+              </td>
+              <td>
+                <% if (isColor) { %>
+                  <span class="color-chip chip-c">Color: <%= stats.color %> un</span>
+                <% } else { %>
+                  <span style="color:var(--text-muted);font-size:0.8rem;">N/A (P&B)</span>
+                <% } %>
+              </td>
+              <td>
+                <span class="color-chip chip-box">Caixas: <%= stats.caixas %> un</span>
+              </td>
+              <td>
+                <strong style="font-size:1.05rem;color:<%= stats.total > 0 ? '#dc2626' : '#166534' %>;"><%= stats.total %> trocas</strong>
+              </td>
+              <td>
+                <span class="stock-badge <%= freqClass %>"><%= freqText %></span>
+              </td>
+            </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="8" style="text-align:center;padding:30px;color:var(--text-muted);">
+                Nenhuma impressora vinculada aos setores ainda. Clique em "Vincular Impressora a Setor" para cadastrar.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TABELA DE MAPEAMENTO DE IMPRESSORAS VINCULADAS POR SETOR -->
+  <div class="panel-card">
+    <div class="panel-header">
+      <div class="card-header-titles">
+        <h3><i class="fas fa-sitemap" style="color:var(--primary);"></i> Mapeamento de Impressoras Vinculadas por Setor</h3>
+        <p>Cadastro de máquinas P&B e Coloridas instaladas nos setores do Hospital</p>
+      </div>
+      <div>
+        <button class="btn-ctrl btn-ctrl-primary" onclick="abrirModalVincularSetor()">
+          <i class="fas fa-plus"></i> Vincular Impressora
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Setor Hospitalar</th>
+            <th>Modelo de Impressora Vinculada</th>
+            <th>Tipo</th>
+            <th>IP de Rede / Nome</th>
+            <th>Localização Física</th>
+            <th style="text-align:center;">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (setoresImpressoras && setoresImpressoras.length > 0) { %>
+            <% setoresImpressoras.forEach(link => { 
+                 var isColor = link.tipo === 'colorida';
+            %>
+            <tr>
+              <td><strong style="color:var(--primary-dark);"><%= link.setor %></strong></td>
+              <td><strong><%= link.modelo %></strong></td>
+              <td>
+                <span class="badge-printer-type <%= isColor ? 'type-color' : 'type-pb' %>">
+                  <i class="fas <%= isColor ? 'fa-palette' : 'fa-print' %>"></i>
+                  <%= isColor ? 'Colorida' : 'Preto e Branco' %>
+                </span>
+              </td>
+              <td>
+                <code><%= link.ip || link.tombamento || 'Sem IP' %></code>
+                <% if (link.nomeRede) { %>
+                  <span style="font-size:0.75rem;color:var(--text-muted);display:block;"><%= link.nomeRede %></span>
+                <% } %>
+              </td>
+              <td><%= link.localizacao || link.setor %></td>
+              <td style="text-align:center;">
+                <div style="display:flex;justify-content:center;gap:6px;">
+                  <button class="btn-ctrl btn-ctrl-outline" style="padding:4px 10px;font-size:0.75rem;color:var(--text);border-color:var(--border);" onclick='editarVinculoSetor(<%- JSON.stringify(link) %>)' title="Editar Vínculo">
+                    <i class="fas fa-pen-to-square"></i>
+                  </button>
+                  <form action="/adm/estoque/setor-impressora/deletar/<%= link.id %>" method="POST" style="display:inline;" onsubmit="return confirm('Remover o vínculo desta impressora com este setor?')">
+                    <button type="submit" class="btn-ctrl btn-ctrl-danger" style="padding:4px 8px;font-size:0.75rem;" title="Deletar Vínculo">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">
+                Nenhum vínculo cadastrado.
+              </td>
+            </tr>
+          <% } %>
+         <!-- PAINEL 2: Tabelas Comparativas de Estoque e Consumo -->
+  <div style="display:grid;grid-template-columns: 1fr 1fr;gap:1.5rem;margin-bottom:2rem;">
+
+    <!-- TABELA COMPARATIVA A: Insumos & Status de Reposição por Tipo e Código -->
+    <div class="panel-card" style="margin-bottom:0;">
+      <div class="card-header-titles" style="margin-bottom:1rem;">
+        <h3><i class="fas fa-scale-balanced" style="color:var(--primary);"></i> Comparativo por Tipo de Insumo</h3>
+        <p>Balanço de estoque disponível vs. saídas acumuladas para tintas e caixas</p>
+      </div>
+
+      <%
+        var compInsumos = {
+          preto: { nome: 'Tinta / Toner Preto (BK)', estoque: 0, gasto: 0, chip: 'chip-bk' },
+          ciano: { nome: 'Tinta Ciano (C)', estoque: 0, gasto: 0, chip: 'chip-c' },
+          magenta: { nome: 'Tinta Magenta (M)', estoque: 0, gasto: 0, chip: 'chip-m' },
+          amarelo: { nome: 'Tinta Amarelo (Y)', estoque: 0, gasto: 0, chip: 'chip-y' }
+        };
+
+        // Agrupa dinamicamente os códigos de caixas de manutenção (PX4MB10, T6716, C9345)
+        (impressoras || []).forEach(p => {
+          var code = p.caixa_manutencao_codigo || 'Padrão';
+          var key = 'box_' + code;
+          if (!compInsumos[key]) {
+            compInsumos[key] = {
+              nome: 'Caixa Manutenção ' + code,
+              estoque: 0,
+              gasto: 0,
+              chip: 'chip-box'
+            };
+          }
+          compInsumos[key].estoque += (p.caixa_manutencao_qtd || 0);
+
+          if (p.tintas) {
+            compInsumos.preto.estoque += (p.tintas.preto || 0);
+            compInsumos.ciano.estoque += (p.tintas.ciano || 0);
+            compInsumos.magenta.estoque += (p.tintas.magenta || 0);
+            compInsumos.amarelo.estoque += (p.tintas.amarelo || 0);
+          }
+        });
+
+        (gastos || []).forEach(g => {
+          var q = parseInt(g.quantidade) || 1;
+          if (g.tipoMaterial === 'caixa_manutencao') {
+            Object.keys(compInsumos).forEach(k => {
+              if (k.startsWith('box_')) {
+                var code = k.replace('box_', '');
+                if (g.materialNome && g.materialNome.includes(code)) {
+                  compInsumos[k].gasto += q;
+                }
+              }
+            });
+          }
+          else if (g.tipoMaterial === 'preto') compInsumos.preto.gasto += q;
+          else if (g.tipoMaterial === 'ciano') compInsumos.ciano.gasto += q;
+          else if (g.tipoMaterial === 'magenta') compInsumos.magenta.gasto += q;
+          else if (g.tipoMaterial === 'amarelo') compInsumos.amarelo.gasto += q;
+        });
+      %>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Insumo / Material</th>
+              <th>Estoque Atual</th>
+              <th>Consumo Saídas</th>
+              <th>Status do Abastecimento</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% Object.values(compInsumos).forEach(item => { 
+                 var isOk = item.estoque >= 5;
+                 var isWarn = item.estoque >= 2 && item.estoque < 5;
+            %>
+            <tr>
+              <td>
+                <span class="color-chip <%= item.chip %>"><%= item.nome %></span>
+              </td>
+              <td><strong style="font-size:0.95rem;color:#166534;"><%= item.estoque %> un</strong></td>
+              <td><span style="color:<%= item.gasto > 0 ? '#dc2626' : '#64748b' %>;font-weight:800;"><%= item.gasto > 0 ? ('- ' + item.gasto + ' un') : '0 un' %></span></td>
+              <td>
+                <span class="stock-badge <%= isOk ? 'stock-ok' : isWarn ? 'stock-warn' : 'stock-critical' %>">
+                  <%= isOk ? '🟢 Abastecido' : isWarn ? '🟡 Alerta Reposição' : '🔴 Estoque Crítico' %>
+                </span>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TABELA COMPARATIVA B: Proporção e Caixas por Modelo de Impressora -->
+    <div class="panel-card" style="margin-bottom:0;">
+      <div class="card-header-titles" style="margin-bottom:1rem;">
+        <h3><i class="fas fa-layer-group" style="color:#0284c7;"></i> Comparativo por Modelo de Impressora</h3>
+        <p>Balanço de alocação de máquinas, tintas e caixas de manutenção por modelo</p>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Modelo Impressora</th>
+              <th>Alocadas / Total</th>
+              <th>Tintas em Estoque</th>
+              <th>Caixa Manutenção</th>
+              <th>Status Cobertura</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% (impressoras || []).forEach(p => { 
+                 var isColor = p.tipo === 'colorida';
+                 var t = p.tintas || {};
+                 var totalTintas = (t.preto || 0) + (isColor ? ((t.ciano||0)+(t.magenta||0)+(t.amarelo||0)) : 0);
+                 var boxCode = p.caixa_manutencao_codigo || 'PX4MB10';
+                 var boxQtd = p.caixa_manutencao_qtd || 0;
+                 var aloc = p.alocadas || 0;
+                 var tot = p.qtd_impressoras || 0;
+
+                 var isCovOk = totalTintas >= 4 && boxQtd >= 2;
+                 var isCovWarn = totalTintas >= 2 || boxQtd >= 1;
+            %>
+            <tr>
+              <td><strong style="color:var(--primary-dark);font-size:0.88rem;"><%= p.modelo.replace('Epson WorkForce ', 'WF-').replace('Epson EcoTank ', '') %></strong></td>
+              <td>
+                <span class="badge-printer-type type-pb" style="font-weight:700;font-size:0.75rem;">
+                  <%= aloc %> / <%= tot %> máq
+                </span>
+              </td>
+              <td>
+                <strong style="color:#166534;"><%= totalTintas %> un</strong>
+                <% if (isColor) { %>
+                  <span style="font-size:0.7rem;color:var(--text-muted);display:block;">(BK <%= t.preto||0 %> · CMY <%= (t.ciano||0)+(t.magenta||0)+(t.amarelo||0) %>)</span>
+                <% } %>
+              </td>
+              <td>
+                <span class="color-chip chip-box" style="font-size:0.72rem;padding:2px 6px;">
+                  <%= boxCode %>: <strong><%= boxQtd %></strong> un
+                </span>
+              </td>
+              <td>
+                <span class="stock-badge <%= isCovOk ? 'stock-ok' : isCovWarn ? 'stock-warn' : 'stock-critical' %>">
+                  <%= isCovOk ? '🟢 Cobertura OK' : isCovWarn ? '🟡 Alerta Compras' : '🔴 Repor Insumos' %>
+                </span>
+              </td>
+            </tr>
+            <% }) %>
+          <% if (!impressoras || impressoras.length === 0) { %>
+            <tr>
+              <td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">Nenhuma impressora cadastrada.</td>
+            </tr>
+          <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Tabela de Estoque Atual de Impressoras -->
+  <div class="panel-card">
+    <div class="panel-header">
+      <div class="card-header-titles">
+        <h3><i class="fas fa-boxes-stacked" style="color:var(--primary);"></i> Estoque de Impressoras e Insumos por Modelo</h3>
+        <p>Visão geral detalhada de insumos, cores e caixas de manutenção</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-ctrl btn-ctrl-success" onclick="abrirModalGasto()">
+          <i class="fas fa-minus-circle"></i> Registrar Gasto de Insumo
+        </button>
+        <button class="btn-ctrl btn-ctrl-primary" onclick="abrirModalImpressora()">
+          <i class="fas fa-plus"></i> Novo Modelo
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Modelo de Impressora</th>
+            <th>Tipo</th>
+            <th>Parque & Distribuição</th>
+            <th>Tintas / Toners Disponíveis</th>
+            <th>Caixa de Manutenção</th>
+            <th style="text-align:center;">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (impressoras && impressoras.length > 0) { %>
+            <% impressoras.forEach(p => { 
+                 var isColor = p.tipo === 'colorida';
+                 var t = p.tintas || { preto:0, ciano:0, magenta:0, amarelo:0 };
+                 var aloc = p.alocadas || 0;
+                 var tot = p.qtd_impressoras || 0;
+                 var disp = p.disponiveis || 0;
+            %>
+            <tr>
+              <td>
+                <strong style="font-size:0.95rem;color:var(--primary-dark);"><%= p.modelo %></strong>
+              </td>
+              <td>
+                <span class="badge-printer-type <%= isColor ? 'type-color' : 'type-pb' %>">
+                  <i class="fas <%= isColor ? 'fa-palette' : 'fa-print' %>"></i>
+                  <%= isColor ? 'Colorida' : 'Preto e Branco' %>
+                </span>
+              </td>
+              <td>
+                <div style="font-size:0.85rem;">
+                  <strong style="font-size:0.95rem;color:var(--text);"><%= tot %> total</strong>
+                  <div style="font-size:0.75rem;margin-top:2px;">
+                    <span style="color:#166534;font-weight:700;"><i class="fas fa-sitemap"></i> <%= aloc %> alocadas</span> · 
+                    <span style="color:<%= disp > 0 ? '#0284c7' : '#64748b' %>;font-weight:700;"><i class="fas fa-boxes-stacked"></i> <%= disp %> reserva TI</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <span class="color-chip chip-bk" title="Preto (BK)">
+                    BK: <strong><%= t.preto || 0 %></strong>
+                  </span>
+                  <% if (isColor) { %>
+                    <span class="color-chip chip-c" title="Ciano (C)">
+                      C: <strong><%= t.ciano || 0 %></strong>
+                    </span>
+                    <span class="color-chip chip-m" title="Magenta (M)">
+                      M: <strong><%= t.magenta || 0 %></strong>
+                    </span>
+                    <span class="color-chip chip-y" title="Amarelo (Y)">
+                      Y: <strong><%= t.amarelo || 0 %></strong>
+                    </span>
+                  <% } %>
+                </div>
+              </td>
+              <td>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span class="color-chip chip-box">
+                    <i class="fas fa-box-archive"></i> <%= p.caixa_manutencao_codigo || 'Padrão' %>
+                  </span>
+                  <span class="stock-badge <%= p.caixa_manutencao_qtd <= 0 ? 'stock-critical' : p.caixa_manutencao_qtd <= 2 ? 'stock-warn' : 'stock-ok' %>">
+                    <%= p.caixa_manutencao_qtd %> un
+                  </span>
+                </div>
+              </td>
+              <td style="text-align:center;">
+                <div style="display:flex;justify-content:center;gap:6px;">
+                  <button class="btn-ctrl btn-ctrl-success" style="padding:4px 10px;font-size:0.75rem;" onclick="abrirModalGasto('<%= p.id %>')" title="Registrar Gasto deste modelo">
+                    <i class="fas fa-minus-circle"></i> Dar Baixa
+                  </button>
+                  <button class="btn-ctrl btn-ctrl-outline" style="padding:4px 10px;font-size:0.75rem;color:var(--text);border-color:var(--border);" onclick='editarImpressora(<%- JSON.stringify(p) %>)' title="Editar Modelo">
+                    <i class="fas fa-pen-to-square"></i>
+                  </button>
+                  <form action="/adm/estoque/impressora/deletar/<%= p.id %>" method="POST" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja deletar este modelo de impressora?')">
+                    <button type="submit" class="btn-ctrl btn-ctrl-danger" style="padding:4px 8px;font-size:0.75rem;" title="Deletar">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">
+                Nenhum modelo de impressora cadastrado no estoque.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tabela de Histórico de Gastos / Saídas de Insumos -->
+  <div class="panel-card">
+    <div class="panel-header">
+      <div class="card-header-titles">
+        <h3><i class="fas fa-clock-rotate-left" style="color:#dc2626;"></i> Histórico de Gastos & Consumo de Insumos por Setor</h3>
+        <p>Registro completo de trocas de tintas, toners e caixas de manutenção enviadas para as unidades</p>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Data e Hora</th>
+            <th>Nº Chamado / Ticket</th>
+            <th>Modelo de Impressora</th>
+            <th>Material / Insumo Gasto</th>
+            <th>Qtd Gasta</th>
+            <th>Setor Destino</th>
+            <th>Registrado Por</th>
+            <th>Observação</th>
+            <th style="text-align:center;">Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (gastos && gastos.length > 0) { %>
+            <% gastos.forEach(g => { 
+                 var dFormatted = g.dateStr ? g.dateStr.split('-').reverse().join('/') : '-';
+                 var hFormatted = g.horaStr || '-';
+                 var chamadoDisplay = g.chamado ? (g.chamado.startsWith('#') ? g.chamado : '#' + g.chamado) : '-';
+            %>
+            <tr>
+              <td><strong><%= dFormatted %> às <%= hFormatted %></strong></td>
+              <td><span class="badge-printer-type type-pb" style="font-family:monospace;font-weight:800;background:#f1f5f9;color:#0f172a;"><%= chamadoDisplay %></span></td>
+              <td><strong style="color:var(--primary-dark);"><%= g.modelo %></strong></td>
+              <td>
+                <span class="color-chip <%= g.tipoMaterial === 'caixa_manutencao' ? 'chip-box' : g.tipoMaterial === 'ciano' ? 'chip-c' : g.tipoMaterial === 'magenta' ? 'chip-m' : g.tipoMaterial === 'amarelo' ? 'chip-y' : 'chip-bk' %>">
+                  <%= g.materialNome %>
+                </span>
+              </td>
+              <td><span style="color:#dc2626;font-weight:900;font-size:0.95rem;">- <%= g.quantidade %> un</span></td>
+              <td><span class="badge-printer-type type-pb" style="background:#f0fdf4;color:#166534;border-color:#bbf7d0;"><%= g.setor %></span></td>
+              <td><%= g.usuario %></td>
+              <td style="font-size:0.82rem;color:var(--text-muted);"><%= g.observacao || '-' %></td>
+              <td style="text-align:center;">
+                <form action="/adm/estoque/gasto/deletar/<%= g.id %>" method="POST" style="display:inline;" onsubmit="return confirm('Remover este registro de gasto?')">
+                  <button type="submit" class="btn-ctrl btn-ctrl-danger" style="padding:4px 8px;font-size:0.75rem;" title="Deletar Registro">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted);">
+                Nenhum registro de gasto de insumo efetuado ainda.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL 1: Cadastrar / Editar Impressora -->
+<div id="modalImpressora" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modalImpTitle"><i class="fas fa-print"></i> Cadastrar Modelo de Impressora</h3>
+      <button class="modal-close" onclick="fecharModalImpressora()">&times;</button>
+    </div>
+
+    <form action="/adm/estoque/impressora/salvar" method="POST">
+      <input type="hidden" name="id" id="imp-id" value="">
+
+      <div class="form-grid" style="margin-bottom:1rem;">
+        <div class="form-group" style="grid-column: span 2;">
+          <label>Modelo da Impressora / Equipamento</label>
+          <input type="text" name="modelo" id="imp-modelo" class="form-control" placeholder="Ex: Epson WorkForce WF-C5890" required>
+        </div>
+
+        <div class="form-group">
+          <label>Tipo de Impressora</label>
+          <select name="tipo" id="imp-tipo" class="form-select" onchange="toggleCamposCores()">
+            <option value="pb">Preto e Branco (Monocromática)</option>
+            <option value="colorida">Colorida (CMYK)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Quantidade de Máquinas</label>
+          <input type="number" name="qtd_impressoras" id="imp-qtd-maquinas" class="form-control" value="1" min="0" required>
+        </div>
+      </div>
+
+      <!-- Caixas de Manutenção -->
+      <div style="background:#fffbeb;border:1px solid #fde68a;padding:1rem;border-radius:12px;margin-bottom:1rem;">
+        <div style="font-weight:800;font-size:0.85rem;color:#b45309;margin-bottom:8px;">
+          <i class="fas fa-box-archive"></i> Caixa de Manutenção (Maintenance Box)
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Código da Caixa</label>
+            <input type="text" name="caixa_manutencao_codigo" id="imp-box-codigo" class="form-control" placeholder="Ex: C9382, T6716, T04D1">
+          </div>
+          <div class="form-group">
+            <label>Qtd Caixas Disponíveis</label>
+            <input type="number" name="caixa_manutencao_qtd" id="imp-box-qtd" class="form-control" value="0" min="0">
+          </div>
+        </div>
+      </div>
+
+      <!-- Tintas / Toners -->
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:1rem;border-radius:12px;margin-bottom:1.5rem;">
+        <div style="font-weight:800;font-size:0.85rem;color:#15803d;margin-bottom:8px;">
+          <i class="fas fa-fill-drip"></i> Quantidade de Tintas / Toners em Estoque
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Tinta / Toner Preto (BK)</label>
+            <input type="number" name="preto" id="imp-tinta-preto" class="form-control" value="0" min="0" required>
+          </div>
+          
+          <div class="form-group campo-cor-item" style="display:none;">
+            <label style="color:#0284c7;">Tinta Ciano (C)</label>
+            <input type="number" name="ciano" id="imp-tinta-ciano" class="form-control" value="0" min="0">
+          </div>
+
+          <div class="form-group campo-cor-item" style="display:none;">
+            <label style="color:#e11d48;">Tinta Magenta (M)</label>
+            <input type="number" name="magenta" id="imp-tinta-magenta" class="form-control" value="0" min="0">
+          </div>
+
+          <div class="form-group campo-cor-item" style="display:none;">
+            <label style="color:#d97706;">Tinta Amarelo (Y)</label>
+            <input type="number" name="amarelo" id="imp-tinta-amarelo" class="form-control" value="0" min="0">
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn-ctrl btn-ctrl-outline" style="color:var(--text);border-color:var(--border);" onclick="fecharModalImpressora()">Cancelar</button>
+        <button type="submit" class="btn-ctrl btn-ctrl-success"><i class="fas fa-save"></i> Salvar Modelo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 2: Registrar Gasto / Saída de Insumo -->
+<div id="modalGasto" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fas fa-minus-circle" style="color:#dc2626;"></i> Registrar Gasto / Consumo de Insumo</h3>
+      <button class="modal-close" onclick="fecharModalGasto()">&times;</button>
+    </div>
+
+    <form action="/adm/estoque/gasto/registrar" method="POST">
+      <div class="form-group" style="margin-bottom:1rem;">
+        <label>Modelo de Impressora</label>
+        <select name="impressoraId" id="gasto-impressora-id" class="form-select" onchange="atualizarOpcoesMateriaisGasto()" required>
+          <option value="">Selecione o modelo de impressora...</option>
+          <% (impressoras || []).forEach(p => { %>
+            <option value="<%= p.id %>" data-tipo="<%= p.tipo %>" data-box="<%= p.caixa_manutencao_codigo %>"><%= p.modelo %> (<%= p.tipo === 'colorida' ? 'Colorida' : 'P&B' %>)</option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:1rem;">
+        <div class="form-group">
+          <label>Material Gasto</label>
+          <select name="tipoMaterial" id="gasto-tipo-material" class="form-select" required>
+            <!-- Preenchido dinamicamente via JS -->
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Quantidade Gasta</label>
+          <input type="number" name="quantidade" class="form-control" value="1" min="1" required>
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:1rem;">
+        <div class="form-group">
+          <label>Setor Destino (Unidade / Sala)</label>
+          <input type="text" name="setor" class="form-control" placeholder="Ex: Pronto Atendimento, UTI Adulto, Faturamento..." required list="setores-list">
+          <datalist id="setores-list">
+            <option value="Pronto Atendimento"></option>
+            <option value="UTI Adulto"></option>
+            <option value="Unidade de Internação"></option>
+            <option value="Centro Cirúrgico"></option>
+            <option value="Faturamento"></option>
+            <option value="SAME"></option>
+            <option value="Recepção PA"></option>
+            <option value="Almoxarifado"></option>
+            <option value="Laboratório"></option>
+            <option value="Lavanderia"></option>
+          </datalist>
+        </div>
+
+        <div class="form-group">
+          <label>Nº Chamado / GLPI / OS (Rastreabilidade)</label>
+          <input type="text" name="chamado" class="form-control" placeholder="Ex: #12345 ou GLPI 8901">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:1.5rem;">
+        <label>Observação / Solicitante (Opcional)</label>
+        <input type="text" name="observacao" class="form-control" placeholder="Ex: Troca de cartridge devido a fim de tinta no setor">
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn-ctrl btn-ctrl-outline" style="color:var(--text);border-color:var(--border);" onclick="fecharModalGasto()">Cancelar</button>
+        <button type="submit" class="btn-ctrl btn-ctrl-danger"><i class="fas fa-check"></i> Confirmar Baixa no Estoque</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 3: Vincular Impressora a Setor -->
+<div id="modalSetorImpressora" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modalSetorTitle"><i class="fas fa-link" style="color:var(--primary);"></i> Vincular Impressora a Setor</h3>
+      <button class="modal-close" onclick="fecharModalVincularSetor()">&times;</button>
+    </div>
+
+    <form action="/adm/estoque/setor-impressora/salvar" method="POST">
+      <input type="hidden" name="id" id="link-id" value="">
+
+      <div class="form-group" style="margin-bottom:1rem;">
+        <label>Setor Hospitalar</label>
+        <input type="text" name="setor" id="link-setor" class="form-control" placeholder="Ex: Pronto Atendimento, UTI Adulto, Faturamento..." required list="setores-list-link">
+        <datalist id="setores-list-link">
+          <option value="Pronto Atendimento"></option>
+          <option value="UTI Adulto"></option>
+          <option value="Unidade de Internação"></option>
+          <option value="Centro Cirúrgico"></option>
+          <option value="Faturamento"></option>
+          <option value="SAME"></option>
+          <option value="Recepção PA"></option>
+          <option value="Almoxarifado"></option>
+          <option value="Laboratório"></option>
+          <option value="Lavanderia"></option>
+        </datalist>
+      </div>
+
+      <div class="form-group" style="margin-bottom:1rem;">
+        <label>Modelo de Impressora Instalada</label>
+        <select name="modeloId" id="link-modelo-id" class="form-select" required>
+          <option value="">Selecione a impressora...</option>
+          <% (impressoras || []).forEach(p => { 
+               var aloc = p.alocadas || 0;
+               var tot = p.qtd_impressoras || 0;
+               var disp = p.disponiveis || 0;
+               var statusStr = disp > 0 ? (disp + ' disponíveis em reserva TI') : (aloc + ' de ' + tot + ' alocadas (0 em reserva)');
+          %>
+            <option value="<%= p.id %>"><%= p.modelo %> — [ <%= statusStr %> ]</option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:1.5rem;">
+        <div class="form-group">
+          <label>IP de Rede (Ex: 10.172.20.X)</label>
+          <input type="text" name="ip" id="link-ip" class="form-control" placeholder="Ex: 10.172.20.1">
+        </div>
+        <div class="form-group">
+          <label>Nome na Rede / Identificador</label>
+          <input type="text" name="nomeRede" id="link-nome-rede" class="form-control" placeholder="Ex: RECEP AMB M5799">
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label>Localização Física no Setor (Opcional)</label>
+          <input type="text" name="localizacao" id="link-localizacao" class="form-control" placeholder="Ex: Triagem, Posto 1, Recepção">
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn-ctrl btn-ctrl-outline" style="color:var(--text);border-color:var(--border);" onclick="fecharModalVincularSetor()">Cancelar</button>
+        <button type="submit" class="btn-ctrl btn-ctrl-primary"><i class="fas fa-save"></i> Salvar Vinculação</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- RELATÓRIO IMPRESSO OFICIAL (Visível apenas ao imprimir) -->
+<div id="relatorio-print-area" class="print-only">
+  <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #166534;padding-bottom:12px;margin-bottom:20px;">
+    <div>
+      <h2 style="font-size:1.4rem;font-weight:900;color:#166534;margin:0;">HOSPITAL REGIONAL MENINO JESUS - HRMJ</h2>
+      <h3 style="font-size:1.05rem;font-weight:700;color:#334155;margin-top:4px;">Relatório de Estoque de Insumos & Caixas de Manutenção por Modelo de Impressora</h3>
+    </div>
+    <div style="text-align:right;font-size:0.8rem;color:#64748b;">
+      <div><strong>Emissão:</strong> <span id="print-date"></span></div>
+      <div><strong>Setor:</strong> Tecnologia da Informação</div>
+    </div>
+  </div>
+
+  <table style="width:100%;border-collapse:collapse;margin-bottom:30px;font-size:0.85rem;border:1px solid #cbd5e1;">
+    <thead>
+      <tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;">
+        <th style="padding:8px;text-align:left;border:1px solid #cbd5e1;">Modelo de Impressora</th>
+        <th style="padding:8px;text-align:center;border:1px solid #cbd5e1;">Tipo</th>
+        <th style="padding:8px;text-align:center;border:1px solid #cbd5e1;">Qtd Máq</th>
+        <th style="padding:8px;text-align:center;border:1px solid #cbd5e1;">Preto (BK)</th>
+        <th style="padding:8px;text-align:center;border:1px solid #cbd5e1;">Ciano (C)</th>
+        <th style="padding:8px;text-align:center;border:1px solid #cbd5e1;">Magenta (M)</th>
+        <th style="padding:8px;text-align:center;border:1px solid #cbd5e1;">Amarelo (Y)</th>
+        <th style="padding:8px;text-align:center;border:1px solid #cbd5e1;">Código Caixa</th>
+        <th style="padding:8px;text-align:center;border:1px solid #cbd5e1;">Qtd Caixas</th>
+        <th style="padding:8px;text-align:center;border:1px solid #cbd5e1;">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (impressoras && impressoras.length > 0) { %>
+        <% impressoras.forEach(p => { 
+             var isColor = p.tipo === 'colorida';
+             var t = p.tintas || {};
+             var isOk = (p.caixa_manutencao_qtd || 0) >= 2 && (t.preto || 0) >= 2;
+        %>
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:8px;font-weight:bold;border:1px solid #cbd5e1;"><%= p.modelo %></td>
+          <td style="padding:8px;text-align:center;border:1px solid #cbd5e1;"><%= isColor ? 'Colorida' : 'P&B' %></td>
+          <td style="padding:8px;text-align:center;border:1px solid #cbd5e1;"><%= p.qtd_impressoras %> un</td>
+          <td style="padding:8px;text-align:center;font-weight:bold;border:1px solid #cbd5e1;"><%= t.preto || 0 %> un</td>
+          <td style="padding:8px;text-align:center;border:1px solid #cbd5e1;"><%= isColor ? ((t.ciano || 0) + ' un') : '-' %></td>
+          <td style="padding:8px;text-align:center;border:1px solid #cbd5e1;"><%= isColor ? ((t.magenta || 0) + ' un') : '-' %></td>
+          <td style="padding:8px;text-align:center;border:1px solid #cbd5e1;"><%= isColor ? ((t.amarelo || 0) + ' un') : '-' %></td>
+          <td style="padding:8px;text-align:center;border:1px solid #cbd5e1;"><%= p.caixa_manutencao_codigo || 'N/A' %></td>
+          <td style="padding:8px;text-align:center;font-weight:bold;border:1px solid #cbd5e1;"><%= p.caixa_manutencao_qtd || 0 %> un</td>
+          <td style="padding:8px;text-align:center;border:1px solid #cbd5e1;"><%= isOk ? 'Normal' : 'Atenção / Reposição' %></td>
+        </tr>
+        <% }) %>
+      <% } else { %>
+        <tr>
+          <td colspan="10" style="padding:20px;text-align:center;color:#64748b;border:1px solid #cbd5e1;">Nenhum modelo de impressora cadastrado.</td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+
+  <div style="display:flex;justify-content:space-between;margin-top:60px;padding-top:20px;border-top:1px solid #cbd5e1;font-size:0.8rem;text-align:center;">
+    <div style="width:40%;">
+      ____________________________________<br>
+      <strong>Técnico de TI</strong><br>
+      Assinatura / Carimbo
+    </div>
+    <div style="width:40%;">
+      ____________________________________<br>
+      <strong>Supervisor de TI</strong><br>
+      Assinatura / Carimbo
+    </div>
+  </div>
+</div>
+
+<!-- Dynamic Scripts & Chart.js Rendering -->
+<script>
+  const impressorasData = <%- JSON.stringify(impressoras || []) %>;
+  const gastosData = <%- JSON.stringify(gastos || []) %>;
+  const setoresImpressorasData = <%- JSON.stringify(setoresImpressoras || []) %>;
+
+  document.addEventListener('DOMContentLoaded', function() {
+    renderCharts();
+  });
+
+  function renderCharts() {
+    // 1. Chart Tintas por Modelo
+    const ctxTintas = document.getElementById('chartTintas');
+    if (ctxTintas && impressorasData.length > 0) {
+      const labels = impressorasData.map(p => p.modelo.replace('Epson WorkForce ', 'WF-').replace('Epson EcoTank ', ''));
+      const pretoData = impressorasData.map(p => (p.tintas && p.tintas.preto) || 0);
+      const cianoData = impressorasData.map(p => (p.tintas && p.tintas.ciano) || 0);
+      const magentaData = impressorasData.map(p => (p.tintas && p.tintas.magenta) || 0);
+      const amareloData = impressorasData.map(p => (p.tintas && p.tintas.amarelo) || 0);
+
+      new Chart(ctxTintas, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'Preto (BK)', data: pretoData, backgroundColor: '#0f172a', borderRadius: 4 },
+            { label: 'Ciano (C)', data: cianoData, backgroundColor: '#0284c7', borderRadius: 4 },
+            { label: 'Magenta (M)', data: magentaData, backgroundColor: '#e11d48', borderRadius: 4 },
+            { label: 'Amarelo (Y)', data: amareloData, backgroundColor: '#eab308', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: 'Outfit', weight: '700' } } }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, title: { display: true, text: 'Qtd. Unidades Tintas' } }
+          }
+        }
+      });
+    }
+
+    // 2. Chart Caixas de Manutenção (PX4MB10 e T04D1)
+    const ctxCaixas = document.getElementById('chartCaixas');
+    if (ctxCaixas && impressorasData.length > 0) {
+      const labels = impressorasData.map(p => `${p.modelo.replace('Epson WorkForce ', 'WF-').replace('Epson EcoTank ', '')} (${p.caixa_manutencao_codigo || 'N/A'})`);
+      const caixasData = impressorasData.map(p => p.caixa_manutencao_qtd || 0);
+
+      new Chart(ctxCaixas, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: caixasData,
+            backgroundColor: ['#166534', '#0284c7', '#d97706', '#dc2626', '#7c3aed'],
+            borderWidth: 3,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'right', labels: { font: { family: 'Outfit', weight: '700', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // 3. Chart Consumo / Máquinas por Setor Hospitalar
+    const ctxSetores = document.getElementById('chartSetores');
+    if (ctxSetores) {
+      const setoresMap = {};
+      
+      // Se houver registro de gastos, contabiliza; caso contrário, exibe os setores com 0
+      if (gastosData.length > 0) {
+        gastosData.forEach(g => {
+          const s = (g.setor || 'Outros').trim();
+          setoresMap[s] = (setoresMap[s] || 0) + (parseInt(g.quantidade) || 1);
+        });
+      } else if (setoresImpressorasData.length > 0) {
+        setoresImpressorasData.forEach(s => {
+          setoresMap[s.setor] = 0;
+        });
+      }
+
+      const labels = Object.keys(setoresMap);
+      const values = Object.values(setoresMap);
+
+      new Chart(ctxSetores, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Insumos Gastos (Trocas)',
+            data: values,
+            backgroundColor: '#166534',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: { beginAtZero: true, title: { display: true, text: 'Qtd. Insumos Baixados por Setor' } }
+          }
+        }
+      });
+    }
+  }
+
+  /* Modais JS */
+  function abrirModalImpressora() {
+    document.getElementById('modalImpTitle').innerText = 'Cadastrar Modelo de Impressora';
+    document.getElementById('imp-id').value = '';
+    document.getElementById('imp-modelo').value = '';
+    document.getElementById('imp-tipo').value = 'pb';
+    document.getElementById('imp-qtd-maquinas').value = '1';
+    document.getElementById('imp-box-codigo').value = '';
+    document.getElementById('imp-box-qtd').value = '0';
+    document.getElementById('imp-tinta-preto').value = '0';
+    document.getElementById('imp-tinta-ciano').value = '0';
+    document.getElementById('imp-tinta-magenta').value = '0';
+    document.getElementById('imp-tinta-amarelo').value = '0';
+    toggleCamposCores();
+    document.getElementById('modalImpressora').classList.add('active');
+  }
+
+  function editarImpressora(p) {
+    document.getElementById('modalImpTitle').innerText = 'Editar Modelo: ' + p.modelo;
+    document.getElementById('imp-id').value = p.id;
+    document.getElementById('imp-modelo').value = p.modelo;
+    document.getElementById('imp-tipo').value = p.tipo || 'pb';
+    document.getElementById('imp-qtd-maquinas').value = p.qtd_impressoras || 1;
+    document.getElementById('imp-box-codigo').value = p.caixa_manutencao_codigo || '';
+    document.getElementById('imp-box-qtd').value = p.caixa_manutencao_qtd || 0;
+    
+    const t = p.tintas || {};
+    document.getElementById('imp-tinta-preto').value = t.preto || 0;
+    document.getElementById('imp-tinta-ciano').value = t.ciano || 0;
+    document.getElementById('imp-tinta-magenta').value = t.magenta || 0;
+    document.getElementById('imp-tinta-amarelo').value = t.amarelo || 0;
+    
+    toggleCamposCores();
+    document.getElementById('modalImpressora').classList.add('active');
+  }
+
+  function fecharModalImpressora() {
+    document.getElementById('modalImpressora').classList.remove('active');
+  }
+
+  function toggleCamposCores() {
+    const tipo = document.getElementById('imp-tipo').value;
+    const isColor = tipo === 'colorida';
+    document.querySelectorAll('.campo-cor-item').forEach(el => {
+      el.style.display = isColor ? 'flex' : 'none';
+    });
+  }
+
+  function abrirModalGasto(impressoraIdSelected) {
+    const sel = document.getElementById('gasto-impressora-id');
+    if (impressoraIdSelected) {
+      sel.value = impressoraIdSelected;
+    } else if (sel.options.length > 1) {
+      sel.selectedIndex = 1;
+    }
+    atualizarOpcoesMateriaisGasto();
+    document.getElementById('modalGasto').classList.add('active');
+  }
+
+  function fecharModalGasto() {
+    document.getElementById('modalGasto').classList.remove('active');
+  }
+
+  function atualizarOpcoesMateriaisGasto() {
+    const selImp = document.getElementById('gasto-impressora-id');
+    const selMat = document.getElementById('gasto-tipo-material');
+    const selectedOpt = selImp.options[selImp.selectedIndex];
+    if (!selectedOpt || !selectedOpt.value) {
+      selMat.innerHTML = '<option value="">Selecione a impressora primeiro...</option>';
+      return;
+    }
+
+    const impId = selectedOpt.value;
+    const pObj = impressorasData.find(p => p.id === impId);
+    const isColor = pObj ? (pObj.tipo === 'colorida') : (selectedOpt.getAttribute('data-tipo') === 'colorida');
+    const boxCode = pObj ? pObj.caixa_manutencao_codigo : selectedOpt.getAttribute('data-box');
+
+    let html = `
+      <option value="preto">Tinta / Toner Preto (BK)</option>
+    `;
+
+    if (isColor) {
+      html += `
+        <option value="ciano">Tinta Ciano (C)</option>
+        <option value="magenta">Tinta Magenta (M)</option>
+        <option value="amarelo">Tinta Amarelo (Y)</option>
+      `;
+    }
+
+    html += `
+      <option value="caixa_manutencao">Caixa de Manutenção (${boxCode || 'Padrão'})</option>
+    `;
+
+    selMat.innerHTML = html;
+  }
+
+  function abrirModalVincularSetor() {
+    document.getElementById('modalSetorTitle').innerText = 'Vincular Impressora a Setor';
+    document.getElementById('link-id').value = '';
+    document.getElementById('link-setor').value = '';
+    document.getElementById('link-modelo-id').value = '';
+    document.getElementById('link-ip').value = '';
+    document.getElementById('link-nome-rede').value = '';
+    document.getElementById('link-localizacao').value = '';
+    document.getElementById('modalSetorImpressora').classList.add('active');
+  }
+
+  function editarVinculoSetor(link) {
+    document.getElementById('modalSetorTitle').innerText = 'Editar Vínculo: ' + link.setor;
+    document.getElementById('link-id').value = link.id;
+    document.getElementById('link-setor').value = link.setor;
+    document.getElementById('link-modelo-id').value = link.modeloId;
+    document.getElementById('link-ip').value = link.ip || link.tombamento || '';
+    document.getElementById('link-nome-rede').value = link.nomeRede || '';
+    document.getElementById('link-localizacao').value = link.localizacao || '';
+    document.getElementById('modalSetorImpressora').classList.add('active');
+  }
+
+  function fecharModalVincularSetor() {
+    document.getElementById('modalSetorImpressora').classList.remove('active');
+  }
+
+  function imprimirRelatorioEstoque() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const dateStr = `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} às ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const dateEl = document.getElementById('print-date');
+    if (dateEl) dateEl.innerText = dateStr;
+    window.print();
+  }
+
+  function exportarEstoqueCSV() {
+    if (!impressorasData || impressorasData.length === 0) {
+      alert('Nenhum modelo de impressora em estoque para exportar.');
+      return;
+    }
+
+    let csvContent = 'data:text/csv;charset=utf-8,\uFEFF';
+    csvContent += 'Modelo Impressora;Tipo;Qtd Maquinas;Tinta Preto (BK);Tinta Ciano (C);Tinta Magenta (M);Tinta Amarelo (Y);Codigo Caixa Manutencao;Qtd Caixas Manutencao;Status\n';
+
+    impressorasData.forEach(p => {
+      const isColor = p.tipo === 'colorida';
+      const t = p.tintas || {};
+      const isOk = (p.caixa_manutencao_qtd || 0) >= 2 && (t.preto || 0) >= 2;
+      const status = isOk ? 'Normal' : 'Atencao / Reposicao';
+
+      const row = [
+        `"${p.modelo}"`,
+        isColor ? 'Colorida' : 'Preto e Branco',
+        p.qtd_impressoras || 0,
+        t.preto || 0,
+        isColor ? (t.ciano || 0) : 0,
+        isColor ? (t.magenta || 0) : 0,
+        isColor ? (t.amarelo || 0) : 0,
+        `"${p.caixa_manutencao_codigo || 'N/A'}"`,
+        p.caixa_manutencao_qtd || 0,
+        status
+      ].join(';');
+
+      csvContent += row + '\n';
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `Relatorio_Estoque_Insumos_TI_HRMJ_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+</script>
+
+</body>
+</html>
+
+

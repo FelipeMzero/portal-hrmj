@@ -1,0 +1,3611 @@
+{
+  "sessions": {
+    "kesley.lima_marcus.ferreira": {
+      "pairKey": "kesley.lima_marcus.ferreira",
+      "setor": "",
+      "status": "aguardando_dupla",
+      "iniciadoEm": null,
+      "finalizadoEm": null,
+      "auditId": null,
+      "created_at": "2026-10-14T12:20:20.407Z",
+      "updated_at": "2026-10-20T18:57:08.681Z",
+      "auditorA": {
+        "username": "marcus.ferreira",
+        "name": "Marcus Ferreira",
+        "lastSeen": 1792522644686,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {
+          "q_meta1_1": {
+            "valor": "Não Conforme"
+          }
+        },
+        "paciente": {
+          "prontuario": "",
+          "nome": "",
+          "nascimento": "",
+          "leito": "",
+          "observacoes": ""
+        },
+        "observacoes": ""
+      },
+      "auditorB": {
+        "username": "kesley.lima",
+        "name": "Kesley Lima",
+        "lastSeen": 0,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": null,
+        "paciente": null,
+        "observacoes": ""
+      }
+    },
+    "ana.coelho_iandra.joice": {
+      "pairKey": "ana.coelho_iandra.joice",
+      "setor": "",
+      "status": "aguardando_dupla",
+      "iniciadoEm": null,
+      "finalizadoEm": null,
+      "auditId": null,
+      "created_at": "2026-10-14T14:22:23.839Z",
+      "updated_at": "2026-10-14T14:22:44.089Z",
+      "auditorA": {
+        "username": "iandra.joice",
+        "name": "Iandra Batista",
+        "lastSeen": 1791987781474,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {},
+        "paciente": {
+          "prontuario": "",
+          "nome": "",
+          "nascimento": "",
+          "leito": "",
+          "observacoes": ""
+        },
+        "observacoes": ""
+      },
+      "auditorB": {
+        "username": "ana.coelho",
+        "name": "Ana Coelho",
+        "lastSeen": 0,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": null,
+        "paciente": null,
+        "observacoes": ""
+      }
+    },
+    "emilza.barbosa_ila.silva": {
+      "pairKey": "emilza.barbosa_ila.silva",
+      "setor": "",
+      "status": "aguardando_dupla",
+      "iniciadoEm": null,
+      "finalizadoEm": null,
+      "auditId": null,
+      "created_at": "2026-10-14T14:48:10.052Z",
+      "updated_at": "2026-10-14T14:49:50.080Z",
+      "auditorA": {
+        "username": "ila.silva",
+        "name": "Ila Farias",
+        "lastSeen": 1791989389098,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {},
+        "paciente": {
+          "prontuario": "",
+          "nome": "",
+          "nascimento": "",
+          "leito": "",
+          "observacoes": ""
+        },
+        "observacoes": ""
+      },
+      "auditorB": {
+        "username": "emilza.barbosa",
+        "name": "Emilza Barbosa",
+        "lastSeen": 0,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": null,
+        "paciente": null,
+        "observacoes": ""
+      }
+    },
+    "administrador nqsp/ti_felipe.picanco": {
+      "pairKey": "administrador nqsp/ti_felipe.picanco",
+      "setor": "",
+      "status": "aguardando_dupla",
+      "iniciadoEm": null,
+      "finalizadoEm": null,
+      "auditId": null,
+      "created_at": "2026-10-14T19:44:19.769Z",
+      "updated_at": "2026-10-14T19:44:19.769Z",
+      "auditorA": {
+        "username": "felipe.picanco",
+        "name": "Felipe Picanço",
+        "lastSeen": 1792063533034,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": null,
+        "paciente": null,
+        "observacoes": ""
+      },
+      "auditorB": {
+        "username": "administrador nqsp/ti",
+        "name": "Administrador NQSP/TI",
+        "lastSeen": 0,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": null,
+        "paciente": null,
+        "observacoes": ""
+      }
+    },
+    "douglas.silva_karine.andrade": {
+      "pairKey": "douglas.silva_karine.andrade",
+      "setor": "Ambulatório",
+      "status": "em_andamento",
+      "iniciadoEm": null,
+      "finalizadoEm": null,
+      "auditId": null,
+      "created_at": "2026-10-15T13:02:00.331Z",
+      "updated_at": "2026-10-15T15:05:04.914Z",
+      "auditorA": {
+        "username": "karine.andrade",
+        "name": "Karine Andrade",
+        "lastSeen": 1792073247305,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {
+          "q_meta1_1": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_2": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_3": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_5": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_6": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_8": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_7": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_9": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_10": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_13": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_14": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_1": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_2": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_3": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_5": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_6": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_7": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_8": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_9": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_10": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_1": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_2": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_3": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_5": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_6": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_7": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_8": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_9": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_10": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_13": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_14": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_15": {
+            "valor": "Não se Aplica"
+          }
+        },
+        "paciente": {
+          "prontuario": "30362",
+          "nome": "Maria Eliete Queiroz do Santos",
+          "nascimento": "1960-04-21",
+          "leito": "BOX 02",
+          "observacoes": ""
+        },
+        "observacoes": ""
+      },
+      "auditorB": {
+        "username": "douglas.silva",
+        "name": "Douglas Silva",
+        "lastSeen": 1792076707878,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {
+          "q_meta1_1": {
+            "valor": "Conforme"
+          }
+        },
+        "paciente": {
+          "prontuario": "",
+          "nome": "",
+          "nascimento": "",
+          "leito": "",
+          "observacoes": ""
+        },
+        "observacoes": ""
+      }
+    },
+    "maria.gemaque_thiago.gemaque": {
+      "pairKey": "maria.gemaque_thiago.gemaque",
+      "setor": "SADT / Exames",
+      "status": "aguardando_dupla_concluir",
+      "iniciadoEm": null,
+      "finalizadoEm": null,
+      "auditId": "chk_1792519095147_zj2wk",
+      "created_at": "2026-10-15T18:06:49.449Z",
+      "updated_at": "2026-10-20T20:48:35.928Z",
+      "auditorA": {
+        "username": "maria.gemaque",
+        "name": "Maria Gemaque",
+        "lastSeen": 1792528527609,
+        "readyToStart": false,
+        "completed": true,
+        "completedAt": "2026-10-20T17:58:15.336Z",
+        "respostas": {
+          "q_meta1_1": {
+            "valor": "Conforme"
+          },
+          "q_meta1_2": {
+            "valor": "Conforme"
+          },
+          "q_meta1_3": {
+            "valor": "Conforme"
+          },
+          "q_meta1_4": {
+            "valor": "Conforme"
+          },
+          "q_meta1_5": {
+            "valor": "Conforme"
+          },
+          "q_meta1_6": {
+            "valor": "Conforme"
+          },
+          "q_meta1_7": {
+            "valor": "Conforme"
+          },
+          "q_meta1_8": {
+            "valor": "Conforme"
+          },
+          "q_meta1_9": {
+            "valor": "Conforme"
+          },
+          "q_meta1_10": {
+            "valor": "Conforme"
+          },
+          "q_meta1_11": {
+            "valor": "Conforme"
+          },
+          "q_meta1_12": {
+            "valor": "Conforme"
+          },
+          "q_meta1_13": {
+            "valor": "Conforme"
+          },
+          "q_meta1_14": {
+            "valor": "Conforme"
+          },
+          "q_meta2_1": {
+            "valor": "Conforme"
+          },
+          "q_meta2_2": {
+            "valor": "Conforme"
+          },
+          "q_meta2_3": {
+            "valor": "Conforme"
+          },
+          "q_meta2_4": {
+            "valor": "Conforme"
+          },
+          "q_meta2_5": {
+            "valor": "Conforme"
+          },
+          "q_meta2_6": {
+            "valor": "Conforme"
+          },
+          "q_meta2_7": {
+            "valor": "Conforme"
+          },
+          "q_meta2_8": {
+            "valor": "Conforme"
+          },
+          "q_meta2_9": {
+            "valor": "Conforme"
+          },
+          "q_meta2_10": {
+            "valor": "Conforme"
+          },
+          "q_meta2_11": {
+            "valor": "Conforme"
+          },
+          "q_meta2_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_1": {
+            "valor": "Conforme"
+          },
+          "q_meta3_2": {
+            "valor": "Conforme"
+          },
+          "q_meta3_3": {
+            "valor": "Conforme"
+          },
+          "q_meta3_4": {
+            "valor": "Conforme"
+          },
+          "q_meta3_5": {
+            "valor": "Conforme"
+          },
+          "q_meta3_6": {
+            "valor": "Conforme"
+          },
+          "q_meta3_7": {
+            "valor": "Conforme"
+          },
+          "q_meta3_8": {
+            "valor": "Conforme"
+          },
+          "q_meta3_9": {
+            "valor": "Conforme"
+          },
+          "q_meta3_10": {
+            "valor": "Conforme"
+          },
+          "q_meta3_11": {
+            "valor": "Conforme"
+          },
+          "q_meta3_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_13": {
+            "valor": "Conforme"
+          },
+          "q_meta3_14": {
+            "valor": "Conforme"
+          },
+          "q_meta3_15": {
+            "valor": "Conforme"
+          },
+          "q_meta4_1": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_2": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_3": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_5": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_6": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_7": {
+            "valor": "Conforme"
+          },
+          "q_meta4_8": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_9": {
+            "valor": "Conforme"
+          },
+          "q_meta4_10": {
+            "valor": "Conforme"
+          },
+          "q_meta4_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_13": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_14": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_15": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_16": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_17": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_18": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_19": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_20": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_21": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_22": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_23": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_24": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_25": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_1": {
+            "valor": "Não Conforme",
+            "plano_acao": "equiepe sem conhecimento"
+          },
+          "q_meta5_2": {
+            "valor": "Conforme"
+          },
+          "q_meta5_3": {
+            "valor": "Conforme"
+          },
+          "q_meta5_4": {
+            "valor": "Conforme"
+          },
+          "q_meta5_5": {
+            "valor": "Conforme"
+          },
+          "q_meta5_6": {
+            "valor": "Não Conforme",
+            "plano_acao": "desconhecido pela equipe pois nao estao realizados"
+          },
+          "q_meta5_7": {
+            "valor": "Conforme"
+          },
+          "q_meta5_8": {
+            "valor": "Não Conforme",
+            "plano_acao": "equipe rerlata nao ter conhecimento"
+          },
+          "q_meta5_9": {
+            "valor": "Não Conforme",
+            "plano_acao": "relatado por equipe que nao tmr o conhecimento"
+          },
+          "q_meta5_10": {
+            "valor": "Conforme"
+          },
+          "q_meta5_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_13": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_14": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_15": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_16": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_7": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_8": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_9": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_10": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_16": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_19": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_20": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_21": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_22": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_23": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_4": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_7": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_19": {
+            "valor": "Conforme"
+          }
+        },
+        "paciente": {
+          "prontuario": "61034",
+          "nome": "evelin daiane de araujo pereira ",
+          "nascimento": "1988-03-02",
+          "leito": "04",
+          "observacoes": "pequenos rasgos na proximidade do leito 4 e outro proximo ao posto de enfermagem"
+        },
+        "observacoes": ""
+      },
+      "auditorB": {
+        "username": "thiago.gemaque",
+        "name": "Thiago Gemaque",
+        "lastSeen": 1792162175432,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {
+          "q_meta1_1": {
+            "valor": "Conforme"
+          },
+          "q_meta1_2": {
+            "valor": "Conforme"
+          },
+          "q_meta1_3": {
+            "valor": "Conforme"
+          },
+          "q_meta1_4": {
+            "valor": "Conforme"
+          },
+          "q_meta1_5": {
+            "valor": "Conforme"
+          },
+          "q_meta1_6": {
+            "valor": "Conforme"
+          },
+          "q_meta1_7": {
+            "valor": "Conforme"
+          },
+          "q_meta1_9": {
+            "valor": "Conforme"
+          },
+          "q_meta1_8": {
+            "valor": "Conforme"
+          },
+          "q_meta1_10": {
+            "valor": "Conforme"
+          },
+          "q_meta1_11": {
+            "valor": "Conforme"
+          },
+          "q_meta1_12": {
+            "valor": "Conforme"
+          },
+          "q_meta1_13": {
+            "valor": "Conforme"
+          },
+          "q_meta1_14": {
+            "valor": "Conforme"
+          },
+          "q_meta2_1": {
+            "valor": "Conforme"
+          },
+          "q_meta2_2": {
+            "valor": "Não Conforme",
+            "plano_acao": "Perguntado a equipe que não soube informar."
+          },
+          "q_meta2_3": {
+            "valor": "Conforme"
+          },
+          "q_meta2_4": {
+            "valor": "Conforme"
+          },
+          "q_meta2_5": {
+            "valor": "Conforme"
+          },
+          "q_meta2_6": {
+            "valor": "Conforme"
+          },
+          "q_meta2_7": {
+            "valor": "Conforme"
+          },
+          "q_meta2_8": {
+            "valor": "Conforme"
+          },
+          "q_meta2_9": {
+            "valor": "Conforme"
+          },
+          "q_meta2_10": {
+            "valor": "Conforme"
+          },
+          "q_meta2_11": {
+            "valor": "Conforme"
+          },
+          "q_meta2_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_1": {
+            "valor": "Conforme"
+          },
+          "q_meta3_2": {
+            "valor": "Conforme"
+          },
+          "q_meta3_3": {
+            "valor": "Conforme"
+          },
+          "q_meta3_4": {
+            "valor": "Conforme"
+          },
+          "q_meta3_5": {
+            "valor": "Conforme"
+          },
+          "q_meta3_6": {
+            "valor": "Conforme"
+          },
+          "q_meta3_7": {
+            "valor": "Conforme"
+          },
+          "q_meta3_8": {
+            "valor": "Conforme"
+          },
+          "q_meta3_9": {
+            "valor": "Conforme"
+          },
+          "q_meta3_10": {
+            "valor": "Conforme"
+          },
+          "q_meta3_11": {
+            "valor": "Conforme"
+          },
+          "q_meta3_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_13": {
+            "valor": "Conforme"
+          },
+          "q_meta3_14": {
+            "valor": "Conforme"
+          },
+          "q_meta3_15": {
+            "valor": "Conforme"
+          },
+          "q_meta4_1": {
+            "valor": "Conforme"
+          },
+          "q_meta4_2": {
+            "valor": "Conforme"
+          },
+          "q_meta4_3": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_5": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_6": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_7": {
+            "valor": "Conforme"
+          },
+          "q_meta4_8": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_9": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_10": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_13": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_14": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_15": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_16": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_17": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_18": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_19": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_20": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_21": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_22": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_23": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_24": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_25": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_1": {
+            "valor": "Conforme"
+          },
+          "q_meta5_2": {
+            "valor": "Conforme"
+          },
+          "q_meta5_3": {
+            "valor": "Conforme"
+          },
+          "q_meta5_4": {
+            "valor": "Conforme"
+          },
+          "q_meta5_5": {
+            "valor": "Conforme"
+          },
+          "q_meta5_6": {
+            "valor": "Conforme"
+          },
+          "q_meta5_7": {
+            "valor": "Conforme"
+          },
+          "q_meta5_8": {
+            "valor": "Conforme"
+          },
+          "q_meta5_9": {
+            "valor": "Conforme"
+          },
+          "q_meta5_10": {
+            "valor": "Conforme"
+          },
+          "q_meta5_11": {
+            "valor": "Conforme"
+          },
+          "q_meta5_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_13": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_14": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_15": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_16": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_4": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_5": {
+            "valor": "Não Conforme",
+            "plano_acao": "Umas das luzes estão falhando."
+          },
+          "q_meta6a_6": {
+            "valor": "Não Conforme",
+            "plano_acao": "O piso apresenta descolamento em alguns cantos"
+          },
+          "q_meta6a_7": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_19": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_20": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_21": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_22": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_23": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_4": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_7": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_19": {
+            "valor": "Conforme"
+          }
+        },
+        "paciente": {
+          "prontuario": "30664",
+          "nome": "KATIANE RODRIGUES DA SILVA",
+          "nascimento": "1987-09-25",
+          "leito": "AP7",
+          "observacoes": ""
+        },
+        "observacoes": ""
+      }
+    },
+    "leandra.pereira_louise.souza": {
+      "pairKey": "leandra.pereira_louise.souza",
+      "setor": "Pronto Atendimento (PA)",
+      "status": "em_andamento",
+      "iniciadoEm": null,
+      "finalizadoEm": null,
+      "auditId": "chk_1792175951879_nz7v3",
+      "created_at": "2026-10-16T16:35:12.183Z",
+      "updated_at": "2026-10-16T18:47:17.105Z",
+      "auditorA": {
+        "username": "louise.souza",
+        "name": "Louise Monteiro",
+        "lastSeen": 1792176437133,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {
+          "q_meta1_1": {
+            "valor": "Conforme"
+          },
+          "q_meta1_7": {
+            "valor": "Conforme"
+          },
+          "q_meta1_8": {
+            "valor": "Conforme"
+          },
+          "q_meta2_1": {
+            "valor": "Conforme"
+          },
+          "q_meta2_2": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta3_1": {
+            "valor": "Não Conforme",
+            "plano_acao": "Não apresenta na pasta de gestão o protocolo a disposição"
+          },
+          "q_meta1_14": {
+            "valor": "Conforme"
+          },
+          "q_meta1_11": {
+            "valor": "Conforme"
+          },
+          "q_meta1_10": {
+            "valor": "Conforme"
+          },
+          "q_meta1_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_4": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_5": {
+            "valor": "Conforme"
+          },
+          "q_meta4_1": {
+            "valor": "Conforme"
+          },
+          "q_meta4_2": {
+            "valor": "Conforme"
+          },
+          "q_meta4_3": {
+            "valor": "Conforme"
+          },
+          "q_meta4_4": {
+            "valor": "Conforme"
+          },
+          "q_meta4_5": {
+            "valor": "Conforme"
+          },
+          "q_meta4_6": {
+            "valor": "Conforme"
+          },
+          "q_meta4_8": {
+            "valor": "Conforme"
+          },
+          "q_meta4_7": {
+            "valor": "Conforme"
+          },
+          "q_meta4_9": {
+            "valor": "Conforme"
+          },
+          "q_meta4_10": {
+            "valor": "Conforme"
+          },
+          "q_meta2_3": {
+            "valor": "Conforme"
+          },
+          "q_meta2_4": {
+            "valor": "Conforme"
+          },
+          "q_meta2_5": {
+            "valor": "Conforme"
+          },
+          "q_meta2_6": {
+            "valor": "Conforme"
+          },
+          "q_meta2_7": {
+            "valor": "Conforme"
+          },
+          "q_meta2_8": {
+            "valor": "Conforme"
+          },
+          "q_meta2_9": {
+            "valor": "Conforme"
+          },
+          "q_meta2_10": {
+            "valor": "Conforme"
+          },
+          "q_meta2_11": {
+            "valor": "Conforme"
+          },
+          "q_meta2_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_2": {
+            "valor": "Conforme"
+          },
+          "q_meta3_3": {
+            "valor": "Conforme"
+          },
+          "q_meta3_4": {
+            "valor": "Conforme"
+          },
+          "q_meta3_5": {
+            "valor": "Conforme"
+          },
+          "q_meta3_6": {
+            "valor": "Conforme"
+          },
+          "q_meta3_7": {
+            "valor": "Conforme"
+          },
+          "q_meta3_8": {
+            "valor": "Conforme"
+          },
+          "q_meta3_9": {
+            "valor": "Conforme"
+          },
+          "q_meta3_10": {
+            "valor": "Conforme"
+          },
+          "q_meta3_11": {
+            "valor": "Conforme"
+          },
+          "q_meta4_23": {
+            "valor": "Conforme"
+          },
+          "q_meta4_22": {
+            "valor": "Conforme"
+          },
+          "q_meta4_21": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_20": {
+            "valor": "Conforme"
+          },
+          "q_meta4_19": {
+            "valor": "Conforme"
+          },
+          "q_meta4_18": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_12": {
+            "valor": "Conforme"
+          },
+          "q_meta1_13": {
+            "valor": "Conforme"
+          },
+          "q_meta3_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_13": {
+            "valor": "Conforme"
+          },
+          "q_meta3_14": {
+            "valor": "Conforme"
+          },
+          "q_meta3_15": {
+            "valor": "Conforme"
+          },
+          "q_meta4_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_13": {
+            "valor": "Conforme"
+          },
+          "q_meta4_14": {
+            "valor": "Conforme"
+          },
+          "q_meta4_15": {
+            "valor": "Conforme"
+          },
+          "q_meta4_16": {
+            "valor": "Conforme"
+          },
+          "q_meta4_17": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_24": {
+            "valor": "Conforme"
+          },
+          "q_meta4_25": {
+            "valor": "Conforme"
+          },
+          "q_meta5_1": {
+            "valor": "Conforme"
+          },
+          "q_meta5_2": {
+            "valor": "Conforme"
+          },
+          "q_meta5_3": {
+            "valor": "Conforme"
+          },
+          "q_meta5_4": {
+            "valor": "Conforme"
+          },
+          "q_meta5_5": {
+            "valor": "Conforme"
+          },
+          "q_meta5_6": {
+            "valor": "Conforme"
+          },
+          "q_meta5_7": {
+            "valor": "Conforme"
+          },
+          "q_meta5_8": {
+            "valor": "Conforme"
+          },
+          "q_meta5_9": {
+            "valor": "Conforme"
+          },
+          "q_meta5_10": {
+            "valor": "Conforme"
+          },
+          "q_meta5_11": {
+            "valor": "Conforme"
+          },
+          "q_meta5_12": {
+            "valor": "Conforme"
+          },
+          "q_meta5_13": {
+            "valor": "Conforme"
+          },
+          "q_meta5_14": {
+            "valor": "Conforme"
+          },
+          "q_meta5_15": {
+            "valor": "Conforme"
+          },
+          "q_meta5_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_7": {
+            "valor": "Não Conforme",
+            "plano_acao": "Apenas os banheiros PCDs possuem as barras, tal qual as fitas já se encontram desgastadas."
+          },
+          "q_meta6a_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_19": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_20": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_21": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_22": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_23": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_7": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_19": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_17": {
+            "valor": "Conforme"
+          },
+          "q_meta1_2": {
+            "valor": "Conforme"
+          },
+          "q_meta1_3": {
+            "valor": "Conforme"
+          },
+          "q_meta1_4": {
+            "valor": "Conforme"
+          },
+          "q_meta1_5": {
+            "valor": "Conforme"
+          },
+          "q_meta1_6": {
+            "valor": "Conforme"
+          }
+        },
+        "paciente": {
+          "prontuario": "4665",
+          "nome": "Cantidio Pereira da Silva Junior",
+          "nascimento": "1982-02-02",
+          "leito": "BOX 5",
+          "observacoes": "Equipe super colaborativa 💕"
+        },
+        "observacoes": ""
+      },
+      "auditorB": {
+        "username": "leandra.pereira",
+        "name": "Leandra Lopes",
+        "lastSeen": 0,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": null,
+        "paciente": null,
+        "observacoes": ""
+      }
+    },
+    "emily.silva_gabriele.printes": {
+      "pairKey": "emily.silva_gabriele.printes",
+      "setor": "Unidade de Internação (UI)",
+      "status": "em_andamento",
+      "iniciadoEm": null,
+      "finalizadoEm": null,
+      "auditId": "chk_1792528162411_kpinz",
+      "created_at": "2026-10-16T16:43:01.984Z",
+      "updated_at": "2026-10-20T20:30:26.147Z",
+      "auditorA": {
+        "username": "emily.silva",
+        "name": "Emily Silva",
+        "lastSeen": 1792176096395,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {
+          "q_meta3_1": {
+            "valor": "Não Conforme",
+            "plano_acao": "Não esta inclusa na pasta de gestão, a META 3 impressa."
+          },
+          "q_meta3_2": {
+            "valor": "Conforme"
+          },
+          "q_meta3_3": {
+            "valor": "Conforme"
+          },
+          "q_meta3_4": {
+            "valor": "Conforme"
+          },
+          "q_meta3_5": {
+            "valor": "Conforme"
+          },
+          "q_meta3_6": {
+            "valor": "Conforme"
+          },
+          "q_meta3_7": {
+            "valor": "Conforme"
+          },
+          "q_meta3_8": {
+            "valor": "Conforme"
+          },
+          "q_meta3_9": {
+            "valor": "Conforme"
+          },
+          "q_meta3_10": {
+            "valor": "Conforme"
+          },
+          "q_meta1_1": {
+            "valor": "Conforme"
+          },
+          "q_meta1_2": {
+            "valor": "Conforme"
+          },
+          "q_meta2_1": {
+            "valor": "Conforme"
+          },
+          "q_meta2_2": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_3": {
+            "valor": "Conforme"
+          },
+          "q_meta2_5": {
+            "valor": "Conforme"
+          },
+          "q_meta2_6": {
+            "valor": "Conforme"
+          },
+          "q_meta2_7": {
+            "valor": "Conforme"
+          },
+          "q_meta2_4": {
+            "valor": "Conforme"
+          },
+          "q_meta2_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_13": {
+            "valor": "Conforme"
+          },
+          "q_meta3_14": {
+            "valor": "Conforme"
+          },
+          "q_meta3_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_7": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_19": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_20": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_21": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_22": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_23": {
+            "valor": "Conforme"
+          },
+          "q_meta3_11": {
+            "valor": "Conforme"
+          },
+          "q_meta4_1": {
+            "valor": "Conforme"
+          },
+          "q_meta1_9": {
+            "valor": "Conforme"
+          },
+          "q_meta1_10": {
+            "valor": "Conforme"
+          },
+          "q_meta1_11": {
+            "valor": "Conforme"
+          },
+          "q_meta1_12": {
+            "valor": "Conforme"
+          },
+          "q_meta1_13": {
+            "valor": "Conforme"
+          },
+          "q_meta1_14": {
+            "valor": "Conforme"
+          },
+          "q_meta4_15": {
+            "valor": "Conforme"
+          },
+          "q_meta4_16": {
+            "valor": "Conforme"
+          },
+          "q_meta4_4": {
+            "valor": "Conforme"
+          },
+          "q_meta4_5": {
+            "valor": "Conforme"
+          },
+          "q_meta4_6": {
+            "valor": "Conforme"
+          },
+          "q_meta4_7": {
+            "valor": "Conforme"
+          },
+          "q_meta4_8": {
+            "valor": "Conforme"
+          },
+          "q_meta4_9": {
+            "valor": "Conforme"
+          },
+          "q_meta4_10": {
+            "valor": "Conforme"
+          },
+          "q_meta4_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_13": {
+            "valor": "Conforme"
+          },
+          "q_meta4_14": {
+            "valor": "Conforme"
+          },
+          "q_meta4_17": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_18": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_19": {
+            "valor": "Conforme"
+          },
+          "q_meta4_20": {
+            "valor": "Conforme"
+          },
+          "q_meta4_21": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_22": {
+            "valor": "Conforme"
+          },
+          "q_meta4_23": {
+            "valor": "Conforme"
+          },
+          "q_meta4_24": {
+            "valor": "Conforme"
+          },
+          "q_meta4_25": {
+            "valor": "Conforme"
+          },
+          "q_meta2_8": {
+            "valor": "Conforme"
+          },
+          "q_meta2_9": {
+            "valor": "Conforme"
+          },
+          "q_meta2_10": {
+            "valor": "Conforme"
+          },
+          "q_meta2_11": {
+            "valor": "Conforme"
+          },
+          "q_meta5_4": {
+            "valor": "Conforme"
+          },
+          "q_meta5_3": {
+            "valor": "Conforme"
+          },
+          "q_meta5_2": {
+            "valor": "Conforme"
+          },
+          "q_meta5_1": {
+            "valor": "Conforme"
+          },
+          "q_meta5_5": {
+            "valor": "Conforme"
+          },
+          "q_meta5_6": {
+            "valor": "Conforme"
+          },
+          "q_meta5_8": {
+            "valor": "Conforme"
+          },
+          "q_meta5_9": {
+            "valor": "Conforme"
+          },
+          "q_meta5_7": {
+            "valor": "Conforme"
+          },
+          "q_meta5_10": {
+            "valor": "Conforme"
+          },
+          "q_meta5_11": {
+            "valor": "Conforme"
+          },
+          "q_meta5_12": {
+            "valor": "Conforme"
+          },
+          "q_meta5_13": {
+            "valor": "Conforme"
+          },
+          "q_meta5_14": {
+            "valor": "Conforme"
+          },
+          "q_meta5_15": {
+            "valor": "Conforme"
+          },
+          "q_meta5_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_4": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_7": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_8": {
+            "valor": "Conforme"
+          },
+          "q_meta1_3": {
+            "valor": "Conforme"
+          },
+          "q_meta1_4": {
+            "valor": "Conforme"
+          },
+          "q_meta1_5": {
+            "valor": "Conforme"
+          },
+          "q_meta1_6": {
+            "valor": "Conforme"
+          },
+          "q_meta1_7": {
+            "valor": "Conforme"
+          },
+          "q_meta1_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_19": {
+            "valor": "Conforme"
+          },
+          "q_meta4_2": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_3": {
+            "valor": "Não se Aplica"
+          }
+        },
+        "paciente": {
+          "prontuario": "4665",
+          "nome": "Cantino Pereira da Silva Junior",
+          "nascimento": "1982-02-02",
+          "leito": "Box 05",
+          "observacoes": ""
+        },
+        "observacoes": ""
+      },
+      "auditorB": {
+        "username": "gabriele.printes",
+        "name": "Gabriele Printes",
+        "lastSeen": 1792528232219,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {
+          "q_meta3_1": {
+            "valor": "Não Conforme",
+            "plano_acao": "Não esta inclusa na pasta de gestão, a META 3 impressa."
+          },
+          "q_meta3_2": {
+            "valor": "Conforme"
+          },
+          "q_meta3_3": {
+            "valor": "Conforme"
+          },
+          "q_meta3_4": {
+            "valor": "Conforme"
+          },
+          "q_meta3_5": {
+            "valor": "Conforme"
+          },
+          "q_meta3_6": {
+            "valor": "Conforme"
+          },
+          "q_meta3_7": {
+            "valor": "Conforme"
+          },
+          "q_meta3_8": {
+            "valor": "Conforme"
+          },
+          "q_meta3_9": {
+            "valor": "Conforme"
+          },
+          "q_meta3_10": {
+            "valor": "Conforme"
+          },
+          "q_meta1_1": {
+            "valor": "Conforme"
+          },
+          "q_meta1_2": {
+            "valor": "Não Conforme",
+            "plano_acao": "Paciente estava com etiqueta com dados apagados, repassado para equipe para identificar com etiqueta."
+          },
+          "q_meta2_1": {
+            "valor": "Conforme"
+          },
+          "q_meta2_2": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_3": {
+            "valor": "Conforme"
+          },
+          "q_meta2_5": {
+            "valor": "Conforme"
+          },
+          "q_meta2_6": {
+            "valor": "Conforme"
+          },
+          "q_meta2_7": {
+            "valor": "Conforme"
+          },
+          "q_meta2_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_13": {
+            "valor": "Conforme"
+          },
+          "q_meta3_14": {
+            "valor": "Conforme"
+          },
+          "q_meta3_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_2": {
+            "valor": "Não Conforme",
+            "plano_acao": "Leito não possui travas."
+          },
+          "q_meta6a_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_6": {
+            "valor": "Não Conforme",
+            "plano_acao": "Sem pedaços, e com cola ao redor."
+          },
+          "q_meta6a_7": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_9": {
+            "valor": "Não Conforme",
+            "plano_acao": "Rodas sem travas."
+          },
+          "q_meta6a_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_19": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_20": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_21": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_22": {
+            "valor": "Não Conforme",
+            "plano_acao": "Não consta no setor."
+          },
+          "q_meta6a_23": {
+            "valor": "Não Conforme",
+            "plano_acao": "Não consta no setor."
+          },
+          "q_meta3_11": {
+            "valor": "Conforme"
+          },
+          "q_meta4_1": {
+            "valor": "Conforme"
+          },
+          "q_meta1_9": {
+            "valor": "Conforme"
+          },
+          "q_meta1_10": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta1_11": {
+            "valor": "Conforme"
+          },
+          "q_meta1_12": {
+            "valor": "Conforme"
+          },
+          "q_meta1_13": {
+            "valor": "Conforme"
+          },
+          "q_meta1_14": {
+            "valor": "Conforme"
+          },
+          "q_meta4_15": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_16": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_4": {
+            "valor": "Conforme"
+          },
+          "q_meta4_5": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_6": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_7": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_8": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_9": {
+            "valor": "Conforme"
+          },
+          "q_meta4_10": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_13": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_14": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_17": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_18": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_19": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_20": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_21": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_22": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_23": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_24": {
+            "valor": "Conforme"
+          },
+          "q_meta4_25": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não tem conhecimento "
+          },
+          "q_meta2_8": {
+            "valor": "Conforme"
+          },
+          "q_meta2_9": {
+            "valor": "Conforme"
+          },
+          "q_meta2_10": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não é conhecedora "
+          },
+          "q_meta2_11": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não é conhecedora "
+          },
+          "q_meta5_4": {
+            "valor": "Conforme"
+          },
+          "q_meta5_3": {
+            "valor": "Conforme"
+          },
+          "q_meta5_2": {
+            "valor": "Conforme"
+          },
+          "q_meta5_1": {
+            "valor": "Conforme"
+          },
+          "q_meta5_5": {
+            "valor": "Conforme"
+          },
+          "q_meta5_6": {
+            "valor": "Conforme"
+          },
+          "q_meta5_8": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não tem conhecimento."
+          },
+          "q_meta5_9": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não tem conhecimento "
+          },
+          "q_meta5_7": {
+            "valor": "Conforme"
+          },
+          "q_meta5_10": {
+            "valor": "Conforme"
+          },
+          "q_meta5_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_13": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_14": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_15": {
+            "valor": "Conforme"
+          },
+          "q_meta5_16": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_4": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_7": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_8": {
+            "valor": "Conforme"
+          },
+          "q_meta1_3": {
+            "valor": "Não Conforme",
+            "plano_acao": "Relatou que não teve orientação, informado a equipe sobre."
+          },
+          "q_meta1_4": {
+            "valor": "Conforme"
+          },
+          "q_meta1_5": {
+            "valor": "Conforme"
+          },
+          "q_meta1_6": {
+            "valor": "Não Conforme",
+            "plano_acao": "O paciente relatou que não foi orientado."
+          },
+          "q_meta1_7": {
+            "valor": "Conforme"
+          },
+          "q_meta1_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_13": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe informou que não recebeu treinamento."
+          },
+          "q_meta6b_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_18": {
+            "valor": "Não Conforme",
+            "plano_acao": "Não está disponível "
+          },
+          "q_meta6b_19": {
+            "valor": "Não Conforme",
+            "plano_acao": "Não está disponível."
+          },
+          "q_meta4_2": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_3": {
+            "valor": "Não Conforme",
+            "plano_acao": "Consta número de CPF no lugar de RG"
+          }
+        },
+        "paciente": {
+          "prontuario": "29856",
+          "nome": "Vando André Borges dos Santos ",
+          "nascimento": "1986-06-19",
+          "leito": "UI 2",
+          "observacoes": ""
+        },
+        "observacoes": ""
+      }
+    },
+    "angelica.printes_naira.salgado": {
+      "pairKey": "angelica.printes_naira.salgado",
+      "setor": "Pronto Atendimento (PA)",
+      "status": "em_andamento",
+      "iniciadoEm": null,
+      "finalizadoEm": null,
+      "auditId": "chk_1792173593107_9h938",
+      "created_at": "2026-10-16T16:46:17.362Z",
+      "updated_at": "2026-10-16T18:35:57.320Z",
+      "auditorA": {
+        "username": "angelica.printes",
+        "name": "Angelica Barreto",
+        "lastSeen": 1792174730036,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {
+          "q_meta2_1": {
+            "valor": "Não Conforme",
+            "plano_acao": "Falta protocolo meta 3"
+          },
+          "q_meta2_2": {
+            "valor": "Não Conforme",
+            "plano_acao": "Não tem placa"
+          },
+          "q_meta1_1": {
+            "valor": "Conforme"
+          },
+          "q_meta2_3": {
+            "valor": "Conforme"
+          },
+          "q_meta2_4": {
+            "valor": "Conforme"
+          },
+          "q_meta2_5": {
+            "valor": "Conforme"
+          },
+          "q_meta2_6": {
+            "valor": "Conforme"
+          },
+          "q_meta2_7": {
+            "valor": "Conforme"
+          },
+          "q_meta2_8": {
+            "valor": "Conforme"
+          },
+          "q_meta2_9": {
+            "valor": "Conforme"
+          },
+          "q_meta2_10": {
+            "valor": "Conforme"
+          },
+          "q_meta2_11": {
+            "valor": "Conforme"
+          },
+          "q_meta2_12": {
+            "valor": "Conforme"
+          },
+          "q_meta1_2": {
+            "valor": "Conforme"
+          },
+          "q_meta1_3": {
+            "valor": "Conforme"
+          },
+          "q_meta1_4": {
+            "valor": "Conforme"
+          },
+          "q_meta1_5": {
+            "valor": "Conforme"
+          },
+          "q_meta1_6": {
+            "valor": "Conforme"
+          },
+          "q_meta1_7": {
+            "valor": "Conforme"
+          },
+          "q_meta1_8": {
+            "valor": "Conforme"
+          },
+          "q_meta1_9": {
+            "valor": "Conforme"
+          },
+          "q_meta1_14": {
+            "valor": "Conforme"
+          },
+          "q_meta1_13": {
+            "valor": "Conforme"
+          },
+          "q_meta1_12": {
+            "valor": "Conforme"
+          },
+          "q_meta1_11": {
+            "valor": "Conforme"
+          },
+          "q_meta1_10": {
+            "valor": "Conforme"
+          },
+          "q_meta3_1": {
+            "valor": "Não Conforme",
+            "plano_acao": "Não tem protocolo"
+          },
+          "q_meta3_2": {
+            "valor": "Conforme"
+          },
+          "q_meta3_3": {
+            "valor": "Conforme"
+          },
+          "q_meta3_4": {
+            "valor": "Conforme"
+          },
+          "q_meta3_5": {
+            "valor": "Conforme"
+          },
+          "q_meta3_6": {
+            "valor": "Conforme"
+          },
+          "q_meta3_7": {
+            "valor": "Conforme"
+          },
+          "q_meta3_8": {
+            "valor": "Conforme"
+          },
+          "q_meta3_9": {
+            "valor": "Conforme"
+          },
+          "q_meta3_10": {
+            "valor": "Conforme"
+          },
+          "q_meta3_11": {
+            "valor": "Conforme"
+          },
+          "q_meta3_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_13": {
+            "valor": "Conforme"
+          },
+          "q_meta3_14": {
+            "valor": "Conforme"
+          },
+          "q_meta3_15": {
+            "valor": "Conforme"
+          },
+          "q_meta4_1": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_2": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_3": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_5": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_6": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_7": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_8": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_9": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_10": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_13": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_14": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_15": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_16": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_17": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_18": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_19": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_20": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_21": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_22": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_23": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_24": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_25": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_1": {
+            "valor": "Conforme"
+          },
+          "q_meta5_2": {
+            "valor": "Conforme"
+          },
+          "q_meta5_3": {
+            "valor": "Conforme"
+          },
+          "q_meta5_4": {
+            "valor": "Conforme"
+          },
+          "q_meta5_5": {
+            "valor": "Conforme"
+          },
+          "q_meta5_6": {
+            "valor": "Conforme"
+          },
+          "q_meta5_7": {
+            "valor": "Conforme"
+          },
+          "q_meta5_8": {
+            "valor": "Conforme"
+          },
+          "q_meta5_10": {
+            "valor": "Conforme"
+          },
+          "q_meta5_9": {
+            "valor": "Conforme"
+          },
+          "q_meta5_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_13": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_14": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_15": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_16": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_4": {
+            "valor": "Não Conforme",
+            "plano_acao": "Não tem campainha"
+          },
+          "q_meta6a_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_7": {
+            "valor": "Não Conforme",
+            "plano_acao": "Os  banheiros de PCDs possuem barras. Porem os banheiros comuns utilizados pelos pacientes e acompanhantes não possuem barras e as fitas do piso estão desgastadas"
+          },
+          "q_meta6a_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_19": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_20": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_21": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_22": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_23": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_4": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_7": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_19": {
+            "valor": "Conforme"
+          }
+        },
+        "paciente": {
+          "prontuario": "30598",
+          "nome": "Isanei Teixeira de Andrade",
+          "nascimento": "1986-07-25",
+          "leito": "08",
+          "observacoes": ""
+        },
+        "observacoes": ""
+      },
+      "auditorB": {
+        "username": "naira.salgado",
+        "name": "Naira Almeida",
+        "lastSeen": 1792174643912,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {
+          "q_meta2_3": {
+            "valor": "Conforme"
+          },
+          "q_meta2_1": {
+            "valor": "Não Conforme",
+            "plano_acao": "falta protocolo meta 3"
+          },
+          "q_meta2_2": {
+            "valor": "Não Conforme",
+            "plano_acao": "não contem"
+          },
+          "q_meta1_1": {
+            "valor": "Conforme"
+          },
+          "q_meta2_4": {
+            "valor": "Conforme"
+          },
+          "q_meta2_5": {
+            "valor": "Conforme"
+          },
+          "q_meta2_6": {
+            "valor": "Conforme"
+          },
+          "q_meta2_7": {
+            "valor": "Conforme"
+          },
+          "q_meta2_8": {
+            "valor": "Conforme"
+          },
+          "q_meta2_9": {
+            "valor": "Conforme"
+          },
+          "q_meta2_10": {
+            "valor": "Conforme"
+          },
+          "q_meta2_11": {
+            "valor": "Conforme"
+          },
+          "q_meta2_12": {
+            "valor": "Conforme"
+          },
+          "q_meta1_4": {
+            "valor": "Conforme"
+          },
+          "q_meta1_2": {
+            "valor": "Conforme"
+          },
+          "q_meta1_3": {
+            "valor": "Conforme"
+          },
+          "q_meta1_5": {
+            "valor": "Conforme"
+          },
+          "q_meta1_6": {
+            "valor": "Conforme"
+          },
+          "q_meta1_7": {
+            "valor": "Conforme"
+          },
+          "q_meta1_8": {
+            "valor": "Conforme"
+          },
+          "q_meta1_9": {
+            "valor": "Conforme"
+          },
+          "q_meta1_10": {
+            "valor": "Conforme"
+          },
+          "q_meta1_11": {
+            "valor": "Conforme"
+          },
+          "q_meta1_12": {
+            "valor": "Conforme"
+          },
+          "q_meta1_13": {
+            "valor": "Conforme"
+          },
+          "q_meta1_14": {
+            "valor": "Conforme"
+          },
+          "q_meta3_1": {
+            "valor": "Não Conforme",
+            "plano_acao": "não tem protocolo da meta 3 na pasta de gestão"
+          },
+          "q_meta3_2": {
+            "valor": "Conforme"
+          },
+          "q_meta3_3": {
+            "valor": "Conforme"
+          },
+          "q_meta3_4": {
+            "valor": "Conforme"
+          },
+          "q_meta3_5": {
+            "valor": "Conforme"
+          },
+          "q_meta3_6": {
+            "valor": "Conforme"
+          },
+          "q_meta3_7": {
+            "valor": "Conforme"
+          },
+          "q_meta3_8": {
+            "valor": "Conforme"
+          },
+          "q_meta3_9": {
+            "valor": "Conforme"
+          },
+          "q_meta3_10": {
+            "valor": "Conforme"
+          },
+          "q_meta3_11": {
+            "valor": "Conforme"
+          },
+          "q_meta3_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_14": {
+            "valor": "Conforme"
+          },
+          "q_meta3_13": {
+            "valor": "Conforme"
+          },
+          "q_meta3_15": {
+            "valor": "Conforme"
+          },
+          "q_meta4_1": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_2": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_3": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_5": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_6": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_7": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_8": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_9": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_10": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_13": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_14": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_17": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_16": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_15": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_18": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_20": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_19": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_22": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_21": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_24": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_23": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta4_25": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_1": {
+            "valor": "Conforme"
+          },
+          "q_meta5_2": {
+            "valor": "Conforme"
+          },
+          "q_meta5_3": {
+            "valor": "Conforme"
+          },
+          "q_meta5_4": {
+            "valor": "Conforme"
+          },
+          "q_meta5_5": {
+            "valor": "Conforme"
+          },
+          "q_meta5_6": {
+            "valor": "Conforme"
+          },
+          "q_meta5_7": {
+            "valor": "Conforme"
+          },
+          "q_meta5_8": {
+            "valor": "Conforme"
+          },
+          "q_meta5_10": {
+            "valor": "Conforme"
+          },
+          "q_meta5_9": {
+            "valor": "Conforme"
+          },
+          "q_meta5_11": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_12": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_13": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_14": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_15": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta5_16": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_4": {
+            "valor": "Não Conforme",
+            "plano_acao": "Não tem no setor"
+          },
+          "q_meta6a_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_7": {
+            "valor": "Não Conforme",
+            "plano_acao": "Os de PCD contem, os demais possuem apenas as fitas antiderrapante desgastadas"
+          },
+          "q_meta6a_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_19": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_20": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_21": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_22": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_23": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_4": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_7": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_19": {
+            "valor": "Conforme"
+          }
+        },
+        "paciente": {
+          "prontuario": "30596",
+          "nome": "I.T.A",
+          "nascimento": "1986-07-25",
+          "leito": "BOX 8",
+          "observacoes": ""
+        },
+        "observacoes": ""
+      }
+    },
+    "dyana.printes_samily.karine": {
+      "pairKey": "dyana.printes_samily.karine",
+      "setor": "Unidade de Internação (UI)",
+      "status": "em_andamento",
+      "iniciadoEm": null,
+      "finalizadoEm": null,
+      "auditId": "chk_1792528180881_5jt9e",
+      "created_at": "2026-10-20T16:10:44.455Z",
+      "updated_at": "2026-10-21T12:39:05.043Z",
+      "auditorA": {
+        "username": "samily.karine",
+        "name": "Sâmily Karine",
+        "lastSeen": 1792532390685,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {},
+        "paciente": {
+          "prontuario": "",
+          "nome": "",
+          "nascimento": "",
+          "leito": "",
+          "observacoes": ""
+        },
+        "observacoes": ""
+      },
+      "auditorB": {
+        "username": "dyana.printes",
+        "name": "Dyana Printes",
+        "lastSeen": 1792586345082,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {
+          "q_meta1_1": {
+            "valor": "Conforme"
+          },
+          "q_meta1_2": {
+            "valor": "Conforme"
+          },
+          "q_meta1_3": {
+            "valor": "Conforme"
+          },
+          "q_meta1_4": {
+            "valor": "Conforme"
+          },
+          "q_meta1_5": {
+            "valor": "Não Conforme",
+            "plano_acao": "Acompanhante  com identificação localizada em braço. "
+          },
+          "q_meta1_6": {
+            "valor": "Conforme"
+          },
+          "q_meta1_7": {
+            "valor": "Conforme"
+          },
+          "q_meta1_8": {
+            "valor": "Conforme"
+          },
+          "q_meta1_9": {
+            "valor": "Conforme"
+          },
+          "q_meta1_10": {
+            "valor": "Conforme"
+          },
+          "q_meta1_11": {
+            "valor": "Conforme"
+          },
+          "q_meta1_12": {
+            "valor": "Conforme"
+          },
+          "q_meta1_13": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não é conhecedora dos indicadores e seus resultados. "
+          },
+          "q_meta1_14": {
+            "valor": "Conforme"
+          },
+          "q_meta2_1": {
+            "valor": "Conforme"
+          },
+          "q_meta2_2": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta2_3": {
+            "valor": "Conforme"
+          },
+          "q_meta2_4": {
+            "valor": "Conforme"
+          },
+          "q_meta2_5": {
+            "valor": "Conforme"
+          },
+          "q_meta2_6": {
+            "valor": "Conforme"
+          },
+          "q_meta2_7": {
+            "valor": "Conforme"
+          },
+          "q_meta2_8": {
+            "valor": "Conforme"
+          },
+          "q_meta2_9": {
+            "valor": "Conforme"
+          },
+          "q_meta2_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_1": {
+            "valor": "Não Conforme",
+            "plano_acao": "Nao se encontra na pasta de gestão até o momento"
+          },
+          "q_meta2_10": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não é conhecedora dos indicadores e seus resultados. "
+          },
+          "q_meta2_11": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não é conhecedora dos indicadores e seus resultados. "
+          },
+          "q_meta3_10": {
+            "valor": "Conforme"
+          },
+          "q_meta3_11": {
+            "valor": "Conforme"
+          },
+          "q_meta3_12": {
+            "valor": "Conforme"
+          },
+          "q_meta3_13": {
+            "valor": "Conforme"
+          },
+          "q_meta3_14": {
+            "valor": "Conforme"
+          },
+          "q_meta3_15": {
+            "valor": "Conforme"
+          },
+          "q_meta3_4": {
+            "valor": "Conforme"
+          },
+          "q_meta3_5": {
+            "valor": "Conforme"
+          },
+          "q_meta3_6": {
+            "valor": "Conforme"
+          },
+          "q_meta3_7": {
+            "valor": "Conforme"
+          },
+          "q_meta3_8": {
+            "valor": "Conforme"
+          },
+          "q_meta3_9": {
+            "valor": "Conforme"
+          },
+          "q_meta3_3": {
+            "valor": "Conforme"
+          },
+          "q_meta3_2": {
+            "valor": "Conforme"
+          },
+          "q_meta4_1": {
+            "valor": "Conforme"
+          },
+          "q_meta4_2": {
+            "valor": "Conforme"
+          },
+          "q_meta4_3": {
+            "valor": "Conforme"
+          },
+          "q_meta4_4": {
+            "valor": "Conforme"
+          },
+          "q_meta4_10": {
+            "valor": "Conforme"
+          },
+          "q_meta4_9": {
+            "valor": "Conforme"
+          },
+          "q_meta4_5": {
+            "valor": "Conforme"
+          },
+          "q_meta4_6": {
+            "valor": "Conforme"
+          },
+          "q_meta4_7": {
+            "valor": "Conforme"
+          },
+          "q_meta4_8": {
+            "valor": "Conforme"
+          },
+          "q_meta4_11": {
+            "valor": "Conforme"
+          },
+          "q_meta4_12": {
+            "valor": "Conforme"
+          },
+          "q_meta4_13": {
+            "valor": "Conforme"
+          },
+          "q_meta4_14": {
+            "valor": "Conforme"
+          },
+          "q_meta4_15": {
+            "valor": "Conforme"
+          },
+          "q_meta4_16": {
+            "valor": "Conforme"
+          },
+          "q_meta4_17": {
+            "valor": "Conforme"
+          },
+          "q_meta4_18": {
+            "valor": "Conforme"
+          },
+          "q_meta4_19": {
+            "valor": "Conforme"
+          },
+          "q_meta4_20": {
+            "valor": "Conforme"
+          },
+          "q_meta4_21": {
+            "valor": "Conforme"
+          },
+          "q_meta4_22": {
+            "valor": "Conforme"
+          },
+          "q_meta4_23": {
+            "valor": "Conforme"
+          },
+          "q_meta4_24": {
+            "valor": "Conforme"
+          },
+          "q_meta4_25": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não é conhecedora dos indicadores e seus resultados. "
+          },
+          "q_meta5_1": {
+            "valor": "Conforme"
+          },
+          "q_meta5_2": {
+            "valor": "Conforme"
+          },
+          "q_meta5_3": {
+            "valor": "Conforme"
+          },
+          "q_meta5_4": {
+            "valor": "Conforme"
+          },
+          "q_meta5_5": {
+            "valor": "Conforme"
+          },
+          "q_meta5_6": {
+            "valor": "Conforme"
+          },
+          "q_meta5_7": {
+            "valor": "Conforme"
+          },
+          "q_meta5_9": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não é conhecedora dos indicadores e seus resultados. "
+          },
+          "q_meta5_8": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não é conhecedora dos indicadores e seus resultados. "
+          },
+          "q_meta5_10": {
+            "valor": "Conforme"
+          },
+          "q_meta5_11": {
+            "valor": "Conforme"
+          },
+          "q_meta5_12": {
+            "valor": "Conforme"
+          },
+          "q_meta5_13": {
+            "valor": "Conforme"
+          },
+          "q_meta5_14": {
+            "valor": "Conforme"
+          },
+          "q_meta5_15": {
+            "valor": "Conforme"
+          },
+          "q_meta5_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6a_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_7": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_10": {
+            "valor": "Não Conforme",
+            "plano_acao": "A escada encontrava-se no banheiro. "
+          },
+          "q_meta6a_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_13": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_18": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_19": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_20": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_21": {
+            "valor": "Conforme"
+          },
+          "q_meta6a_22": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não é conhecedora dos indicadores e seus resultados. "
+          },
+          "q_meta6a_23": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não é conhecedora dos indicadores e seus resultados. "
+          },
+          "q_meta6b_1": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_2": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_3": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_4": {
+            "valor": "Não se Aplica"
+          },
+          "q_meta6b_5": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_6": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_7": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_8": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_9": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_10": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_11": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_12": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_13": {
+            "valor": "Não Conforme",
+            "plano_acao": "Equipe não se recorda de treinamento referente ao protocolo. "
+          },
+          "q_meta6b_14": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_15": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_16": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_17": {
+            "valor": "Conforme"
+          },
+          "q_meta6b_18": {
+            "valor": "Não Conforme",
+            "plano_acao": "Não está disponível no setor. "
+          },
+          "q_meta6b_19": {
+            "valor": "Não Conforme",
+            "plano_acao": "Não está disponível no setor. "
+          }
+        },
+        "paciente": {
+          "prontuario": "30276",
+          "nome": "Edenilson Rodrigues dos Santos ",
+          "nascimento": "1981-01-03",
+          "leito": "Leito 12 ",
+          "observacoes": ""
+        },
+        "observacoes": ""
+      }
+    },
+    "barbara.souza_bruna.sousa": {
+      "pairKey": "barbara.souza_bruna.sousa",
+      "setor": "",
+      "status": "aguardando_dupla",
+      "iniciadoEm": null,
+      "finalizadoEm": null,
+      "auditId": null,
+      "created_at": "2026-10-20T17:22:01.175Z",
+      "updated_at": "2026-10-20T17:23:01.833Z",
+      "auditorA": {
+        "username": "bruna.sousa",
+        "name": "Bruna Costa",
+        "lastSeen": 1792516927093,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": {},
+        "paciente": {
+          "prontuario": "",
+          "nome": "",
+          "nascimento": "",
+          "leito": "",
+          "observacoes": ""
+        },
+        "observacoes": ""
+      },
+      "auditorB": {
+        "username": "barbara.souza",
+        "name": "Barbara Printes",
+        "lastSeen": 0,
+        "readyToStart": false,
+        "completed": false,
+        "completedAt": null,
+        "respostas": null,
+        "paciente": null,
+        "observacoes": ""
+      }
+    }
+  }
+}

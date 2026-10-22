@@ -1,0 +1,123 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eleições CIPA — HRMJ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --verde: #1a6b3c; --verde-deep: #0f5c33; --verde-light: #38b870; --verde-glow: rgba(26,107,60,0.16);
+      --bg: #f0f9f4; --card: #ffffff; --text: #1a1e2e; --text-muted: #5a7a68; --text-light: #8aab98;
+      --border: rgba(26,107,60,0.10); --border-s: rgba(26,107,60,0.22);
+      --shadow-sm: 0 2px 8px rgba(15,92,51,0.06); --shadow-md: 0 6px 24px rgba(15,92,51,0.10);
+      --radius-sm: 10px; --radius-md: 16px; --radius-lg: 22px;
+      --ease: cubic-bezier(0.4,0,0.2,1); --t: all 0.28s var(--ease);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh;
+      background-image: radial-gradient(ellipse 800px 500px at 100% 0%, rgba(26,107,60,0.05) 0%, transparent 60%);
+      display: flex; flex-direction: column; align-items: center; padding: 32px 20px;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--verde-light); border-radius: 99px; }
+    .page-wrap { width: 100%; max-width: 680px; animation: fadeUp 0.55s var(--ease) both; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-img { height: 36px; }
+    .brand-text { font-weight: 800; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+    .back-link { display: flex; align-items: center; gap: 6px; color: var(--text-muted); text-decoration: none; font-size: 0.78rem; font-weight: 600; padding: 8px 14px; border: 1.5px solid var(--border); border-radius: 99px; transition: var(--t); }
+    .back-link:hover { color: var(--verde); border-color: var(--border-s); }
+    .hero { text-align: center; margin-bottom: 36px; }
+    .hero-icon { width: 72px; height: 72px; background: linear-gradient(135deg, var(--verde-deep), var(--verde)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 2rem; color: white; box-shadow: 0 8px 24px var(--verde-glow); }
+    .hero h1 { font-weight: 900; font-size: clamp(1.6rem,4vw,2.2rem); color: var(--verde); letter-spacing: -0.02em; }
+    .hero p { font-size: 0.92rem; color: var(--text-muted); margin-top: 6px; }
+    .voted-banner { background: linear-gradient(135deg, #16a34a, #15803d); color: white; border-radius: var(--radius-md); padding: 16px 20px; display: flex; align-items: center; gap: 12px; margin-bottom: 24px; box-shadow: 0 4px 16px rgba(22,163,74,0.25); }
+    .voted-banner i { font-size: 1.4rem; }
+    .voted-banner span { font-weight: 600; font-size: 0.92rem; }
+    .candidate-card { background: var(--card); border-radius: var(--radius-md); padding: 20px 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 14px; display: flex; align-items: center; gap: 18px; transition: var(--t); }
+    .candidate-card:hover { box-shadow: var(--shadow-md); border-color: var(--border-s); transform: translateY(-2px); }
+    .candidate-avatar { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--verde-deep), var(--verde)); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; flex-shrink: 0; }
+    .candidate-info { flex: 1; min-width: 0; }
+    .candidate-name { font-weight: 700; font-size: 1rem; color: var(--text); }
+    .candidate-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; display: flex; align-items: center; gap: 12px; }
+    .candidate-meta i { font-size: 0.7rem; }
+    .btn-vote { display: inline-flex; align-items: center; gap: 7px; padding: 10px 22px; background: linear-gradient(135deg, var(--verde-deep), var(--verde)); color: white; border: none; border-radius: 10px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; transition: var(--t); box-shadow: 0 4px 14px var(--verde-glow); flex-shrink: 0; }
+    .btn-vote:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 8px 24px var(--verde-glow); }
+    .btn-vote:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-voted { background: #a0a0b8; box-shadow: none; }
+    .btn-voted:hover { transform: none; filter: none; }
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-light); }
+    .empty-state i { font-size: 3rem; opacity: 0.15; margin-bottom: 16px; display: block; }
+    .flash { margin-bottom: 20px; }
+    .alert { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px; font-size: 0.83rem; }
+    .alert-success { background: #f0fff4; color: #16a34a; border: 1px solid #b0edc8; }
+    .alert-error { background: #fff0f0; color: #dc2626; border: 1px solid #ffd0d0; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 520px) { body { padding: 20px 12px; } .candidate-card { flex-direction: column; text-align: center; padding: 18px; } }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="top-bar">
+      <div class="brand">
+        <img src="https://www.institutomaissaude.org.br/wp-content/uploads/2024/04/cropped-IMS_logo_horizontal_principal_RGB-1-300x107.png" class="brand-img" alt="IMS">
+        <span class="brand-text">HRMJ</span>
+      </div>
+      <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> Portal</a>
+    </div>
+
+    <div class="hero">
+      <div class="hero-icon"><i class="fas fa-vote-yea"></i></div>
+      <h1>Eleições CIPA</h1>
+      <p>Escolha seu representante para a Comissão Interna de Prevenção de Acidentes</p>
+    </div>
+
+    <div class="flash">
+      <% if (typeof success !== 'undefined' && success) { %><div class="alert alert-success"><i class="fas fa-check-circle"></i> <%= success %></div><% } %>
+      <% if (typeof error !== 'undefined' && error) { %><div class="alert alert-error"><i class="fas fa-circle-exclamation"></i> <%= error %></div><% } %>
+    </div>
+
+    <% if (jaVotou) { %>
+    <div class="voted-banner">
+      <i class="fas fa-check-circle"></i>
+      <span>Você já registrou seu voto. Obrigado por participar!</span>
+    </div>
+    <% } %>
+
+    <% if (candidatos && candidatos.length > 0) { %>
+      <% candidatos.forEach(function(c) { %>
+      <div class="candidate-card">
+        <div class="candidate-avatar"><%= (c.nome || '?')[0] %></div>
+        <div class="candidate-info">
+          <div class="candidate-name"><%= c.nome %></div>
+          <div class="candidate-meta">
+            <span><i class="fas fa-building"></i> <%= c.setor || '—' %></span>
+            <span><i class="fas fa-hashtag"></i> <%= c.numero || '' %></span>
+          </div>
+        </div>
+        <% if (!jaVotou) { %>
+        <form action="/cipa/votar" method="POST">
+          <input type="hidden" name="candidatoId" value="<%= c.id %>">
+          <button type="submit" class="btn-vote"><i class="fas fa-check"></i> Votar</button>
+        </form>
+        <% } else { %>
+        <button class="btn-vote btn-voted" disabled><i class="fas fa-check"></i> Votado</button>
+        <% } %>
+      </div>
+      <% }) %>
+    <% } else { %>
+    <div class="empty-state">
+      <i class="fas fa-users-slash"></i>
+      <h3>Nenhum candidato disponível</h3>
+      <p>As inscrições para a eleição CIPA ainda não foram abertas.</p>
+    </div>
+    <% } %>
+  </div>
+</body>
+</html>
+

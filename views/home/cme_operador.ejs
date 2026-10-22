@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <%- include('../partials/head', { title: 'SIG - CME | Painel do Operador CME — HRMJ' }) %>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/cme_admin.css">
+  <style>
+    * {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      box-sizing: border-box;
+    }
+    html, body {
+      max-width: 100vw;
+      width: 100%;
+      overflow-x: hidden;
+    }
+    .operador-layout {
+      max-width: 1540px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      box-sizing: border-box;
+    }
+    .op-header-bar {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 1rem 1.75rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .op-counter-box {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .counter-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .counter-pill.alert { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+    .counter-pill.process { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .counter-pill.ready { background: #f3e8ff; color: #6b21a8; border-color: #e9d5ff; }
+    .counter-pill.done { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+
+    /* Sound alert badge */
+    .sound-badge {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 1200px) {
+      .kanban-board {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .operador-layout {
+        padding: 1rem;
+        gap: 1rem;
+      }
+      .op-header-bar {
+        padding: 1rem;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .op-counter-box {
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kanban-board {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+<body style="background:#f8fafc;max-width:100vw;width:100%;overflow-x:hidden;">
+
+<%- include('../partials/header') %>
+
+<div class="operador-layout">
+  
+  <!-- Operator Header & Control Bar -->
+  <div class="op-header-bar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:44px;height:44px;border-radius:12px;background:rgba(15,118,110,0.12);color:var(--primary);display:flex;align-items:center;justify-content:center;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:0.04em;">SIG - CME · Painel Operacional</div>
+        <h2 style="font-size:1.25rem;font-weight:900;color:var(--text);margin:0;">Gestor de Fila & Atendimento</h2>
+      </div>
+    </div>
+
+    <!-- Live Counters with SVGs -->
+    <div class="op-counter-box">
+      <div id="sseStatusBadge" class="counter-pill" style="background:#f0fdf4;color:#166534;border-color:#bbf7d0;cursor:default;">
+        <span class="pulse-status-dot" style="background:#16a34a;"></span>
+        <span id="sseStatusText">Ao Vivo</span>
+      </div>
+      <div class="counter-pill alert">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+        Novos: <span id="op-count-pendente">0</span>
+      </div>
+      <div class="counter-pill process">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/></svg>
+        Em Separação: <span id="op-count-separando">0</span>
+      </div>
+      <div class="counter-pill ready">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+        Prontos: <span id="op-count-pronto">0</span>
+      </div>
+      <div class="counter-pill done">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Entregues: <span id="op-count-entregue">0</span>
+      </div>
+      <div class="counter-pill" style="background:#f5f3ff;color:#6b21a8;border-color:#ddd6fe;cursor:pointer;" onclick="openRecolhimentosModal()" title="Ver Rondas de Recolhimento">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Rondas: <span id="op-count-recolhimento"><%= recolhimentos ? recolhimentos.filter(r => r.status !== 'RECOLHIDO').length : 0 %></span>
+      </div>
+    </div>
+
+    <!-- Controls with SVGs -->
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+      <button id="btnSoundToggle" class="sound-badge" onclick="toggleSound()">
+        <svg id="soundSvg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span id="soundLabel">Alerta Sonoro Ativo</span>
+      </button>
+
+      <button class="btn-ctrl btn-ctrl-primary" onclick="operadorController.loadQueue()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Atualizar Fila
+      </button>
+
+      <button class="btn-ctrl btn-ctrl-outline" onclick="openRecolhimentosModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Rondas de Recolhimento (<span id="recolhimentosCount"><%= recolhimentos ? recolhimentos.filter(r => r.status !== 'RECOLHIDO').length : 0 %></span>)
+      </button>
+
+      <button class="btn-ctrl btn-ctrl-outline" onclick="openHorariosModal()" title="Ver Matriz Oficial de Horários CME">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Matriz de Horários
+      </button>
+
+      <% if (isAdmin) { %>
+        <a href="/cme/admin" class="btn-ctrl btn-ctrl-outline" title="Acessar Painel Executivo Admin">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          Painel Admin
+        </a>
+      <% } %>
+
+      <a href="/cme/logout" class="btn-ctrl btn-ctrl-outline" title="Sair da Sessão">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+        Sair
+      </a>
+    </div>
+  </div>
+
+  <!-- 4-Column Live Kanban Board (iFood Gestor Style) -->
+  <div class="kanban-board" style="min-height: calc(100vh - 220px);">
+    
+    <!-- Coluna 1: Novos Pedidos Pendentes -->
+    <div class="kanban-col">
+      <div class="kanban-col-header" style="border-top: 3px solid #f59e0b;">
+        <span class="kanban-col-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          1. Novos Pedidos (Pendentes)
+        </span>
+        <span id="col-badge-pendente" class="kanban-col-count">0</span>
+      </div>
+      <div id="queue-pendente" class="kanban-cards-container">
+        <!-- Cards -->
+      </div>
+    </div>
+
+    <!-- Coluna 2: Em Separação / Montagem -->
+    <div class="kanban-col">
+      <div class="kanban-col-header" style="border-top: 3px solid #0284c7;">
+        <span class="kanban-col-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/></svg>
+          2. Em Separação / Montagem
+        </span>
+        <span id="col-badge-separando" class="kanban-col-count">0</span>
+      </div>
+      <div id="queue-separando" class="kanban-cards-container">
+        <!-- Cards -->
+      </div>
+    </div>
+
+    <!-- Coluna 3: Pronto para Retirada no Balcão -->
+    <div class="kanban-col">
+      <div class="kanban-col-header" style="border-top: 3px solid #9333ea;">
+        <span class="kanban-col-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9333ea" stroke-width="2.2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+          3. Pronto para Retirada
+        </span>
+        <span id="col-badge-pronto" class="kanban-col-count">0</span>
+      </div>
+      <div id="queue-pronto" class="kanban-cards-container">
+        <!-- Cards -->
+      </div>
+    </div>
+
+    <!-- Coluna 4: Entregues / Concluídos -->
+    <div class="kanban-col">
+      <div class="kanban-col-header" style="border-top: 3px solid #16a34a;">
+        <span class="kanban-col-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          4. Entregues no Turno
+        </span>
+        <span id="col-badge-entregue" class="kanban-col-count">0</span>
+      </div>
+      <div id="queue-entregue" class="kanban-cards-container">
+        <!-- Cards -->
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal: Rondas de Recolhimento de Contaminados / Vencidos -->
+<div id="modalRecolhimentos" class="cme-modal-overlay" style="display:none;">
+  <div class="cme-modal-box" style="max-width:880px;">
+    <div class="cme-modal-header">
+      <div>
+        <h3 style="font-size:1.15rem;font-weight:900;color:var(--primary-deep);display:flex;align-items:center;gap:8px;margin:0;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Gestão de Rondas de Recolhimento CME
+        </h3>
+        <p style="font-size:0.78rem;color:var(--text-muted);margin:2px 0 0;">Recolhimento de materiais contaminados (pós-uso) e vencidos nos postos e setores</p>
+      </div>
+      <button class="btn-qty" onclick="closeRecolhimentosModal()">&times;</button>
+    </div>
+
+    <!-- Filter Pills within Modal -->
+    <div style="padding:10px 1.5rem;display:flex;align-items:center;gap:8px;border-bottom:1px solid #f1f5f9;background:#f8fafc;overflow-x:auto;">
+      <button class="cat-pill active" id="modal-filter-pendente" onclick="filterRecolhimentosModal('PENDENTE', this)">
+        Aguardando Ronda (<span id="modal-recolh-pending-count">0</span>)
+      </button>
+      <button class="cat-pill" id="modal-filter-recolhido" onclick="filterRecolhimentosModal('RECOLHIDO', this)">
+        Histórico de Recolhidos (<span id="modal-recolh-done-count">0</span>)
+      </button>
+      <button class="cat-pill" id="modal-filter-todos" onclick="filterRecolhimentosModal('todos', this)">
+        Todos (<span id="modal-recolh-all-count">0</span>)
+      </button>
+    </div>
+
+    <div class="cme-modal-body">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Protocolo</th>
+              <th>Tipo</th>
+              <th>Data/Hora</th>
+              <th>Setor / Local</th>
+              <th>Descrição / Lote</th>
+              <th style="text-align:center;">Status / Ação</th>
+            </tr>
+          </thead>
+          <tbody id="modal-recolhimentos-table-body">
+            <!-- Dynamic rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="cme-modal-footer">
+      <button class="btn-ctrl btn-ctrl-outline" onclick="closeRecolhimentosModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Matriz Oficial de Parametrização de Horários -->
+<div id="modalHorariosMatriz" class="cme-modal-overlay" style="display:none;">
+  <div class="cme-modal-box" style="max-width:860px;">
+    <div class="cme-modal-header">
+      <h3 style="font-size:1.15rem;font-weight:900;color:var(--primary-deep);display:flex;align-items:center;gap:8px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Matriz Oficial de Parametrização de Horários — CME
+      </h3>
+      <button class="btn-qty" onclick="closeHorariosModal()">&times;</button>
+    </div>
+    <div class="cme-modal-body" style="padding:1.25rem;">
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">
+        Validação automática de acordo com o relógio oficial do servidor e regras institucionais do HRMJ:
+      </p>
+
+      <div class="table-responsive">
+        <table class="data-table" style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="font-weight:900;color:#0f172a;width:28%;">Processo / Etapa</th>
+              <th style="font-weight:900;color:#0f766e;width:26%;">PA / Internação / Sala Vermelha</th>
+              <th style="font-weight:900;color:#0284c7;width:24%;">UTI</th>
+              <th style="font-weight:900;color:#9333ea;width:22%;">Centro Cirúrgico / Endoscopia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong style="color:var(--text);font-size:0.86rem;display:block;">Entrega da Lista de Solicitação de Material ao CME</strong>
+                <span style="font-size:0.72rem;color:var(--text-muted);">Abertura de novos pedidos</span>
+              </td>
+              <td>
+                <div style="background:#f0fdf4;padding:6px 8px;border-radius:6px;border:1px solid #bbf7d0;font-size:0.8rem;margin-bottom:4px;">
+                  <strong style="color:#166534;">Manhã:</strong> 05:00 às 05:45
+                </div>
+                <div style="background:#f0fdf4;padding:6px 8px;border-radius:6px;border:1px solid #bbf7d0;font-size:0.8rem;">
+                  <strong style="color:#166534;">Noite:</strong> 20:00 às 20:45
+                </div>
+              </td>
+              <td>
+                <div style="background:#f0f9ff;padding:6px 8px;border-radius:6px;border:1px solid #bae6fd;font-size:0.8rem;margin-bottom:4px;">
+                  <strong style="color:#0369a1;">Manhã 1:</strong> 05:00 às 05:45
+                </div>
+                <div style="background:#f0f9ff;padding:6px 8px;border-radius:6px;border:1px solid #bae6fd;font-size:0.8rem;margin-bottom:4px;">
+                  <strong style="color:#0369a1;">Manhã 2:</strong> 08:00 às 08:30
+                </div>
+                <div style="background:#f0f9ff;padding:6px 8px;border-radius:6px;border:1px solid #bae6fd;font-size:0.8rem;">
+                  <strong style="color:#0369a1;">Noite:</strong> 20:00 às 20:45
+                </div>
+              </td>
+              <td style="vertical-align:top;">
+                <div style="background:#faf5ff;padding:8px 10px;border-radius:6px;border:1px solid #e9d5ff;font-size:0.82rem;font-weight:700;color:#6b21a8;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block;vertical-align:middle;margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg>
+                  De acordo com a agenda cirúrgica (24h)
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color:var(--text);font-size:0.86rem;display:block;">Entrega da Lista de Material Contaminado a ser Recolhido</strong>
+                <span style="font-size:0.72rem;color:var(--text-muted);">Rondas de recolhimento no expurgo</span>
+              </td>
+              <td>
+                <div style="background:#f8fafc;padding:4px 6px;border-radius:4px;font-size:0.78rem;margin-bottom:2px;"><strong>Manhã:</strong> 10:30 às 11:30</div>
+                <div style="background:#f8fafc;padding:4px 6px;border-radius:4px;font-size:0.78rem;margin-bottom:2px;"><strong>Tarde:</strong> 16:30 às 16:45</div>
+                <div style="background:#f8fafc;padding:4px 6px;border-radius:4px;font-size:0.78rem;"><strong>Noite:</strong> 22:00 às 23:45</div>
+              </td>
+              <td>
+                <div style="background:#f8fafc;padding:8px;border-radius:6px;font-size:0.8rem;color:#334155;">
+                  Lista entregue no local no ato do recolhimento durante a ronda
+                </div>
+              </td>
+              <td>
+                <div style="background:#faf5ff;padding:8px 10px;border-radius:6px;border:1px solid #e9d5ff;font-size:0.82rem;font-weight:700;color:#6b21a8;">
+                  Conforme agenda cirúrgica
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color:var(--text);font-size:0.86rem;display:block;">Entrega da Lista de Material Vencido</strong>
+                <span style="font-size:0.72rem;color:var(--text-muted);">Validade expirada no posto</span>
+              </td>
+              <td>
+                <div style="background:#fff1f2;padding:6px 8px;border-radius:6px;border:1px solid #fecdd3;font-size:0.8rem;color:#be123c;font-weight:800;">
+                  Noite: 20:45 às 21:30
+                </div>
+              </td>
+              <td>
+                <div style="background:#fff1f2;padding:6px 8px;border-radius:6px;border:1px solid #fecdd3;font-size:0.8rem;color:#be123c;font-weight:800;">
+                  Noite: 20:45 às 21:30
+                </div>
+              </td>
+              <td>
+                <div style="background:#faf5ff;padding:8px 10px;border-radius:6px;border:1px solid #e9d5ff;font-size:0.82rem;font-weight:700;color:#6b21a8;">
+                  Conforme agenda cirúrgica
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="cme-modal-footer">
+      <button class="btn-ctrl btn-ctrl-primary" onclick="closeHorariosModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Audio for new order notification -->
+<audio id="orderNotificationAudio" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+<script>
+  function openHorariosModal() {
+    const m = document.getElementById('modalHorariosMatriz');
+    if (m) m.style.display = 'flex';
+  }
+
+  function closeHorariosModal() {
+    const m = document.getElementById('modalHorariosMatriz');
+    if (m) m.style.display = 'none';
+  }
+
+  let soundEnabled = true;
+  let lastKnownPendingCount = 0;
+
+  const operadorController = {
+    async loadQueue(isSilent = false) {
+      try {
+        const res = await fetch('/cme/api/solicitacoes');
+        const solicitacoes = await res.json();
+
+        const cols = {
+          PENDENTE: document.getElementById('queue-pendente'),
+          EM_SEPARACAO: document.getElementById('queue-separando'),
+          PRONTO: document.getElementById('queue-pronto'),
+          ENTREGUE: document.getElementById('queue-entregue')
+        };
+
+        const counts = { PENDENTE: 0, EM_SEPARACAO: 0, PRONTO: 0, ENTREGUE: 0 };
+        Object.values(cols).forEach(col => { if (col) col.innerHTML = ''; });
+
+        if (!solicitacoes || solicitacoes.length === 0) {
+          if (cols.PENDENTE) cols.PENDENTE.innerHTML = '<div style="text-align:center;padding:30px 10px;color:var(--text-light);font-size:0.85rem;"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="opacity:0.3;margin-bottom:6px;"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><br>Nenhum pedido pendente</div>';
+          if (cols.EM_SEPARACAO) cols.EM_SEPARACAO.innerHTML = '<div style="text-align:center;padding:30px 10px;color:var(--text-light);font-size:0.85rem;">Nenhum item em separação</div>';
+          if (cols.PRONTO) cols.PRONTO.innerHTML = '<div style="text-align:center;padding:30px 10px;color:var(--text-light);font-size:0.85rem;">Nenhum material pronto no balcão</div>';
+          if (cols.ENTREGUE) cols.ENTREGUE.innerHTML = '<div style="text-align:center;padding:30px 10px;color:var(--text-light);font-size:0.85rem;">Nenhuma entrega finalizada ainda</div>';
+        } else {
+          solicitacoes.forEach(s => {
+            const st = s.status || 'PENDENTE';
+            if (cols[st]) {
+              counts[st] = (counts[st] || 0) + 1;
+              cols[st].insertAdjacentHTML('beforeend', this.buildCardHtml(s));
+            }
+          });
+        }
+
+        // Update counters
+        document.getElementById('op-count-pendente').textContent = counts.PENDENTE;
+        document.getElementById('op-count-separando').textContent = counts.EM_SEPARACAO;
+        document.getElementById('op-count-pronto').textContent = counts.PRONTO;
+        document.getElementById('op-count-entregue').textContent = counts.ENTREGUE;
+
+        document.getElementById('col-badge-pendente').textContent = counts.PENDENTE;
+        document.getElementById('col-badge-separando').textContent = counts.EM_SEPARACAO;
+        document.getElementById('col-badge-pronto').textContent = counts.PRONTO;
+        document.getElementById('col-badge-entregue').textContent = counts.ENTREGUE;
+
+        // Play sound if new pending request arrived
+        if (!isSilent && counts.PENDENTE > lastKnownPendingCount && soundEnabled) {
+          playOrderSound();
+        }
+        lastKnownPendingCount = counts.PENDENTE;
+
+        this.loadRecolhimentosCount();
+      } catch (err) {
+        console.error('Erro ao carregar fila da CME:', err);
+      }
+    },
+
+    buildCardHtml(s) {
+      const itemsList = (s.itens || []).map(i => `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:3px 0;font-size:0.8rem;">
+          <span><strong>${i.quantidade}x</strong> ${i.material_nome}</span>
+          <span style="font-size:0.72rem;color:var(--text-light);">${i.categoria}</span>
+        </div>
+      `).join('');
+
+      let actionBtn = '';
+      if (s.status === 'PENDENTE') {
+        actionBtn = `
+          <button class="btn-card-action action-next" style="width:100%;justify-content:center;padding:9px;font-size:0.82rem;" onclick="operadorController.advanceStatus('${s.id}', 'EM_SEPARACAO')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Iniciar Separação
+          </button>
+        `;
+      } else if (s.status === 'EM_SEPARACAO') {
+        actionBtn = `
+          <button class="btn-card-action action-next" style="width:100%;justify-content:center;padding:9px;font-size:0.82rem;background:#9333ea;" onclick="operadorController.advanceStatus('${s.id}', 'PRONTO')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+            Marcar como Pronto
+          </button>
+        `;
+      } else if (s.status === 'PRONTO') {
+        actionBtn = `
+          <button class="btn-card-action action-deliver" style="width:100%;justify-content:center;padding:9px;font-size:0.82rem;" onclick="operadorController.confirmDelivery('${s.id}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Confirmar Entrega
+          </button>
+        `;
+      }
+
+      return `
+        <div class="kanban-card ${s.is_urgent ? 'is-urgent' : ''}">
+          <div class="card-top-row">
+            <span class="card-proto">${s.id}</span>
+            <span class="card-time">${s.data} às ${s.hora}</span>
+          </div>
+
+          <div class="card-sector" style="font-size:0.92rem;color:var(--primary-deep);font-weight:900;display:flex;align-items:center;gap:5px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>${s.setor_nome}${s.local_especifico ? ` · <strong style="color:var(--primary);">${s.local_especifico}</strong>` : ''}</span>
+          </div>
+          <div class="card-requester">Solicitante: <strong>${s.solicitante_nome}</strong></div>
+
+          ${s.is_urgent ? `
+            <div class="card-justification-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline-block;vertical-align:middle;margin-right:2px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <strong>URGÊNCIA:</strong> ${s.justificativa_urgencia}
+            </div>
+          ` : ''}
+
+          <div class="card-items-preview" style="background:#f8fafc;padding:8px;border-radius:6px;margin:4px 0;">
+            ${itemsList}
+          </div>
+
+          ${s.observacoes_solicitante ? `
+            <div style="font-size:0.75rem;color:var(--text-muted);font-style:italic;">
+              <strong>Obs Solicitante:</strong> ${s.observacoes_solicitante}
+            </div>
+          ` : ''}
+
+          ${s.status === 'ENTREGUE' && s.tma_minutos != null ? `
+            <div style="font-size:0.75rem;color:var(--green);font-weight:800;margin-top:4px;display:flex;align-items:center;gap:4px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Tempo Total: ${s.tma_minutos} min (Recebido por: ${s.recebido_por || 'Setor'})
+            </div>
+          ` : ''}
+
+          <div class="card-actions-row">
+            ${actionBtn}
+          </div>
+        </div>
+      `;
+    },
+
+    async advanceStatus(id, newStatus, extraData = {}) {
+      try {
+        const res = await fetch(`/cme/api/solicitacoes/${id}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus, ...extraData })
+        });
+        const data = await res.json();
+        if (data.success) {
+          this.loadQueue(true);
+        } else {
+          alert(data.error || 'Erro ao avançar pedido.');
+        }
+      } catch (err) {
+        alert('Erro ao conectar ao servidor.');
+      }
+    },
+
+    confirmDelivery(id) {
+      const name = prompt('Nome do colaborador que está retirando o material no balcão:');
+      if (name && name.trim()) {
+        this.advanceStatus(id, 'ENTREGUE', { recebido_por: name.trim() });
+      }
+    },
+
+    async loadRecolhimentosCount() {
+      try {
+        const res = await fetch('/cme/api/recolhimentos');
+        const list = await res.json();
+        operadorRecolhimentosCache = list || [];
+
+        const pendingCount = operadorRecolhimentosCache.filter(r => r.status !== 'RECOLHIDO').length;
+        const doneCount = operadorRecolhimentosCache.filter(r => r.status === 'RECOLHIDO').length;
+
+        const badge = document.getElementById('recolhimentosCount');
+        const opCount = document.getElementById('op-count-recolhimento');
+        if (badge) badge.textContent = pendingCount;
+        if (opCount) opCount.textContent = pendingCount;
+
+        const mPending = document.getElementById('modal-recolh-pending-count');
+        const mDone = document.getElementById('modal-recolh-done-count');
+        const mAll = document.getElementById('modal-recolh-all-count');
+        if (mPending) mPending.textContent = pendingCount;
+        if (mDone) mDone.textContent = doneCount;
+        if (mAll) mAll.textContent = operadorRecolhimentosCache.length;
+      } catch (e) {}
+    }
+  };
+
+  let operadorRecolhimentosCache = [];
+  let currentModalRecolhFilter = 'PENDENTE';
+
+  function filterRecolhimentosModal(filter, btn) {
+    currentModalRecolhFilter = filter;
+    document.querySelectorAll('#modalRecolhimentos .cat-pill').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderRecolhimentosModalTable();
+  }
+
+  function renderRecolhimentosModalTable() {
+    const tbody = document.getElementById('modal-recolhimentos-table-body');
+    if (!tbody) return;
+
+    let list = operadorRecolhimentosCache || [];
+    if (currentModalRecolhFilter === 'PENDENTE') {
+      list = list.filter(r => r.status !== 'RECOLHIDO');
+    } else if (currentModalRecolhFilter === 'RECOLHIDO') {
+      list = list.filter(r => r.status === 'RECOLHIDO');
+    }
+
+    if (!list || list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-light);">Nenhuma ronda de recolhimento nesta visualização.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(r => `
+      <tr>
+        <td style="font-weight:900;color:var(--primary-deep);">${r.id}</td>
+        <td><span class="badge-${r.tipo==='CONTAMINADO'?'urgent':'routine'}">${r.tipo}</span></td>
+        <td>${r.data} às ${r.hora}</td>
+        <td><strong>${r.setor_nome}</strong><br><small style="color:var(--text-muted);">${r.local_especifico}</small></td>
+        <td>${r.itens_descricao} (${r.quantidade_volumes || 1} vol)${r.lote_validade ? `<br><small style="color:var(--red);font-weight:700;">${r.lote_validade}</small>` : ''}</td>
+        <td style="text-align:center;">
+          ${r.status !== 'RECOLHIDO' ? `
+            <button class="btn-ctrl btn-ctrl-success" style="padding:5px 10px;font-size:0.78rem;" onclick="confirmarRecolhimentoOperador('${r.id}')">
+              Confirmar Recolhimento &#10003;
+            </button>
+          ` : `<span style="font-size:0.75rem;color:var(--green);font-weight:800;">&#10003; Recolhido por <strong>${r.recolhido_por || 'CME'}</strong></span>`}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function openRecolhimentosModal() {
+    const modal = document.getElementById('modalRecolhimentos');
+    if (modal) modal.style.display = 'flex';
+
+    try {
+      const res = await fetch('/cme/api/recolhimentos');
+      const list = await res.json();
+      operadorRecolhimentosCache = list || [];
+      operadorController.loadRecolhimentosCount();
+      renderRecolhimentosModalTable();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function closeRecolhimentosModal() {
+    const modal = document.getElementById('modalRecolhimentos');
+    if (modal) modal.style.display = 'none';
+  }
+
+  async function confirmarRecolhimentoOperador(id) {
+    if (!confirm('Confirmar recolhimento realizado no setor?')) return;
+    try {
+      const res = await fetch(`/cme/api/recolhimentos/${id}/confirmar`, { method: 'PATCH' });
+      const data = await res.json();
+      if (data.success) {
+        openRecolhimentosModal();
+        operadorController.loadRecolhimentosCount();
+      }
+    } catch (e) {
+      alert('Erro ao confirmar recolhimento.');
+    }
+  }
+
+  function playOrderSound() {
+    const audio = document.getElementById('orderNotificationAudio');
+    if (audio) {
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    const soundSvg = document.getElementById('soundSvg');
+    const label = document.getElementById('soundLabel');
+    if (soundEnabled) {
+      soundSvg.outerHTML = '<svg id="soundSvg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+      label.textContent = 'Alerta Sonoro Ativo';
+    } else {
+      soundSvg.outerHTML = '<svg id="soundSvg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+      label.textContent = 'Alerta Sonoro Mudo';
+    }
+  }
+
+  function showRealtimeToast(msg, type = 'info') {
+    let container = document.getElementById('cme-toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'cme-toast-container';
+      container.style.cssText = 'position:fixed;top:20px;right:20px;z-index:99999;display:flex;flex-direction:column;gap:10px;pointer-events:none;';
+      document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    const bgColor = type === 'urgent' ? '#be123c' : (type === 'success' ? '#0f766e' : '#1e293b');
+    toast.style.cssText = `
+      background:${bgColor};
+      color:white;
+      padding:12px 18px;
+      border-radius:10px;
+      font-size:0.85rem;
+      font-weight:700;
+      box-shadow:0 10px 25px rgba(0,0,0,0.25);
+      display:flex;
+      align-items:center;
+      gap:10px;
+      transform:translateX(100%);
+      transition:transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events:auto;
+    `;
+    toast.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>${msg}</span>
+    `;
+
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.transform = 'translateX(0)'; }, 20);
+
+    setTimeout(() => {
+      toast.style.transform = 'translateX(120%)';
+      setTimeout(() => toast.remove(), 350);
+    }, 4500);
+  }
+
+  function setupRealtimeSSE() {
+    if (!window.EventSource) {
+      console.warn('SSE not supported on this browser, relying on fast polling.');
+      return;
+    }
+
+    let eventSource = null;
+    let reconnectTimeout = null;
+
+    function connect() {
+      const badge = document.getElementById('sseStatusBadge');
+      const text = document.getElementById('sseStatusText');
+
+      try {
+        eventSource = new EventSource('/cme/api/events');
+
+        eventSource.onopen = () => {
+          if (badge) {
+            badge.style.background = '#f0fdf4';
+            badge.style.color = '#166534';
+            badge.style.borderColor = '#bbf7d0';
+          }
+          if (text) text.textContent = 'Ao Vivo';
+        };
+
+        eventSource.addEventListener('connected', () => {
+          if (text) text.textContent = 'Ao Vivo';
+        });
+
+        // Instant New Order
+        eventSource.addEventListener('new_order', (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            const req = data.solicitacao || {};
+            const isUrgent = req.is_urgent;
+
+            if (soundEnabled) playOrderSound();
+
+            showRealtimeToast(
+              `${isUrgent ? '⚡ URGÊNCIA' : '📦 NOVO PEDIDO'}: ${req.id} — ${req.setor_nome}`,
+              isUrgent ? 'urgent' : 'success'
+            );
+
+            operadorController.loadQueue(true);
+          } catch (err) {
+            console.error('SSE new_order parse error:', err);
+          }
+        });
+
+        // Instant Status Update (from other operators or solicitantes)
+        eventSource.addEventListener('order_status_updated', (e) => {
+          operadorController.loadQueue(true);
+        });
+
+        // Instant Collection Alert
+        eventSource.addEventListener('new_recolhimento', (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            const r = data.recolhimento || {};
+            if (soundEnabled) playOrderSound();
+            showRealtimeToast(`♻️ Ronda de Recolhimento Solicitada: ${r.setor_nome}`, 'info');
+            operadorController.loadRecolhimentosCount();
+          } catch (err) {}
+        });
+
+        eventSource.addEventListener('recolhimento_confirmed', () => {
+          operadorController.loadRecolhimentosCount();
+        });
+
+        eventSource.onerror = () => {
+          if (badge) {
+            badge.style.background = '#fffbeb';
+            badge.style.color = '#92400e';
+            badge.style.borderColor = '#fde68a';
+          }
+          if (text) text.textContent = 'Reconectando...';
+          eventSource.close();
+
+          clearTimeout(reconnectTimeout);
+          reconnectTimeout = setTimeout(connect, 3000);
+        };
+
+      } catch (err) {
+        console.error('SSE initialization error:', err);
+      }
+    }
+
+    connect();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    operadorController.loadQueue();
+    setupRealtimeSSE();
+    // Lightweight fallback polling every 12s in case SSE is interrupted
+    setInterval(() => operadorController.loadQueue(true), 12000);
+  });
+</script>
+
+</body>
+</html>

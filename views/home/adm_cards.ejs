@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciador de Cards & Links — Painel TI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap');
+    :root {
+      --navy:       #1a6b3c; --navy-deep:  #0f5c33; --navy-light: #38b870; --navy-glow:  rgba(26,107,60,0.16); --navy-faint: rgba(26,107,60,0.05); --vinho:      #1e8449;
+      --bg:         #f8fafc; --card:       #ffffff; --text:       #1a1e2e; --text-muted: #5a7a68; --text-light: #8aab98; --border:     rgba(26,107,60,0.12); --border-s:   rgba(26,107,60,0.25);
+      --shadow-sm:  0 2px 8px rgba(15,92,51,0.06); --shadow-md:  0 6px 24px rgba(15,92,51,0.10); --shadow-lg:  0 16px 48px rgba(15,92,51,0.14);
+      --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 28px; --ease: cubic-bezier(0.4,0,0.2,1); --t: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Outfit', 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 99px; }
+
+    /* Header */
+    .admin-header { background: linear-gradient(135deg, var(--navy-deep), var(--navy), var(--navy-light)); box-shadow: 0 4px 28px rgba(15,26,68,0.35); position: sticky; top: 0; z-index: 900; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; width: 92%; max-width: 1360px; margin: 0 auto; height: 68px; }
+    .logo-img { height: 40px; filter: brightness(0) invert(1); transition: var(--t); }
+    .logo-img:hover { opacity: 0.85; transform: translateY(-1px); }
+    .user-badge { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); padding: 8px 18px 8px 14px; border-radius: 99px; font-weight: 600; font-size: 0.78rem; color: rgba(255,255,255,0.9); }
+    .user-badge i { color: rgba(255,255,255,0.6); font-size: 1rem; }
+    .btn-logout { color: rgba(255,100,100,0.9); text-decoration: none; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 14px; border-radius: 99px; border: 1.5px solid rgba(255,100,100,0.3); transition: var(--t); display: flex; align-items: center; gap: 6px; }
+    .btn-logout:hover { background: rgba(220,53,69,0.2); color: #ff8080; border-color: rgba(255,100,100,0.5); }
+
+    .container { width: 92%; max-width: 1360px; margin: 0 auto; padding: 32px 0 64px; }
+
+    /* Alerts */
+    .alert { padding: 12px 18px; border-radius: var(--radius-sm); margin-bottom: 24px; font-size: 0.86rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+    /* Page Head Bar */
+    .page-head-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; }
+    .page-title-wrap { display: flex; align-items: center; gap: 14px; }
+    .page-title-icon { width: 48px; height: 48px; background: linear-gradient(135deg, var(--navy-deep), var(--navy)); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.3rem; box-shadow: 0 4px 16px var(--navy-glow); }
+    .page-title-wrap h2 { font-weight: 900; font-size: 1.45rem; color: var(--navy-deep); letter-spacing: -0.01em; }
+    .page-title-wrap p { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+
+    .actions-head-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn-action { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.84rem; cursor: pointer; text-decoration: none; transition: var(--t); border: none; }
+    .btn-primary { background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: white; box-shadow: 0 4px 14px var(--navy-glow); }
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-secondary { background: white; color: var(--text); border: 1px solid #cbd5e1; }
+    .btn-secondary:hover { background: #f1f5f9; color: var(--navy-deep); border-color: var(--navy-light); }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .kpi-card { background: white; padding: 18px 20px; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 16px; }
+    .kpi-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .kpi-icon.total { background: #e0f2fe; color: #0369a1; }
+    .kpi-icon.ativos { background: #dcfce7; color: #166534; }
+    .kpi-icon.inativos { background: #f1f5f9; color: #64748b; }
+    .kpi-icon.cats { background: #fef3c7; color: #b45309; }
+    .kpi-info h4 { font-size: 0.74rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-info .kpi-num { font-size: 1.5rem; font-weight: 900; color: var(--text); line-height: 1.1; margin-top: 3px; }
+
+    /* Filter Bar */
+    .filter-panel { background: white; padding: 14px 18px; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .pills-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-pill { padding: 6px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; cursor: pointer; transition: var(--t); }
+    .filter-pill:hover { background: #e2e8f0; color: var(--navy-deep); }
+    .filter-pill.active { background: var(--navy-deep); color: white; border-color: var(--navy-deep); }
+
+    .search-wrap { position: relative; min-width: 260px; }
+    .search-wrap input { width: 100%; padding: 8px 14px 8px 36px; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); font-size: 0.84rem; font-family: inherit; outline: none; transition: var(--t); }
+    .search-wrap input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px var(--navy-glow); }
+    .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.85rem; }
+
+    /* Data Table Card */
+    .table-card { background: white; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.84rem; }
+    .data-table th { background: #f8fafc; color: #475569; font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+    .data-table td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; color: var(--text); vertical-align: middle; }
+    .data-table tbody tr:hover { background: #f8fafc; }
+    .data-table tr.row-inativo { opacity: 0.62; background: #fafafa; }
+    .data-table tr.row-inativo:hover { opacity: 0.95; }
+
+    /* Card Details in Row */
+    .card-preview-cell { display: flex; align-items: center; gap: 12px; }
+    .card-icon-box { width: 38px; height: 38px; border-radius: 10px; background: rgba(26,107,60,0.08); color: var(--navy-deep); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; border: 1px solid rgba(26,107,60,0.15); }
+    .card-title-box strong { font-size: 0.88rem; font-weight: 800; color: var(--text); display: block; }
+    .card-title-box span { font-size: 0.72rem; color: var(--text-muted); }
+
+    /* Badges */
+    .badge-cat { font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; display: inline-block; }
+    .badge-status { font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 99px; display: inline-flex; align-items: center; gap: 5px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .badge-status.ativo { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .badge-status.inativo { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+    .badge-status.ativo .status-dot { background: #16a34a; box-shadow: 0 0 6px #16a34a; }
+    .badge-status.inativo .status-dot { background: #94a3b8; }
+
+    /* Action Buttons */
+    .row-actions { display: flex; align-items: center; gap: 6px; }
+    .btn-row-action { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #cbd5e1; background: white; color: #475569; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--t); font-size: 0.82rem; text-decoration: none; }
+    .btn-row-action:hover { background: #f8fafc; border-color: var(--navy); color: var(--navy-deep); transform: scale(1.05); }
+    .btn-row-action.toggle-on { color: #16a34a; border-color: #bbf7d0; background: #f0fdf4; }
+    .btn-row-action.toggle-on:hover { background: #dcfce7; }
+    .btn-row-action.toggle-off { color: #64748b; border-color: #e2e8f0; }
+    .btn-row-action.toggle-off:hover { background: #f1f5f9; color: #334155; }
+    .btn-row-action.btn-del { color: #dc2626; border-color: #fecaca; }
+    .btn-row-action.btn-del:hover { background: #fee2e2; border-color: #dc2626; }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-box { background: white; width: 100%; max-width: 600px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; animation: popIn 0.25s var(--ease) both; }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .modal-header { padding: 16px 22px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h3 { font-size: 1.1rem; font-weight: 800; color: var(--navy-deep); }
+    .modal-close { background: none; border: none; font-size: 1.3rem; color: #94a3b8; cursor: pointer; }
+    .modal-close:hover { color: #334155; }
+    .modal-body { padding: 22px; display: flex; flex-direction: column; gap: 14px; max-height: 75vh; overflow-y: auto; }
+    .modal-footer { padding: 14px 22px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.04em; }
+    .form-control { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); font-size: 0.86rem; font-family: inherit; outline: none; transition: var(--t); width: 100%; }
+    .form-control:focus { border-color: var(--navy); box-shadow: 0 0 0 3px var(--navy-glow); }
+
+    /* Quick Icons Grid */
+    .quick-icons-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .quick-icon-btn { width: 32px; height: 32px; border-radius: 6px; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--t); font-size: 0.9rem; }
+    .quick-icon-btn:hover { background: var(--navy-faint); border-color: var(--navy); color: var(--navy-deep); transform: scale(1.1); }
+    .quick-icon-btn.selected { background: var(--navy-deep); color: white; border-color: var(--navy-deep); }
+
+    @media (max-width: 768px) {
+      .page-head-bar { flex-direction: column; align-items: stretch; }
+      .actions-head-bar { justify-content: stretch; }
+      .btn-action { flex: 1; justify-content: center; }
+      .filter-panel { flex-direction: column; align-items: stretch; }
+      .search-wrap { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <div class="header-inner">
+      <img src="https://www.institutomaissaude.org.br/wp-content/uploads/2024/04/cropped-IMS_logo_horizontal_principal_RGB-1-300x107.png" height="40" class="logo-img" alt="IMS">
+      <div class="user-badge">
+        <i class="fas fa-user-shield"></i>
+        TI · <%= typeof user !== 'undefined' && user ? (user.displayName || user.username || '').toUpperCase() : 'USUÁRIO' %>
+        <a href="/auth/logout" class="btn-logout"><i class="fas fa-power-off"></i> Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert alert-success"><i class="fas fa-check-circle"></i> <%= success %></div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> <%= error %></div>
+    <% } %>
+
+    <!-- Header Actions -->
+    <div class="page-head-bar">
+      <div class="page-title-wrap">
+        <div class="page-title-icon"><i class="fas fa-table-cells"></i></div>
+        <div>
+          <h2>Gerenciador de Cards & Links</h2>
+          <p>Adicione, ative/desative e edite os links e botões exibidos na página inicial do portal</p>
+        </div>
+      </div>
+      <div class="actions-head-bar">
+        <button class="btn-action btn-primary" onclick="openNewCardModal()">
+          <i class="fas fa-plus"></i> Novo Card / Link
+        </button>
+        <a href="/adm" class="btn-action btn-secondary">
+          <i class="fas fa-arrow-left"></i> Painel TI
+        </a>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <% 
+      const totalCards = cards.length;
+      const ativosCount = cards.filter(c => c.ativo !== false).length;
+      const inativosCount = totalCards - ativosCount;
+      const categories = [...new Set(cards.map(c => c.categoria || 'Sistemas e Acesso Rápido'))];
+    %>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon total"><i class="fas fa-layer-group"></i></div>
+        <div class="kpi-info">
+          <h4>Total de Cards</h4>
+          <div class="kpi-num" id="kpi-total"><%= totalCards %></div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon ativos"><i class="fas fa-circle-check"></i></div>
+        <div class="kpi-info">
+          <h4>Cards Ativos (Visíveis)</h4>
+          <div class="kpi-num" id="kpi-ativos"><%= ativosCount %></div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon inativos"><i class="fas fa-circle-xmark"></i></div>
+        <div class="kpi-info">
+          <h4>Cards Inativos</h4>
+          <div class="kpi-num" id="kpi-inativos"><%= inativosCount %></div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon cats"><i class="fas fa-folder-tree"></i></div>
+        <div class="kpi-info">
+          <h4>Categorias</h4>
+          <div class="kpi-num"><%= categories.length %></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="filter-panel">
+      <div class="pills-group" id="filterPills">
+        <button class="filter-pill active" onclick="setFilter('todos', this)">Todos (<%= totalCards %>)</button>
+        <button class="filter-pill" onclick="setFilter('ativo', this)">Ativos (<%= ativosCount %>)</button>
+        <button class="filter-pill" onclick="setFilter('inativo', this)">Inativos (<%= inativosCount %>)</button>
+        <% categories.forEach(cat => { %>
+          <button class="filter-pill" onclick="setCategoryFilter('<%= cat %>', this)"><%= cat %></button>
+        <% }) %>
+      </div>
+      <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" id="cardSearchInput" placeholder="Buscar card por nome ou link..." oninput="filterCardsTable()">
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table" id="cardsTable">
+          <thead>
+            <tr>
+              <th style="width:50px; text-align:center;">#</th>
+              <th>Sistema / Card</th>
+              <th>Link de Destino (URL)</th>
+              <th>Categoria</th>
+              <th style="text-align:center;">Abertura</th>
+              <th style="text-align:center;">Status</th>
+              <th style="text-align:center; width:140px;">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="cardsTableBody">
+            <% cards.forEach((card, index) => { 
+                const isAtivo = card.ativo !== false;
+            %>
+              <tr class="card-row <%= isAtivo ? 'row-ativo' : 'row-inativo' %>" 
+                  data-id="<%= card.id %>"
+                  data-nome="<%= (card.nome || '').toLowerCase() %>" 
+                  data-url="<%= (card.url || '').toLowerCase() %>"
+                  data-categoria="<%= card.categoria || 'Sistemas e Acesso Rápido' %>"
+                  data-status="<%= isAtivo ? 'ativo' : 'inativo' %>">
+                
+                <td style="text-align:center; font-weight:700; color:#94a3b8;">
+                  <%= index + 1 %>
+                </td>
+                
+                <td>
+                  <div class="card-preview-cell">
+                    <div class="card-icon-box" id="icon-box-<%= card.id %>">
+                      <i class="<%= card.icone || 'fas fa-link' %>"></i>
+                    </div>
+                    <div class="card-title-box">
+                      <strong id="nome-val-<%= card.id %>"><%= card.nome %></strong>
+                      <span>Ícone: <code><%= card.icone || 'fas fa-link' %></code></span>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <div style="max-width:320px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    <a href="<%= card.url %>" target="_blank" style="color:var(--navy-deep); text-decoration:none; font-weight:600;" id="url-val-<%= card.id %>">
+                      <%= card.url %>
+                    </a>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="badge-cat" id="cat-val-<%= card.id %>"><%= card.categoria || 'Sistemas e Acesso Rápido' %></span>
+                </td>
+
+                <td style="text-align:center;">
+                  <span style="font-size:0.75rem; font-weight:700; color:#64748b;" id="target-val-<%= card.id %>">
+                    <%= card.tipo_alvo === '_self' ? 'Mesma Aba' : 'Nova Aba' %>
+                  </span>
+                </td>
+
+                <td style="text-align:center;">
+                  <span class="badge-status <%= isAtivo ? 'ativo' : 'inativo' %>" id="badge-status-<%= card.id %>">
+                    <span class="status-dot"></span>
+                    <span id="badge-status-text-<%= card.id %>"><%= isAtivo ? 'Ativo' : 'Inativo' %></span>
+                  </span>
+                </td>
+
+                <td style="text-align:center;">
+                  <div class="row-actions" style="justify-content:center;">
+                    <!-- Quick Toggle Status Button -->
+                    <button class="btn-row-action <%= isAtivo ? 'toggle-on' : 'toggle-off' %>" 
+                            id="btn-toggle-<%= card.id %>"
+                            onclick="toggleCardStatus('<%= card.id %>')" 
+                            title="<%= isAtivo ? 'Desativar este Card' : 'Ativar este Card' %>">
+                      <i class="fas <%= isAtivo ? 'fa-toggle-on' : 'fa-toggle-off' %>"></i>
+                    </button>
+
+                    <!-- Edit Button -->
+                    <button class="btn-row-action" 
+                            onclick="openEditCardModal('<%= card.id %>')" 
+                            title="Editar Card">
+                      <i class="fas fa-pen"></i>
+                    </button>
+
+                    <!-- Test Link -->
+                    <a href="<%= card.url %>" target="_blank" class="btn-row-action" title="Testar Link">
+                      <i class="fas fa-arrow-up-right-from-square"></i>
+                    </a>
+
+                    <!-- Delete Button -->
+                    <button class="btn-row-action btn-del" 
+                            onclick="deleteCard('<%= card.id %>', '<%= card.nome %>')" 
+                            title="Excluir Card">
+                      <i class="fas fa-trash-alt"></i>
+                    </button>
+                  </div>
+                </td>
+
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal de Adicionar / Editar Card -->
+  <div id="modalCard" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalCardTitle"><i class="fas fa-plus-circle"></i> Novo Card do Portal</h3>
+        <button class="modal-close" onclick="closeCardModal()">&times;</button>
+      </div>
+      <form id="cardForm" method="POST" action="/adm/cards/adicionar">
+        <div class="modal-body">
+          <input type="hidden" id="cardEditId" name="id">
+
+          <div class="form-group">
+            <label>Nome do Sistema / Botão *</label>
+            <input type="text" name="nome" id="modalNome" class="form-control" placeholder="Ex: Tasy, GLPI, Relógio de Ponto..." required>
+          </div>
+
+          <div class="form-group">
+            <label>Link / URL de Destino *</label>
+            <input type="text" name="url" id="modalUrl" class="form-control" placeholder="Ex: https://tasy.sistemasims.org.br/#/login ou /auditorio" required>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Categoria de Exibição</label>
+              <select name="categoria" id="modalCategoria" class="form-control">
+                <option value="Sistemas e Acesso Rápido">Sistemas e Acesso Rápido</option>
+                <option value="Acesso Externo">Acesso Externo</option>
+                <option value="Educação e Informativos">Educação e Informativos</option>
+                <option value="Comunicados">Comunicados</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Comportamento do Link</label>
+              <select name="tipo_alvo" id="modalTipoAlvo" class="form-control">
+                <option value="_blank">Nova Aba (_blank)</option>
+                <option value="_self">Mesma Aba (_self)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Ícone FontAwesome</label>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="card-icon-box" id="modalIconPreview" style="width:42px; height:42px;">
+                <i class="fas fa-link" id="previewIconTag"></i>
+              </div>
+              <input type="text" name="icone" id="modalIcone" class="form-control" value="fas fa-link" oninput="updateModalIconPreview(this.value)" placeholder="Ex: fas fa-hospital-user">
+            </div>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">Selecione um atalho rápido ou digite a classe FontAwesome:</div>
+            <div class="quick-icons-wrap">
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-hospital-user')" title="Tasy / Hospital"><i class="fas fa-hospital-user"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-headset')" title="GLPI / Suporte"><i class="fas fa-headset"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-receipt')" title="Contracheque"><i class="fas fa-receipt"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-user-clock')" title="Ponto"><i class="fas fa-user-clock"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-shield-heart')" title="Segurança"><i class="fas fa-shield-heart"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-bed-pulse')" title="Leitos / NIR"><i class="fas fa-bed-pulse"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-file-signature')" title="Autentique"><i class="fas fa-file-signature"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-x-ray')" title="Raio-X / Exames"><i class="fas fa-x-ray"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-chart-pie')" title="DRG / Indicadores"><i class="fas fa-chart-pie"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-envelope-open-text')" title="Outlook"><i class="fas fa-envelope-open-text"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-calendar-days')" title="Agenda / Reservas"><i class="fas fa-calendar-days"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-phone-volume')" title="Ramais"><i class="fas fa-phone-volume"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-boxes-packing')" title="SIG - CME"><i class="fas fa-boxes-packing"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-network-wired')" title="Redes / Links"><i class="fas fa-network-wired"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-award')" title="Qualidade NQSP"><i class="fas fa-award"></i></button>
+              <button type="button" class="quick-icon-btn" onclick="selectQuickIcon('fas fa-globe')" title="Acesso Web"><i class="fas fa-globe"></i></button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Status do Card</label>
+            <select name="ativo" id="modalAtivo" class="form-control">
+              <option value="true">ATIVO (Visível no Portal Público)</option>
+              <option value="false">INATIVO (Oculto no Portal)</option>
+            </select>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-action btn-secondary" onclick="closeCardModal()">Cancelar</button>
+          <button type="submit" class="btn-action btn-primary"><i class="fas fa-save"></i> Salvar Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    window.PORTAL_CARDS_DATA = <%- JSON.stringify(cards || []) %>;
+
+    let currentFilter = 'todos';
+    let currentCategory = '';
+
+    function updateModalIconPreview(iconClass) {
+      const tag = document.getElementById('previewIconTag');
+      if (tag) tag.className = iconClass || 'fas fa-link';
+    }
+
+    function selectQuickIcon(iconClass) {
+      document.getElementById('modalIcone').value = iconClass;
+      updateModalIconPreview(iconClass);
+    }
+
+    function openNewCardModal() {
+      document.getElementById('modalCardTitle').innerHTML = '<i class="fas fa-plus-circle"></i> Novo Card do Portal';
+      document.getElementById('cardForm').action = '/adm/cards/adicionar';
+      document.getElementById('cardEditId').value = '';
+      document.getElementById('modalNome').value = '';
+      document.getElementById('modalUrl').value = '';
+      document.getElementById('modalCategoria').value = 'Sistemas e Acesso Rápido';
+      document.getElementById('modalTipoAlvo').value = '_blank';
+      document.getElementById('modalIcone').value = 'fas fa-link';
+      document.getElementById('modalAtivo').value = 'true';
+      updateModalIconPreview('fas fa-link');
+      document.getElementById('modalCard').style.display = 'flex';
+    }
+
+    function openEditCardModal(id) {
+      const card = window.PORTAL_CARDS_DATA.find(c => c.id === id);
+      if (!card) return alert('Card não encontrado.');
+
+      document.getElementById('modalCardTitle').innerHTML = '<i class="fas fa-pen"></i> Editar Card: ' + card.nome;
+      document.getElementById('cardForm').action = '/adm/cards/editar/' + id;
+      document.getElementById('cardEditId').value = card.id;
+      document.getElementById('modalNome').value = card.nome || '';
+      document.getElementById('modalUrl').value = card.url || '';
+      document.getElementById('modalCategoria').value = card.categoria || 'Sistemas e Acesso Rápido';
+      document.getElementById('modalTipoAlvo').value = card.tipo_alvo || '_blank';
+      document.getElementById('modalIcone').value = card.icone || 'fas fa-link';
+      document.getElementById('modalAtivo').value = (card.ativo !== false) ? 'true' : 'false';
+      updateModalIconPreview(card.icone || 'fas fa-link');
+
+      document.getElementById('modalCard').style.display = 'flex';
+    }
+
+    function closeCardModal() {
+      document.getElementById('modalCard').style.display = 'none';
+    }
+
+    // Toggle Card Status (Instant 0ms + AJAX)
+    async function toggleCardStatus(cardId) {
+      const row = document.querySelector(`tr[data-id="${cardId}"]`);
+      const btn = document.getElementById(`btn-toggle-${cardId}`);
+      const badge = document.getElementById(`badge-status-${cardId}`);
+      const badgeText = document.getElementById(`badge-status-text-${cardId}`);
+      
+      const card = window.PORTAL_CARDS_DATA.find(c => c.id === cardId);
+      if (!card) return;
+
+      const newStatus = !(card.ativo !== false);
+      card.ativo = newStatus;
+
+      // Optimistic instant UI update
+      if (newStatus) {
+        if (row) { row.classList.remove('row-inativo'); row.classList.add('row-ativo'); row.setAttribute('data-status', 'ativo'); }
+        if (btn) { btn.className = 'btn-row-action toggle-on'; btn.innerHTML = '<i class="fas fa-toggle-on"></i>'; btn.title = 'Desativar este Card'; }
+        if (badge) { badge.className = 'badge-status ativo'; }
+        if (badgeText) badgeText.textContent = 'Ativo';
+      } else {
+        if (row) { row.classList.remove('row-ativo'); row.classList.add('row-inativo'); row.setAttribute('data-status', 'inativo'); }
+        if (btn) { btn.className = 'btn-row-action toggle-off'; btn.innerHTML = '<i class="fas fa-toggle-off"></i>'; btn.title = 'Ativar este Card'; }
+        if (badge) { badge.className = 'badge-status inativo'; }
+        if (badgeText) badgeText.textContent = 'Inativo';
+      }
+
+      updateKPICounters();
+
+      try {
+        const res = await fetch(`/adm/cards/api/toggle-status/${cardId}`, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+        if (!data.success) {
+          alert('Erro ao atualizar status do card.');
+          window.location.reload();
+        }
+      } catch (err) {
+        console.error('Erro na requisição toggle status:', err);
+      }
+    }
+
+    // Delete Card
+    async function deleteCard(cardId, cardNome) {
+      if (!confirm(`Tem certeza que deseja excluir o card "${cardNome}"?\nEsta ação removerá o link do portal público.`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`/adm/cards/deletar/${cardId}`, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+        if (data.success) {
+          const row = document.querySelector(`tr[data-id="${cardId}"]`);
+          if (row) row.remove();
+          window.PORTAL_CARDS_DATA = window.PORTAL_CARDS_DATA.filter(c => c.id !== cardId);
+          updateKPICounters();
+        } else {
+          alert(data.error || 'Erro ao excluir card.');
+        }
+      } catch (err) {
+        alert('Erro ao excluir card.');
+      }
+    }
+
+    function updateKPICounters() {
+      const total = window.PORTAL_CARDS_DATA.length;
+      const ativos = window.PORTAL_CARDS_DATA.filter(c => c.ativo !== false).length;
+      const inativos = total - ativos;
+
+      const elTotal = document.getElementById('kpi-total');
+      const elAtivos = document.getElementById('kpi-ativos');
+      const elInativos = document.getElementById('kpi-inativos');
+
+      if (elTotal) elTotal.textContent = total;
+      if (elAtivos) elAtivos.textContent = ativos;
+      if (elInativos) elInativos.textContent = inativos;
+    }
+
+    function setFilter(type, btn) {
+      currentFilter = type;
+      currentCategory = '';
+      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      filterCardsTable();
+    }
+
+    function setCategoryFilter(cat, btn) {
+      currentFilter = 'category';
+      currentCategory = cat;
+      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      filterCardsTable();
+    }
+
+    function filterCardsTable() {
+      const query = (document.getElementById('cardSearchInput')?.value || '').toLowerCase().trim();
+      const rows = document.querySelectorAll('#cardsTableBody tr');
+
+      rows.forEach(row => {
+        const nome = row.getAttribute('data-nome') || '';
+        const url = row.getAttribute('data-url') || '';
+        const cat = row.getAttribute('data-categoria') || '';
+        const status = row.getAttribute('data-status') || '';
+
+        let matchFilter = true;
+        if (currentFilter === 'ativo') matchFilter = (status === 'ativo');
+        else if (currentFilter === 'inativo') matchFilter = (status === 'inativo');
+        else if (currentFilter === 'category') matchFilter = (cat === currentCategory);
+
+        let matchSearch = true;
+        if (query) {
+          matchSearch = nome.includes(query) || url.includes(query) || cat.toLowerCase().includes(query);
+        }
+
+        if (matchFilter && matchSearch) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

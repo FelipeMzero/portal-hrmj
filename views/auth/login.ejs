@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <% 
+    var routeTitles = {
+      'treinamentos': 'Gestão de Informativos & Treinamentos (NEP / TI)',
+      'refeitorio': 'Gerenciamento do Refeitório (Express)',
+      'admaniversario': 'Gestão de Aniversariantes',
+      'videosadmin': 'Administração de Vídeos',
+      'estoque': 'Gestão de Estoque TI',
+      'nqsp': 'Administração NQSP'
+    };
+    var isModuleRoute = typeof route !== 'undefined' && route && routeTitles[route];
+    var displayTitle = isModuleRoute ? routeTitles[route] : 'Acesso Administrativo TI';
+    var displaySub = isModuleRoute ? (route === 'treinamentos' ? 'Acesso liberado para equipes de TI e NEP' : 'Autentique-se com sua conta corporativa') : 'Painel exclusivo para equipe de TI';
+    var actionUrl = isModuleRoute ? ('/login/' + route) : '/login';
+  %>
+  <title><%= displayTitle %> — Instituto Mais Saúde</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+    :root {
+      --navy:      #1a6b3c;
+      --navy-deep: #0f5c33;
+      --bg:        #0c1e12;
+      --card:      #ffffff;
+      --text:      #1a1e2e;
+      --muted:     #7a6875;
+      --light:     #b8a8b2;
+      --border:    #e8e4ed;
+      --ease: cubic-bezier(0.4,0,0.2,1);
+      --t: all 0.28s cubic-bezier(0.4,0,0.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse 800px 600px at 20% 10%, rgba(30,132,73,0.3) 0%, transparent 60%),
+        radial-gradient(ellipse 600px 500px at 80% 90%, rgba(15,92,51,0.3) 0%, transparent 60%);
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 32px 32px; pointer-events: none;
+    }
+    .login-wrapper { width: 100%; max-width: 420px; position: relative; z-index: 1; }
+    .login-eyebrow { text-align: center; margin-bottom: 28px; }
+    .login-eyebrow img { height: 40px; filter: brightness(0) invert(1); opacity: 0.9; margin-bottom: 20px; }
+    .security-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.85); font-family: 'Outfit', sans-serif;
+      font-size: 0.67rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; padding: 6px 14px; border-radius: 99px;
+    }
+    .login-card { background: var(--card); border-radius: 24px; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05); animation: slideUp 0.5s cubic-bezier(0.34,1.4,0.64,1) both; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: translateY(0); } }
+    .card-top { background: linear-gradient(135deg, var(--navy-deep), var(--navy)); padding: 30px 32px 28px; text-align: center; position: relative; overflow: hidden; }
+    .card-top::before { content: ''; position: absolute; top: -50px; right: -50px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,0.04); pointer-events: none; }
+    .lock-icon { width: 52px; height: 52px; background: rgba(255,255,255,0.10); border: 1.5px solid rgba(255,255,255,0.18); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 1.3rem; color: rgba(255,255,255,0.85); }
+    .card-top h2 { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.2rem; color: white; margin-bottom: 6px; }
+    .card-top p { font-size: 0.82rem; color: rgba(255,255,255,0.75); }
+    .card-body { padding: 28px 32px 32px; }
+    .flash-messages { margin-bottom: 20px; }
+    .alert { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; font-size: 0.83rem; margin-bottom: 8px; line-height: 1.4; }
+    .alert i { margin-top: 1px; flex-shrink: 0; }
+    .alert-danger { background: #fff0f0; color: #c0392b; border: 1px solid #ffd0d0; }
+    .alert-warning { background: #fffbf0; color: #c07c00; border: 1px solid #ffe0a0; }
+    .alert-success { background: #f0fff4; color: #1a7a40; border: 1px solid #b0edc8; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .input-wrap { position: relative; }
+    .input-wrap i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--light); font-size: 0.9rem; transition: var(--t); z-index: 1; pointer-events: none; }
+    .form-control { width: 100%; padding: 13px 14px 13px 44px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Outfit', sans-serif; font-size: 0.92rem; color: var(--text); background: #fafaf9; transition: var(--t); outline: none; }
+    .form-control::placeholder { color: var(--light); }
+    .form-control:focus { border-color: var(--navy); background: white; box-shadow: 0 0 0 4px rgba(26,107,60,0.10); }
+    .form-control:focus + i, .input-wrap:focus-within i { color: var(--navy); }
+    .btn-login { width: 100%; margin-top: 8px; padding: 14px; background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: white; border: none; border-radius: 10px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.88rem; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: var(--t); box-shadow: 0 4px 14px rgba(15,26,68,0.30); }
+    .btn-login:hover { background: linear-gradient(135deg, var(--navy), #38b870); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(15,26,68,0.35); }
+    .btn-login:active { transform: translateY(0); }
+    .back-to-portal { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 22px; color: rgba(255,255,255,0.45); text-decoration: none; font-size: 0.78rem; font-family: 'Outfit', sans-serif; font-weight: 500; letter-spacing: 0.02em; transition: var(--t); }
+    .back-to-portal:hover { color: rgba(255,255,255,0.85); }
+    @media (max-width: 460px) { body { padding: 16px; } .card-top, .card-body { padding-left: 22px; padding-right: 22px; } }
+  </style>
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="login-eyebrow">
+      <img src="https://www.institutomaissaude.org.br/wp-content/uploads/2024/04/cropped-IMS_logo_horizontal_principal_RGB-1-300x107.png" alt="IMS"><br>
+      <span class="security-badge"><i class="fas fa-shield-halved"></i> Autenticação AD</span>
+    </div>
+    <div class="login-card">
+      <div class="card-top">
+        <div class="lock-icon"><i class="fas fa-lock"></i></div>
+        <h2><%= displayTitle %></h2>
+        <p><%= displaySub %></p>
+      </div>
+      <div class="card-body">
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="flash-messages"><div class="alert alert-danger"><i class="fas fa-circle-exclamation"></i><span><%= error %></span></div></div>
+        <% } %>
+        <% if (typeof success !== 'undefined' && success) { %>
+          <div class="flash-messages"><div class="alert alert-success"><i class="fas fa-check-circle"></i><span><%= success %></span></div></div>
+        <% } %>
+        <% if (typeof warning !== 'undefined' && warning) { %>
+          <div class="flash-messages"><div class="alert alert-warning"><i class="fas fa-triangle-exclamation"></i><span><%= warning %></span></div></div>
+        <% } %>
+        <form action="<%= actionUrl %>" method="POST" autocomplete="on">
+          <div class="form-group">
+            <label for="username">Usuário AD</label>
+            <div class="input-wrap">
+              <input type="text" id="username" name="username" class="form-control" placeholder="usuario.exemplo" required autofocus autocomplete="username">
+              <i class="fas fa-user"></i>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="password">Senha</label>
+            <div class="input-wrap">
+              <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+              <i class="fas fa-key"></i>
+            </div>
+          </div>
+          <button type="submit" class="btn-login"><i class="fas fa-arrow-right-to-bracket"></i> Entrar</button>
+        </form>
+      </div>
+    </div>
+    <a href="/" class="back-to-portal"><i class="fas fa-arrow-left"></i> Voltar ao portal</a>
+  </div>
+</body>
+</html>

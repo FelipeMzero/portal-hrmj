@@ -1,0 +1,61 @@
+{
+  "last_update": "2026-09-30T20:15:40.628Z",
+  "impressoras": [
+    {
+      "id": "wf-m5399",
+      "modelo": "Epson WorkForce WF-M5399",
+      "tipo": "pb",
+      "qtd_impressoras": 7,
+      "caixa_manutencao_codigo": "PX4MB10",
+      "caixa_manutencao_qtd": 8,
+      "tintas": {
+        "preto": 12,
+        "ciano": 0,
+        "magenta": 0,
+        "amarelo": 0
+      }
+    },
+    {
+      "id": "wf-m5799",
+      "modelo": "Epson WorkForce WF-M5799",
+      "tipo": "pb",
+      "qtd_impressoras": 8,
+      "caixa_manutencao_codigo": "T6716",
+      "caixa_manutencao_qtd": 2,
+      "tintas": {
+        "preto": 7,
+        "ciano": 0,
+        "magenta": 0,
+        "amarelo": 0
+      }
+    },
+    {
+      "id": "wf-c5890",
+      "modelo": "Epson WorkForce WF-C5890",
+      "tipo": "colorida",
+      "qtd_impressoras": 1,
+      "caixa_manutencao_codigo": "PX4MB10",
+      "caixa_manutencao_qtd": 8,
+      "tintas": {
+        "preto": 5,
+        "ciano": 4,
+        "magenta": 4,
+        "amarelo": 7
+      }
+    },
+    {
+      "id": "l15150",
+      "modelo": "Epson EcoTank L15150",
+      "tipo": "colorida",
+      "qtd_impressoras": 1,
+      "caixa_manutencao_codigo": "C9345",
+      "caixa_manutencao_qtd": 8,
+      "tintas": {
+        "preto": 17,
+        "ciano": 13,
+        "magenta": 12,
+        "amarelo": 14
+      }
+    }
+  ]
+}

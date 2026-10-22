@@ -1,0 +1,501 @@
+<%
+  // Cálculo do contador regressivo para a Auditoria ONA (27 e 28 de Outubro de 2026)
+  const _now = new Date();
+  const _today = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate());
+  const _day1 = new Date(2026, 9, 27); // 27/10/2026
+  const _day2 = new Date(2026, 9, 28); // 28/10/2026
+
+  let _onaBannerHtml = '';
+  let _onaSplashTitle = '';
+  let _onaSplashSub = '';
+
+  if (_today.getTime() === _day1.getTime()) {
+    _onaBannerHtml = '<span class="ona-pill" style="background:rgba(250,204,21,0.25);border-color:#facc15;color:#fef08a;"><i class="fas fa-star"></i> Hoje é o 1º dia (27/10)!</span> <span>da <strong>Auditoria ONA</strong> — Boa sorte a toda a equipe HRMJ!</span>';
+    _onaSplashTitle = 'É HOJE! 1º dia da <strong>Auditoria ONA</strong>';
+    _onaSplashSub = '27 de Outubro de 2026 — Juntos pela excelência!';
+  } else if (_today.getTime() === _day2.getTime()) {
+    _onaBannerHtml = '<span class="ona-pill" style="background:rgba(250,204,21,0.25);border-color:#facc15;color:#fef08a;"><i class="fas fa-star"></i> Hoje é o 2º dia (28/10)!</span> <span>da <strong>Auditoria ONA</strong> — Rumo à certificação com excelência!</span>';
+    _onaSplashTitle = '2º dia da <strong>Auditoria ONA</strong>';
+    _onaSplashSub = '28 de Outubro de 2026 — Vamos juntos até o fim!';
+  } else if (_today > _day2) {
+    _onaBannerHtml = '<span class="ona-pill" style="background:rgba(52,211,153,0.25);border-color:#34d399;color:#a7f3d0;"><i class="fas fa-check-circle"></i> Concluída com sucesso!</span> <span><strong>Auditoria ONA (27 e 28/10/2026)</strong> — Parabéns HRMJ!</span>';
+    _onaSplashTitle = 'Auditoria <strong>ONA 2026</strong> Concluída!';
+    _onaSplashSub = 'Obrigado a todos os colaboradores pelo empenho e dedicação!';
+  } else {
+    let _months = (_day1.getFullYear() - _today.getFullYear()) * 12 + (_day1.getMonth() - _today.getMonth());
+    let _days = _day1.getDate() - _today.getDate();
+    if (_days < 0) {
+      _months -= 1;
+      const _prevMonthDays = new Date(_day1.getFullYear(), _day1.getMonth(), 0).getDate();
+      _days += _prevMonthDays;
+    }
+    const _mesesStr = _months === 1 ? '1 mês' : `${_months} meses`;
+    const _diasStr = _days === 1 ? '1 dia' : `${_days} dias`;
+    const _tempoStr = (_months > 0 && _days === 0) ? _mesesStr : `${_mesesStr} e ${_diasStr}`;
+    const _verbo = (_months === 0 && _days === 1) || (_months === 1 && _days === 0) ? 'Falta' : 'Faltam';
+    const _countdownStr = `${_verbo} ${_tempoStr}`;
+
+    _onaBannerHtml = `<span class="ona-pill"><i class="fas fa-hourglass-half"></i> ${_countdownStr}</span> <span>para a <strong>Auditoria ONA (27 e 28/10)</strong> — Vamos nos preparar juntos!</span>`;
+    _onaSplashTitle = `${_countdownStr} para a <strong>ONA</strong>`;
+    _onaSplashSub = 'Auditoria dias 27 e 28 de Outubro de 2026 — Vamos nos preparar juntos!';
+  }
+%>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Interno — Instituto Mais Saúde | HRMJ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .ona-splash{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#1b4c37,#2d7a58);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;animation:onaSplashAnim 3.8s ease-in-out forwards;pointer-events:none}
+    .ona-splash-content{text-align:center;color:#fff;animation:onaContentFade 3.8s ease-in-out forwards}
+    .ona-splash-icon{font-size:5rem;display:block;margin-bottom:24px;opacity:0;animation:onaIconIn .6s .2s ease-out forwards}
+    .ona-splash-title{font-size:2.8rem;font-weight:700;line-height:1.2;opacity:0;animation:onaTextIn .6s .5s ease-out forwards}
+    .ona-splash-sub{font-size:1.3rem;opacity:0;margin-top:12px;animation:onaTextIn .6s .8s ease-out forwards}
+    @keyframes onaSplashAnim{0%,55%{opacity:1;transform:scale(1)}75%{opacity:1;transform:scale(.85)}100%{opacity:0;transform:scale(.5) translateY(-80px)}}
+    @keyframes onaContentFade{0%,60%{opacity:1}100%{opacity:0}}
+    @keyframes onaIconIn{0%{opacity:0;transform:scale(.3) rotate(-15deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+    @keyframes onaTextIn{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
+    .ona-banner{background:linear-gradient(135deg,#1b4c37,#2d7a58);color:#fff;text-align:center;padding:10px 20px;font-family:'Outfit',sans-serif;font-weight:600;font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:12px;position:relative;overflow:hidden;flex-wrap:wrap}
+    .ona-pill{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:3px 12px;border-radius:999px;font-weight:700;letter-spacing:.02em;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+    .ona-shine{position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.4) 50%,transparent 100%);width:60%;animation:onaShine 3s ease-in-out infinite;pointer-events:none}
+    .ona-close{background:rgba(255,255,255,.2);border:none;color:#fff;cursor:pointer;padding:4px 12px;border-radius:99px;font-size:.8rem;font-weight:700;transition:background .2s}
+    .ona-close:hover{background:rgba(255,255,255,.35)}
+    @keyframes onaShine{0%{transform:translateX(-100%) skewX(-20deg)}100%{transform:translateX(350%) skewX(-20deg)}}
+    @media (max-width: 768px) {
+      .ona-splash-title{font-size:1.9rem;padding:0 16px;}
+      .ona-splash-sub{font-size:1.05rem;padding:0 16px;}
+      .ona-banner{font-size:.85rem;padding:10px 14px;gap:8px}
+    }
+  </style>
+</head>
+<body>
+  <div class="cipa-bg-deco" aria-hidden="true"></div>
+  <div class="paciente-bg-deco" aria-hidden="true"></div>
+
+  <div id="ona-splash" class="ona-splash">
+    <div class="ona-splash-content">
+      <i class="fas fa-certificate ona-splash-icon"></i>
+      <div id="ona-splash-title" class="ona-splash-title"><%- _onaSplashTitle %></div>
+      <div id="ona-splash-sub" class="ona-splash-sub"><%- _onaSplashSub %></div>
+    </div>
+  </div>
+
+  <div id="ona-banner" class="ona-banner" style="display:none;">
+    <div class="ona-shine"></div>
+    <i class="fas fa-certificate" style="font-size:1.25rem; position:relative; z-index:1; color:#fde047;"></i>
+    <span id="ona-banner-text" style="position:relative; z-index:1; display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;"><%- _onaBannerHtml %></span>
+    <button class="ona-close" onclick="document.getElementById('ona-banner').style.display='none'" title="Fechar aviso" style="position:relative; z-index:1;">✕</button>
+  </div>
+
+  <%- include('../partials/header', { isAuthenticated: isAuthenticated }) %>
+
+  <main class="container">
+    <section class="hero-section reveal">
+      <div class="institute-card-center-small">
+        <i class="fas fa-hospital" style="position:absolute; top:20px; left:20px; font-size:80px; opacity:0.07; transform:rotate(-15deg); color:white;"></i>
+        <i class="fas fa-hand-holding-medical" style="position:absolute; bottom:20px; left:20px; font-size:70px; opacity:0.06; transform:rotate(10deg); color:white;"></i>
+        <div class="institute-content">
+          <h2 style="font-size:0.75rem; opacity:0.8; margin-bottom:4px; color:rgba(255,255,255,0.9);">Portal de Serviços Internos</h2>
+          <h1 style="font-family:'Outfit'; font-weight:700; font-size:1.8rem; letter-spacing:-0.01em; margin-bottom:12px; line-height:1.1; color:white;">Hospital Regional Menino Jesus — HRMJ</h1>
+          <p style="font-size:0.92rem; opacity:0.95; color:rgba(255,255,255,0.9);">Instituto Mais Saúde · Excelência, Segurança e Qualidade Assistencial</p>
+          <a href="https://www.institutomaissaude.org.br/" target="_blank" class="btn-institute">Portal Institucional <i class="fas fa-external-link-alt"></i></a>
+        </div>
+        <div style="margin-top:30px; opacity:0.5; animation: bounce 2s infinite;"><i class="fas fa-chevron-down"></i></div>
+      </div>
+    </section>
+
+    <section class="section-area-dash reveal">
+      <div class="section-label"><i class="fas fa-graduation-cap"></i> Educação e Informativos</div>
+      <div class="section-row-container">
+        <div class="row-layout">
+          <div class="dash-card card-moodle">
+            <div class="dash-icon"><i class="fas fa-file-shield"></i></div>
+            <div class="dash-text">
+              <h3>Documentos Institucionais</h3>
+              <p>Acesse normas, protocolos e fluxos.</p>
+            </div>
+            <a href="/documentos" class="btn-veja" style="text-decoration:none;">VER <i class="fas fa-eye"></i></a>
+          </div>
+          <div class="dash-card card-menu">
+            <div class="dash-icon"><i class="fas fa-utensils"></i></div>
+            <div class="dash-text">
+              <h3>Cardápio Semanal</h3>
+              <p>Consulte as refeições do refeitório.</p>
+            </div>
+            <button class="btn-veja" onclick="abrirCardapio()">VER <i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-area-dash reveal" style="margin-top:24px;">
+      <div class="section-label-campanha" style="color:var(--vinho-deep); font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:8px;">
+        <i class="fas fa-bullhorn" style="color:var(--vinho);"></i> Comunicados
+      </div>
+      <% 
+        const temInformativosAtivos = typeof informativos !== 'undefined' && Array.isArray(informativos) && informativos.length > 0 && !informativos.some(i => i.toLowerCase().includes('no_treinamento'));
+        const qtdAtivos = temInformativosAtivos ? informativos.length : 0;
+      %>
+      <div class="dash-card card-info" onclick="abrirImagemTreinamento()" style="cursor:pointer;">
+        <div class="dash-icon"><i class="fas fa-bullhorn"></i></div>
+        <div class="dash-text">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3>Informativos HRMJ</h3>
+            <% if (temInformativosAtivos) { %>
+              <span style="background:#16a34a;color:white;font-size:0.68rem;font-weight:800;padding:2px 8px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(22,163,74,0.3);">
+                <i class="fas fa-circle" style="font-size:0.4rem;"></i> <%= qtdAtivos %> <%= qtdAtivos === 1 ? 'ativo' : 'ativos' %>
+              </span>
+            <% } %>
+          </div>
+          <p><%= temInformativosAtivos ? 'Clique para visualizar os comunicados e treinamentos vigentes.' : 'Nenhum informativo ativo no momento. Clique para consultar.' %></p>
+        </div>
+        <button class="btn-veja">Ver <i class="fas fa-eye"></i></button>
+      </div>
+      <div class="dash-card card-aniversario">
+        <div class="dash-icon"><i class="fas fa-cake-candles"></i></div>
+        <div class="dash-text">
+          <h3>Aniversariantes do Mês</h3>
+          <p>Colaboradores que fazem aniversário este mês.</p>
+        </div>
+        <button class="btn-veja btn-veja-aniv" onclick="abrirAniversariantes()">Ver <i class="fas fa-eye"></i></button>
+      </div>
+    </section>
+
+    <section class="section-area-dash reveal" style="margin-top:24px;">
+      <div class="section-label-campanha" style="color:var(--vinho-deep); font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+        <i class="fas fa-shield-heart" style="color:var(--vinho);"></i> Qualidade & Segurança do Paciente
+      </div>
+      <div class="section-row-container" style="display:flex; flex-direction:column; gap:12px;">
+        <a href="/checklist" class="dash-card card-checklist" style="text-decoration:none;">
+          <div class="dash-icon" style="background:linear-gradient(135deg, #0f5c33, #1e8449); color:white;">
+            <i class="fas fa-shield-heart"></i>
+          </div>
+          <div class="dash-text">
+            <h3>Checklist de Segurança do Paciente</h3>
+            <p>Auditoria clínica das metas internacionais de segurança.</p>
+          </div>
+          <span class="btn-veja" style="background:#1e8449; color:white;">Preencher <i class="fas fa-clipboard-check"></i></span>
+        </a>
+        <a href="/trilha" class="dash-card card-trilha" style="text-decoration:none; position:relative;">
+          <div class="dash-icon" style="background:linear-gradient(135deg, #059669, #10b981); color:white;">
+            <i class="fas fa-gamepad"></i>
+          </div>
+          <div class="dash-text">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h3 style="margin:0;">Trilha da Segurança do Paciente</h3>
+              <span style="background:#10b981; color:white; font-size:0.65rem; font-weight:800; padding:2px 8px; border-radius:99px; text-transform:uppercase; letter-spacing:0.04em;">
+                <i class="fas fa-play-circle"></i> Disponível
+              </span>
+            </div>
+            <p>Avance pelas 6 Metas da OMS, responda desafios clínicos e dispute o ranking do mês!</p>
+          </div>
+          <span class="btn-veja" style="background:#1e8449; color:white; font-weight:800;">Jogar <i class="fas fa-arrow-right"></i></span>
+        </a>
+        <a href="/huddle" class="dash-card card-huddle" style="text-decoration:none;">
+          <div class="dash-icon" style="background:linear-gradient(135deg, #1e40af, #3b82f6); color:white;">
+            <i class="fas fa-users-rays"></i>
+          </div>
+          <div class="dash-text">
+            <h3>Presença SAFETY HUDDLE</h3>
+            <p>Registro diário de presença e alinhamento assistencial.</p>
+          </div>
+          <span class="btn-veja" style="background:#2563eb; color:white;">Registrar <i class="fas fa-user-check"></i></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-area-dash section-videos-row reveal" style="margin-bottom:44px; margin-top:24px;">
+      <div class="section-label"><i class="fas fa-video"></i> Informativos Institucionais</div>
+      <a href="/videos" class="dash-card card-video" style="text-decoration:none;">
+        <div class="dash-icon"><i class="fas fa-film"></i></div>
+        <div class="dash-text">
+          <h3>Vídeos Institucionais</h3>
+          <p>Assista aos conteúdos audiovisuais do HRMJ e Instituto Mais Saúde.</p>
+        </div>
+        <button class="btn-veja" tabindex="-1">Assistir <i class="fas fa-play"></i></button>
+      </a>
+      <!-- Card de Minigames HRMJ ocultado conforme solicitado -->
+      <!--
+      <a href="/games" class="dash-card card-games" target="_blank" style="display:none; text-decoration:none; position:relative;">
+        <div class="dash-icon"><i class="fas fa-gamepad"></i></div>
+        <div class="dash-text">
+          <h3>Minigames HRMJ</h3>
+          <p>Jogos educativos sobre segurança do paciente.</p>
+        </div>
+        <span class="btn-games" tabindex="-1">Jogar <i class="fas fa-play"></i></span>
+      </a>
+      -->
+    </section>
+
+    <% 
+      const allCards = (typeof portalCards !== 'undefined' && Array.isArray(portalCards) && portalCards.length > 0) ? portalCards : [
+        { id: 'card-contracheque', nome: 'Contracheque Online', url: 'https://extranetrh.com/', icone: 'fas fa-receipt', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-avaliacao-reacao', nome: 'Avaliação de Reação - HRMJ', url: 'https://forms.office.com/pages/responsepage.aspx?id=gsJ8IhP2ok6XjZ5-lsJuXlWFTwgvynBPv-v7NdVxGLtUMURLUUVJVDBBMUZEREk0SVNMOUszRUpFMC4u&origin=QRCode&route=shorturl', icone: 'fas fa-clipboard-question', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-checklist-seguranca', nome: 'Checklist de Segurança do Paciente', url: '/checklist', icone: 'fas fa-shield-heart', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
+        { id: 'card-trilha-seguranca', nome: 'Trilha da Segurança do Paciente', url: '/trilha', icone: 'fas fa-gamepad', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
+        { id: 'card-relogio-ponto', nome: 'Relógio de Ponto', url: 'https://www.rhid.com.br/v2/#/login', icone: 'fas fa-user-clock', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-glpi-interno', nome: 'GLPI Interno', url: 'http://glpi.hrmj.pa.org', icone: 'fas fa-headset', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-ser-nir', nome: 'Ser - NIR', url: 'https://para.regulacaosaude.com.br/ser/', icone: 'fas fa-bed-pulse', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-autentique', nome: 'Autentique', url: 'https://painel.autentique.com.br/', icone: 'fas fa-file-signature', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-tasy', nome: 'Tasy', url: 'https://tasy.sistemasims.org.br/#/login', icone: 'fas fa-hospital-user', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-laudos-mobilemed', nome: 'Laudos Mobilemed', url: 'https://laudos.mobilemed.com.br', icone: 'fas fa-x-ray', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-drg', nome: 'DRG', url: 'https://sigclinic.sigquali.com.br/qualidade/inicial.do', icone: 'fas fa-chart-pie', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-neovero', nome: 'Neovero', url: 'https://orbis.neovero.com/login', icone: 'fas fa-microchip', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-outlook', nome: 'Outlook', url: 'https://outlook.office.com/mail/', icone: 'fas fa-envelope-open-text', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-auditorio', nome: 'Reserva Auditório, Recepção PA e In Loco', url: '/auditorio', icone: 'fas fa-calendar-days', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
+        { id: 'card-diretoria', nome: 'Reserva Sala de Reuniões Diretoria', url: '/diretoria', icone: 'fas fa-handshake', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
+        { id: 'card-interact', nome: 'Interact NQSP', url: 'https://osimsbi.ddns.net:8443/sa/apps/cmn/LauncherLogin.jsp', icone: 'fas fa-award', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-dashboard-nqsp', nome: 'Dashboard NQSP', url: '/nqsp', icone: 'fas fa-chart-line', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
+        { id: 'card-telefonia', nome: 'Ramais Internos', url: 'javascript:abrirTelefonia()', icone: 'fas fa-phone-volume', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
+        { id: 'card-huddle', nome: 'Presença SAFETY HUDDLE', url: '/huddle', icone: 'fas fa-users-rays', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
+        { id: 'card-links-mon', nome: 'Monitoramento de Links', url: 'http://10.172.0.61:3001/status/hrmj', icone: 'fas fa-network-wired', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-cme', nome: 'SIG - CME', url: '/cme', icone: 'fas fa-boxes-packing', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
+        { id: 'card-cadsus', nome: 'CADSUS Web', url: 'https://cadastro.saude.gov.br/operador/', icone: 'fas fa-address-card', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+        { id: 'card-glpi-externo', nome: 'GLPI Externo', url: 'http://131.72.97.28:5500/front/central.php', icone: 'fas fa-headset', categoria: 'Acesso Externo', tipo_alvo: '_blank', ativo: true }
+      ];
+
+      const activeCards = allCards.filter(c => c.ativo !== false);
+      const mainSystemsCards = activeCards.filter(c => c.categoria !== 'Acesso Externo');
+      const externalCards = activeCards.filter(c => c.categoria === 'Acesso Externo');
+    %>
+
+    <% if (mainSystemsCards.length > 0) { %>
+      <section class="section-area-systems reveal">
+        <div class="section-label"><i class="fas fa-border-all"></i> Sistemas e Acesso Rápido</div>
+        <div class="links-grid">
+          <% mainSystemsCards.forEach(c => { %>
+            <% if (c.url && c.url.startsWith('javascript:')) { %>
+              <a href="javascript:void(0)" class="link-item" onclick="<%= c.url.replace('javascript:', '') %>">
+                <i class="<%= c.icone || 'fas fa-link' %>"></i><span><%= c.nome %></span>
+              </a>
+            <% } else { %>
+              <a href="<%= c.url %>" target="<%= c.tipo_alvo || '_blank' %>" class="link-item">
+                <i class="<%= c.icone || 'fas fa-link' %>"></i><span><%= c.nome %></span>
+              </a>
+            <% } %>
+          <% }) %>
+        </div>
+      </section>
+    <% } %>
+
+    <% if (externalCards.length > 0) { %>
+      <!-- Section Acesso Externo -->
+      <section class="section-area-systems" style="margin-top:32px;">
+        <div class="section-label"><i class="fas fa-globe"></i> Acesso Externo</div>
+        <div class="links-grid">
+          <% externalCards.forEach(c => { %>
+            <% if (c.url && c.url.startsWith('javascript:')) { %>
+              <a href="javascript:void(0)" class="link-item" onclick="<%= c.url.replace('javascript:', '') %>">
+                <i class="<%= c.icone || 'fas fa-link' %>"></i><span><%= c.nome %></span>
+              </a>
+            <% } else { %>
+              <a href="<%= c.url %>" target="<%= c.tipo_alvo || '_blank' %>" class="link-item">
+                <i class="<%= c.icone || 'fas fa-link' %>"></i><span><%= c.nome %></span>
+              </a>
+            <% } %>
+          <% }) %>
+        </div>
+      </section>
+    <% } %>
+  </main>
+
+  <footer class="main-footer" style="padding:40px 0 56px; gap:12px;">
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px;" aria-hidden="true">
+      <i class="fas fa-heart-pulse" style="color:var(--vinho); font-size:1.1rem;"></i>
+      <span style="font-family:'Outfit',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);">Instituto Mais Saúde · Hospital Regional Menino Jesus — HRMJ</span>
+      <i class="fas fa-shield-heart" style="color:var(--vinho); font-size:1.1rem;"></i>
+    </div>
+    <div style="width:160px;height:1px;background:linear-gradient(90deg,transparent,var(--vinho-light),transparent);"></div>
+    <p style="color:var(--text-muted);font-size:0.78rem;">© 2026 Instituto Mais Saúde — HRMJ · Tecnologia da Informação</p>
+    <p style="color:var(--text-light);font-size:0.74rem;">Desenvolvido por Felipe Monteiro</p>
+    <a href="/auth/login" class="admin-access-link" style="margin-top:8px;"><i class="fas fa-lock"></i> Acesso Administrativo TI</a>
+  </footer>
+
+  <div id="modalCardapio" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-content modal-content-cardapio">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-utensils"></i> Cardápio do Refeitório</h3>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="btn-previa-semanal" onclick="togglePreviaSemanal()" id="btnPrevia" title="Cardápio Mensal"><i class="fas fa-calendar-week"></i> Cardápio Mensal</button>
+          <button class="close" onclick="fecharCardapio()" aria-label="Fechar">&times;</button>
+        </div>
+      </div>
+      <div class="modal-cardapio-body">
+        <div class="cardapio-dia-panel"><div id="conteudoCardapio" class="cardapio-container"></div></div>
+        <div class="cardapio-semanal-panel" id="painelSemanal">
+          <div class="semanal-header"><i class="fas fa-calendar-week"></i> Cardápio do Mês</div>
+          <div class="dias-nav" id="diasNav"></div>
+          <div class="dia-conteudo" id="diaConteudo"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalImagem" class="modal-img-overlay" role="dialog" aria-modal="true">
+    <button class="close-btn" onclick="fecharImagemTreinamento()" aria-label="Fechar">&times;</button>
+    <div class="carousel-container">
+      <button class="carousel-prev" onclick="mudarSlide(-1)" aria-label="Anterior">&#10094;</button>
+      <img id="imgTreinamento" src="" alt="Informativo">
+      <button class="carousel-next" onclick="mudarSlide(1)" aria-label="Próximo">&#10095;</button>
+    </div>
+    <div class="carousel-counter" id="carouselCounter"></div>
+  </div>
+
+  <div id="modalTelefonia" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-phone-alt"></i> Ramais Internos</h3>
+        <button class="close" onclick="fecharTelefonia()" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="search-box"><input type="text" id="buscaRamal" placeholder="Buscar setor ou ramal..."></div>
+        <div class="table-scroll"><table><tbody id="corpoTabela"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalAniversariantes" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-cake-candles"></i> Aniversariantes do Mês</h3>
+        <button class="close" onclick="fecharAniversariantes()" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:0;">
+        <div class="search-box" style="padding:14px 16px 0;"><input type="text" id="buscaAniversariante" placeholder="Buscar colaborador..."></div>
+        <div id="listaAniversariantes" class="aniv-list" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalTrilhaManutencao" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-content" style="max-width:520px; border-radius:24px; overflow:hidden; box-shadow:0 25px 50px -12px rgba(0,0,0,0.3);">
+      <div class="modal-header" style="background:linear-gradient(135deg, #b45309, #d97706, #f59e0b); padding:18px 24px; display:flex; align-items:center; justify-content:space-between;">
+        <h3 class="modal-title" style="color:white; font-size:1.15rem; font-weight:800; display:flex; align-items:center; gap:10px; margin:0;">
+          <i class="fas fa-tools"></i> Trilha em Manutenção
+        </h3>
+        <button class="close" onclick="fecharManutencaoTrilha()" aria-label="Fechar" style="color:white; background:none; border:none; font-size:1.6rem; cursor:pointer; opacity:0.9; line-height:1;">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:28px 24px; text-align:center;">
+        <div style="width:74px; height:74px; border-radius:50%; background:linear-gradient(135deg, #fef3c7, #fde68a); color:#d97706; display:flex; align-items:center; justify-content:center; font-size:2.2rem; margin:0 auto 16px; box-shadow:0 8px 20px rgba(217,119,6,0.2);">
+          <i class="fas fa-wrench"></i>
+        </div>
+        
+        <div style="display:inline-block; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-weight:800; font-size:0.75rem; padding:4px 14px; border-radius:99px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:14px;">
+          <i class="fas fa-pause-circle"></i> Temporada Pausada · Pontuação Zerada
+        </div>
+
+        <h4 style="font-size:1.2rem; font-weight:800; color:#1e293b; margin-bottom:10px;">
+          Estamos atualizando a Trilha da Segurança!
+        </h4>
+        
+        <p style="font-size:0.92rem; color:#475569; line-height:1.6; margin-bottom:24px;">
+          A <strong>Trilha da Segurança do Paciente</strong> está temporariamente pausada para a inclusão de um novo banco de perguntas das 6 Metas da OMS, alternativas com ordem sempre aleatória e preparação da nova temporada do ranking.
+          <br><br>
+          <strong style="color:#0f766e;"><i class="fas fa-check-circle"></i> A pontuação anterior foi zerada com sucesso. Em breve a nova temporada estará liberada para todos os colaboradores!</strong>
+        </p>
+
+        <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+          <button onclick="fecharManutencaoTrilha()" style="background:linear-gradient(135deg, #0f5c33, #1e8449); color:white; border:none; border-radius:99px; padding:12px 36px; font-weight:800; font-size:0.95rem; cursor:pointer; font-family:'Outfit',sans-serif; box-shadow:0 4px 14px rgba(30,132,73,0.3); transition:all 0.2s;">
+            <i class="fas fa-check"></i> Entendido
+          </button>
+          <a href="/trilha?teste=1" style="font-size:0.75rem; color:#94a3b8; text-decoration:none; margin-top:4px;" title="Acesso interno para testes da equipe">
+            <i class="fas fa-flask"></i> Acessar para testes (Equipe Técnica)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function mostrarManutencaoTrilha(e) {
+      if (e) e.preventDefault();
+      const m = document.getElementById('modalTrilhaManutencao');
+      if (m) {
+        m.style.display = 'flex';
+      } else {
+        alert('A Trilha da Segurança do Paciente está temporariamente em manutenção para atualização dos desafios. A pontuação foi zerada e uma nova temporada iniciará em breve!');
+      }
+    }
+    function fecharManutencaoTrilha() {
+      const m = document.getElementById('modalTrilhaManutencao');
+      if (m) m.style.display = 'none';
+    }
+    window.addEventListener('click', function(e) {
+      const m = document.getElementById('modalTrilhaManutencao');
+      if (e.target === m) fecharManutencaoTrilha();
+    });
+  </script>
+  <script>
+    function updateOnaCountdown() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const day1 = new Date(2026, 9, 27); // 27/10/2026
+      const day2 = new Date(2026, 9, 28); // 28/10/2026
+
+      let bannerHtml = '';
+      let splashTitle = '';
+      let splashSub = '';
+
+      if (today.getTime() === day1.getTime()) {
+        bannerHtml = '<span class="ona-pill" style="background:rgba(250,204,21,0.25);border-color:#facc15;color:#fef08a;"><i class="fas fa-star"></i> Hoje é o 1º dia (27/10)!</span> <span>da <strong>Auditoria ONA</strong> — Boa sorte a toda a equipe HRMJ!</span>';
+        splashTitle = 'É HOJE! 1º dia da <strong>Auditoria ONA</strong>';
+        splashSub = '27 de Outubro de 2026 — Juntos pela excelência!';
+      } else if (today.getTime() === day2.getTime()) {
+        bannerHtml = '<span class="ona-pill" style="background:rgba(250,204,21,0.25);border-color:#facc15;color:#fef08a;"><i class="fas fa-star"></i> Hoje é o 2º dia (28/10)!</span> <span>da <strong>Auditoria ONA</strong> — Rumo à certificação com excelência!</span>';
+        splashTitle = '2º dia da <strong>Auditoria ONA</strong>';
+        splashSub = '28 de Outubro de 2026 — Vamos juntos até o fim!';
+      } else if (today > day2) {
+        bannerHtml = '<span class="ona-pill" style="background:rgba(52,211,153,0.25);border-color:#34d399;color:#a7f3d0;"><i class="fas fa-check-circle"></i> Concluída com sucesso!</span> <span><strong>Auditoria ONA (27 e 28/10/2026)</strong> — Parabéns HRMJ!</span>';
+        splashTitle = 'Auditoria <strong>ONA 2026</strong> Concluída!';
+        splashSub = 'Obrigado a todos os colaboradores pelo empenho e dedicação!';
+      } else {
+        let months = (day1.getFullYear() - today.getFullYear()) * 12 + (day1.getMonth() - today.getMonth());
+        let days = day1.getDate() - today.getDate();
+        if (days < 0) {
+          months -= 1;
+          const prevMonthDays = new Date(day1.getFullYear(), day1.getMonth(), 0).getDate();
+          days += prevMonthDays;
+        }
+        const mesesStr = months === 1 ? '1 mês' : `${months} meses`;
+        const diasStr = days === 1 ? '1 dia' : `${days} dias`;
+        const tempoStr = (months > 0 && days === 0) ? mesesStr : `${mesesStr} e ${diasStr}`;
+        const verbo = (months === 0 && days === 1) || (months === 1 && days === 0) ? 'Falta' : 'Faltam';
+        const countdownStr = `${verbo} ${tempoStr}`;
+
+        bannerHtml = `<span class="ona-pill"><i class="fas fa-hourglass-half"></i> ${countdownStr}</span> <span>para a <strong>Auditoria ONA (27 e 28/10)</strong> — Vamos nos preparar juntos!</span>`;
+        splashTitle = `${countdownStr} para a <strong>ONA</strong>`;
+        splashSub = 'Auditoria dias 27 e 28 de Outubro de 2026 — Vamos nos preparar juntos!';
+      }
+
+      const elBannerText = document.getElementById('ona-banner-text');
+      const elSplashTitle = document.getElementById('ona-splash-title');
+      const elSplashSub = document.getElementById('ona-splash-sub');
+      if (elBannerText) elBannerText.innerHTML = bannerHtml;
+      if (elSplashTitle) elSplashTitle.innerHTML = splashTitle;
+      if (elSplashSub) elSplashSub.innerHTML = splashSub;
+    }
+    updateOnaCountdown();
+    setInterval(updateOnaCountdown, 60000);
+
+    setTimeout(function() {
+      var s = document.getElementById('ona-splash');
+      var b = document.getElementById('ona-banner');
+      if (s) { s.remove(); }
+      if (b) { b.style.display = 'flex'; }
+    }, 3900);
+  </script>
+  <script>
+    const imagensDisponiveis = <%- JSON.stringify(informativos || []) %>;
+    const textoBrutoCardapio = <%- JSON.stringify(cardapioHoje || cardapioTexto || '') %>;
+    const previaSemanal = <%- JSON.stringify(previaSemanal || {}) %>;
+    const dadosAniversariantes = <%- JSON.stringify(aniversariantes || []) %>;
+  </script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

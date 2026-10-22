@@ -1,0 +1,288 @@
+const fs = require('fs');
+const path = require('path');
+
+const DATA_DIR = path.join(__dirname, '..', 'data');
+const CACHE_FILE = path.join(DATA_DIR, 'ad_users_cache.json');
+const SEARCH_BASE = 'OU=HRMJ,DC=hrmj,DC=pa,DC=org';
+
+function normalizeText(str) {
+  return String(str || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+function getDeptFromDn(dn) {
+  if (!dn) return '';
+  const parts = dn.split(',').map(s => s.trim());
+  const ous = parts.filter(p => p.startsWith('OU=') && !p.includes('Users') && !p.includes('HRMJ') && !p.includes('ADM') && !p.includes('ASSISTENCIAL')).map(p => p.replace('OU=', ''));
+  return ous.length ? ous[0] : '';
+}
+
+function toTitleCase(str) {
+  if (!str) return '';
+  const preps = new Set(['de', 'da', 'do', 'dos', 'das', 'e', 'em', 'com']);
+  return str.toLowerCase().split(/\s+/).map((w, idx) => {
+    if (idx > 0 && preps.has(w)) return w;
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }).join(' ');
+}
+
+function getFirstAndLast(fullName) {
+  const parts = normalizeText(fullName).split(' ').filter(Boolean);
+  if (parts.length === 0) return '';
+  if (parts.length === 1) return parts[0];
+  return parts[0] + ' ' + parts[parts.length - 1];
+}
+
+function getShortName(fullName) {
+  if (!fullName) return '';
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length <= 2) return fullName;
+  return parts[0] + ' ' + parts[parts.length - 1];
+}
+
+function deduplicateUsers(list) {
+  if (!Array.isArray(list)) return [];
+  const map = new Map();
+
+  for (const u of list) {
+    if (!u) continue;
+    let rawName = (u.name || u.displayName || u.username || '').trim();
+    if (!rawName) continue;
+    if (rawName === rawName.toUpperCase()) rawName = toTitleCase(rawName);
+
+    let username = (u.username || '').trim().toLowerCase();
+    let department = (u.department || getDeptFromDn(u.dn) || '').trim();
+
+    if (!username && u.mail && u.mail.includes('@')) {
+      username = u.mail.split('@')[0].trim().toLowerCase();
+    }
+
+    const flKey = getFirstAndLast(rawName);
+    const userKey = username ? normalizeText(username) : null;
+
+    let target = null;
+    if (userKey && map.has('user_' + userKey)) {
+      target = map.get('user_' + userKey);
+    } else if (flKey && map.has('fl_' + flKey)) {
+      target = map.get('fl_' + flKey);
+    }
+
+    if (target) {
+      if (!target.username && username) target.username = username;
+      if (!target.department && department) target.department = department;
+      if (!target.mail && u.mail) target.mail = u.mail;
+      if (!target.dn && u.dn) target.dn = u.dn;
+    } else {
+      const shortName = getShortName(rawName);
+      const obj = {
+        name: shortName,
+        displayName: shortName,
+        fullName: rawName,
+        username,
+        department,
+        mail: u.mail || '',
+        dn: u.dn || ''
+      };
+      if (flKey) map.set('fl_' + flKey, obj);
+      if (userKey) map.set('user_' + userKey, obj);
+    }
+  }
+
+  const unique = Array.from(new Set(map.values()));
+  unique.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'pt-BR'));
+  return unique;
+}
+
+// Read cache or fallback to initial built-in hospital users
+function loadCachedUsers() {
+  let users = [];
+  try {
+    if (fs.existsSync(CACHE_FILE)) {
+      users = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8'));
+      if (Array.isArray(users) && users.length > 0) {
+        return deduplicateUsers(users);
+      }
+    }
+  } catch (err) {
+    console.error('Erro ao ler ad_users_cache.json:', err.message);
+  }
+
+  // Fallback: seed from aniversariantes.json, huddle.json, ti_daily.json
+  const rawList = [];
+
+  try {
+    const aniv = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'aniversariantes.json'), 'utf8'));
+    aniv.forEach(u => rawList.push({ name: u.nome, username: '', department: u.setor || '' }));
+  } catch (e) {}
+
+  try {
+    const huddle = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'huddle.json'), 'utf8'));
+    const recs = Array.isArray(huddle) ? huddle : (huddle.records || []);
+    recs.forEach(r => rawList.push({ name: r.nome || r.name, username: r.usuario || r.username, department: r.setor || r.department || '' }));
+  } catch (e) {}
+
+  try {
+    const daily = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'ti_daily.json'), 'utf8'));
+    const recs = Array.isArray(daily) ? daily : (daily.records || []);
+    recs.forEach(r => rawList.push({ name: r.responsavel || r.nome, username: r.usuario, department: 'TI' }));
+  } catch (e) {}
+
+  users = deduplicateUsers(rawList);
+  saveCachedUsers(users);
+  return users;
+}
+
+function saveCachedUsers(users) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    const cleanUsers = deduplicateUsers(users);
+    fs.writeFileSync(CACHE_FILE, JSON.stringify(cleanUsers, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Erro ao salvar ad_users_cache.json:', err.message);
+  }
+}
+
+// Approximate search function
+function searchUsers(query, limit = 15) {
+  const q = normalizeText(query);
+  if (!q) return [];
+
+  const users = loadCachedUsers();
+  const qWords = q.split(/\s+/).filter(Boolean);
+
+  const scored = [];
+
+  for (const u of users) {
+    const nameNorm = normalizeText(u.name || u.displayName);
+    const userNorm = normalizeText(u.username);
+    const deptNorm = normalizeText(u.department);
+
+    let score = 0;
+
+    // Exact match
+    if (nameNorm === q || userNorm === q) {
+      score += 100;
+    }
+    // Starts with query
+    else if (nameNorm.startsWith(q) || userNorm.startsWith(q)) {
+      score += 70;
+    }
+    // All words present
+    else {
+      const allWordsMatch = qWords.every(w => nameNorm.includes(w) || userNorm.includes(w) || deptNorm.includes(w));
+      if (allWordsMatch) {
+        score += 50;
+      } else {
+        // Partial word matches
+        const matchesCount = qWords.filter(w => nameNorm.includes(w) || userNorm.includes(w) || deptNorm.includes(w)).length;
+        if (matchesCount > 0) {
+          score += 20 * matchesCount;
+        }
+      }
+    }
+
+    if (score > 0) {
+      scored.push({ user: u, score });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit).map(s => s.user);
+}
+
+// Sync users from Active Directory when an authenticated LDAP client is available
+function syncFromAd(client) {
+  if (!client) return Promise.resolve(false);
+
+  return new Promise((resolve) => {
+    let finished = false;
+    const timer = setTimeout(() => {
+      if (!finished) {
+        finished = true;
+        resolve(false);
+      }
+    }, 6000);
+
+    const opts = {
+      scope: 'sub',
+      filter: '(&(objectCategory=person)(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))',
+      attributes: ['dn', 'displayName', 'cn', 'sAMAccountName', 'department', 'title', 'mail']
+    };
+
+    const currentCache = loadCachedUsers();
+    const map = new Map();
+    currentCache.forEach(u => {
+      const key = normalizeText(u.username || u.name);
+      if (key) map.set(key, u);
+    });
+
+    let count = 0;
+
+    client.search(SEARCH_BASE, opts, (err, res) => {
+      if (err) {
+        if (!finished) {
+          finished = true;
+          clearTimeout(timer);
+          console.error('AD Sync search error:', err.message);
+          return resolve(false);
+        }
+        return;
+      }
+
+      res.on('searchEntry', (entry) => {
+        const obj = entry.object;
+        if (!obj) return;
+        const sAM = String(obj.sAMAccountName || '').trim();
+        const disp = String(obj.displayName || obj.cn || sAM).trim();
+        const dept = String(obj.department || obj.title || '').trim();
+
+        if (sAM || disp) {
+          const key = normalizeText(sAM || disp);
+          map.set(key, {
+            name: disp || sAM,
+            displayName: disp || sAM,
+            username: sAM.toLowerCase(),
+            department: dept,
+            mail: obj.mail || '',
+            dn: obj.dn || ''
+          });
+          count++;
+        }
+      });
+
+      res.on('error', (e) => {
+        if (!finished) {
+          finished = true;
+          clearTimeout(timer);
+          console.error('AD Sync stream error:', e.message);
+          resolve(false);
+        }
+      });
+
+      res.on('end', () => {
+        if (!finished) {
+          finished = true;
+          clearTimeout(timer);
+          const updated = Array.from(map.values());
+          saveCachedUsers(updated);
+          console.log(`AD users cache synchronized: ${count} users retrieved from AD. Total in cache: ${updated.length}`);
+          resolve(true);
+        }
+      });
+    });
+  });
+}
+
+// Initialize cache on startup
+loadCachedUsers();
+
+module.exports = {
+  searchUsers,
+  loadCachedUsers,
+  saveCachedUsers,
+  syncFromAd,
+  normalizeText
+};

@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIG - CME — Sistema Integrado de Gestão CME | HRMJ</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  
+  <!-- Typography & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/cme_admin.css">
+  <style>
+    * {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    }
+  </style>
+
+  <!-- Chart.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══ ENTERPRISE HEADER BAR (SIG - CME) ═══ -->
+<header class="app-header">
+  <div class="header-container">
+    <div class="brand-group">
+      <a href="/" class="brand-logo-link" title="Voltar ao Portal">
+        <img src="/images/hrmj.png" alt="Hospital Regional Menino Jesus - HRMJ" class="brand-logo-img">
+      </a>
+      <div class="brand-divider"></div>
+      <div class="brand-titles">
+        <h1 class="brand-app-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary-light)" stroke-width="2.2"><path d="M12 2v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="M2 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="M12 22v-4"/><path d="m19.07 19.07-2.83-2.83"/><path d="M22 12h-4"/><path d="m19.07 4.93-2.83 2.83"/></svg>
+          SIG - CME
+        </h1>
+        <span class="brand-app-sub">Sistema Integrado de Gestão da Central de Material e Esterilização · HRMJ</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <!-- Live Server Time & Shift Status -->
+      <div class="session-status-badge active" title="Horário Oficial do Servidor">
+        <span class="pulse-status-dot"></span>
+        <span class="status-status-text"><%= (typeof currentTime !== 'undefined' && currentTime) ? currentTime : 'Online' %> — Servidor Operacional</span>
+      </div>
+
+      <a href="/cme/solicitante" class="btn-ctrl btn-ctrl-outline" title="Acessar Portal do Solicitante">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/></svg>
+        Portal Solicitante
+      </a>
+
+      <a href="/cme/operador" class="btn-ctrl btn-ctrl-outline" title="Acessar Portal do Operador CME">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+        Portal Operador
+      </a>
+
+      <a href="/cme/logout" class="btn-ctrl btn-ctrl-outline" title="Sair do Sistema">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+        Sair
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ ENTERPRISE NAVIGATION TABS ═══ -->
+<nav class="nav-tabs-bar">
+  <div class="tabs-container">
+    <button class="tab-link active" data-tab="tab-dashboard" onclick="cmeAdmin.switchTab('tab-dashboard')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      Dashboard Executivo
+    </button>
+    <button class="tab-link" data-tab="tab-estoque" onclick="cmeAdmin.switchTab('tab-estoque')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      Estoque & Montagem de Kits
+    </button>
+    <button class="tab-link" data-tab="tab-semicriticos" onclick="cmeAdmin.switchTab('tab-semicriticos')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      🔬 Inventário Semi-Crítico & Crítico
+    </button>
+    <button class="tab-link" data-tab="tab-relatorio-turnos" onclick="cmeAdmin.switchTab('tab-relatorio-turnos')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      📑 Relatório Diário por Turno (07h-19h / 19h-07h)
+    </button>
+    <button class="tab-link" data-tab="tab-config" onclick="cmeAdmin.switchTab('tab-config')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Matriz de Horários & Acesso AD
+    </button>
+    <button class="tab-link" data-tab="tab-kanban" onclick="cmeAdmin.switchTab('tab-kanban')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Supervisão Kanban <span id="badge-count-pendente" class="tab-badge"><%= stats.pendentes %></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ═══ MAIN CONTENT CONTAINER ═══ -->
+<main class="app-main">
+
+  <!-- ─── TAB 1: DASHBOARD EXECUTIVO ─── -->
+  <section id="tab-dashboard" class="tab-pane active">
+    
+    <!-- Filtros de Período -->
+    <div class="dash-toolbar">
+      <div class="toolbar-title-wrap">
+        <h2>Indicadores Chave de Desempenho (KPIs) — CME</h2>
+        <p>Visão gerencial consolidada de solicitações, adesão à rotina, TMA e urgências</p>
+      </div>
+
+      <div class="dash-filter-group">
+        <div class="input-date-wrap">
+          <label>Início</label>
+          <input type="date" id="dash-date-start" class="form-control-sm">
+        </div>
+        <div class="input-date-wrap">
+          <label>Fim</label>
+          <input type="date" id="dash-date-end" class="form-control-sm">
+        </div>
+        <div class="input-date-wrap">
+          <label>Setor</label>
+          <select id="dash-sector-filter" class="form-select-sm">
+            <option value="todos">Todos os Setores</option>
+            <option value="pa_internacao_salavermelha">PA / Internação / Sala Vermelha</option>
+            <option value="uti">UTI Geral</option>
+            <option value="centro_cirurgico_endoscopia">Centro Cirúrgico / Endoscopia</option>
+            <option value="ambulatorio">Ambulatório</option>
+            <option value="equipe_multi_outros">Equipe Multi / Outros</option>
+          </select>
+        </div>
+        <button class="btn-ctrl btn-ctrl-primary" onclick="cmeAdmin.loadDashboardData()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Atualizar Dados
+        </button>
+      </div>
+    </div>
+
+    <!-- Metric Cards Grid with SVGs -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-card-total">
+        <div class="kpi-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">Total de Solicitações</span>
+          <span id="dash-total-geral" class="kpi-value"><%= stats.total %></span>
+          <span class="kpi-sub">Pedidos no período selecionado</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card-success">
+        <div class="kpi-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">Pedidos Entregues</span>
+          <span id="dash-total-entregues" class="kpi-value"><%= stats.entregues %></span>
+          <span class="kpi-sub">Atendimentos 100% concluídos</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card-danger">
+        <div class="kpi-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">Urgências Fora de Horário</span>
+          <span id="dash-total-urgencias" class="kpi-value"><%= stats.urgencias %></span>
+          <span class="kpi-sub">Pedidos fora da janela oficial</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card-rate">
+        <div class="kpi-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">Taxa de Adesão à Rotina</span>
+          <span id="dash-taxa-adesao" class="kpi-value"><%= stats.taxaAdesao %>%</span>
+          <span class="kpi-sub">Meta institucional: &ge; 85%</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card-tma">
+        <div class="kpi-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M12 5V2"/><path d="m5 7 2 2"/><path d="m19 7-2 2"/></svg>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">Tempo Médio de Atendimento</span>
+          <span id="dash-tma-medio" class="kpi-value"><%= stats.tmaMedio %> min</span>
+          <span class="kpi-sub">Da solicitação à entrega final</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card-recolh">
+        <div class="kpi-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">Recolhimentos Pendentes</span>
+          <span id="dash-recolhimentos-pendentes" class="kpi-value"><%= stats.recolhimentosPendentes %></span>
+          <span class="kpi-sub">Avisos aguardando ronda CME</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts & Ranking Row -->
+    <div class="charts-row">
+      <!-- Chart 1: Evolução Diária -->
+      <div class="chart-card card-span-2">
+        <div class="card-header-clean">
+          <div class="card-header-titles">
+            <h3>Evolução Diária de Solicitações (Rotina vs Urgência)</h3>
+            <p>Acompanhamento de volume de pedidos dentro e fora da janela oficial</p>
+          </div>
+        </div>
+        <div class="card-body-chart">
+          <div class="chart-wrapper">
+            <canvas id="dashChartDaily"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Ranking Card -->
+      <div class="chart-card">
+        <div class="card-header-clean">
+          <div class="card-header-titles">
+            <h3>Top Setores com Maior Adesão</h3>
+            <p>Classificação de conformidade com a grade horária</p>
+          </div>
+        </div>
+        <div class="card-body-ranking">
+          <div id="dash-ranking-container" class="ranking-list">
+            <!-- Dynamic via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Charts Row: Rosca Setores & Mapa de Calor Horário -->
+    <div class="charts-row">
+      <!-- Chart 2: Rosca por Setor -->
+      <div class="chart-card">
+        <div class="card-header-clean">
+          <div class="card-header-titles">
+            <h3>Distribuição de Demandas por Setor</h3>
+            <p>Proporção de solicitações por área assistencial</p>
+          </div>
+        </div>
+        <div class="card-body-chart">
+          <div class="chart-wrapper">
+            <canvas id="dashChartSector"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 3: Mapa de Calor por Horário -->
+      <div class="chart-card card-span-2">
+        <div class="card-header-clean">
+          <div class="card-header-titles">
+            <h3>Distribuição de Pedidos por Faixa Horária (Mapa de Picos)</h3>
+            <p>Identificação de gargalos e horários de maior fluxo no balcão da CME</p>
+          </div>
+        </div>
+        <div class="card-body-chart">
+          <div class="chart-wrapper">
+            <canvas id="dashChartHourly"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 4: Top Materiais Mais Solicitados -->
+    <div class="panel-card" style="margin-bottom:1.5rem;">
+      <div class="card-header-clean">
+        <div class="card-header-titles">
+          <h3>Top 10 Caixas, Kits e Materiais Mais Solicitados</h3>
+          <p>Mapeamento de itens mais demandados para planejamento de estoque e esterilização</p>
+        </div>
+      </div>
+      <div class="card-body-chart">
+        <div class="chart-wrapper" style="height:250px;">
+          <canvas id="dashChartMaterials"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed Sector Table -->
+    <div class="panel-card">
+      <div class="card-header-clean">
+        <div class="card-header-titles">
+          <h3>Detalhamento Completo por Setor Hospitalar</h3>
+          <p>Métricas de conformidade, resolutividade e tempo médio de atendimento (TMA)</p>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Posição</th>
+              <th>Setor / Unidade</th>
+              <th>Total Pedidos</th>
+              <th>Entregues</th>
+              <th>Pendentes</th>
+              <th>Adesão à Janela (%)</th>
+              <th>TMA Médio</th>
+            </tr>
+          </thead>
+          <tbody id="dash-table-setores-body">
+            <!-- Dynamic Rows via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Urgency Justifications Audit Trail -->
+    <div class="panel-card" style="margin-top:1.5rem;">
+      <div class="card-header-clean">
+        <div class="card-header-titles">
+          <h3>Auditoria de Justificativas de Urgência (Fora da Janela)</h3>
+          <p>Registro formal de motivos clínicos informados para auditoria da Gestão Hospitalar e Qualidade</p>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Protocolo</th>
+              <th>Data/Hora</th>
+              <th>Setor</th>
+              <th>Solicitante</th>
+              <th>Justificativa Clínica Registrada</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="dash-table-urgencias-body">
+            <!-- Dynamic Rows via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ─── TAB 2: CONTROLE DE ESTOQUE & MONTAGEM DE KITS (SIG - CME) ─── -->
+  <section id="tab-estoque" class="tab-pane">
+    <div class="dash-toolbar">
+      <div class="toolbar-title-wrap">
+        <h2>Controle de Estoque & Montagem de Kits Cirúrgicos</h2>
+        <p>Gestão de itens unitários, instrumentais avulsos, receitas de composição e montagem/desmontagem de Kits e Caixas</p>
+      </div>
+
+      <div class="dash-filter-group">
+        <div class="search-box">
+          <input type="text" id="searchEstoqueInput" placeholder="Buscar material por código ou nome..." class="form-control-sm" style="width:260px;" oninput="cmeAdmin.filterEstoqueTable()">
+        </div>
+        <button class="btn-ctrl btn-ctrl-primary" onclick="openNewMaterialModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          + Novo Item / Kit
+        </button>
+      </div>
+    </div>
+
+    <!-- Filtros Rápidos de Tipo e Status de Material -->
+    <% 
+      const totalMateriais = (materiais || []).length;
+      const totalAtivos = (materiais || []).filter(m => m.ativo !== false).length;
+      const totalInativos = (materiais || []).filter(m => m.ativo === false).length;
+      const totalKits = (materiais || []).filter(m => m.tipo_item === 'kit').length;
+      const totalUnitarios = (materiais || []).filter(m => m.tipo_item !== 'kit').length;
+      const totalAbaixoMin = (materiais || []).filter(m => (m.estoque_atual || 0) <= (m.estoque_minimo || 0)).length;
+    %>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:1rem;flex-wrap:wrap;">
+      <button class="btn-filter-pill active" id="filter-pill-todos" onclick="cmeAdmin.setEstoqueTypeFilter('todos')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.9a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+        Todos (<span class="pill-count"><%= totalMateriais %></span>)
+      </button>
+      <button class="btn-filter-pill" id="filter-pill-ativos" onclick="cmeAdmin.setEstoqueTypeFilter('ativos')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+        Ativos (<span class="pill-count"><%= totalAtivos %></span>)
+      </button>
+      <button class="btn-filter-pill" id="filter-pill-inativos" onclick="cmeAdmin.setEstoqueTypeFilter('inativos')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        Inativos (<span class="pill-count"><%= totalInativos %></span>)
+      </button>
+      <button class="btn-filter-pill" id="filter-pill-kits" onclick="cmeAdmin.setEstoqueTypeFilter('kit')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/></svg>
+        Kits & Caixas (<span class="pill-count"><%= totalKits %></span>)
+      </button>
+      <button class="btn-filter-pill" id="filter-pill-unitarios" onclick="cmeAdmin.setEstoqueTypeFilter('unitario')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        Unitários (<span class="pill-count"><%= totalUnitarios %></span>)
+      </button>
+      <button class="btn-filter-pill" id="filter-pill-baixo" onclick="cmeAdmin.setEstoqueTypeFilter('baixo')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Abaixo do Mínimo (<span class="pill-count"><%= totalAbaixoMin %></span>)
+      </button>
+    </div>
+
+    <div class="panel-card" style="padding:0;overflow:hidden;">
+      <div class="table-responsive">
+        <table class="data-table" style="width:100%;table-layout:auto;">
+          <thead>
+            <tr>
+              <th style="width:125px;">Tipo & Status</th>
+              <th style="min-width:200px;">Item / Caixa / Kit</th>
+              <th style="width:160px;">Categoria & Local</th>
+              <th style="width:105px;text-align:center;">Estoque</th>
+              <th style="width:115px;text-align:center;">Circulando / Ester.</th>
+              <th style="width:95px;text-align:center;">Mín / Lim</th>
+              <th style="width:165px;text-align:center;">Ações Operacionais</th>
+            </tr>
+          </thead>
+          <tbody id="estoque-table-body">
+            <% if (!materiais || materiais.length === 0) { %>
+              <tr>
+                <td colspan="7" style="text-align:center;padding:48px 20px;color:var(--text-light);">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8" style="opacity:0.3;margin-bottom:10px;display:inline-block;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                  <strong style="font-size:1.05rem;color:var(--text);display:block;margin-bottom:4px;">Nenhum material cadastrado</strong>
+                  <span style="font-size:0.85rem;">O banco de dados está limpo. Clique no botão "<strong>+ Novo Item / Kit</strong>" acima para cadastrar os itens estéreis.</span>
+                </td>
+              </tr>
+            <% } else { %>
+              <% materiais.forEach(m => { 
+                   const isKit = m.tipo_item === 'kit';
+                   const isAtivo = m.ativo !== false;
+                   const isLowStock = (m.estoque_atual || 0) <= (m.estoque_minimo || 0);
+                   const comps = m.composicao || [];
+              %>
+                <tr id="row-mat-<%= m.id %>" data-tipo="<%= isKit ? 'kit' : 'unitario' %>" data-status="<%= isAtivo ? 'ativo' : 'inativo' %>" data-low="<%= isLowStock ? 'true' : 'false' %>">
+                  <td>
+                    <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                      <% if (isKit) { %>
+                        <span class="badge-tipo-kit">KIT</span>
+                      <% } else { %>
+                        <span class="badge-tipo-unitario">UNITÁRIO</span>
+                      <% } %>
+                      <span class="badge status-badge-val <%= isAtivo ? 'badge-status-ativo' : 'badge-status-inativo' %>">
+                        <%= isAtivo ? 'ATIVO' : 'INATIVO' %>
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span style="font-size:0.72rem;font-weight:800;color:var(--primary-deep);background:#f0fdf4;padding:1px 4px;border-radius:3px;border:1px solid #bbf7d0;"><%= m.codigo %></span>
+                      <strong style="color:var(--text);font-size:0.85rem;"><%= m.nome %></strong>
+                    </div>
+                    <% if (m.descricao) { %>
+                      <div style="font-size:0.72rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px;margin-top:1px;"><%= m.descricao %></div>
+                    <% } %>
+                    <% if (isKit) { %>
+                      <div style="display:flex;align-items:center;gap:4px;margin-top:3px;flex-wrap:wrap;">
+                        <span class="badge" style="background:#f8fafc;border:1px solid #cbd5e1;color:#334155;font-size:0.68rem;padding:1px 5px;border-radius:3px;display:inline-flex;align-items:center;gap:3px;">
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>
+                          <%= comps.length %> peças na receita
+                        </span>
+                        <% if (m.max_montaveis != null) { %>
+                          <span class="badge" style="background:<%= m.max_montaveis > 0 ? '#ecfdf5' : '#fff1f2' %>;color:<%= m.max_montaveis > 0 ? '#065f46' : '#991b1b' %>;font-size:0.68rem;font-weight:800;padding:1px 5px;border-radius:3px;">
+                            Montáveis: <%= m.max_montaveis %>
+                          </span>
+                        <% } %>
+                      </div>
+                    <% } %>
+                  </td>
+                  <td>
+                    <span class="product-badge" style="font-size:0.7rem;padding:2px 6px;"><%= m.categoria %></span>
+                    <div style="font-size:0.68rem;color:#64748b;font-weight:600;margin-top:2px;"><%= m.localizacao || 'CME Geral' %></div>
+                  </td>
+                  <td style="text-align:center;">
+                    <span class="badge stock-badge-val" style="background:<%= isLowStock ? '#fee2e2' : '#dcfce7' %>;color:<%= isLowStock ? '#991b1b' : '#166534' %>;font-weight:900;font-size:0.85rem;padding:3px 7px;border-radius:5px;border:1px solid <%= isLowStock ? '#fca5a5' : '#bbf7d0' %>;">
+                      <%= m.estoque_atual || 0 %> <%= m.unidade %>
+                    </span>
+                  </td>
+                  <td style="text-align:center;">
+                    <div style="font-size:0.72rem;font-weight:700;">
+                      <span style="color:#0284c7;" title="Em circulação nos setores"><%= m.em_circulacao || 0 %> circ.</span> / 
+                      <span style="color:#f59e0b;" title="Em esterilização"><%= m.em_esterilizacao || 0 %> ester.</span>
+                    </div>
+                  </td>
+                  <td style="text-align:center;">
+                    <div style="font-size:0.72rem;font-weight:700;color:var(--text-muted);">
+                      M: <%= m.estoque_minimo || 0 %> | L: <%= m.limiteMaximo || 10 %>
+                    </div>
+                  </td>
+                  <td style="text-align:center;">
+                    <div style="display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;">
+                      <% if (isKit) { %>
+                        <!-- Ações Exclusivas de Kits -->
+                        <button class="btn-ctrl btn-ctrl-primary" style="padding:3px 6px;font-size:0.7rem;" title="Montar Kit a partir de peças unitárias" onclick="openMontarKitModal('<%= m.id %>')">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/></svg>
+                          Montar
+                        </button>
+                        <button class="btn-ctrl btn-ctrl-warning" style="padding:3px 5px;font-size:0.7rem;background:#fef3c7;color:#92400e;border:1px solid #fde68a;" title="Desmontar Kit e devolver peças ao estoque" onclick="openDesmontarKitModal('<%= m.id %>', '<%= m.nome %>', <%= m.estoque_atual || 0 %>)">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+                        </button>
+                        <button class="btn-ctrl btn-ctrl-outline" style="padding:3px 5px;font-size:0.7rem;" title="Ver / Editar Receita de Composição do Kit" onclick="openComposicaoModal('<%= m.id %>')">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>
+                        </button>
+                      <% } else { %>
+                        <!-- Ações de Itens Unitários -->
+                        <button class="btn-ctrl btn-ctrl-success" style="padding:3px 6px;font-size:0.7rem;" title="Entrada rápida (+5)" onclick="cmeAdmin.adjustStock('<%= m.id %>', 5, 'Entrada rápida de estoque')">+5</button>
+                        <button class="btn-ctrl btn-ctrl-danger" style="padding:3px 6px;font-size:0.7rem;" title="Baixa rápida (-1)" onclick="cmeAdmin.adjustStock('<%= m.id %>', -1, 'Baixa manual de estoque')">-1</button>
+                      <% } %>
+
+                      <!-- Editar Geral -->
+                      <button class="btn-ctrl btn-ctrl-outline" style="padding:3px 5px;font-size:0.7rem;" title="Editar Cadastro" onclick="openEditMaterialModal('<%= m.id %>')">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                      </button>
+
+                      <!-- Inativar / Ativar -->
+                      <button class="btn-ctrl btn-toggle-status <%= isAtivo ? 'btn-ctrl-outline' : 'btn-ctrl-success' %>" style="padding:3px 5px;font-size:0.7rem;" title="<%= isAtivo ? 'Inativar item no catálogo' : 'Reativar item no catálogo' %>" onclick="cmeAdmin.toggleMaterialStatus('<%= m.id %>')">
+                        <% if (isAtivo) { %>
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                        <% } else { %>
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <% } %>
+                      </button>
+
+                      <!-- Excluir -->
+                      <button class="btn-ctrl btn-ctrl-danger" style="padding:3px 5px;font-size:0.7rem;background:#fee2e2;color:#991b1b;border-color:#fca5a5;" title="Excluir item definitivamente" onclick="cmeAdmin.deleteMaterial('<%= m.id %>', '<%= m.nome %>')">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TAB 3: INVENTÁRIO DE ARTIGOS SEMI-CRÍTICOS & CRÍTICOS (SIG - CME) ─── -->
+  <section id="tab-semicriticos" class="tab-pane">
+    <div class="dash-toolbar">
+      <div class="toolbar-title-wrap">
+        <h2>Inventário de Artigos Semi-Críticos, Críticos & Insumos da CME</h2>
+        <p>Controle de estoque para reposição, uso em arsenal, avarias/reaproveitamento, descarte, aquisições e saldo no almoxarifado</p>
+      </div>
+
+      <div class="dash-filter-group">
+        <div class="search-box">
+          <input type="text" id="searchSemicriticoInput" placeholder="Buscar artigo ou insumo..." class="form-control-sm" style="width:240px;" oninput="cmeAdmin.filterSemicriticosTable()">
+        </div>
+        <button class="btn-ctrl btn-ctrl-primary" onclick="openNewSemicriticoModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          + Novo Item Semi-Crítico
+        </button>
+      </div>
+    </div>
+
+    <!-- KPIs do Inventário Semi-Crítico -->
+    <%
+      const scList = semicriticos || [];
+      const scTotal = scList.length;
+      const scSolicitadosCompra = scList.filter(s => s.aquisicao_compra === 'SOLICITO').length;
+      const scReparo = scList.filter(s => s.reparo_manutencao === 'SOLICITO').length;
+      const scAvariados = scList.filter(s => s.descarte_avariado || s.avariado_reaproveitavel).length;
+      const scAlmoxDisponivel = scList.filter(s => s.almoxarifado === 'DISPONIVEL').length;
+    %>
+    <div class="kpi-grid" style="margin-bottom:1.25rem;">
+      <div class="kpi-card" style="border-top:3px solid var(--primary);">
+        <div class="kpi-label">Total de Artigos</div>
+        <div class="kpi-value"><%= scTotal %></div>
+        <span class="kpi-trend">Catálogo Semi-Crítico / Crítico</span>
+      </div>
+      <div class="kpi-card" style="border-top:3px solid var(--red);">
+        <div class="kpi-label">Aquisição / Compra</div>
+        <div class="kpi-value" style="color:var(--red);"><%= scSolicitadosCompra %></div>
+        <span class="kpi-trend">Itens marcados com "SOLICITO"</span>
+      </div>
+      <div class="kpi-card" style="border-top:3px solid var(--amber);">
+        <div class="kpi-label">Reparo / Manutenção</div>
+        <div class="kpi-value" style="color:var(--amber);"><%= scReparo %></div>
+        <span class="kpi-trend">Necessitam conserto ou ajustes</span>
+      </div>
+      <div class="kpi-card" style="border-top:3px solid #64748b;">
+        <div class="kpi-label">Avariados / Descarte</div>
+        <div class="kpi-value" style="color:#64748b;"><%= scAvariados %></div>
+        <span class="kpi-trend">Com registros de avaria ou sucata</span>
+      </div>
+      <div class="kpi-card" style="border-top:3px solid var(--green);">
+        <div class="kpi-label">Almoxarifado</div>
+        <div class="kpi-value" style="color:var(--green);"><%= scAlmoxDisponivel %></div>
+        <span class="kpi-trend">Disponíveis no Almoxarifado Central</span>
+      </div>
+    </div>
+
+    <!-- Filtros Rápidos -->
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem;flex-wrap:wrap;">
+      <button class="btn-filter-pill active" id="sc-pill-todos" onclick="cmeAdmin.setSemicriticoFilter('todos')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.9a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+        Todos (<%= scTotal %>)
+      </button>
+      <button class="btn-filter-pill" id="sc-pill-compra" onclick="cmeAdmin.setSemicriticoFilter('compra')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2.2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        Solicitação de Compra (<%= scSolicitadosCompra %>)
+      </button>
+      <button class="btn-filter-pill" id="sc-pill-reparo" onclick="cmeAdmin.setSemicriticoFilter('reparo')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        Reparo / Manutenção (<%= scReparo %>)
+      </button>
+      <button class="btn-filter-pill" id="sc-pill-avaria" onclick="cmeAdmin.setSemicriticoFilter('avaria')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Avariados / Descarte (<%= scAvariados %>)
+      </button>
+      <button class="btn-filter-pill" id="sc-pill-almox" onclick="cmeAdmin.setSemicriticoFilter('almox')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Almoxarifado Disponível (<%= scAlmoxDisponivel %>)
+      </button>
+    </div>
+
+    <!-- Tabela do Inventário Semi-Crítico -->
+    <div class="panel-card">
+      <div class="table-responsive">
+        <table class="data-table" style="font-size:0.8rem;">
+          <thead>
+            <tr>
+              <th>Item / Descrição</th>
+              <th style="text-align:center;">Classificação</th>
+              <th style="text-align:center;">Estoque Reposição</th>
+              <th style="text-align:center;">Qtd em Uso / Arsenal</th>
+              <th>Avariado que Dá p/ Reaproveitar</th>
+              <th style="text-align:center;">Descarte / Avariado</th>
+              <th style="text-align:center;">Aquisição / Compra</th>
+              <th style="text-align:center;">Reparo / Manutenção</th>
+              <th style="text-align:center;">Total Estoque</th>
+              <th style="text-align:center;">Qtd Solicitada</th>
+              <th style="text-align:center;">Almoxarifado</th>
+              <th>Observações</th>
+              <th style="text-align:center;">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="semicriticos-table-body">
+            <% if (!scList || scList.length === 0) { %>
+              <tr>
+                <td colspan="13" style="text-align:center;padding:32px;color:var(--text-muted);">
+                  Nenhum item semi-crítico cadastrado. Clique no botão acima para adicionar.
+                </td>
+              </tr>
+            <% } else { %>
+              <% scList.forEach(s => { 
+                   const isCompra = s.aquisicao_compra === 'SOLICITO';
+                   const isReparo = s.reparo_manutencao === 'SOLICITO';
+                   const isAvaria = !!(s.descarte_avariado || s.avariado_reaproveitavel);
+                   const isAlmox = s.almoxarifado === 'DISPONIVEL';
+              %>
+                <tr id="row-sc-<%= s.id %>" data-compra="<%= isCompra ? 'true' : 'false' %>" data-reparo="<%= isReparo ? 'true' : 'false' %>" data-avaria="<%= isAvaria ? 'true' : 'false' %>" data-almox="<%= isAlmox ? 'true' : 'false' %>">
+                  <td>
+                    <strong style="color:var(--text);font-size:0.84rem;"><%= s.item %></strong>
+                    <div style="font-size:0.68rem;color:var(--text-muted);"><%= s.id %></div>
+                  </td>
+                  <td style="text-align:center;">
+                    <span class="badge" style="background:#f1f5f9;color:#334155;font-weight:800;font-size:0.7rem;padding:2px 6px;border-radius:4px;">
+                      <%= s.classificacao || 'Semi-Crítico' %>
+                    </span>
+                  </td>
+                  <td style="text-align:center;font-weight:700;"><%= s.estoque_reposicao || 0 %></td>
+                  <td style="text-align:center;font-weight:800;color:var(--primary-deep);"><%= s.quantidade_uso_arsenal || 0 %></td>
+                  <td style="font-size:0.75rem;color:#b45309;font-weight:700;"><%= s.avariado_reaproveitavel || '-' %></td>
+                  <td style="text-align:center;font-size:0.75rem;color:var(--red);font-weight:800;"><%= s.descarte_avariado || '-' %></td>
+                  <td style="text-align:center;">
+                    <% if (isCompra) { %>
+                      <span class="badge" style="background:#fee2e2;color:#991b1b;font-weight:900;font-size:0.72rem;padding:3px 8px;border-radius:4px;border:1px solid #fecdd3;display:inline-flex;align-items:center;gap:4px;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                        SOLICITO
+                      </span>
+                    <% } else { %>
+                      <span style="color:var(--text-light);">-</span>
+                    <% } %>
+                  </td>
+                  <td style="text-align:center;">
+                    <% if (isReparo) { %>
+                      <span class="badge" style="background:#fef3c7;color:#92400e;font-weight:900;font-size:0.72rem;padding:3px 8px;border-radius:4px;border:1px solid #fde68a;display:inline-flex;align-items:center;gap:4px;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                        SOLICITO
+                      </span>
+                    <% } else { %>
+                      <span style="color:var(--text-light);">-</span>
+                    <% } %>
+                  </td>
+                  <td style="text-align:center;">
+                    <span class="badge" style="background:#ecfdf5;color:#065f46;font-weight:900;font-size:0.82rem;padding:3px 8px;border-radius:4px;border:1px solid #a7f3d0;">
+                      <%= s.quantidade_total_estoque || 0 %>
+                    </span>
+                  </td>
+                  <td style="text-align:center;font-weight:800;color:<%= (s.quantidade_solicitada || 0) > 0 ? 'var(--red)' : 'var(--text-muted)' %>;">
+                    <%= s.quantidade_solicitada || 0 %>
+                  </td>
+                  <td style="text-align:center;">
+                    <% if (isAlmox) { %>
+                      <span class="badge" style="background:#dcfce7;color:#166534;font-weight:800;font-size:0.72rem;padding:3px 8px;border-radius:4px;">
+                        &#10003; DISPONÍVEL
+                      </span>
+                    <% } else { %>
+                      <span style="color:var(--text-light);">-</span>
+                    <% } %>
+                  </td>
+                  <td style="font-size:0.74rem;color:var(--text-muted);max-width:180px;"><%= s.observacoes || '-' %></td>
+                  <td style="text-align:center;">
+                    <div style="display:flex;align-items:center;justify-content:center;gap:4px;">
+                      <button class="btn-ctrl btn-ctrl-outline" style="padding:3px 6px;font-size:0.7rem;" title="Editar Artigo Semi-Crítico" onclick="openEditSemicriticoModal('<%= s.id %>')">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                      </button>
+                      <button class="btn-ctrl btn-ctrl-danger" style="padding:3px 6px;font-size:0.7rem;" title="Excluir Item" onclick="cmeAdmin.deleteSemicritico('<%= s.id %>')">
+                        &times;
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TAB 4: MATRIZ DE HORÁRIOS & GESTÃO DE ACESSO AD / OUS ─── -->
+  <section id="tab-config" class="tab-pane">
+    <div class="dash-toolbar">
+      <div class="toolbar-title-wrap">
+        <h2>Gestão de Acesso Active Directory & Administradores</h2>
+        <p>Parametrização de OUs autorizadas para o Portal Solicitante, Portal Operador CME e seleção manual de Administradores</p>
+      </div>
+    </div>
+
+    <!-- 3-Column Responsive Access Grid -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:1.25rem;margin-bottom:1.5rem;width:100%;">
+      
+      <!-- 1. OUs do Portal Solicitante -->
+      <div class="panel-card">
+        <div class="card-header-clean" style="border-top:3px solid #0284c7;">
+          <div class="card-header-titles">
+            <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2" style="display:inline-block;vertical-align:middle;margin-right:6px;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> OUs Solicitantes (Requisitantes)</h3>
+            <p>Unidades que podem logar e abrir pedidos</p>
+          </div>
+          <button class="btn-ctrl btn-ctrl-primary" style="padding:4px 10px;font-size:0.75rem;" onclick="openAddOuModal('ROLE_REQUESTER')">+ OU</button>
+        </div>
+        <div style="padding:1rem;max-height:380px;overflow-y:auto;" id="requester-ous-container">
+          <% if (config && config.requester_ous) { %>
+            <% config.requester_ous.forEach(ou => { %>
+              <div style="background:#f8fafc;padding:8px 12px;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;">
+                <div>
+                  <strong style="font-size:0.82rem;color:var(--text);"><%= ou.nome_amigavel %></strong>
+                  <div style="font-size:0.68rem;color:#64748b;font-family:monospace;"><%= ou.dn.split(',')[0] %></div>
+                </div>
+                <button class="btn-ctrl btn-ctrl-danger" style="padding:2px 6px;font-size:0.7rem;" onclick="cmeAdmin.deleteOu('<%= ou.id %>')">&times;</button>
+              </div>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- 2. OUs do Portal Operador CME -->
+      <div class="panel-card">
+        <div class="card-header-clean" style="border-top:3px solid #16a34a;">
+          <div class="card-header-titles">
+            <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" style="display:inline-block;vertical-align:middle;margin-right:6px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg> OUs Operadores CME</h3>
+            <p>Equipe da CME que opera a fila e rondas</p>
+          </div>
+          <button class="btn-ctrl btn-ctrl-success" style="padding:4px 10px;font-size:0.75rem;" onclick="openAddOuModal('ROLE_OPERATOR')">+ OU</button>
+        </div>
+        <div style="padding:1rem;max-height:380px;overflow-y:auto;" id="operator-ous-container">
+          <% if (config && config.operator_ous) { %>
+            <% config.operator_ous.forEach(ou => { %>
+              <div style="background:#f8fafc;padding:8px 12px;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;">
+                <div>
+                  <strong style="font-size:0.82rem;color:var(--text);"><%= ou.nome_amigavel %></strong>
+                  <div style="font-size:0.68rem;color:#64748b;font-family:monospace;"><%= ou.dn.split(',')[0] %></div>
+                </div>
+                <button class="btn-ctrl btn-ctrl-danger" style="padding:2px 6px;font-size:0.7rem;" onclick="cmeAdmin.deleteOu('<%= ou.id %>')">&times;</button>
+              </div>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- 3. Administradores Manuais (ROLE_ADMIN) -->
+      <div class="panel-card">
+        <div class="card-header-clean" style="border-top:3px solid #e11d48;">
+          <div class="card-header-titles">
+            <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2.2" style="display:inline-block;vertical-align:middle;margin-right:6px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Admins Manuais (AD)</h3>
+            <p>Privilégio administrativo irrestrito</p>
+          </div>
+        </div>
+        <div style="padding:1rem;">
+          <div style="display:flex;gap:6px;margin-bottom:10px;">
+            <input type="text" id="input-new-admin" placeholder="nome.sobrenome (AD)" class="form-control-sm" style="flex:1;">
+            <button class="btn-ctrl btn-ctrl-primary" onclick="cmeAdmin.addManualAdmin()">+ Add</button>
+          </div>
+          <div style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;" id="ad-admins-container">
+            <% if (config && config.manual_admins) { %>
+              <% config.manual_admins.forEach(u => { %>
+                <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;padding:6px 10px;border-radius:6px;border:1px solid #e2e8f0;">
+                  <span style="font-weight:700;font-size:0.82rem;color:var(--text);">@<%= u %></span>
+                  <button class="btn-ctrl btn-ctrl-danger" style="padding:2px 6px;font-size:0.7rem;" onclick="cmeAdmin.deleteManualAdmin('<%= u %>')">&times;</button>
+                </div>
+              <% }) %>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Matriz Oficial de Parametrização de Horários (Regras de Negócio) -->
+    <div class="panel-card" style="margin-bottom:1.5rem;">
+      <div class="card-header-clean" style="border-top:3px solid var(--primary);">
+        <div class="card-header-titles">
+          <h3>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block;vertical-align:middle;margin-right:6px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Matriz Institucional de Parametrização de Horários (Regras de Negócio CME)
+          </h3>
+          <p>Validação automatizada de janelas de abertura de pedidos, recolhimento de contaminados e materiais vencidos</p>
+        </div>
+      </div>
+      <div style="padding:1.25rem;">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="font-weight:900;color:#0f172a;width:28%;">Processo / Etapa</th>
+                <th style="font-weight:900;color:#0f766e;width:26%;">Pronto Atendimento / Unidade de Internação / Sala Vermelha</th>
+                <th style="font-weight:900;color:#0284c7;width:24%;">UTI</th>
+                <th style="font-weight:900;color:#9333ea;width:22%;">Centro Cirúrgico / Endoscopia</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong style="color:var(--text);font-size:0.86rem;display:block;">Entrega da Lista de Solicitação de Material ao CME</strong>
+                  <span style="font-size:0.72rem;color:var(--text-muted);">Abertura de novos pedidos normais</span>
+                </td>
+                <td>
+                  <div style="background:#f0fdf4;padding:6px 8px;border-radius:6px;border:1px solid #bbf7d0;font-size:0.8rem;margin-bottom:4px;">
+                    <strong style="color:#166534;">Manhã:</strong> 05:00 às 05:45
+                  </div>
+                  <div style="background:#f0fdf4;padding:6px 8px;border-radius:6px;border:1px solid #bbf7d0;font-size:0.8rem;">
+                    <strong style="color:#166534;">Noite:</strong> 20:00 às 20:45
+                  </div>
+                </td>
+                <td>
+                  <div style="background:#f0f9ff;padding:6px 8px;border-radius:6px;border:1px solid #bae6fd;font-size:0.8rem;margin-bottom:4px;">
+                    <strong style="color:#0369a1;">Manhã 1:</strong> 05:00 às 05:45
+                  </div>
+                  <div style="background:#f0f9ff;padding:6px 8px;border-radius:6px;border:1px solid #bae6fd;font-size:0.8rem;margin-bottom:4px;">
+                    <strong style="color:#0369a1;">Manhã 2:</strong> 08:00 às 08:30
+                  </div>
+                  <div style="background:#f0f9ff;padding:6px 8px;border-radius:6px;border:1px solid #bae6fd;font-size:0.8rem;">
+                    <strong style="color:#0369a1;">Noite:</strong> 20:00 às 20:45
+                  </div>
+                </td>
+                <td style="vertical-align:top;">
+                  <div style="background:#faf5ff;padding:8px 10px;border-radius:6px;border:1px solid #e9d5ff;font-size:0.82rem;font-weight:700;color:#6b21a8;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block;vertical-align:middle;margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg>
+                    De acordo com a agenda cirúrgica (24h)
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong style="color:var(--text);font-size:0.86rem;display:block;">Entrega da Lista de Material Contaminado a ser Recolhido</strong>
+                  <span style="font-size:0.72rem;color:var(--text-muted);">Rondas de recolhimento nos expurgos</span>
+                </td>
+                <td>
+                  <div style="background:#f8fafc;padding:4px 6px;border-radius:4px;font-size:0.78rem;margin-bottom:2px;"><strong>Manhã:</strong> 10:30 às 11:30</div>
+                  <div style="background:#f8fafc;padding:4px 6px;border-radius:4px;font-size:0.78rem;margin-bottom:2px;"><strong>Tarde:</strong> 16:30 às 16:45</div>
+                  <div style="background:#f8fafc;padding:4px 6px;border-radius:4px;font-size:0.78rem;"><strong>Noite:</strong> 22:00 às 23:45</div>
+                </td>
+                <td>
+                  <div style="background:#f8fafc;padding:8px;border-radius:6px;font-size:0.8rem;color:#334155;">
+                    Lista entregue no local no ato do recolhimento durante a ronda
+                  </div>
+                </td>
+                <td>
+                  <div style="background:#faf5ff;padding:8px 10px;border-radius:6px;border:1px solid #e9d5ff;font-size:0.82rem;font-weight:700;color:#6b21a8;">
+                    Conforme agenda cirúrgica
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong style="color:var(--text);font-size:0.86rem;display:block;">Entrega da Lista de Material Vencido</strong>
+                  <span style="font-size:0.72rem;color:var(--text-muted);">Validade expirada em posto de enfermagem</span>
+                </td>
+                <td>
+                  <div style="background:#fff1f2;padding:6px 8px;border-radius:6px;border:1px solid #fecdd3;font-size:0.8rem;color:#be123c;font-weight:800;">
+                    Noite: 20:45 às 21:30
+                  </div>
+                </td>
+                <td>
+                  <div style="background:#fff1f2;padding:6px 8px;border-radius:6px;border:1px solid #fecdd3;font-size:0.8rem;color:#be123c;font-weight:800;">
+                    Noite: 20:45 às 21:30
+                  </div>
+                </td>
+                <td>
+                  <div style="background:#faf5ff;padding:8px 10px;border-radius:6px;border:1px solid #e9d5ff;font-size:0.82rem;font-weight:700;color:#6b21a8;">
+                    Conforme agenda cirúrgica
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Directory Tree Reference -->
+    <div class="panel-card">
+      <div class="card-header-clean">
+        <div class="card-header-titles">
+          <h3>Árvore Completa de OUs do HRMJ (Active Directory)</h3>
+          <p>Base de 107 Unidades Organizacionais mapeadas no domínio hrmj.pa.org</p>
+        </div>
+      </div>
+      <div style="padding:1.25rem 1.5rem;max-height:260px;overflow-y:auto;background:#0f172a;color:#38bdf8;font-family:monospace;font-size:0.78rem;line-height:1.6;">
+        <% if (config && config.ad_tree_full) { %>
+          <% config.ad_tree_full.forEach(ou => { %>
+            <div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" style="display:inline-block;vertical-align:middle;margin-right:6px;"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg> <%= ou %></div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TAB 4: SUPERVISÃO DA FILA KANBAN ─── -->
+  <section id="tab-kanban" class="tab-pane">
+    <div class="dash-toolbar">
+      <div class="toolbar-title-wrap">
+        <h2>Supervisão da Fila Operacional CME</h2>
+        <p>Visão em tempo real do fluxo de preparação, esterilização e entrega aos setores</p>
+      </div>
+
+      <div class="dash-filter-group">
+        <button class="btn-ctrl btn-ctrl-primary" onclick="cmeAdmin.loadKanbanData()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Atualizar Fila
+        </button>
+      </div>
+    </div>
+
+    <div class="kanban-board">
+      <div class="kanban-col">
+        <div class="kanban-col-header" style="border-top:3px solid #f59e0b;">
+          <span class="kanban-col-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" style="display:inline-block;vertical-align:middle;margin-right:4px;"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg> Pendentes</span>
+          <span id="badge-count-pendente" class="kanban-col-count">0</span>
+        </div>
+        <div id="kanban-col-pendente" class="kanban-cards-container"></div>
+      </div>
+
+      <div class="kanban-col">
+        <div class="kanban-col-header" style="border-top:3px solid #0284c7;">
+          <span class="kanban-col-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2" style="display:inline-block;vertical-align:middle;margin-right:4px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/></svg> Em Separação</span>
+          <span id="badge-count-separando" class="kanban-col-count">0</span>
+        </div>
+        <div id="kanban-col-separando" class="kanban-cards-container"></div>
+      </div>
+
+      <div class="kanban-col">
+        <div class="kanban-col-header" style="border-top:3px solid #9333ea;">
+          <span class="kanban-col-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9333ea" stroke-width="2.2" style="display:inline-block;vertical-align:middle;margin-right:4px;"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg> Pronto para Retirada</span>
+          <span id="badge-count-pronto" class="kanban-col-count">0</span>
+        </div>
+        <div id="kanban-col-pronto" class="kanban-cards-container"></div>
+      </div>
+
+      <div class="kanban-col">
+        <div class="kanban-col-header" style="border-top:3px solid #16a34a;">
+          <span class="kanban-col-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" style="display:inline-block;vertical-align:middle;margin-right:4px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Entregues</span>
+          <span id="badge-count-entregue" class="kanban-col-count">0</span>
+        </div>
+        <div id="kanban-col-entregue" class="kanban-cards-container"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TAB 5: RELATÓRIO DIÁRIO POR TURNO & AUDITORIA (07:00-19:00 / 19:00-07:00) ─── -->
+  <section id="tab-relatorio-turnos" class="tab-pane">
+    <div class="export-header-bar">
+      <div class="export-titles">
+        <h2>Relatório Diário por Turno — Central de Material e Esterilização</h2>
+        <p>Distribuição diária, recolhimento de contaminados e artigos vencidos por turno (07:00 às 19:00 e 19:00 às 07:00)</p>
+      </div>
+
+      <div class="export-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-ctrl btn-ctrl-primary" onclick="cmeAdmin.imprimirRelatorioTurno()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Imprimir / PDF
+        </button>
+        <button class="btn-ctrl btn-ctrl-success" onclick="cmeAdmin.exportarExcelTurno()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Exportar Excel
+        </button>
+      </div>
+    </div>
+
+    <!-- Filtros de Turno e Setor -->
+    <div class="panel-card" style="padding:1.25rem 1.5rem;margin-bottom:1.5rem;">
+      <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+        <div class="input-date-wrap">
+          <label>Data de Referência</label>
+          <input type="date" id="turno-date-select" class="form-control-sm" value="<%= (typeof todayStr !== 'undefined' && todayStr) ? todayStr : new Date().toISOString().split('T')[0] %>">
+        </div>
+        <div class="input-date-wrap">
+          <label>Turno Operacional</label>
+          <select id="turno-shift-select" class="form-select-sm">
+            <option value="todos">Todos os Turnos (Ciclo 24 Horas)</option>
+            <option value="diurno">☀️ Turno Diurno (07:00 às 19:00)</option>
+            <option value="noturno">🌙 Turno Noturno (19:00 às 07:00)</option>
+          </select>
+        </div>
+        <div class="input-date-wrap">
+          <label>Setor Solicitante</label>
+          <select id="turno-sector-select" class="form-select-sm">
+            <option value="todos">Todos os 7 Setores</option>
+            <option value="ambulatorio">Ambulatório</option>
+            <option value="centro_cirurgico">Centro Cirúrgico</option>
+            <option value="endoscopia">Endoscopia</option>
+            <option value="pronto_atendimento">Pronto Atendimento</option>
+            <option value="sala_vermelha">Sala Vermelha</option>
+            <option value="unidade_internacao">UI – Unidade de Internação</option>
+            <option value="uti">UTI - Unidade de Terapia Intensiva</option>
+          </select>
+        </div>
+        <button class="btn-ctrl btn-ctrl-primary" onclick="cmeAdmin.carregarRelatorioTurnos()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Gerar Relatório do Turno
+        </button>
+      </div>
+    </div>
+
+    <!-- Official Printable Report Container -->
+    <div class="printable-report-card" id="printableShiftReport">
+      <div class="print-header">
+        <img src="/images/hrmj.png" alt="Hospital Regional Menino Jesus - HRMJ" class="print-logo">
+        <div class="print-header-info">
+          <h3>HOSPITAL REGIONAL MENINO JESUS — HRMJ</h3>
+          <p>SIG - CME · Relatório Diário de Operação por Turno (Distribuição, Recolhimento & Vencidos)</p>
+          <span id="print-turno-date-label">Data: <%= (typeof todayStr !== 'undefined' && todayStr) ? todayStr.split('-').reverse().join('/') : new Date().toLocaleDateString('pt-BR') %> | Turno: Ciclo Completo (07:00 às 19:00 e 19:00 às 07:00)</span>
+        </div>
+      </div>
+
+      <div class="print-body">
+        <!-- Resumo Consolidado de KPIs do Turno -->
+        <div class="print-section-title">1. Resumo de Indicadores por Turno</div>
+        <div class="print-stats-row">
+          <div class="print-stat-item">
+            <span>Total Pedidos Distribuídos</span>
+            <strong id="rep-total-distribuido">0</strong>
+          </div>
+          <div class="print-stat-item">
+            <span>Total Peças / Caixas Entregues</span>
+            <strong id="rep-total-itens">0</strong>
+          </div>
+          <div class="print-stat-item">
+            <span>Recolhimentos Realizados</span>
+            <strong id="rep-total-recolhido">0</strong>
+          </div>
+          <div class="print-stat-item">
+            <span>Materiais Vencidos Identificados</span>
+            <strong id="rep-total-vencidos" style="color:var(--red);">0</strong>
+          </div>
+        </div>
+
+        <!-- 1. Distribuição Diária (07:00 às 19:00 / 19:00 às 07:00) -->
+        <div class="print-section-title" style="margin-top:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span>2. Distribuição Diária de Materiais Estéreis (Turno 07:00 às 19:00 e 19:00 às 07:00)</span>
+          <span id="rep-badge-dist-count" style="font-size:0.75rem;font-weight:800;color:var(--primary);">0 pedidos</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table print-table" style="font-size:0.8rem;">
+            <thead>
+              <tr>
+                <th>Protocolo</th>
+                <th>Horário</th>
+                <th>Turno</th>
+                <th>Setor Solicitante</th>
+                <th>Solicitante</th>
+                <th>Itens / Caixas Distribuídos</th>
+                <th>Tipo</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="rep-table-distribuicao">
+              <tr><td colspan="8" style="text-align:center;padding:16px;color:var(--text-muted);">Carregando dados da distribuição...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 2. Recolhimento de Materiais (07:00 às 19:00 / 19:00 às 07:00) -->
+        <div class="print-section-title" style="margin-top:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span>3. Recolhimento de Materiais & Contaminados (Turno 07:00 às 19:00 e 19:00 às 07:00)</span>
+          <span id="rep-badge-rec-count" style="font-size:0.75rem;font-weight:800;color:var(--primary);">0 recolhimentos</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table print-table" style="font-size:0.8rem;">
+            <thead>
+              <tr>
+                <th>Código Coleta</th>
+                <th>Horário</th>
+                <th>Turno</th>
+                <th>Setor Origem</th>
+                <th>Solicitante / Local</th>
+                <th>Descrição / Itens Recolhidos</th>
+                <th>Volumes</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="rep-table-recolhimento">
+              <tr><td colspan="8" style="text-align:center;padding:16px;color:var(--text-muted);">Carregando recolhimentos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3. Notificação & Recolhimento de Vencidos (07:00 às 19:00 / 19:00 às 07:00) -->
+        <div class="print-section-title" style="margin-top:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span>4. Registro de Materiais com Esterilização Vencida (Turno 07:00 às 19:00 e 19:00 às 07:00)</span>
+          <span id="rep-badge-venc-count" style="font-size:0.75rem;font-weight:800;color:var(--red);">0 vencidos</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table print-table" style="font-size:0.8rem;">
+            <thead>
+              <tr>
+                <th>Protocolo</th>
+                <th>Horário</th>
+                <th>Turno</th>
+                <th>Setor de Notificação</th>
+                <th>Itens / Descrição do Vencido</th>
+                <th>Volumes</th>
+                <th>Responsável / Coleta</th>
+              </tr>
+            </thead>
+            <tbody id="rep-table-vencidos">
+              <tr><td colspan="7" style="text-align:center;padding:16px;color:var(--text-muted);">Nenhum material vencido registrado no período.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 4. Detalhamento Consolidado por Setor Assistencial -->
+        <div class="print-section-title" style="margin-top:24px;">5. Movimentação Consolidada por Setor Assistencial</div>
+        <div class="table-responsive">
+          <table class="data-table print-table" style="font-size:0.8rem;">
+            <thead>
+              <tr>
+                <th>Setor Assistencial</th>
+                <th style="text-align:center;">Distr. Diurno (07h-19h)</th>
+                <th style="text-align:center;">Distr. Noturno (19h-07h)</th>
+                <th style="text-align:center;">Total Itens Entregues</th>
+                <th style="text-align:center;">Recolhimentos Diurnos</th>
+                <th style="text-align:center;">Recolhimentos Noturnos</th>
+                <th style="text-align:center;">Vencidos</th>
+              </tr>
+            </thead>
+            <tbody id="rep-table-setores-consolidado">
+              <tr><td colspan="7" style="text-align:center;padding:16px;color:var(--text-muted);">Carregando setores...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Assinaturas Oficiais -->
+        <div class="print-signatures">
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <span>Enfermeiro(a) Responsável Técnico — CME</span>
+          </div>
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <span>Coordenação Assistencial / Gerência</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- MODAIS DO SISTEMA SIG - CME -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+<!-- 1. Modal: Montar Kit a Partir de Peças Unitárias -->
+<div id="modalMontarKit" class="cme-modal-overlay" style="display:none;">
+  <div class="cme-modal-box" style="max-width:700px;">
+    <div class="cme-modal-header" style="background:#f0f9ff;border-bottom:1px solid #bae6fd;">
+      <div>
+        <span class="badge" style="background:#0284c7;color:white;font-size:0.7rem;font-weight:800;padding:2px 8px;border-radius:4px;text-transform:uppercase;display:inline-flex;align-items:center;gap:4px;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/></svg>
+          SIG - CME · Montagem de Kits
+        </span>
+        <h3 id="montarKitTitle" style="font-size:1.2rem;font-weight:900;color:var(--primary-deep);margin-top:4px;">Montar Kit Cirúrgico</h3>
+      </div>
+      <button class="btn-qty" onclick="closeMontarKitModal()">&times;</button>
+    </div>
+    
+    <div class="cme-modal-body" style="padding:1.25rem;">
+      <input type="hidden" id="montarKitId">
+      
+      <!-- Info Banner do Kit -->
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:1rem;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:0.75rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Estoque Atual Montado</div>
+          <div id="montarKitEstoqueAtual" style="font-size:1.25rem;font-weight:900;color:var(--text);">0 KIT</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.75rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Capacidade Máxima Atual</div>
+          <div id="montarKitCapacidadeMax" style="font-size:1.25rem;font-weight:900;color:var(--green);">0 kit(s) possíveis</div>
+        </div>
+      </div>
+
+      <!-- Tabela de Peças Unitárias Necessárias -->
+      <div style="margin-bottom:1.25rem;">
+        <label style="font-size:0.75rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Peças Unitárias Necessárias na Receita do Kit:
+        </label>
+        <div style="max-height:220px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;">
+          <table class="data-table" style="font-size:0.8rem;margin:0;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th>Item Unitário / Instrumental</th>
+                <th style="text-align:center;">Qtd / Kit</th>
+                <th style="text-align:center;">Total Necessário</th>
+                <th style="text-align:center;">Saldo Unitário</th>
+                <th style="text-align:center;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="montarKitComposicaoBody">
+              <!-- Renderizado dinamicamente via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Controle de Quantidade a Montar -->
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px;margin-bottom:1rem;">
+        <label style="font-size:0.82rem;font-weight:800;color:#065f46;text-transform:uppercase;display:block;margin-bottom:6px;">
+          Quantos Kits deseja montar agora?
+        </label>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <input type="number" id="montarKitQtdInput" min="1" value="1" class="form-control-sm" style="width:90px;font-size:1.1rem;font-weight:900;text-align:center;" oninput="cmeAdmin.recalcMontagemPreview()">
+          <button type="button" class="btn-ctrl btn-ctrl-outline" style="padding:5px 10px;" onclick="cmeAdmin.setMontarQtdDelta(1)">+1</button>
+          <button type="button" class="btn-ctrl btn-ctrl-outline" style="padding:5px 10px;" onclick="cmeAdmin.setMontarQtdDelta(5)">+5</button>
+          <button type="button" class="btn-ctrl btn-ctrl-outline" style="padding:5px 10px;" onclick="cmeAdmin.setMontarQtdMax()">Máximo Possível</button>
+        </div>
+      </div>
+
+      <!-- Observação opcional -->
+      <div>
+        <label style="font-size:0.75rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Observação / Identificação do Lote (Opcional):</label>
+        <input type="text" id="montarKitObsInput" class="form-control-sm" style="width:100%;margin-top:4px;" placeholder="Ex: Montagem turno manhã para Centro Cirúrgico">
+      </div>
+    </div>
+
+    <div class="cme-modal-footer">
+      <button class="btn-ctrl btn-ctrl-outline" onclick="closeMontarKitModal()">Cancelar</button>
+      <button id="btnConfirmarMontagem" class="btn-ctrl btn-ctrl-primary" onclick="cmeAdmin.confirmarMontagemKit()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/></svg>
+        Confirmar Montagem de Kit
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Modal: Desmontar Kit (Devolver Peças aos Unitários) -->
+<div id="modalDesmontarKit" class="cme-modal-overlay" style="display:none;">
+  <div class="cme-modal-box" style="max-width:560px;">
+    <div class="cme-modal-header" style="background:#fffbeb;border-bottom:1px solid #fef3c7;">
+      <div>
+        <span class="badge" style="background:#d97706;color:white;font-size:0.7rem;font-weight:800;padding:2px 8px;border-radius:4px;text-transform:uppercase;display:inline-flex;align-items:center;gap:4px;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+          SIG - CME · Desmontagem de Kit
+        </span>
+        <h3 id="desmontarKitTitle" style="font-size:1.15rem;font-weight:900;color:#92400e;margin-top:4px;">Desmontar Kit</h3>
+      </div>
+      <button class="btn-qty" onclick="closeDesmontarKitModal()">&times;</button>
+    </div>
+    <div class="cme-modal-body" style="padding:1.25rem;">
+      <input type="hidden" id="desmontarKitId">
+      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">
+        Ao desmontar um kit, o saldo do kit será debitado e todas as suas peças e instrumentais unitários <strong>retornarão automaticamente ao estoque unitário</strong> da CME.
+      </p>
+
+      <div style="background:#f8fafc;padding:12px;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:1rem;">
+        <label style="font-size:0.75rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Quantidade de Kits a Desmontar:</label>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:6px;">
+          <input type="number" id="desmontarKitQtd" min="1" value="1" class="form-control-sm" style="width:100px;font-size:1.1rem;font-weight:900;text-align:center;">
+          <span style="font-size:0.85rem;color:var(--text-muted);">Disponível montado: <strong id="desmontarKitDisponivel" style="color:var(--text);">0</strong></span>
+        </div>
+      </div>
+
+      <div>
+        <label style="font-size:0.75rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Motivo da Desmontagem:</label>
+        <input type="text" id="desmontarKitMotivo" class="form-control-sm" style="width:100%;margin-top:4px;" placeholder="Ex: Substituição de instrumental danificado / Realocação de peças">
+      </div>
+    </div>
+    <div class="cme-modal-footer">
+      <button class="btn-ctrl btn-ctrl-outline" onclick="closeDesmontarKitModal()">Cancelar</button>
+      <button class="btn-ctrl btn-ctrl-warning" style="background:#d97706;color:white;border-color:#d97706;" onclick="cmeAdmin.confirmarDesmontagemKit()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        Desmontar e Devolver Peças
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Modal: Ver / Editar Receita de Composição do Kit -->
+<div id="modalComposicaoKit" class="cme-modal-overlay" style="display:none;">
+  <div class="cme-modal-box" style="max-width:760px;">
+    <div class="cme-modal-header">
+      <div>
+        <span class="badge" style="background:var(--primary);color:white;font-size:0.7rem;font-weight:800;padding:2px 8px;border-radius:4px;text-transform:uppercase;display:inline-flex;align-items:center;gap:4px;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          SIG - CME · Receita do Kit
+        </span>
+        <h3 id="compKitTitle" style="font-size:1.15rem;font-weight:900;color:var(--primary-deep);margin-top:4px;">Composição do Kit</h3>
+      </div>
+      <button class="btn-qty" onclick="closeComposicaoModal()">&times;</button>
+    </div>
+    <div class="cme-modal-body" style="padding:1.25rem;">
+      <input type="hidden" id="compKitId">
+      
+      <!-- Formulário de Adição de Item à Receita -->
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:1rem;">
+        <label style="font-size:0.75rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;display:block;margin-bottom:6px;">
+          + Adicionar Peça Unitária à Receita deste Kit:
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 100px auto;gap:8px;align-items:end;">
+          <div>
+            <label style="font-size:0.7rem;font-weight:700;">Item Unitário / Instrumental</label>
+            <select id="compSelectMaterial" class="form-select-sm" style="width:100%;margin-top:2px;">
+              <option value="">-- Selecione uma peça unitária --</option>
+              <!-- Preenchido dinamicamente via JS com itens unitários -->
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.7rem;font-weight:700;">Qtd no Kit</label>
+            <input type="number" id="compInputQtd" min="1" value="1" class="form-control-sm" style="width:100%;margin-top:2px;text-align:center;">
+          </div>
+          <div>
+            <button type="button" class="btn-ctrl btn-ctrl-primary" style="padding:6px 12px;font-size:0.8rem;" onclick="cmeAdmin.adicionarItemReceita()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Adicionar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela de Itens da Receita -->
+      <label style="font-size:0.75rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;display:block;margin-bottom:6px;">
+        Lista Atual de Componentes do Kit:
+      </label>
+      <div style="max-height:260px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;">
+        <table class="data-table" style="font-size:0.82rem;margin:0;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th>Código</th>
+              <th>Nome da Peça Unitária</th>
+              <th style="text-align:center;">Quantidade no Kit</th>
+              <th style="text-align:center;width:70px;">Remover</th>
+            </tr>
+          </thead>
+          <tbody id="compTableBody">
+            <!-- Linhas dinâmicas -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="cme-modal-footer">
+      <button class="btn-ctrl btn-ctrl-outline" onclick="closeComposicaoModal()">Cancelar</button>
+      <button class="btn-ctrl btn-ctrl-primary" onclick="cmeAdmin.salvarReceitaKit()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+        Salvar Receita do Kit
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 3.1. Modal: Cadastrar / Editar Item Semi-Crítico / Crítico -->
+<div id="modalSemicritico" class="cme-modal-overlay" style="display:none;">
+  <div class="cme-modal-box" style="max-width:720px;">
+    <div class="cme-modal-header">
+      <h3 id="modalSemicriticoTitle" style="font-size:1.15rem;font-weight:900;color:var(--primary-deep);">Novo Artigo Semi-Crítico / Crítico</h3>
+      <button class="btn-qty" onclick="closeSemicriticoModal()">&times;</button>
+    </div>
+    <div class="cme-modal-body">
+      <input type="hidden" id="scEditId">
+
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Nome do Artigo / Insumo</label>
+          <input type="text" id="scItem" class="form-control-sm" style="width:100%;margin-top:4px;" placeholder="Ex: KIT NEBULIZAÇÃO ou MÁSCARA DE VNI">
+        </div>
+        <div>
+          <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Classificação</label>
+          <select id="scClassificacao" class="form-select-sm" style="width:100%;margin-top:4px;">
+            <option value="Semi-Crítico">Semi-Crítico</option>
+            <option value="Crítico">Crítico</option>
+            <option value="Insumo CME">Insumo CME</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:10px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:0.72rem;font-weight:800;text-transform:uppercase;">Estoque Reposição</label>
+          <input type="number" id="scEstoqueReposicao" value="0" class="form-control-sm" style="width:100%;margin-top:4px;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;font-weight:800;text-transform:uppercase;">Qtd Uso / Arsenal</label>
+          <input type="number" id="scQtdUso" value="0" class="form-control-sm" style="width:100%;margin-top:4px;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;font-weight:800;text-transform:uppercase;">Total no Estoque</label>
+          <input type="number" id="scTotalEstoque" value="0" class="form-control-sm" style="width:100%;margin-top:4px;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;font-weight:800;text-transform:uppercase;">Qtd Solicitada</label>
+          <input type="number" id="scQtdSolicitada" value="0" class="form-control-sm" style="width:100%;margin-top:4px;">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Avariado que Dá p/ Reaproveitar</label>
+          <input type="text" id="scAvariadoReaproveita" class="form-control-sm" style="width:100%;margin-top:4px;" placeholder="Ex: 3 uni (falta borracha vedação)">
+        </div>
+        <div>
+          <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Descarte / Avariado</label>
+          <input type="text" id="scDescarteAvariado" class="form-control-sm" style="width:100%;margin-top:4px;" placeholder="Ex: 2 unidades">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Aquisição / Compra</label>
+          <select id="scAquisicaoCompra" class="form-select-sm" style="width:100%;margin-top:4px;">
+            <option value="">Não Solicitado</option>
+            <option value="SOLICITO">SOLICITO</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Reparo / Manutenção</label>
+          <select id="scReparoManutencao" class="form-select-sm" style="width:100%;margin-top:4px;">
+            <option value="">Não</option>
+            <option value="SOLICITO">SOLICITO</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Almoxarifado</label>
+          <select id="scAlmoxarifado" class="form-select-sm" style="width:100%;margin-top:4px;">
+            <option value="">-</option>
+            <option value="DISPONIVEL">DISPONIVEL</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Observações Técnicas</label>
+        <input type="text" id="scObservacoes" class="form-control-sm" style="width:100%;margin-top:4px;" placeholder="Ex: Máscara não ideal a que tem / Cor verde">
+      </div>
+    </div>
+    <div class="cme-modal-footer">
+      <button class="btn-ctrl btn-ctrl-outline" onclick="closeSemicriticoModal()">Cancelar</button>
+      <button class="btn-ctrl btn-ctrl-primary" onclick="saveSemicriticoModal()">Salvar Artigo</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Modal: Novo / Editar Material (com suporte a Unitário e Kit) -->
+<div id="modalMaterial" class="cme-modal-overlay" style="display:none;">
+  <div class="cme-modal-box" style="max-width:680px;">
+    <div class="cme-modal-header">
+      <h3 id="modalMaterialTitle" style="font-size:1.1rem;font-weight:900;color:var(--primary-deep);">Novo Material / Kit</h3>
+      <button class="btn-qty" onclick="closeMaterialModal()">&times;</button>
+    </div>
+    <div class="cme-modal-body">
+      <input type="hidden" id="matEditId">
+
+      <!-- Seletor de Tipo de Item (Segmented Control Instantâneo) -->
+      <div style="margin-bottom:14px;">
+        <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:6px;">
+          Classificação do Item no SIG - CME:
+        </label>
+        <div class="type-segmented-switch">
+          <button type="button" id="btnTypeUnitario" class="type-segment-btn active" onclick="setTypeSegment('unitario')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Item Unitário / Peça</span>
+          </button>
+          <button type="button" id="btnTypeKit" class="type-segment-btn" onclick="setTypeSegment('kit')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/></svg>
+            <span>Kit / Caixa Composta</span>
+          </button>
+          <input type="hidden" id="matTipoItem" value="unitario">
+        </div>
+        <div id="typeHelpKit" style="display:none;font-size:0.75rem;color:#0369a1;background:#e0f2fe;padding:6px 12px;border-radius:6px;margin-top:6px;border:1px solid #bae6fd;">
+          💡 <strong>Kits Compostos</strong> são formados por múltiplas peças unitárias configuradas na <strong>Receita do Kit</strong>.
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Nome do Item / Caixa / Kit</label>
+        <input type="text" id="matNome" class="form-control-sm" style="width:100%;margin-top:4px;" placeholder="Ex: Pinça Kelly 14cm Curva ou KIT SUTURA">
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Categoria</label>
+          <select id="matCategoria" class="form-select-sm" style="width:100%;margin-top:4px;">
+            <option value="Instrumentais Cirúrgicos">Instrumentais Cirúrgicos</option>
+            <option value="Caixas Cirúrgicas">Caixas Cirúrgicas</option>
+            <option value="Kits de Sutura">Kits de Sutura</option>
+            <option value="Kits de Procedimento">Kits de Procedimento</option>
+            <option value="Caixas de Curativo">Caixas de Curativo</option>
+            <option value="Materiais de Endoscopia">Materiais de Endoscopia</option>
+            <option value="Pacotes de Gazes e Compressas">Pacotes de Gazes e Compressas</option>
+            <option value="Paramentos e Vestimentas">Paramentos e Vestimentas</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Localização / Bancada</label>
+          <input type="text" id="matLocalizacao" class="form-control-sm" style="width:100%;margin-top:4px;" placeholder="Ex: Arsenal CME - Bloco Central">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:0.72rem;font-weight:800;text-transform:uppercase;">Unidade</label>
+          <input type="text" id="matUnidade" value="UN" class="form-control-sm" style="width:100%;margin-top:4px;text-transform:uppercase;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;font-weight:800;text-transform:uppercase;">Estoque Atual</label>
+          <input type="number" id="matEstoqueAtual" value="10" class="form-control-sm" style="width:100%;margin-top:4px;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;font-weight:800;text-transform:uppercase;">Estoque Mínimo</label>
+          <input type="number" id="matEstoqueMinimo" value="3" class="form-control-sm" style="width:100%;margin-top:4px;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;font-weight:800;text-transform:uppercase;">Limite Pedido</label>
+          <input type="number" id="matLimiteMaximo" value="5" class="form-control-sm" style="width:100%;margin-top:4px;">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Status no Catálogo</label>
+          <select id="matAtivo" class="form-select-sm" style="width:100%;margin-top:4px;">
+            <option value="true">ATIVO (Disponível no Portal)</option>
+            <option value="false">INATIVO (Oculto para Solicitação)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Descrição Técnica / Observações</label>
+          <input type="text" id="matDescricao" class="form-control-sm" style="width:100%;margin-top:4px;" placeholder="Material padronizado SIG - CME HRMJ.">
+        </div>
+      </div>
+    </div>
+    <div class="cme-modal-footer">
+      <button class="btn-ctrl btn-ctrl-outline" onclick="closeMaterialModal()">Cancelar</button>
+      <button class="btn-ctrl btn-ctrl-primary" onclick="saveMaterialModal()">Salvar Material</button>
+    </div>
+  </div>
+</div>
+
+<!-- 5. Modal: Adicionar OU -->
+<div id="modalAddOu" class="cme-modal-overlay" style="display:none;">
+  <div class="cme-modal-box">
+    <div class="cme-modal-header">
+      <h3 style="font-size:1.1rem;font-weight:900;color:var(--primary-deep);">Adicionar OU do Active Directory</h3>
+      <button class="btn-qty" onclick="closeAddOuModal()">&times;</button>
+    </div>
+    <div class="cme-modal-body">
+      <input type="hidden" id="addOuRole">
+      <div style="margin-bottom:12px;">
+        <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Selecione a OU da Árvore do AD</label>
+        <select id="selectAdOuTree" class="form-select-sm" style="width:100%;margin-top:4px;" onchange="autoFillOuName(this.value)">
+          <option value="">-- Selecione uma OU da lista institucional --</option>
+          <% if (config && config.ad_tree_full) { %>
+            <% config.ad_tree_full.forEach(ou => { %>
+              <option value="<%= ou %>"><%= ou %></option>
+            <% }) %>
+          <% } %>
+        </select>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Nome Amigável do Setor</label>
+        <input type="text" id="addOuNomeAmigavel" class="form-control-sm" style="width:100%;margin-top:4px;" placeholder="Ex: UTI Geral / Pronto Atendimento">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">Setor Assistencial Vinculado (Regras de Horário)</label>
+        <select id="selectSetorVinculado" class="form-select-sm" style="width:100%;margin-top:4px;">
+          <option value="ambulatorio">Ambulatório</option>
+          <option value="centro_cirurgico">Centro Cirúrgico</option>
+          <option value="endoscopia">Endoscopia</option>
+          <option value="pronto_atendimento">Pronto Atendimento</option>
+          <option value="sala_vermelha">Sala Vermelha</option>
+          <option value="unidade_internacao">UI – Unidade de Internação</option>
+          <option value="uti">UTI - Unidade de Terapia Intensiva</option>
+        </select>
+      </div>
+    </div>
+    <div class="cme-modal-footer">
+      <button class="btn-ctrl btn-ctrl-outline" onclick="closeAddOuModal()">Cancelar</button>
+      <button class="btn-ctrl btn-ctrl-primary" onclick="confirmAddOu()">Autorizar OU</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script>
+  window.CME_MATERIAIS_CACHE = <%- JSON.stringify(materiais || []) %>;
+  window.CME_SEMICRITICOS_CACHE = <%- JSON.stringify(semicriticos || []) %>;
+</script>
+<script src="/js/cme_admin.js?v=<%= Date.now() %>"></script>
+<script>
+  // Handlers para os Modais de Estoque e Kits
+  function setTypeSegment(tipo) {
+    const btnUnit = document.getElementById('btnTypeUnitario');
+    const btnKit = document.getElementById('btnTypeKit');
+    const hidden = document.getElementById('matTipoItem');
+    const helpKit = document.getElementById('typeHelpKit');
+    const unInput = document.getElementById('matUnidade');
+    const catSelect = document.getElementById('matCategoria');
+
+    if (hidden) hidden.value = tipo;
+
+    if (tipo === 'kit') {
+      if (btnKit) btnKit.classList.add('active');
+      if (btnUnit) btnUnit.classList.remove('active');
+      if (helpKit) helpKit.style.display = 'block';
+      if (unInput && (unInput.value === 'UN' || !unInput.value)) unInput.value = 'KIT';
+      if (catSelect && catSelect.value === 'Instrumentais Cirúrgicos') catSelect.value = 'Caixas Cirúrgicas';
+    } else {
+      if (btnUnit) btnUnit.classList.add('active');
+      if (btnKit) btnKit.classList.remove('active');
+      if (helpKit) helpKit.style.display = 'none';
+      if (unInput && (unInput.value === 'KIT' || unInput.value === 'CX')) unInput.value = 'UN';
+    }
+  }
+
+  function openNewMaterialModal() {
+    document.getElementById('modalMaterialTitle').textContent = 'Cadastrar Novo Item ou Kit (SIG - CME)';
+    document.getElementById('matEditId').value = '';
+    document.getElementById('matNome').value = '';
+    document.getElementById('matEstoqueAtual').value = '10';
+    document.getElementById('matEstoqueMinimo').value = '2';
+    document.getElementById('matLimiteMaximo').value = '5';
+    document.getElementById('matLocalizacao').value = 'Arsenal CME - Bloco Central';
+    document.getElementById('matUnidade').value = 'UN';
+    document.getElementById('matDescricao').value = '';
+    const ativoSelect = document.getElementById('matAtivo');
+    if (ativoSelect) ativoSelect.value = 'true';
+    setTypeSegment('unitario');
+    document.getElementById('modalMaterial').style.display = 'flex';
+  }
+
+  async function openEditMaterialModal(id) {
+    try {
+      let list = window.CME_MATERIAIS_CACHE;
+      if (!list || list.length === 0) {
+        const res = await fetch('/cme/api/materiais');
+        list = await res.json();
+        window.CME_MATERIAIS_CACHE = list;
+      }
+      const m = list.find(x => x.id === id);
+      if (!m) return alert('Material não encontrado.');
+
+      document.getElementById('modalMaterialTitle').textContent = `Editar: ${m.nome}`;
+      document.getElementById('matEditId').value = m.id;
+      document.getElementById('matNome').value = m.nome;
+      document.getElementById('matCategoria').value = m.categoria || 'Instrumentais Cirúrgicos';
+      document.getElementById('matEstoqueAtual').value = m.estoque_atual != null ? m.estoque_atual : 0;
+      document.getElementById('matEstoqueMinimo').value = m.estoque_minimo != null ? m.estoque_minimo : 2;
+      document.getElementById('matLimiteMaximo').value = m.limiteMaximo != null ? m.limiteMaximo : 10;
+      document.getElementById('matLocalizacao').value = m.localizacao || 'Arsenal CME';
+      document.getElementById('matUnidade').value = m.unidade || 'UN';
+      document.getElementById('matDescricao').value = m.descricao || '';
+      const ativoSelect = document.getElementById('matAtivo');
+      if (ativoSelect) ativoSelect.value = (m.ativo !== false) ? 'true' : 'false';
+
+      const isKit = m.tipo_item === 'kit';
+      setTypeSegment(isKit ? 'kit' : 'unitario');
+
+      document.getElementById('modalMaterial').style.display = 'flex';
+    } catch (e) {
+      alert('Erro ao carregar dados do material.');
+    }
+  }
+
+  function closeMaterialModal() {
+    document.getElementById('modalMaterial').style.display = 'none';
+  }
+
+  // Handlers para Artigos Semi-Críticos & Críticos
+  function openNewSemicriticoModal() {
+    document.getElementById('modalSemicriticoTitle').textContent = 'Cadastrar Novo Artigo Semi-Crítico / Crítico';
+    document.getElementById('scEditId').value = '';
+    document.getElementById('scItem').value = '';
+    document.getElementById('scClassificacao').value = 'Semi-Crítico';
+    document.getElementById('scEstoqueReposicao').value = '0';
+    document.getElementById('scQtdUso').value = '0';
+    document.getElementById('scTotalEstoque').value = '0';
+    document.getElementById('scQtdSolicitada').value = '0';
+    document.getElementById('scAvariadoReaproveita').value = '';
+    document.getElementById('scDescarteAvariado').value = '';
+    document.getElementById('scAquisicaoCompra').value = '';
+    document.getElementById('scReparoManutencao').value = '';
+    document.getElementById('scAlmoxarifado').value = '';
+    document.getElementById('scObservacoes').value = '';
+    document.getElementById('modalSemicritico').style.display = 'flex';
+  }
+
+  async function openEditSemicriticoModal(id) {
+    try {
+      let list = window.CME_SEMICRITICOS_CACHE;
+      if (!list || list.length === 0) {
+        const res = await fetch('/cme/api/semicriticos');
+        list = await res.json();
+        window.CME_SEMICRITICOS_CACHE = list;
+      }
+      const s = list.find(x => x.id === id);
+      if (!s) return alert('Item não encontrado.');
+
+      document.getElementById('modalSemicriticoTitle').textContent = `Editar: ${s.item}`;
+      document.getElementById('scEditId').value = s.id;
+      document.getElementById('scItem').value = s.item || '';
+      document.getElementById('scClassificacao').value = s.classificacao || 'Semi-Crítico';
+      document.getElementById('scEstoqueReposicao').value = s.estoque_reposicao || 0;
+      document.getElementById('scQtdUso').value = s.quantidade_uso_arsenal || 0;
+      document.getElementById('scTotalEstoque').value = s.quantidade_total_estoque || 0;
+      document.getElementById('scQtdSolicitada').value = s.quantidade_solicitada || 0;
+      document.getElementById('scAvariadoReaproveita').value = s.avariado_reaproveitavel || '';
+      document.getElementById('scDescarteAvariado').value = s.descarte_avariado || '';
+      document.getElementById('scAquisicaoCompra').value = s.aquisicao_compra || '';
+      document.getElementById('scReparoManutencao').value = s.reparo_manutencao || '';
+      document.getElementById('scAlmoxarifado').value = s.almoxarifado || '';
+      document.getElementById('scObservacoes').value = s.observacoes || '';
+      document.getElementById('modalSemicritico').style.display = 'flex';
+    } catch (e) {
+      alert('Erro ao carregar dados do item.');
+    }
+  }
+
+  function closeSemicriticoModal() {
+    document.getElementById('modalSemicritico').style.display = 'none';
+  }
+
+  async function saveSemicriticoModal() {
+    const id = document.getElementById('scEditId').value;
+    const item = document.getElementById('scItem').value.trim();
+    if (!item) return alert('Informe o nome do item / artigo.');
+
+    const payload = {
+      item,
+      classificacao: document.getElementById('scClassificacao').value,
+      estoque_reposicao: parseInt(document.getElementById('scEstoqueReposicao').value, 10) || 0,
+      quantidade_uso_arsenal: parseInt(document.getElementById('scQtdUso').value, 10) || 0,
+      quantidade_total_estoque: parseInt(document.getElementById('scTotalEstoque').value, 10) || 0,
+      quantidade_solicitada: parseInt(document.getElementById('scQtdSolicitada').value, 10) || 0,
+      avariado_reaproveitavel: document.getElementById('scAvariadoReaproveita').value.trim(),
+      descarte_avariado: document.getElementById('scDescarteAvariado').value.trim(),
+      aquisicao_compra: document.getElementById('scAquisicaoCompra').value,
+      reparo_manutencao: document.getElementById('scReparoManutencao').value,
+      almoxarifado: document.getElementById('scAlmoxarifado').value,
+      observacoes: document.getElementById('scObservacoes').value.trim()
+    };
+
+    try {
+      const url = id ? `/cme/api/semicriticos/${id}` : '/cme/api/semicriticos';
+      const method = id ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('Artigo semi-crítico salvo com sucesso!');
+        closeSemicriticoModal();
+        window.location.reload();
+      } else {
+        alert(data.error || 'Erro ao salvar artigo.');
+      }
+    } catch (e) {
+      alert('Erro ao salvar artigo semi-crítico.');
+    }
+  }
+
+  async function saveMaterialModal() {
+    const id = document.getElementById('matEditId').value;
+    const nome = document.getElementById('matNome').value.trim();
+    const cat = document.getElementById('matCategoria').value;
+    const estAtual = document.getElementById('matEstoqueAtual').value;
+    const estMin = document.getElementById('matEstoqueMinimo').value;
+    const limMax = document.getElementById('matLimiteMaximo').value;
+    const loc = document.getElementById('matLocalizacao').value.trim();
+    const unidade = document.getElementById('matUnidade').value.trim().toUpperCase();
+    const descricao = document.getElementById('matDescricao').value.trim();
+    const tipo_item = document.getElementById('matTipoItem')?.value || 'unitario';
+
+    if (!nome) return alert('Informe o nome do material.');
+
+    const payload = {
+      nome,
+      categoria: cat,
+      tipo_item,
+      unidade,
+      descricao,
+      ativo: document.getElementById('matAtivo')?.value === 'true',
+      estoque_atual: parseInt(estAtual, 10) || 0,
+      estoque_minimo: parseInt(estMin, 10) || 0,
+      limiteMaximo: parseInt(limMax, 10) || 10,
+      localizacao: loc
+    };
+
+    try {
+      const url = id ? `/cme/api/materiais/${id}` : '/cme/api/materiais';
+      const method = id ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('Material salvo com sucesso!');
+        closeMaterialModal();
+        window.location.reload();
+      } else {
+        alert(data.error || 'Erro ao salvar material.');
+      }
+    } catch (e) {
+      alert('Erro ao salvar material.');
+    }
+  }
+
+  // Kit Assembly Modal Triggers
+  function openMontarKitModal(kitId) {
+    cmeAdmin.openMontarKitModal(kitId);
+  }
+  function closeMontarKitModal() {
+    document.getElementById('modalMontarKit').style.display = 'none';
+  }
+
+  // Kit Disassembly Modal Triggers
+  function openDesmontarKitModal(kitId, nome, estAtual) {
+    document.getElementById('desmontarKitId').value = kitId;
+    document.getElementById('desmontarKitTitle').textContent = `Desmontar: ${nome}`;
+    document.getElementById('desmontarKitDisponivel').textContent = `${estAtual} kit(s)`;
+    document.getElementById('desmontarKitQtd').value = 1;
+    document.getElementById('desmontarKitQtd').max = estAtual;
+    document.getElementById('desmontarKitMotivo').value = '';
+    document.getElementById('modalDesmontarKit').style.display = 'flex';
+  }
+  function closeDesmontarKitModal() {
+    document.getElementById('modalDesmontarKit').style.display = 'none';
+  }
+
+  // Kit Composition Modal Triggers
+  function openComposicaoModal(kitId) {
+    cmeAdmin.openComposicaoModal(kitId);
+  }
+  function closeComposicaoModal() {
+    document.getElementById('modalComposicaoKit').style.display = 'none';
+  }
+
+  // AD Modal
+  function openAddOuModal(role) {
+    document.getElementById('addOuRole').value = role;
+    document.getElementById('selectAdOuTree').value = '';
+    document.getElementById('addOuNomeAmigavel').value = '';
+    document.getElementById('modalAddOu').style.display = 'flex';
+  }
+
+  function closeAddOuModal() {
+    document.getElementById('modalAddOu').style.display = 'none';
+  }
+
+  function autoFillOuName(dn) {
+    if (!dn) return;
+    const firstPart = dn.split(',')[0].replace('OU=', '');
+    document.getElementById('addOuNomeAmigavel').value = firstPart;
+  }
+
+  async function confirmAddOu() {
+    const dn = document.getElementById('selectAdOuTree').value;
+    const nome = document.getElementById('addOuNomeAmigavel').value.trim();
+    const setor = document.getElementById('selectSetorVinculado').value;
+    const role = document.getElementById('addOuRole').value;
+
+    if (!dn) return alert('Selecione uma OU da árvore.');
+
+    try {
+      const res = await fetch('/cme/api/ad-sync/configured-ous', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dn, nome_amigavel: nome, setor_vinculado: setor, role })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('OU vinculada com sucesso!');
+        closeAddOuModal();
+        window.location.reload();
+      }
+    } catch (e) {
+      alert('Erro ao adicionar OU.');
+    }
+  }
+</script>
+
+</body>
+</html>

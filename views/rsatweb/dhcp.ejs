@@ -1,0 +1,227 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DHCP — AD Manager HRMJ</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --vinho: #8a1b3d; --vinho-deep: #5c1028; --vinho-light: #b8254f;
+      --vinho-glow: rgba(138,27,61,0.18); --vinho-faint: rgba(138,27,61,0.05);
+      --bg: #f0eff4; --surface: #ffffff; --text: #1c1018; --text-muted: #7a6875;
+      --border: rgba(138,27,61,0.10); --border-strong: rgba(138,27,61,0.22);
+      --success: #16a34a; --success-bg: #dcfce7; --danger: #dc2626; --danger-bg: #fee2e2;
+      --warning: #d97706; --warning-bg: #fef3c7; --info: #0284c7; --info-bg: #e0f2fe;
+      --shadow-sm: 0 2px 8px rgba(92,16,40,0.07); --shadow-md: 0 6px 24px rgba(92,16,40,0.11);
+      --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px;
+      --sidebar-w: 265px; --transition: all 0.28s cubic-bezier(0.4,0,0.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(ellipse 900px 600px at 100% 0%, rgba(138,27,61,.05) 0%, transparent 60%),
+        radial-gradient(ellipse 600px 400px at 0% 100%, rgba(138,27,61,.03) 0%, transparent 60%);
+      background-attachment: fixed; color: var(--text); margin: 0; display: flex; min-height: 100vh;
+    }
+    a { text-decoration: none; }
+    .sidebar { width: var(--sidebar-w); background: linear-gradient(180deg, var(--vinho-deep) 0%, var(--vinho) 100%); position: fixed; height: 100vh; display: flex; flex-direction: column; box-shadow: 4px 0 24px rgba(92,16,40,0.25); z-index: 1000; overflow-y: auto; }
+    .sidebar-brand { padding: 26px 22px 22px; color: rgba(255,255,255,.95); font-family: 'Outfit', sans-serif; font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.10); }
+    .sidebar-brand i { font-size: 1.3rem; color: rgba(255,255,255,.80); }
+    .sidebar-section { padding: 18px 20px 6px; font-family: 'Outfit', sans-serif; font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.4px; color: rgba(255,255,255,.35); }
+    .nav-link { color: rgba(255,255,255,.70); padding: 10px 20px; display: flex; align-items: center; gap: 11px; transition: var(--transition); border-left: 3px solid transparent; font-size: .855rem; font-weight: 500; }
+    .nav-link i { width: 17px; text-align: center; font-size: .95rem; }
+    .nav-link:hover, .nav-link.active { color: #fff; background: rgba(255,255,255,.10); border-left-color: rgba(255,255,255,.70); }
+    .sidebar-footer { margin-top: auto; padding: 14px 16px; border-top: 1px solid rgba(255,255,255,.08); }
+    .sidebar-footer .nav-link { color: rgba(255,180,180,.80); border-radius: var(--radius-sm); }
+    .sidebar-footer .nav-link:hover { color: #fff; background: rgba(220,38,38,.25); border-left-color: #f87171; }
+    .main-content { margin-left: var(--sidebar-w); flex: 1; width: calc(100% - var(--sidebar-w)); min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 13px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 900; box-shadow: var(--shadow-sm); }
+    .topbar-title { font-family: 'Outfit', sans-serif; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); }
+    .topbar-user { display: flex; align-items: center; gap: 10px; font-size: .855rem; font-weight: 600; color: var(--vinho-deep); font-family: 'Outfit', sans-serif; }
+    .topbar-user .avatar { width: 34px; height: 34px; background: linear-gradient(135deg, var(--vinho-deep), var(--vinho)); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; font-family: 'Outfit', sans-serif; box-shadow: 0 2px 8px var(--vinho-glow); }
+    .page-container { padding: 28px 30px; flex: 1; }
+    .flash-area { padding: 12px 30px 0; }
+    .alert { border: none; border-radius: var(--radius-md); padding: 12px 18px; font-size: .855rem; display: flex; align-items: center; gap: 10px; }
+    .alert-success { background: var(--success-bg); color: var(--success); border-left: 4px solid var(--success); }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border-left: 4px solid var(--danger); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+    .table { font-size: .855rem; }
+    .table th { background: linear-gradient(135deg, var(--vinho-deep), var(--vinho)); color: #fff; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: .68rem; text-transform: uppercase; letter-spacing: .7px; border: none; padding: 13px 16px; }
+    .table td { padding: 13px 16px; vertical-align: middle; border-color: var(--border); color: var(--text-muted); }
+    .table td:first-child { color: var(--text); font-weight: 500; }
+    .table tbody tr:hover td { background: var(--vinho-faint); }
+    .badge-status { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px; font-family: 'Outfit', sans-serif; font-size: .72rem; font-weight: 600; border: 1px solid transparent; }
+    .badge-active { background: var(--success-bg); color: var(--success); border-color: #bbf7d0; }
+    .btn { font-family: 'Outfit', sans-serif; border-radius: var(--radius-sm); font-weight: 600; font-size: .83rem; transition: var(--transition); }
+    .btn-hrmj { background: linear-gradient(135deg, var(--vinho-deep), var(--vinho)); color: #fff; border: none; box-shadow: 0 2px 10px var(--vinho-glow); }
+    .btn-hrmj:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 6px 20px var(--vinho-glow); }
+    .btn-outline-hrmj { color: var(--vinho); border: 1.5px solid var(--border-strong); background: transparent; }
+    .btn-outline-hrmj:hover { background: var(--vinho); color: #fff; border-color: var(--vinho); }
+    .form-control, .form-select { border-radius: var(--radius-sm); border: 1.5px solid var(--border-strong); padding: 10px 14px; font-size: .855rem; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); transition: var(--transition); }
+    .form-control:focus, .form-select:focus { border-color: var(--vinho); box-shadow: 0 0 0 4px var(--vinho-glow); background: #fff; outline: none; }
+    .form-label { font-family: 'Outfit', sans-serif; font-size: .72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 6px; }
+    .modal-content { border-radius: var(--radius-lg); border: none; box-shadow: var(--shadow-lg); }
+    .modal-header-hrmj { background: linear-gradient(135deg, var(--vinho-deep), var(--vinho)); color: #fff; border: none; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 18px 22px; }
+    .modal-header-hrmj .modal-title { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: .95rem; }
+    .font-mono { font-family: 'Courier New', monospace; }
+  </style>
+</head>
+<body>
+<div class="sidebar">
+  <a href="/rsatweb" class="sidebar-brand"><i class="fas fa-shield-halved"></i> AD Manager</a>
+  <nav class="nav flex-column mt-1">
+    <a class="nav-link" href="/rsatweb"><i class="fas fa-th-large"></i> Dashboard</a>
+    <div class="sidebar-section">Identidade</div>
+    <a class="nav-link" href="/rsatweb/buscar"><i class="fas fa-users-gear"></i> Usuários</a>
+    <a class="nav-link" href="/rsatweb/criar"><i class="fas fa-user-plus"></i> Novo Usuário</a>
+    <a class="nav-link" href="/rsatweb/grupos"><i class="fas fa-users-rectangle"></i> Grupos</a>
+    <a class="nav-link" href="/rsatweb/unidades"><i class="fas fa-sitemap"></i> Unidades (OUs)</a>
+    <a class="nav-link" href="/rsatweb/relatorio/expiradas"><i class="fas fa-user-clock"></i> Contas Expiradas</a>
+    <div class="sidebar-section">Infraestrutura</div>
+    <a class="nav-link" href="/rsatweb/computadores"><i class="fas fa-desktop"></i> Computadores</a>
+    <a class="nav-link active" href="/rsatweb/dhcp"><i class="fas fa-network-wired"></i> DHCP Server</a>
+    <a class="nav-link" href="/rsatweb/impressoras"><i class="fas fa-print"></i> Impressoras</a>
+    <div class="sidebar-section">Governança</div>
+    <a class="nav-link" href="/rsatweb/auditoria"><i class="fas fa-clipboard-list"></i> Auditoria</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="/rsatweb/logout" class="nav-link"><i class="fas fa-power-off"></i> Sair</a>
+  </div>
+</div>
+<div class="main-content">
+  <div class="topbar">
+    <span class="topbar-title">Hospital Regional Menino Jesus &mdash; HRMJ</span>
+    <div class="topbar-user">
+      <div class="avatar"><%= String(rsat_user || '?').substring(0,2).toUpperCase() %></div>
+      <%= rsat_user || '' %>
+    </div>
+  </div>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+  <div class="flash-area mt-3"><div class="alert alert-danger"><i class="fas fa-times-circle"></i> <%= error %></div></div>
+  <% } %>
+  <% if (typeof success !== 'undefined' && success) { %>
+  <div class="flash-area mt-3"><div class="alert alert-success"><i class="fas fa-check-circle"></i> <%= success %></div></div>
+  <% } %>
+
+  <div class="page-container">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+      <div>
+        <h2 class="fw-bold" style="color:var(--vinho);"><i class="fas fa-network-wired me-2"></i>Gerenciamento DHCP</h2>
+        <p class="text-muted small mb-0">Escopo ativo: <strong>10.168.5.0 (Aureliano)</strong> &nbsp;|&nbsp; Gateway: <strong><%= gateway || '10.172.0.1' %></strong></p>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-hrmj fw-bold btn-sm px-3" onclick="location.reload()"><i class="fas fa-sync-alt me-1"></i> Atualizar Leases</button>
+        <button class="btn btn-hrmj px-4 shadow-sm fw-bold btn-sm" data-bs-toggle="modal" data-bs-target="#modalReserva"><i class="fas fa-plus me-2"></i>Nova Reserva</button>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="card p-3 d-flex flex-row align-items-center gap-3">
+          <div class="rounded-3 p-2" style="background:var(--info-bg);color:var(--info);"><i class="fas fa-plug fa-lg"></i></div>
+          <div><div class="small text-muted fw-bold text-uppercase" style="font-size:.65rem;letter-spacing:1px;">Pool Total</div><div class="fw-bold fs-5">254 IPs</div></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card p-3 d-flex flex-row align-items-center gap-3">
+          <div class="rounded-3 p-2" style="background:var(--success-bg);color:var(--success);"><i class="fas fa-check fa-lg"></i></div>
+          <div><div class="small text-muted fw-bold text-uppercase" style="font-size:.65rem;letter-spacing:1px;">Disponíveis</div><div class="fw-bold fs-5">142 IPs</div></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card p-3 d-flex flex-row align-items-center gap-3">
+          <div class="rounded-3 p-2" style="background:var(--danger-bg);color:var(--danger);"><i class="fas fa-times fa-lg"></i></div>
+          <div><div class="small text-muted fw-bold text-uppercase" style="font-size:.65rem;letter-spacing:1px;">Em Uso</div><div class="fw-bold fs-5">112 IPs</div></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card p-3 d-flex flex-row align-items-center gap-3">
+          <div class="rounded-3 p-2" style="background:var(--warning-bg);color:var(--warning);"><i class="fas fa-anchor fa-lg"></i></div>
+          <div><div class="small text-muted fw-bold text-uppercase" style="font-size:.65rem;letter-spacing:1px;">Reservados</div><div class="fw-bold fs-5"><%= leases ? leases.length : 0 %></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card overflow-hidden">
+      <div class="p-3 d-flex justify-content-between align-items-center" style="background:linear-gradient(135deg,var(--vinho-deep),var(--vinho));color:#fff;">
+        <span><i class="fas fa-list-ul me-2"></i>IPs Distribuídos</span>
+        <span class="badge bg-white rounded-pill" style="color:var(--vinho);">Subnet 255.255.255.0</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr><th class="ps-4">Endereço IP</th><th>Endereço MAC</th><th>Hostname</th><th>Estado</th><th class="text-end pe-4">Gerenciar</th></tr>
+            </thead>
+            <tbody>
+              <% if (leases && leases.length > 0) { %>
+              <% leases.forEach(function(lease) { %>
+              <tr>
+                <td class="ps-4 fw-bold font-mono" style="color:var(--vinho);"><%= lease.ip %></td>
+                <td class="text-muted small fw-semibold"><%= lease.mac %></td>
+                <td class="fw-semibold"><i class="fas fa-desktop text-muted me-1" style="font-size:.8rem;"></i><%= lease.hostname %></td>
+                <td><span class="badge-status badge-active">ACTIVE</span></td>
+                <td class="text-end pe-4">
+                  <form action="/rsatweb/dhcp/reservar" method="POST" class="d-inline">
+                    <input type="hidden" name="ip" value="<%= lease.ip %>">
+                    <input type="hidden" name="mac" value="<%= lease.mac %>">
+                    <input type="hidden" name="hostname" value="<%= lease.hostname %>">
+                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-sm"><i class="fas fa-anchor me-1"></i> Reservar IP</button>
+                  </form>
+                </td>
+              </tr>
+              <% }); %>
+              <% } else { %>
+              <tr><td colspan="5" class="text-center py-5 text-muted"><i class="fas fa-network-wired fa-3x mb-3 d-block opacity-25"></i>Nenhum lease ativo no momento.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="/rsatweb" class="btn btn-sm" style="color:var(--text-muted);"><i class="fas fa-arrow-left me-1"></i> Voltar ao Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalReserva" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header modal-header-hrmj">
+        <h5 class="modal-title fw-bold"><i class="fas fa-plus-circle me-2"></i>Cadastrar Reserva Manual</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/rsatweb/dhcp/reservar" method="POST">
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label">Endereço IP</label>
+            <input type="text" name="ip" class="form-control" placeholder="Ex: 10.168.5.50" required pattern="^(\d{1,3}\.){3}\d{1,3}$">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Endereço MAC</label>
+            <input type="text" name="mac" class="form-control" placeholder="Ex: 00-00-00-00-00-00" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Hostname do Dispositivo</label>
+            <input type="text" name="hostname" class="form-control" placeholder="Ex: PRINTER-RH-01" required>
+          </div>
+        </div>
+        <div class="modal-footer border-0 bg-light">
+          <button type="button" class="btn btn-link text-muted text-decoration-none" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-hrmj px-4 fw-bold">Criar Reserva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

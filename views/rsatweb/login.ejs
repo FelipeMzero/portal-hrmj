@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — AD Manager — HRMJ</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+      background: linear-gradient(135deg, #5c1028 0%, #8a1b3d 55%, #a82040 100%);
+      padding: 20px; position: relative; overflow: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; width: 650px; height: 650px;
+      top: -220px; right: -180px; border-radius: 50%;
+      background: rgba(255,255,255,.04); pointer-events: none;
+    }
+    body::after {
+      content: ''; position: fixed; width: 420px; height: 420px;
+      bottom: -160px; left: -120px; border-radius: 50%;
+      background: rgba(92,16,40,.35); pointer-events: none;
+    }
+    .login-wrapper { width: 100%; max-width: 430px; animation: fadeUp .5s cubic-bezier(.4,0,.2,1) both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+    .login-card {
+      background: #ffffff; border-radius: 24px; padding: 42px 40px 40px;
+      box-shadow: 0 32px 72px rgba(92,16,40,.35), 0 4px 16px rgba(0,0,0,.08);
+    }
+    .login-logo { text-align: center; margin-bottom: 22px; }
+    .ims-lockup { display: inline-flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+    .ims-wordmark { line-height: 1.05; text-align: left; }
+    .ims-wordmark .w-instituto {
+      font-family: 'Outfit', sans-serif; font-size: .55rem; font-weight: 700;
+      letter-spacing: .18em; text-transform: uppercase; color: #8a1b3d; display: block;
+    }
+    .ims-wordmark .w-mais {
+      font-family: 'Outfit', sans-serif; font-size: 1.18rem; font-weight: 800;
+      color: #5c1028; display: block; letter-spacing: -.01em;
+    }
+    .ims-wordmark .w-saude {
+      font-family: 'Outfit', sans-serif; font-size: .62rem; font-weight: 600;
+      letter-spacing: .10em; text-transform: uppercase; color: #8a1b3d; display: block;
+    }
+    .ims-sep { width: 1.5px; height: 34px; background: rgba(138,27,61,.22); flex-shrink: 0; }
+    .ims-appname {
+      font-family: 'Outfit', sans-serif; font-size: 1.08rem; font-weight: 700;
+      color: #5c1028; letter-spacing: -.01em; white-space: nowrap;
+    }
+    .login-logo p { font-size: .84rem; color: #7a6875; font-weight: 500; }
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(138,27,61,.15), transparent); margin: 22px 0 26px; }
+    .field-label {
+      font-family: 'Outfit', sans-serif; font-size: .68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px; color: #7a6875;
+      margin-bottom: 8px; display: block;
+    }
+    .input-wrap {
+      display: flex; align-items: center; background: #f0eff4;
+      border: 1.5px solid rgba(138,27,61,.16); border-radius: 12px;
+      padding: 0 16px; transition: border-color .22s, box-shadow .22s, background .22s; margin-bottom: 20px;
+    }
+    .input-wrap:focus-within { border-color: #8a1b3d; box-shadow: 0 0 0 4px rgba(138,27,61,.13); background: #fff; }
+    .input-wrap .ico { color: #b8a8b2; font-size: .9rem; flex-shrink: 0; width: 18px; text-align: center; }
+    .input-wrap input {
+      flex: 1; border: none; background: transparent; padding: 13px 12px;
+      font-family: 'DM Sans', sans-serif; font-size: .92rem; color: #1c1018; outline: none;
+    }
+    .input-wrap input::placeholder { color: #b8a8b2; }
+    .btn-eye {
+      background: none; border: none; color: #b8a8b2; padding: 0;
+      cursor: pointer; font-size: .9rem; flex-shrink: 0; transition: color .2s;
+    }
+    .btn-eye:hover { color: #8a1b3d; }
+    .btn-entrar {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, #5c1028 0%, #8a1b3d 100%); color: #fff;
+      border: none; border-radius: 12px; font-family: 'Outfit', sans-serif; font-weight: 700;
+      font-size: .92rem; letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+      transition: all .28s cubic-bezier(.4,0,.2,1);
+      box-shadow: 0 4px 18px rgba(138,27,61,.38); margin-top: 6px;
+    }
+    .btn-entrar:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(138,27,61,.48); filter: brightness(1.08); }
+    .alert-box {
+      border-radius: 10px; padding: 11px 14px; font-size: .855rem;
+      margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+    }
+    .alert-danger { background: #fee2e2; color: #dc2626; border-left: 4px solid #dc2626; }
+    .alert-warning { background: #fef3c7; color: #d97706; border-left: 4px solid #d97706; }
+    .alert-success { background: #dcfce7; color: #16a34a; border-left: 4px solid #16a34a; }
+    .login-footer { text-align: center; margin-top: 22px; }
+    .login-footer p {
+      font-family: 'Outfit', sans-serif; font-size: .67rem; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.44); margin-bottom: 10px;
+    }
+    .badge-restrito {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,.09); border: 1.5px solid rgba(255,255,255,.18);
+      color: rgba(255,255,255,.62); border-radius: 99px; padding: 6px 16px;
+      font-family: 'Outfit', sans-serif; font-size: .67rem; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+<div class="login-wrapper">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="ims-lockup">
+        <div class="ims-wordmark">
+          <span class="w-instituto">Instituto</span>
+          <span class="w-mais">Mais</span>
+          <span class="w-saude">Saúde</span>
+        </div>
+        <div class="ims-sep"></div>
+        <span class="ims-appname"><i class="fas fa-lock me-1"></i> AD Manager</span>
+      </div>
+      <p>Hospital Regional Menino Jesus — HRMJ</p>
+    </div>
+    <div class="divider"></div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert-box alert-danger"><i class="fas fa-exclamation-circle"></i> <%= error %></div>
+    <% } %>
+    <% if (typeof success !== 'undefined' && success) { %>
+    <div class="alert-box alert-success"><i class="fas fa-check-circle"></i> <%= success %></div>
+    <% } %>
+
+    <form method="POST" action="/rsatweb/login">
+      <label class="field-label">Usuário de Rede</label>
+      <div class="input-wrap">
+        <i class="fas fa-user ico"></i>
+        <input type="text" name="username" placeholder="nome.sobrenome" required autofocus>
+      </div>
+      <label class="field-label">Senha do Domínio</label>
+      <div class="input-wrap">
+        <i class="fas fa-lock ico"></i>
+        <input type="password" name="password" id="pwField" placeholder="••••••••" required>
+        <button class="btn-eye" type="button" onclick="togglePw()" tabindex="-1">
+          <i class="fas fa-eye" id="pwIcon"></i>
+        </button>
+      </div>
+      <button type="submit" class="btn-entrar"><i class="fas fa-sign-in-alt"></i> Entrar</button>
+    </form>
+  </div>
+  <div class="login-footer">
+    <p>&copy; 2026 &mdash; Suporte de TI &mdash; HRMJ</p>
+    <span class="badge-restrito"><i class="fas fa-shield-halved"></i> Acesso Restrito</span>
+    <p class="mt-2"><a href="/" style="color:rgba(255,255,255,.44);text-decoration:none;"><i class="fas fa-arrow-left me-1"></i> Voltar ao Portal</a></p>
+  </div>
+</div>
+<script>
+  function togglePw() {
+    const f = document.getElementById('pwField');
+    const i = document.getElementById('pwIcon');
+    f.type = f.type === 'password' ? 'text' : 'password';
+    i.className = f.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

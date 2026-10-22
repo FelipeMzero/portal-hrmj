@@ -1,0 +1,21 @@
+{
+  "uploads": [
+    {
+      "filename": "1785345581291.xlsx",
+      "original_name": "EVENTO ADVERSO.xlsx",
+      "uploaded_at": "2026-07-29 17:19:41",
+      "uploaded_by": "pedro.santos",
+      "size": 122747,
+      "tipo": "ea"
+    },
+    {
+      "filename": "1784125522673.xlsx",
+      "original_name": "formulario de evento adverso.xlsx",
+      "uploaded_at": "2026-07-15T11:25:22",
+      "uploaded_by": "felipe.picanco",
+      "size": 114494,
+      "tipo": "ea"
+    }
+  ],
+  "active_file": "1785345581291.xlsx"
+}

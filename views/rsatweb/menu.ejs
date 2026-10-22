@@ -1,0 +1,271 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — AD Manager — HRMJ</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap');
+    :root {
+      --vinho: #8a1b3d; --vinho-deep: #5c1028; --vinho-light: #b8254f;
+      --vinho-glow: rgba(138,27,61,0.18); --vinho-faint: rgba(138,27,61,0.05); --vinho-subtle: rgba(138,27,61,0.10);
+      --bg: #f0eff4; --surface: #ffffff; --text: #1c1018; --text-muted: #7a6875; --text-light: #b8a8b2;
+      --border: rgba(138,27,61,0.10); --border-strong: rgba(138,27,61,0.22);
+      --success: #16a34a; --success-bg: #dcfce7; --danger: #dc2626; --danger-bg: #fee2e2;
+      --warning: #d97706; --warning-bg: #fef3c7; --info: #0284c7; --info-bg: #e0f2fe;
+      --shadow-sm: 0 2px 8px rgba(92,16,40,0.07); --shadow-md: 0 6px 24px rgba(92,16,40,0.11);
+      --shadow-lg: 0 16px 48px rgba(92,16,40,0.15); --shadow-xl: 0 24px 64px rgba(92,16,40,0.20);
+      --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 28px;
+      --sidebar-w: 265px; --transition: all 0.28s cubic-bezier(0.4,0,0.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(ellipse 900px 600px at 100% 0%, rgba(138,27,61,.05) 0%, transparent 60%),
+        radial-gradient(ellipse 600px 400px at 0% 100%, rgba(138,27,61,.03) 0%, transparent 60%);
+      background-attachment: fixed; color: var(--text); margin: 0; display: flex; min-height: 100vh; line-height: 1.6;
+    }
+    a { text-decoration: none; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--vinho-light); border-radius: 99px; }
+    .sidebar {
+      width: var(--sidebar-w); background: linear-gradient(180deg, var(--vinho-deep) 0%, var(--vinho) 100%);
+      position: fixed; height: 100vh; display: flex; flex-direction: column;
+      box-shadow: 4px 0 24px rgba(92,16,40,0.25); z-index: 1000; overflow-y: auto; overflow-x: hidden;
+    }
+    .sidebar-brand {
+      padding: 26px 22px 22px; color: rgba(255,255,255,.95);
+      font-family: 'Outfit', sans-serif; font-size: 1.05rem; font-weight: 800;
+      letter-spacing: .02em; display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+    .sidebar-brand i { font-size: 1.3rem; color: rgba(255,255,255,.80); }
+    .sidebar-section {
+      padding: 18px 20px 6px; font-family: 'Outfit', sans-serif; font-size: .62rem;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 1.4px; color: rgba(255,255,255,.35);
+    }
+    .nav-link {
+      color: rgba(255,255,255,.70); padding: 10px 20px; display: flex; align-items: center;
+      gap: 11px; transition: var(--transition); border-left: 3px solid transparent;
+      font-size: .855rem; font-weight: 500;
+    }
+    .nav-link i { width: 17px; text-align: center; font-size: .95rem; }
+    .nav-link:hover, .nav-link.active { color: #fff; background: rgba(255,255,255,.10); border-left-color: rgba(255,255,255,.70); }
+    .nav-link.active { font-weight: 600; background: rgba(255,255,255,.13); }
+    .sidebar-footer { margin-top: auto; padding: 14px 16px; border-top: 1px solid rgba(255,255,255,.08); }
+    .sidebar-footer .nav-link { color: rgba(255,180,180,.80); border-radius: var(--radius-sm); }
+    .sidebar-footer .nav-link:hover { color: #fff; background: rgba(220,38,38,.25); border-left-color: #f87171; }
+    .main-content { margin-left: var(--sidebar-w); flex: 1; width: calc(100% - var(--sidebar-w)); min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 13px 28px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 900; box-shadow: var(--shadow-sm);
+    }
+    .topbar-title { font-family: 'Outfit', sans-serif; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); }
+    .topbar-user { display: flex; align-items: center; gap: 10px; font-size: .855rem; font-weight: 600; color: var(--vinho-deep); font-family: 'Outfit', sans-serif; }
+    .topbar-user .avatar {
+      width: 34px; height: 34px; background: linear-gradient(135deg, var(--vinho-deep), var(--vinho));
+      color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: .72rem; font-weight: 700; font-family: 'Outfit', sans-serif;
+      box-shadow: 0 2px 8px var(--vinho-glow);
+    }
+    .page-container { padding: 28px 30px; flex: 1; }
+    .flash-area { padding: 12px 30px 0; }
+    .alert {
+      border: none; border-radius: var(--radius-md); padding: 12px 18px; font-size: .855rem;
+      display: flex; align-items: center; gap: 10px; font-family: 'DM Sans', sans-serif;
+    }
+    .alert-success { background: var(--success-bg); color: var(--success); border-left: 4px solid var(--success); }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border-left: 4px solid var(--danger); }
+    .stat-card {
+      border-radius: var(--radius-lg); padding: 22px 24px; color: #fff;
+      position: relative; overflow: hidden; transition: transform .3s cubic-bezier(.175,.885,.32,1.275);
+      box-shadow: var(--shadow-md); border: none;
+    }
+    .stat-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+    .stat-icon-bg { position: absolute; right: -12px; bottom: -12px; font-size: 5rem; opacity: .12; transform: rotate(-15deg); }
+    .stat-value { font-family: 'Outfit', sans-serif; font-size: 2.2rem; font-weight: 800; margin-top: 8px; letter-spacing: -.02em; }
+    .stat-label { font-family: 'Outfit', sans-serif; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: .80; }
+    .bg-total { background: linear-gradient(135deg, var(--vinho-deep), #3d0b1a); }
+    .bg-active { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .bg-inactive { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+    .bg-rate { background: linear-gradient(135deg, var(--vinho), var(--vinho-light)); }
+    .menu-card {
+      display: flex; align-items: center; gap: 18px; padding: 22px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); transition: var(--transition); color: var(--text);
+      height: 100%; position: relative; overflow: hidden;
+    }
+    .menu-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px; background: var(--vinho); opacity: 0; transition: var(--transition);
+    }
+    .menu-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--border-strong); color: var(--text); }
+    .menu-card:hover::before { opacity: 1; }
+    .menu-card .icon-box {
+      min-width: 52px; height: 52px; background: var(--vinho-faint);
+      border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+      font-size: 1.35rem; color: var(--vinho); flex-shrink: 0; transition: var(--transition); border: 1px solid var(--border);
+    }
+    .menu-card:hover .icon-box { background: var(--vinho); color: #fff; border-color: var(--vinho); }
+    .section-title {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Outfit', sans-serif; font-size: .68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1.4px; color: var(--text-muted); margin-bottom: 20px;
+    }
+    .section-title i { color: var(--vinho); font-size: .75rem; }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+    .text-hrmj { color: var(--vinho); }
+  </style>
+</head>
+<body>
+<div class="sidebar">
+  <a href="/rsatweb" class="sidebar-brand"><i class="fas fa-shield-halved"></i> AD Manager</a>
+  <nav class="nav flex-column mt-1">
+    <a class="nav-link active" href="/rsatweb"><i class="fas fa-th-large"></i> Dashboard</a>
+    <div class="sidebar-section">Identidade</div>
+    <a class="nav-link" href="/rsatweb/buscar"><i class="fas fa-users-gear"></i> Usuários</a>
+    <a class="nav-link" href="/rsatweb/criar"><i class="fas fa-user-plus"></i> Novo Usuário</a>
+    <a class="nav-link" href="/rsatweb/grupos"><i class="fas fa-users-rectangle"></i> Grupos</a>
+    <a class="nav-link" href="/rsatweb/unidades"><i class="fas fa-sitemap"></i> Unidades (OUs)</a>
+    <a class="nav-link" href="/rsatweb/relatorio/expiradas"><i class="fas fa-user-clock"></i> Contas Expiradas</a>
+    <div class="sidebar-section">Infraestrutura</div>
+    <a class="nav-link" href="/rsatweb/computadores"><i class="fas fa-desktop"></i> Computadores</a>
+    <a class="nav-link" href="/rsatweb/dhcp"><i class="fas fa-network-wired"></i> DHCP Server</a>
+    <a class="nav-link" href="/rsatweb/impressoras"><i class="fas fa-print"></i> Impressoras</a>
+    <div class="sidebar-section">Governança</div>
+    <a class="nav-link" href="/rsatweb/auditoria"><i class="fas fa-clipboard-list"></i> Auditoria</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="/rsatweb/logout" class="nav-link"><i class="fas fa-power-off"></i> Sair</a>
+  </div>
+</div>
+<div class="main-content">
+  <div class="topbar">
+    <span class="topbar-title">Hospital Regional Menino Jesus &mdash; HRMJ</span>
+    <div class="topbar-user">
+      <div class="avatar"><%= String(rsat_user || '?').substring(0,2).toUpperCase() %></div>
+      <%= rsat_user || '' %>
+    </div>
+  </div>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+  <div class="flash-area mt-3"><div class="alert alert-danger"><i class="fas fa-times-circle"></i> <%= error %></div></div>
+  <% } %>
+  <% if (typeof success !== 'undefined' && success) { %>
+  <div class="flash-area mt-3"><div class="alert alert-success"><i class="fas fa-check-circle"></i> <%= success %></div></div>
+  <% } %>
+
+  <div class="page-container">
+    <div class="mb-4">
+      <h2 class="fw-bold" style="color:var(--vinho);">Dashboard Administrativo</h2>
+      <p class="text-muted small">Bem-vindo, <strong><%= rsat_user || 'Administrador' %></strong>. Gerenciamento centralizado — Hospital Regional Menino Jesus.</p>
+    </div>
+
+    <div class="row g-3 mb-5">
+      <div class="col-6 col-md-3">
+        <div class="stat-card bg-total">
+          <div class="stat-label">Total Objetos</div>
+          <div class="stat-value"><%= stats.total %></div>
+          <i class="fas fa-database stat-icon-bg"></i>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card bg-active">
+          <div class="stat-label">Usuários Ativos</div>
+          <div class="stat-value"><%= stats.ativos %></div>
+          <i class="fas fa-user-check stat-icon-bg"></i>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card bg-inactive">
+          <div class="stat-label">Contas Inativas</div>
+          <div class="stat-value"><%= stats.inativos %></div>
+          <i class="fas fa-user-slash stat-icon-bg"></i>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card bg-rate">
+          <div class="stat-label">Taxa Sucesso 30d</div>
+          <div class="stat-value"><%= stats.sucesso_30d %></div>
+          <i class="fas fa-chart-line stat-icon-bg"></i>
+        </div>
+      </div>
+    </div>
+
+    <h6 class="section-title"><i class="fas fa-search"></i>Gestão de Identidade</h6>
+    <div class="row g-4 mb-5">
+      <div class="col-md-4">
+        <a href="/rsatweb/buscar" class="menu-card shadow-sm">
+          <div class="icon-box"><i class="fas fa-search"></i></div>
+          <div><h6 class="fw-bold mb-1">Buscar Usuários</h6><p class="small text-muted mb-0">Reset de senha, habilitar/desabilitar, mover OU.</p></div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="/rsatweb/criar" class="menu-card shadow-sm">
+          <div class="icon-box"><i class="fas fa-user-plus"></i></div>
+          <div><h6 class="fw-bold mb-1">Criar Usuário</h6><p class="small text-muted mb-0">Provisionamento com alocação em OU e grupo.</p></div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="/rsatweb/grupos" class="menu-card shadow-sm">
+          <div class="icon-box"><i class="fas fa-users"></i></div>
+          <div><h6 class="fw-bold mb-1">Grupos</h6><p class="small text-muted mb-0">Gestão de membros e permissões de acesso.</p></div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="/rsatweb/unidades" class="menu-card shadow-sm">
+          <div class="icon-box"><i class="fas fa-sitemap"></i></div>
+          <div><h6 class="fw-bold mb-1">Unidades Organizacionais</h6><p class="small text-muted mb-0">Estrutura organizacional e usuários por setor.</p></div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="/rsatweb/relatorio/expiradas" class="menu-card shadow-sm">
+          <div class="icon-box"><i class="fas fa-chart-bar"></i></div>
+          <div><h6 class="fw-bold mb-1">Relatório de Contas</h6><p class="small text-muted mb-0">Relatório de contas desabilitadas ou com senha vencida.</p></div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="/rsatweb/auditoria" class="menu-card shadow-sm">
+          <div class="icon-box"><i class="fas fa-history"></i></div>
+          <div><h6 class="fw-bold mb-1">Auditoria</h6><p class="small text-muted mb-0">Rastreabilidade completa com filtros e exportação CSV.</p></div>
+        </a>
+      </div>
+    </div>
+
+    <h6 class="section-title"><i class="fas fa-network-wired"></i>Infraestrutura & Rede</h6>
+    <div class="row g-4 mb-5">
+      <div class="col-md-4">
+        <a href="/rsatweb/computadores" class="menu-card shadow-sm">
+          <div class="icon-box"><i class="fas fa-desktop"></i></div>
+          <div><h6 class="fw-bold mb-1">Computadores</h6><p class="small text-muted mb-0">Inventário de estações e detalhes do SO.</p></div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="/rsatweb/impressoras" class="menu-card shadow-sm">
+          <div class="icon-box"><i class="fas fa-print"></i></div>
+          <div><h6 class="fw-bold mb-1">Impressoras</h6><p class="small text-muted mb-0">Status online/offline e gestão de filas.</p></div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="/rsatweb/dhcp" class="menu-card shadow-sm">
+          <div class="icon-box"><i class="fas fa-network-wired"></i></div>
+          <div><h6 class="fw-bold mb-1">DHCP</h6><p class="small text-muted mb-0">Leases ativos e reservas de IP fixo.</p></div>
+        </a>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="/" class="btn btn-sm" style="color:var(--text-muted);"><i class="fas fa-arrow-left me-1"></i> Voltar ao Portal</a>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

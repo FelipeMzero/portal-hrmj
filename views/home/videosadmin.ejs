@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciar Vídeos — TI Instituto Mais Saúde</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #1a6b3c; --navy-deep: #0f5c33; --navy-light: #38b870; --navy-glow: rgba(26,107,60,0.16); --navy-faint: rgba(26,107,60,0.05);
+      --bg: #fef9e7; --card: #ffffff; --text: #1a1e2e; --text-muted: #5a7a68; --text-light: #8aab98;
+      --border: rgba(26,107,60,0.10); --border-s: rgba(26,107,60,0.22);
+      --shadow-sm: 0 2px 8px rgba(15,92,51,0.08); --shadow-md: 0 6px 24px rgba(15,92,51,0.12);
+      --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px;
+      --ease: cubic-bezier(0.4,0,0.2,1); --t: all 0.28s var(--ease);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Outfit', 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; background-image: radial-gradient(ellipse 800px 500px at 100% 0%, rgba(26,107,60,0.06) 0%, transparent 60%); background-attachment: fixed; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 99px; }
+
+    .admin-header { background: linear-gradient(135deg, var(--navy-deep), var(--navy), var(--navy-light)); padding: 0; box-shadow: 0 4px 28px rgba(15,92,51,0.35); position: sticky; top: 0; z-index: 900; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; width: 92%; max-width: 1280px; margin: 0 auto; height: 68px; }
+    .logo-img { height: 40px; filter: brightness(0) invert(1); transition: var(--t); }
+    .logo-img:hover { opacity: 0.85; }
+    .user-badge { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); padding: 8px 18px 8px 14px; border-radius: 99px; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.78rem; color: rgba(255,255,255,0.9); letter-spacing: 0.04em; }
+    .user-badge i { color: rgba(255,255,255,0.6); }
+    .btn-logout { color: rgba(255,100,100,0.9); text-decoration: none; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 14px; border-radius: 99px; border: 1.5px solid rgba(255,100,100,0.3); transition: var(--t); display: flex; align-items: center; gap: 6px; }
+    .btn-logout:hover { background: rgba(220,53,69,0.2); color: #ff8080; border-color: rgba(255,100,100,0.5); }
+
+    .container { width: 92%; max-width: 1280px; margin: 0 auto; padding: 36px 0 64px; }
+    .page-title { display: flex; align-items: center; gap: 14px; margin-bottom: 32px; animation: fadeSlideUp 0.5s var(--ease) both; }
+    .page-title-icon { width: 48px; height: 48px; background: linear-gradient(135deg, var(--navy-deep), var(--navy)); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem; box-shadow: 0 4px 16px var(--navy-glow); }
+    .page-title h2 { font-weight: 800; font-size: 1.4rem; color: var(--text); }
+    .page-title p { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+
+    .section-label { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 16px; }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+    .section-label i { color: var(--navy); }
+
+    .flash-messages { margin-bottom: 22px; }
+    .alert { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 8px; }
+    .alert-success { background: #f0fff4; color: #1a7a40; border: 1px solid #b0edc8; }
+    .alert-danger { background: #fff0f0; color: #c0392b; border: 1px solid #ffd0d0; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; margin-bottom: 24px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 20px; animation: fadeSlideUp 0.5s var(--ease) both; }
+    
+    .form-group { margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+    .form-control, .form-select { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Outfit', sans-serif; font-size: 0.88rem; color: var(--text); background: #fafaf9; outline: none; transition: var(--t); }
+    .form-control:focus, .form-select:focus { border-color: var(--navy); box-shadow: 0 0 0 3px var(--navy-glow); background: white; }
+
+    .drop-zone { border: 2px dashed var(--border-s); border-radius: var(--radius-md); padding: 20px; text-align: center; cursor: pointer; transition: var(--t); background: var(--navy-faint); position: relative; }
+    .drop-zone:hover { border-color: var(--navy); background: rgba(26,107,60,0.09); }
+    .drop-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .drop-zone i { font-size: 1.6rem; color: var(--navy-light); margin-bottom: 6px; display: block; }
+    .file-chosen { margin-top: 6px; font-size: 0.76rem; color: var(--navy); font-weight: 600; }
+
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 10px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; border: none; cursor: pointer; transition: var(--t); }
+    .btn-primary { background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: white; box-shadow: 0 4px 14px var(--navy-glow); }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-sm { padding: 7px 14px; font-size: 0.72rem; }
+
+    /* Category List */
+    .category-list { display: flex; flex-direction: column; gap: 8px; }
+    .category-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #f8faf5; border-radius: 10px; border: 1px solid var(--border); }
+    .category-name { font-weight: 600; font-size: 0.88rem; display: flex; align-items: center; gap: 8px; }
+    .category-count { font-size: 0.72rem; color: var(--text-muted); background: rgba(26,107,60,0.08); padding: 2px 10px; border-radius: 99px; }
+    .cat-actions { display: flex; gap: 6px; align-items: center; }
+
+    .btn-icon { background: none; border: none; cursor: pointer; padding: 5px 8px; border-radius: 6px; color: var(--text-muted); transition: var(--t); font-size: 0.82rem; }
+    .btn-icon:hover { background: var(--navy-faint); color: var(--navy); }
+    .btn-icon.danger:hover { background: rgba(220,38,38,0.06); color: #dc2626; }
+
+    .videos-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; animation: fadeSlideUp 0.65s 0.12s var(--ease) both; }
+    .video-item { background: var(--card); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--border); transition: var(--t); display: flex; flex-direction: column; }
+    .video-item:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--border-s); }
+    .video-item-thumb { width: 100%; padding-top: 48%; background: linear-gradient(135deg, var(--navy-deep), var(--navy)); position: relative; overflow: hidden; }
+    .video-item-thumb video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; pointer-events: none; }
+    .video-item-cat { position: absolute; top: 8px; left: 8px; background: rgba(15,92,51,0.85); backdrop-filter: blur(4px); color: white; font-size: 0.62rem; font-weight: 700; padding: 3px 8px; border-radius: 50px; text-transform: uppercase; }
+    
+    .video-item-body { padding: 16px 18px 12px; flex: 1; }
+    .video-item-body h4 { font-weight: 700; font-size: 0.92rem; color: var(--text); margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .video-item-body p { font-size: 0.79rem; color: var(--text-muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.5; min-height: 2.3em; }
+    .video-item-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--border); padding: 11px 18px; }
+    .video-ext { font-weight: 700; font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(26,107,60,0.07); color: var(--navy); padding: 3px 9px; border-radius: 5px; border: 1px solid var(--border); }
+    .action-btns { display: flex; gap: 6px; }
+    .btn-action { background: none; border: 1.5px solid var(--border); padding: 5px 12px; border-radius: 99px; font-weight: 700; font-size: 0.65rem; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: var(--t); color: var(--text-muted); text-decoration: none; }
+    .btn-action.edit:hover { background: rgba(26,107,60,0.07); border-color: var(--border-s); color: var(--navy); }
+    .btn-action.del { border-color: rgba(220,53,69,0.2); color: rgba(180,30,50,0.7); }
+    .btn-action.del:hover { background: rgba(220,53,69,0.08); border-color: rgba(220,53,69,0.45); color: #c0392b; }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+    .empty-state i { font-size: 2.4rem; opacity: 0.15; margin-bottom: 12px; display: block; }
+    
+    /* Modals */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
+    .modal-card { background: white; border-radius: var(--radius-lg); padding: 28px; width: 90%; max-width: 480px; box-shadow: var(--shadow-md); }
+    .modal-card h3 { margin-bottom: 16px; font-size: 1.1rem; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .modal-card h3 i { color: var(--navy); }
+
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+<header class="admin-header">
+  <div class="header-inner">
+    <a href="/"><img src="https://www.institutomaissaude.org.br/wp-content/uploads/2024/04/cropped-IMS_logo_horizontal_principal_RGB-1-300x107.png" class="logo-img" alt="IMS"></a>
+    <div class="user-badge">
+      <i class="fas fa-user-shield"></i>
+      TI · <%= typeof user !== 'undefined' && user ? (user.displayName || user.username || '').toUpperCase() : 'USUÁRIO' %>
+      <a href="/auth/logout" class="btn-logout"><i class="fas fa-power-off"></i> Sair</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="page-title">
+    <div class="page-title-icon"><i class="fas fa-film"></i></div>
+    <div>
+      <h2>Gerenciar Vídeos Institucionais</h2>
+      <p>Organização por categorias, publicação e edição de vídeos</p>
+    </div>
+  </div>
+
+  <% if (typeof success !== 'undefined' && success) { %><div class="flash-messages"><div class="alert alert-success"><i class="fas fa-circle-check"></i> <span><%= success %></span></div></div><% } %>
+  <% if (typeof error !== 'undefined' && error) { %><div class="flash-messages"><div class="alert alert-danger"><i class="fas fa-triangle-exclamation"></i> <span><%= error %></span></div></div><% } %>
+
+  <!-- GRID SUPERIOR: CRIAR CATEGORIA & UPLOAD DE VÍDEO -->
+  <div class="grid-2">
+    <!-- Card Criar Categoria -->
+    <div class="card">
+      <div class="section-label"><i class="fas fa-folder-plus"></i> Adicionar Categoria</div>
+      <form action="/videos/add_category" method="POST">
+        <div class="form-group">
+          <label for="cat_name">Nome da Nova Categoria *</label>
+          <input type="text" id="cat_name" name="name" class="form-control" placeholder="Ex: Treinamentos Tasy, NQSP..." required maxlength="50">
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Criar Categoria</button>
+      </form>
+    </div>
+
+    <!-- Card Upload de Vídeo -->
+    <div class="card">
+      <div class="section-label"><i class="fas fa-cloud-arrow-up"></i> Publicar Novo Vídeo</div>
+      <form action="/upload_video" method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="titulo">Título do Vídeo *</label>
+          <input type="text" id="titulo" name="titulo" class="form-control" placeholder="Ex: Treinamento Prescrição Tasy" required maxlength="120">
+        </div>
+        
+        <div class="form-group">
+          <label for="category">Categoria *</label>
+          <select id="category" name="category" class="form-select" required>
+            <option value="">Selecione uma categoria...</option>
+            <% (categories || []).forEach(function(cat) { %>
+              <option value="<%= cat %>"><%= cat %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="descricao">Descrição breve</label>
+          <input type="text" id="descricao" name="descricao" class="form-control" placeholder="Breve descrição do conteúdo" maxlength="280">
+        </div>
+
+        <div class="form-group">
+          <label>Arquivo de Vídeo *</label>
+          <div class="drop-zone" id="dropZoneAdd">
+            <input type="file" name="video" id="videoInputAdd" accept="video/*,.mkv,.mp4,.webm,.avi,.mov" required onchange="mostrarArquivo(this,'fileChosenAdd')">
+            <i class="fas fa-file-video"></i>
+            <p>Arraste o vídeo aqui ou <strong>clique para selecionar</strong></p>
+            <div class="file-chosen" id="fileChosenAdd"></div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i> Publicar Vídeo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- GERENCIAMENTO DE CATEGORIAS -->
+  <div class="card">
+    <div class="section-label"><i class="fas fa-list"></i> Categorias Cadastradas</div>
+    <% if (categories && categories.length > 0) { %>
+    <div class="category-list">
+      <% categories.forEach(function(cat) { 
+          var docCount = (allVideos || []).filter(function(v) { return v.category === cat; }).length;
+      %>
+      <div class="category-item">
+        <span class="category-name">
+          <i class="fas fa-folder" style="color:var(--navy);"></i> <%= cat %>
+          <span class="category-count"><%= docCount %> vídeo(s)</span>
+        </span>
+        <div class="cat-actions">
+          <button class="btn-icon" onclick="abrirModalEditarCat('<%= cat.replace(/'/g, "\\'") %>')" title="Editar Categoria"><i class="fas fa-pen"></i></button>
+          <form action="/videos/delete_category/<%= encodeURIComponent(cat) %>" method="POST" style="display:inline;" onsubmit="return confirm('Remover a categoria \'<%= cat %>\' e TODOS os seus vídeos?')">
+            <button type="submit" class="btn-icon danger" title="Excluir Categoria"><i class="fas fa-trash"></i></button>
+          </form>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } else { %>
+    <div class="empty-state"><i class="fas fa-folder-open"></i><p>Nenhuma categoria cadastrada.</p></div>
+    <% } %>
+  </div>
+
+  <!-- LISTA DE VÍDEOS PUBLICADOS -->
+  <div class="card">
+    <div class="section-label" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <span><i class="fas fa-video"></i> Vídeos Publicados (<%= videos.length %>)</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <label style="font-size:0.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Filtrar:</label>
+        <select onchange="location.href=this.value" class="form-select" style="padding:6px 12px;font-size:0.8rem;width:auto;">
+          <option value="/videosadmin" <%= !selectedCategory ? 'selected' : '' %>>Todas as Categorias</option>
+          <% (categories || []).forEach(function(cat) { %>
+            <option value="/videosadmin?category=<%= encodeURIComponent(cat) %>" <%= selectedCategory === cat ? 'selected' : '' %>><%= cat %></option>
+          <% }); %>
+        </select>
+      </div>
+    </div>
+
+    <div class="videos-list" style="margin-top:16px;">
+      <% if (videos && videos.length > 0) { %>
+        <% videos.forEach(v => { %>
+        <% var ext = (v.filename || '').split('.').pop().toUpperCase() %>
+        <div class="video-item">
+          <div class="video-item-thumb">
+            <video src="/stream_video/<%= v.filename %>" preload="metadata" muted playsinline></video>
+            <span class="video-item-cat"><%= v.category || 'Geral' %></span>
+          </div>
+          <div class="video-item-body">
+            <h4 title="<%= v.titulo %>"><%= v.titulo %></h4>
+            <p><%= v.descricao || '—' %></p>
+          </div>
+          <div class="video-item-actions">
+            <span class="video-ext"><%= ext %></span>
+            <div class="action-btns">
+              <button type="button" class="btn-action edit" onclick="abrirModalEditarVideo('<%= v.filename %>', '<%= v.titulo.replace(/'/g, "\\'") %>', '<%= (v.descricao || '').replace(/'/g, "\\'") %>', '<%= (v.category || '').replace(/'/g, "\\'") %>')"><i class="fas fa-edit"></i> Editar</button>
+              <a href="/deletar_video/<%= v.filename %>" class="btn-action del" onclick="return confirm('Remover o vídeo \'<%= v.titulo %>\'?')"><i class="fas fa-trash"></i> Remover</a>
+            </div>
+          </div>
+        </div>
+        <% }) %>
+      <% } else { %>
+        <div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-film"></i><p>Nenhum vídeo cadastrado nesta categoria.</p></div>
+      <% } %>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px;margin-top:32px;">
+    <a href="/adm" class="btn btn-sm" style="border:1.5px solid var(--border);color:var(--text-muted);"><i class="fas fa-arrow-left"></i> Painel TI</a>
+    <a href="/videos" target="_blank" class="btn btn-sm" style="border:1.5px solid var(--navy);color:var(--navy);"><i class="fas fa-external-link-alt"></i> Ver página pública</a>
+  </div>
+</main>
+
+<!-- Modal Editar Categoria -->
+<div id="modalEditarCategoria" class="modal-overlay">
+  <div class="modal-card">
+    <h3><i class="fas fa-folder-pen"></i> Editar Nome da Categoria</h3>
+    <form action="/videos/edit_category" method="POST">
+      <input type="hidden" id="edit_old_cat_name" name="old_name">
+      <div class="form-group" style="margin-bottom:20px;">
+        <label>Novo Nome da Categoria *</label>
+        <input type="text" id="edit_new_cat_name" name="new_name" class="form-control" required maxlength="50">
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" onclick="fecharModalEditarCat()" class="btn btn-sm" style="border:1px solid var(--border);">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Editar Vídeo -->
+<div id="modalEditarVideo" class="modal-overlay">
+  <div class="modal-card">
+    <h3><i class="fas fa-pen-to-square"></i> Editar Dados do Vídeo</h3>
+    <form id="formEditarVideo" method="POST">
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>Título do Vídeo *</label>
+        <input type="text" id="edit_vid_titulo" name="titulo" class="form-control" required maxlength="120">
+      </div>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>Categoria *</label>
+        <select id="edit_vid_category" name="category" class="form-select" required>
+          <% (categories || []).forEach(function(cat) { %>
+            <option value="<%= cat %>"><%= cat %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:20px;">
+        <label>Descrição</label>
+        <input type="text" id="edit_vid_descricao" name="descricao" class="form-control" maxlength="280">
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" onclick="fecharModalEditarVideo()" class="btn btn-sm" style="border:1px solid var(--border);">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer>© 2026 Instituto Mais Saúde · Tecnologia da Informação</footer>
+
+<script>
+function mostrarArquivo(input, targetId) {
+  var el = document.getElementById(targetId);
+  if (!el) return;
+  if (input.files && input.files[0]) {
+    var f = input.files[0];
+    el.textContent = f.name + ' (' + (f.size/1024/1024).toFixed(1) + ' MB)';
+  }
+}
+
+function abrirModalEditarCat(oldName) {
+  document.getElementById('edit_old_cat_name').value = oldName;
+  document.getElementById('edit_new_cat_name').value = oldName;
+  document.getElementById('modalEditarCategoria').style.display = 'flex';
+}
+function fecharModalEditarCat() {
+  document.getElementById('modalEditarCategoria').style.display = 'none';
+}
+
+function abrirModalEditarVideo(filename, titulo, descricao, category) {
+  var form = document.getElementById('formEditarVideo');
+  form.action = '/editar_video/' + filename;
+  document.getElementById('edit_vid_titulo').value = titulo;
+  document.getElementById('edit_vid_descricao').value = descricao;
+  if (category) document.getElementById('edit_vid_category').value = category;
+  document.getElementById('modalEditarVideo').style.display = 'flex';
+}
+function fecharModalEditarVideo() {
+  document.getElementById('modalEditarVideo').style.display = 'none';
+}
+</script>
+</body>
+</html>

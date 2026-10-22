@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatório de Frequência — Safety Huddle | HRMJ</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm 14mm 14mm 14mm;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      padding: 20px;
+      font-size: 9pt;
+      line-height: 1.35;
+    }
+    .no-print-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #166534;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(22,101,52,0.25);
+    }
+    .no-print-bar h4 { font-size: 1rem; font-weight: 800; }
+    .no-print-btn-group { display: flex; gap: 10px; }
+    .btn-print-action {
+      background: white;
+      color: #166534;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-print-action:hover { background: #f0fdf4; }
+    .btn-close-action {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.4);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .report-container { width: 100%; max-width: 900px; margin: 0 auto; }
+    .report-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border-bottom: 2.5px solid #166534;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .report-logo { height: 56px; width: auto; object-fit: contain; }
+    .report-header-titles h1 { font-size: 1.25rem; font-weight: 900; color: #166534; letter-spacing: -0.01em; }
+    .report-header-titles p { font-size: 0.82rem; color: #475569; font-weight: 600; }
+    .report-meta { font-size: 0.76rem; color: #64748b; margin-top: 3px; font-weight: 600; }
+
+    .summary-badge-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .summary-badge-box span { font-size: 0.82rem; font-weight: 700; color: #166534; }
+    .summary-badge-box strong { font-size: 1.15rem; font-weight: 900; color: #166534; }
+
+    table.report-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 8.5pt;
+    }
+    table.report-table th {
+      background: #166534;
+      color: white;
+      font-weight: 800;
+      text-align: left;
+      padding: 6px 10px;
+      border: 1px solid #14532d;
+      text-transform: uppercase;
+      font-size: 7.5pt;
+    }
+    table.report-table td {
+      padding: 6px 10px;
+      border: 1px solid #e2e8f0;
+      vertical-align: middle;
+      color: #1e293b;
+    }
+    table.report-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .signatures-row {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 40px;
+      padding-top: 10px;
+      page-break-inside: avoid;
+    }
+    .sig-box {
+      text-align: center;
+      width: 220px;
+    }
+    .sig-line {
+      border-top: 1px solid #475569;
+      margin-bottom: 4px;
+    }
+    .sig-box span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    @media print {
+      .no-print-bar { display: none !important; }
+      body { padding: 0 !important; }
+      table.report-table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+      thead { display: table-header-group; }
+      tfoot { display: table-footer-group; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="no-print-bar">
+    <div>
+      <h4>Relatório de Frequência do Safety Huddle — Visualização para Impressão / PDF</h4>
+      <p style="font-size:0.8rem;opacity:0.9;">Clique em "Imprimir / Salvar PDF" para gerar seu arquivo oficial no padrão A4.</p>
+    </div>
+    <div class="no-print-btn-group">
+      <button class="btn-print-action" onclick="window.print()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir / Salvar PDF
+      </button>
+      <a href="/huddle/admin" class="btn-close-action">Voltar ao Painel</a>
+    </div>
+  </div>
+
+  <div class="report-container">
+    <div class="report-header">
+      <img src="/images/hrmj.png" alt="HRMJ" class="report-logo" onerror="this.style.display='none'">
+      <div class="report-header-titles">
+        <h1>HOSPITAL REGIONAL MENINO JESUS — HRMJ</h1>
+        <p>Relatório Oficial de Frequência & Presença — Safety Huddle Diário</p>
+        <div class="report-meta">
+          <strong>Período:</strong> <%= periodoStr %> &nbsp;|&nbsp; 
+          <strong>Gerado em:</strong> <%= geradoEm %>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-badge-box">
+      <span>Total de Presenças Registradas no Período:</span>
+      <strong><%= records ? records.length : 0 %> colaboradores</strong>
+    </div>
+
+    <table class="report-table">
+      <thead>
+        <tr>
+          <th style="width:7%;text-align:center;">#</th>
+          <th style="width:38%;">Nome Completo do Colaborador</th>
+          <th style="width:20%;">Login / Matrícula AD</th>
+          <th style="width:15%;text-align:center;">Data</th>
+          <th style="width:20%;text-align:center;">Horário de Registro</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (records && records.length > 0) { %>
+          <% records.forEach((r, idx) => { 
+               var name = r.nome || r.display_name || r.user || 'Sem Nome';
+               var username = r.matricula || r.user || '';
+               var dt = r.date || (r.dataHora ? r.dataHora.slice(0,10) : (r.timestamp ? r.timestamp.slice(0,10) : ''));
+               var dateFormatted = dt && dt.includes('-') ? dt.split('-').reverse().join('/') : (dt || '-');
+               var timeStr = r.hora || '';
+               if (!timeStr) {
+                 var ts = r.dataHora || r.timestamp || '';
+                 if (ts.includes('T')) timeStr = ts.split('T')[1].substring(0,5);
+                 else if (ts.includes(' ')) timeStr = ts.split(' ')[1].substring(0,5);
+                 else timeStr = '-';
+               }
+          %>
+          <tr>
+            <td style="text-align:center;font-weight:700;color:#64748b;"><%= idx + 1 %></td>
+            <td><strong><%= name %></strong></td>
+            <td><code style="font-size:8pt;color:#334155;">@<%= username %></code></td>
+            <td style="text-align:center;"><strong><%= dateFormatted %></strong></td>
+            <td style="text-align:center;color:#16a34a;font-weight:700;"><%= timeStr %></td>
+          </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="5" style="text-align:center;padding:16px;color:#64748b;">
+              Nenhum registro de presença encontrado no período selecionado.
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+
+    <div class="signatures-row">
+      <div class="sig-box">
+        <div class="sig-line"></div>
+        <span>Responsável pela Sessão Huddle</span>
+      </div>
+      <div class="sig-box">
+        <div class="sig-line"></div>
+        <span>Gerência Assistencial / Recursos Humanos</span>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

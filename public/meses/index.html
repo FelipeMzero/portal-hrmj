@@ -1,0 +1,568 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Interno — Instituto Mais Saúde</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="header-flex">
+
+            <!-- Logo + badge de campanha -->
+            <div class="header-ribbon">
+                <img src="https://www.institutomaissaude.org.br/wp-content/uploads/2024/04/cropped-IMS_logo_horizontal_principal_RGB-1-300x107.png"
+                    alt="Instituto Mais Saúde" class="logo-img">
+
+                <!-- Badge Abril Azul e Verde -->
+                <div class="ribbon-badge" title="Abril Azul e Verde — Autismo e Segurança no Trabalho">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="6"  y="6"  width="13" height="13" rx="2.5" fill="none" stroke="rgba(96,174,232,0.95)" stroke-width="2.2"/>
+                        <circle cx="12.5" cy="3"    r="3" fill="rgba(96,174,232,0.80)"/>
+                        <rect x="21" y="6"  width="13" height="13" rx="2.5" fill="none" stroke="rgba(94,203,138,0.95)" stroke-width="2.2"/>
+                        <circle cx="19"    cy="12.5" r="3" fill="rgba(96,174,232,0.80)"/>
+                        <rect x="6"  y="21" width="13" height="13" rx="2.5" fill="none" stroke="rgba(96,174,232,0.85)" stroke-width="2.2"/>
+                        <circle cx="12.5" cy="19"   r="3" fill="rgba(94,203,138,0.80)"/>
+                        <rect x="21" y="21" width="13" height="13" rx="2.5" fill="none" stroke="rgba(94,203,138,0.95)" stroke-width="2.2"/>
+                        <circle cx="34"    cy="27.5" r="3" fill="rgba(94,203,138,0.80)"/>
+                    </svg>
+                    <span>Abril Azul e Verde</span>
+                </div>
+            </div>
+
+            <nav>
+                <a href="https://institutomaissaude.gupy.io/" target="_blank" class="nav-link-talentos">
+                    <i class="fas fa-user-tie"></i> Trabalhe Conosco
+                </a>
+            </nav>
+
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- ── HERO ── -->
+        <section class="hero-section">
+            <div class="institute-card-center-small">
+
+                <!-- Peças de puzzle — watermark hero -->
+                <svg class="hero-puzzle-deco" width="88" height="88" viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="4"  y="4"  width="34" height="34" rx="6" fill="none" stroke="rgba(255,255,255,0.90)" stroke-width="3.5"/>
+                    <circle cx="21" cy="-2" r="6.5" fill="rgba(255,255,255,0.70)"/>
+                    <rect x="46" y="4"  width="34" height="34" rx="6" fill="none" stroke="rgba(180,240,200,0.80)" stroke-width="3.5"/>
+                    <circle cx="40" cy="21" r="6.5" fill="rgba(255,255,255,0.60)"/>
+                    <rect x="4"  y="50" width="34" height="34" rx="6" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="3.5"/>
+                    <circle cx="21" cy="44" r="6.5" fill="rgba(180,240,200,0.65)"/>
+                    <rect x="46" y="50" width="34" height="34" rx="6" fill="none" stroke="rgba(180,240,200,0.85)" stroke-width="3.5"/>
+                    <circle cx="88" cy="67" r="6.5" fill="rgba(180,240,200,0.65)"/>
+                </svg>
+
+                <div class="institute-content">
+                    <h2>Página Institucional</h2>
+                    <p>Acesse o site oficial para notícias, editais e transparência.</p>
+                    <a href="https://www.institutomaissaude.org.br/" target="_blank" class="btn-institute">
+                        Visitar Site <i class="fas fa-external-link-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── BANNER ABRIL AZUL E VERDE ── -->
+        <div class="banner-campanhas">
+
+            <div class="banner-autismo">
+                <div class="banner-icon">
+                    <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3"  y="3"  width="15" height="15" rx="2.5" fill="none" stroke="white"                  stroke-width="2.2"/>
+                        <circle cx="10.5" cy="0"    r="3" fill="white"/>
+                        <rect x="22" y="3"  width="15" height="15" rx="2.5" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.2"/>
+                        <circle cx="20"    cy="10.5" r="3" fill="white"/>
+                        <rect x="3"  y="22" width="15" height="15" rx="2.5" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2.2"/>
+                        <circle cx="10.5" cy="20"   r="3" fill="rgba(255,255,255,0.75)"/>
+                        <rect x="22" y="22" width="15" height="15" rx="2.5" fill="none" stroke="rgba(255,255,255,0.70)" stroke-width="2.2"/>
+                        <circle cx="37"    cy="29.5" r="3" fill="rgba(255,255,255,0.75)"/>
+                    </svg>
+                </div>
+                <div class="banner-text">
+                    <h4>Abril Azul</h4>
+                    <p>Conscientização sobre o Autismo</p>
+                </div>
+                <div class="banner-deco" aria-hidden="true">🧩</div>
+            </div>
+
+            <div class="banner-seguranca">
+                <div class="banner-icon">
+                    <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <ellipse cx="20" cy="17" rx="14" ry="11" fill="none" stroke="white"                  stroke-width="2.5"/>
+                        <rect x="8"  y="25" width="24" height="4"  rx="2"   fill="none" stroke="white"                  stroke-width="2.2"/>
+                        <rect x="11" y="29" width="18" height="5"  rx="1.5" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.2"/>
+                        <circle cx="20" cy="13" r="2.5" fill="none" stroke="rgba(255,255,255,0.90)" stroke-width="2"/>
+                        <line x1="20" y1="15.5" x2="20" y2="21" stroke="rgba(255,255,255,0.90)" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="banner-text">
+                    <h4>Abril Verde</h4>
+                    <p>Segurança e Saúde no Trabalho</p>
+                </div>
+                <div class="banner-deco" aria-hidden="true">🦺</div>
+            </div>
+
+        </div>
+
+        <!-- ── DIVISOR ── -->
+        <div class="section-divider-puzzle" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4"  y="4"  width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="2.5"/>
+                <circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                <rect x="22" y="4"  width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="2.5"/>
+                <circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                <rect x="4"  y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="2.5"/>
+                <circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="2.5"/>
+                <circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+            </svg>
+        </div>
+
+        <!-- ── DASHBOARD CARDS ── -->
+        <div class="dashboard-grid">
+
+            <section class="section-area-dash">
+                <div class="section-label"><i class="fas fa-graduation-cap"></i> Educação e Serviços</div>
+
+                <div class="dash-card card-moodle">
+                    <div class="dash-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                    <div class="dash-text">
+                        <h3>Plataforma Moodle</h3>
+                        <p>Cursos e treinamentos internos.</p>
+                    </div>
+                    <span class="badge-moodle">Em Breve</span>
+                </div>
+
+                <div class="dash-card card-menu">
+                    <div class="dash-icon"><i class="fas fa-utensils"></i></div>
+                    <div class="dash-text">
+                        <h3>Cardápio Semanal</h3>
+                        <p>Consulte as refeições do refeitório.</p>
+                    </div>
+                    <button class="btn-veja" onclick="abrirCardapio()">Ver <i class="fas fa-eye"></i></button>
+                </div>
+
+            </section>
+
+            <section class="section-area-dash">
+
+                <!-- Section label com puzzle da campanha -->
+                <div class="section-label-campanha">
+                    <svg width="16" height="16" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4"  y="4"  width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/>
+                        <circle cx="11" cy="1"  r="3.2" fill="#1e6fb5"/>
+                        <rect x="22" y="4"  width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/>
+                        <circle cx="20" cy="11" r="3.2" fill="#1e6fb5"/>
+                        <rect x="4"  y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/>
+                        <circle cx="11" cy="20" r="3.2" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/>
+                        <circle cx="39" cy="29" r="3.2" fill="#5ecb8a"/>
+                    </svg>
+                    Comunicados
+                </div>
+
+                <div class="dash-card card-info" onclick="abrirImagemTreinamento()" style="cursor:pointer;">
+                    <div class="dash-icon"><i class="fas fa-images"></i></div>
+                    <div class="dash-text">
+                        <h3>Informativos HRMJ</h3>
+                        <p>Clique para visualizar os comunicados e treinamentos.</p>
+                    </div>
+                    <button class="btn-veja">Ver <i class="fas fa-eye"></i></button>
+                </div>
+
+                <!-- CARD ANIVERSARIANTES -->
+                <div class="dash-card card-aniversario">
+                    <div class="dash-icon"><i class="fas fa-birthday-cake"></i></div>
+                    <div class="dash-text">
+                        <h3>Aniversariantes do Mês</h3>
+                        <p>Colaboradores que fazem aniversário este mês.</p>
+                    </div>
+                    <button class="btn-veja btn-veja-aniv" onclick="abrirAniversariantes()">Ver <i class="fas fa-eye"></i></button>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- ── VÍDEOS INSTITUCIONAIS ── -->
+        <section class="section-area-dash section-videos-row" style="margin-bottom:44px; animation: fadeSlideUp 0.62s 0.1s var(--ease) both;">
+            <div class="section-label"><i class="fas fa-film"></i> Vídeos Institucionais</div>
+
+            <a href="{{ url_for('videos') }}" class="dash-card card-video" style="text-decoration:none;">
+                <div class="dash-icon"><i class="fas fa-circle-play"></i></div>
+                <div class="dash-text">
+                    <h3>Vídeos Institucionais</h3>
+                    <p>Assista aos conteúdos audiovisuais do HRMJ e Instituto Mais Saúde.</p>
+                </div>
+                <button class="btn-veja" tabindex="-1">Assistir <i class="fas fa-play"></i></button>
+            </a>
+
+            <a href="{{ url_for('games') }}" class="dash-card card-games" target="_blank" style="text-decoration:none; position:relative;">
+                <div class="dash-icon"><i class="fas fa-gamepad"></i></div>
+                <div class="dash-text">
+                    <h3>Minigames IMS</h3>
+                    <p>Jogos educativos sobre segurança do paciente.</p>
+                </div>
+                <span class="btn-games" tabindex="-1">Jogar <i class="fas fa-play"></i></span>
+            </a>
+        </section>
+
+        <!-- ── DIVISOR ── -->
+        <div class="section-divider-puzzle" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4"  y="4"  width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="2.5"/>
+                <circle cx="11" cy="1"  r="3" fill="#2a9d5c"/>
+                <rect x="22" y="4"  width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="2.5"/>
+                <circle cx="20" cy="11" r="3" fill="#2a9d5c"/>
+                <rect x="4"  y="22" width="14" height="14" rx="2.5" fill="none" stroke="#5ecb8a" stroke-width="2.5"/>
+                <circle cx="11" cy="20" r="3" fill="#1e6fb5"/>
+                <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="2.5"/>
+                <circle cx="39" cy="29" r="3" fill="#1e6fb5"/>
+            </svg>
+        </div>
+
+        <!-- ── SISTEMAS E ACESSO RÁPIDO ── -->
+        <section class="section-area-systems">
+            <div class="section-label"><i class="fas fa-th-large"></i> Sistemas e Acesso Rápido</div>
+            <div class="links-grid">
+
+                <a href="https://extranetrh.com/" target="_blank" class="link-item">
+                    <i class="fas fa-money-check-alt"></i><span>Contracheque Online</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="https://www.rhid.com.br/v2/#/login" target="_blank" class="link-item">
+                    <i class="fas fa-clock"></i><span>Relógio de Ponto</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="http://glpi.hrmj.pa.org" target="_blank" class="link-item">
+                    <i class="fas fa-headset"></i><span>GLPI Interno</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="https://para.regulacaosaude.com.br/ser/" target="_blank" class="link-item">
+                    <i class="fas fa-hospital"></i><span>Ser - NIR</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="https://painel.autentique.com.br/" target="_blank" class="link-item">
+                    <i class="fas fa-file-signature"></i><span>Autentique</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="https://tasy.sistemasims.org.br/#/login" target="_blank" class="link-item">
+                    <i class="fas fa-hospital"></i><span>Tasy</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="https://laudos.mobilemed.com.br" target="_blank" class="link-item">
+                    <i class="fas fa-x-ray"></i><span>Laudos Mobilemed</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="https://sigclinic.sigquali.com.br/qualidade/inicial.do" target="_blank" class="link-item">
+                    <i class="fa-solid fa-book-medical"></i><span>DRG</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="https://orbis.neovero.com/login" target="_blank" class="link-item">
+                    <i class="fas fa-microchip"></i><span>Neovero</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="https://outlook.office.com/mail/" target="_blank" class="link-item">
+                    <i class="fa-solid fa-envelope"></i><span>Outlook</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="http://10.172.0.60:9092" target="_blank" class="link-item">
+                    <i class="fas fa-calendar-alt"></i><span>Reserva Auditório</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="http://10.172.0.60:9091" target="_blank" class="link-item">
+                    <i class="fas fa-calendar-check"></i><span>Reserva Diretoria</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="https://osimsbi.ddns.net:8443/sa/apps/dms/GlobalRepositoryApplication.jsp" target="_blank" class="link-item">
+                    <i class="fas fa-clipboard-check"></i><span>Interact NQSP</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="javascript:void(0)" class="link-item" onclick="abrirTelefonia()">
+                    <i class="fas fa-phone-alt"></i><span>Ramais Internos</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="http://10.172.0.61:3001/status/status" target="_blank" class="link-item">
+                    <i class="fas fa-tools"></i><span>Monitoramento de Links</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- ── ACESSO EXTERNO ── -->
+        <section class="section-area-systems">
+            <div class="section-label"><i class="fas fa-globe"></i> Acesso Externo</div>
+            <div class="links-grid">
+
+                <a href="http://131.72.96.43:5500/front/central.php" target="_blank" class="link-item">
+                    <i class="fas fa-headset"></i><span>GLPI Externo</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="http://45.169.179.234:9091/" target="_blank" class="link-item">
+                    <i class="fas fa-door-open"></i><span>Sala de Reuniões Externo</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="http://45.169.179.234:9092/" target="_blank" class="link-item">
+                    <i class="fas fa-calendar-alt"></i><span>Auditório &amp; PA Externo</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+                <a href="http://45.169.179.234:9099/" target="_blank" class="link-item">
+                    <i class="fas fa-tools"></i><span>RSAT TI Externo</span>
+                    <svg class="link-item-campanha-badge" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/><circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                        <rect x="22" y="4" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                        <rect x="4" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/><circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                        <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/><circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+                    </svg>
+                </a>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ── FOOTER ── -->
+    <footer class="main-footer" style="padding: 40px 0 56px; gap: 12px;">
+
+        <div style="display:flex; align-items:center; gap:12px;" aria-hidden="true">
+            <!-- Puzzle azul -->
+            <svg width="22" height="22" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4"  y="4"  width="14" height="14" rx="2.5" fill="none" stroke="#1e6fb5" stroke-width="3"/>
+                <circle cx="11" cy="1"  r="3" fill="#1e6fb5"/>
+                <rect x="22" y="4"  width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/>
+                <circle cx="20" cy="11" r="3" fill="#1e6fb5"/>
+                <rect x="4"  y="22" width="14" height="14" rx="2.5" fill="none" stroke="#60aee8" stroke-width="3"/>
+                <circle cx="11" cy="20" r="3" fill="#2a9d5c"/>
+                <rect x="22" y="22" width="14" height="14" rx="2.5" fill="none" stroke="#2a9d5c" stroke-width="3"/>
+                <circle cx="39" cy="29" r="3" fill="#5ecb8a"/>
+            </svg>
+            <span style="font-family:'Outfit',sans-serif; font-size:0.68rem; font-weight:600; letter-spacing:0.10em; text-transform:uppercase; color:#3a7ab5;">
+                Abril Azul e Verde · Conscientização e Prevenção
+            </span>
+            <!-- Capacete verde -->
+            <svg width="22" height="22" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="20" cy="17" rx="13" ry="10" fill="none" stroke="#2a9d5c" stroke-width="3"/>
+                <rect x="9"  y="24" width="22" height="4"  rx="2"   fill="none" stroke="#2a9d5c" stroke-width="2.5"/>
+                <rect x="12" y="28" width="16" height="5"  rx="1.5" fill="none" stroke="#1e6fb5" stroke-width="2.5"/>
+                <circle cx="20" cy="13" r="3"   fill="none" stroke="#1e6fb5" stroke-width="2.2"/>
+                <line x1="20" y1="16" x2="20" y2="21" stroke="#1e6fb5" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <div style="width:160px; height:1px; background:linear-gradient(90deg, transparent, rgba(30,111,181,0.30), transparent);"></div>
+
+        <p style="color:#4a6b85; font-size:0.78rem;">© 2026 Instituto Mais Saúde — HRMJ · Tecnologia da Informação</p>
+        <p style="color:#8fb8d4; font-size:0.74rem;">Desenvolvido por Felipe Monteiro</p>
+        <a href="{{ url_for('login') }}" class="admin-access-link" style="margin-top:8px;">
+            <i class="fas fa-lock"></i> Acesso Administrativo TI
+        </a>
+
+    </footer>
+
+    <!-- ══════════════════════════════
+         MODAIS
+    ══════════════════════════════ -->
+
+    <!-- MODAL: CARDÁPIO -->
+    <div id="modalCardapio" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-content modal-content-cardapio">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-utensils"></i> Cardápio da Semana</h3>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <button class="btn-previa-semanal" onclick="togglePreviaSemanal()" id="btnPrevia" title="Prévia Semanal">
+                        <i class="fas fa-calendar-week"></i> Prévia Semanal
+                    </button>
+                    <button class="close" onclick="fecharCardapio()" aria-label="Fechar">&times;</button>
+                </div>
+            </div>
+            <div class="modal-cardapio-body">
+                <div class="cardapio-dia-panel">
+                    <div id="conteudoCardapio" class="cardapio-container"></div>
+                </div>
+                <div class="cardapio-semanal-panel" id="painelSemanal">
+                    <div class="semanal-header">
+                        <i class="fas fa-calendar-week"></i> Prévia da Semana
+                    </div>
+                    <div class="dias-nav" id="diasNav"></div>
+                    <div class="dia-conteudo" id="diaConteudo"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CARROSSEL DE IMAGENS -->
+    <div id="modalImagem" class="modal-img-overlay" role="dialog" aria-modal="true">
+        <button class="close-btn" onclick="fecharImagemTreinamento()" aria-label="Fechar">&times;</button>
+        <div class="carousel-container">
+            <button class="carousel-prev" onclick="mudarSlide(-1)" aria-label="Anterior">&#10094;</button>
+            <img id="imgTreinamento" src="" alt="Informativo">
+            <button class="carousel-next" onclick="mudarSlide(1)" aria-label="Próximo">&#10095;</button>
+        </div>
+        <div class="carousel-counter" id="carouselCounter"></div>
+    </div>
+
+    <!-- MODAL: TELEFONIA -->
+    <div id="modalTelefonia" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-phone-alt"></i> Ramais Internos</h3>
+                <button class="close" onclick="fecharTelefonia()" aria-label="Fechar">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="search-box">
+                    <input type="text" id="buscaRamal" placeholder="Buscar setor ou ramal...">
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <tbody id="corpoTabela"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ANIVERSARIANTES -->
+    <div id="modalAniversariantes" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-birthday-cake"></i> Aniversariantes do Mês</h3>
+                <button class="close" onclick="fecharAniversariantes()" aria-label="Fechar">&times;</button>
+            </div>
+            <div class="modal-body" style="padding:0;">
+                <div class="search-box" style="padding:14px 16px 0;">
+                    <input type="text" id="buscaAniversariante" placeholder="Buscar colaborador...">
+                </div>
+                <div id="listaAniversariantes" class="aniv-list" style="margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Variáveis Flask para o JS ── -->
+    <script>
+        const imagensDisponiveis   = {{ lista_imagens | tojson }};
+        const textoBrutoCardapio   = {{ cardapio_texto | tojson }};
+        const previaSemanal        = {{ previa_semanal | tojson }};
+        const dadosAniversariantes = {{ aniversariantes | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+</html>

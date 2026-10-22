@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Presença SAFETY HUDDLE | HRMJ</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --vinho:         #1e8449;
+      --vinho-deep:    #0f5c33;
+      --vinho-light:   #38b870;
+      --vinho-glow:    rgba(30, 132, 73, 0.18);
+      --vinho-faint:   rgba(30, 132, 73, 0.05);
+      --silver:        #dadad9;
+      --bg:            #0c1e12;
+      --text:          #0e2a40;
+      --text-muted:    #4a6b85;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 15% 20%, rgba(30,132,73,0.3) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 50% at 88% 80%, rgba(15,92,51,0.3) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      padding: 16px;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .page-wrap { max-width: 100% !important; padding: 8px !important; }
+      .card { border-radius: 20px !important; }
+      .card-header { padding: 1.8rem 1.25rem !important; }
+      .card-body { padding: 1.5rem 1.25rem !important; }
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 28px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho) 100%);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      color: #fff;
+      position: relative;
+    }
+
+    .header-icon {
+      width: 64px;
+      height: 64px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .card-header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .card-header p {
+      font-size: 0.85rem;
+      opacity: 0.85;
+      margin-top: 6px;
+    }
+
+    .card-body {
+      padding: 2.2rem 2rem;
+    }
+
+    .alert {
+      background: #fff0f0;
+      border: 1px solid #ffd0d0;
+      padding: 0.9rem 1rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: #c0392b;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 1.4rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-wrapper i {
+      position: absolute;
+      left: 1.1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      transition: all 0.3s;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.9rem 1rem 0.9rem 3rem;
+      border: 2px solid #edf2f7;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.3s;
+      outline: none;
+      background: #fcfcfc;
+    }
+
+    .form-control:focus {
+      border-color: var(--vinho);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(30,132,73, 0.1);
+    }
+
+    .form-control:focus + i {
+      color: var(--vinho);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 1.05rem;
+      background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 0.5rem;
+      box-shadow: 0 6px 20px rgba(30,132,73, 0.25);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(30,132,73, 0.35);
+    }
+
+    .btn-secondary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 0.85rem;
+      background: transparent;
+      color: var(--text-muted);
+      border: 2px solid #edf2f7;
+      border-radius: 14px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.3s;
+      margin-top: 1rem;
+    }
+
+    .btn-secondary:hover {
+      background: #fff;
+      color: var(--vinho);
+      border-color: var(--vinho);
+    }
+
+    .card-footer {
+      padding: 1.5rem;
+      text-align: center;
+      border-top: 1px solid #f7fafc;
+      background: #fafbfc;
+    }
+
+    .footer-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .footer-text strong {
+      color: var(--vinho-deep);
+    }
+
+    @media (max-width: 400px) {
+      .card-header { padding: 2rem 1.5rem; }
+      .card-body { padding: 1.8rem 1.5rem; }
+      .header-icon { width: 55px; height: 55px; font-size: 1.6rem; }
+      .card-header h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="card">
+      <div class="card-header">
+        <div class="header-icon">
+          <i class="fa-solid fa-people-group"></i>
+        </div>
+        <h1>SAFETY HUDDLE</h1>
+        <p>Acesse com suas credenciais de rede (AD)</p>
+      </div>
+
+      <div class="card-body">
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert">
+            <i class="fas fa-exclamation-circle"></i>
+            <%= error %>
+          </div>
+        <% } %>
+
+        <form action="/huddle" method="POST">
+          <div class="form-group">
+            <label for="username">Usuário AD</label>
+            <div class="input-wrapper">
+              <input type="text" id="username" name="username" class="form-control" placeholder="usuario.exemplo" required autofocus autocomplete="username">
+              <i class="fas fa-user"></i>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Senha AD</label>
+            <div class="input-wrapper">
+              <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+              <i class="fas fa-lock"></i>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">
+            Entrar <i class="fas fa-arrow-right"></i>
+          </button>
+
+          <a href="/" class="btn-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar ao Portal
+          </a>
+        </form>
+      </div>
+
+      <div class="card-footer">
+        <p class="footer-text">
+          <i class="fas fa-shield-alt"></i> Autenticação via <strong>AD HRMJ</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

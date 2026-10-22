@@ -1,0 +1,232 @@
+[
+  {
+    "id": "card-contracheque",
+    "nome": "Contracheque Online",
+    "url": "https://extranetrh.com/",
+    "icone": "fas fa-receipt",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 1
+  },
+  {
+    "id": "card-avaliacao-reacao",
+    "nome": "Avaliação de Reação - HRMJ",
+    "url": "https://forms.office.com/pages/responsepage.aspx?id=gsJ8IhP2ok6XjZ5-lsJuXlWFTwgvynBPv-v7NdVxGLtUMURLUUVJVDBBMUZEREk0SVNMOUszRUpFMC4u&origin=QRCode&route=shorturl",
+    "icone": "fas fa-clipboard-question",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 2
+  },
+  {
+    "id": "card-checklist-seguranca",
+    "nome": "Checklist de Segurança do Paciente",
+    "url": "/checklist",
+    "icone": "fas fa-shield-heart",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_self",
+    "ativo": true,
+    "ordem": 3
+  },
+  {
+    "id": "card-trilha-seguranca",
+    "nome": "Trilha da Segurança do Paciente",
+    "url": "/trilha",
+    "icone": "fas fa-gamepad",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_self",
+    "ativo": false,
+    "ordem": 4
+  },
+  {
+    "id": "card-relogio-ponto",
+    "nome": "Relógio de Ponto",
+    "url": "https://www.rhid.com.br/v2/#/login",
+    "icone": "fas fa-user-clock",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 4
+  },
+  {
+    "id": "card-glpi-interno",
+    "nome": "GLPI Interno",
+    "url": "http://glpi.hrmj.pa.org",
+    "icone": "fas fa-headset",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 5
+  },
+  {
+    "id": "card-ser-nir",
+    "nome": "Ser - NIR",
+    "url": "https://para.regulacaosaude.com.br/ser/",
+    "icone": "fas fa-bed-pulse",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 6
+  },
+  {
+    "id": "card-autentique",
+    "nome": "Autentique",
+    "url": "https://painel.autentique.com.br/",
+    "icone": "fas fa-file-signature",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 7
+  },
+  {
+    "id": "card-tasy",
+    "nome": "Tasy",
+    "url": "https://tasy.sistemasims.org.br/#/login",
+    "icone": "fas fa-hospital-user",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 8
+  },
+  {
+    "id": "card-laudos-mobilemed",
+    "nome": "Laudos Mobilemed",
+    "url": "https://laudos.mobilemed.com.br",
+    "icone": "fas fa-x-ray",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 9
+  },
+  {
+    "id": "card-drg",
+    "nome": "DRG",
+    "url": "https://sigclinic.sigquali.com.br/qualidade/inicial.do",
+    "icone": "fas fa-chart-pie",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 10
+  },
+  {
+    "id": "card-neovero",
+    "nome": "Neovero",
+    "url": "https://orbis.neovero.com/login",
+    "icone": "fas fa-microchip",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 11
+  },
+  {
+    "id": "card-outlook",
+    "nome": "Outlook",
+    "url": "https://outlook.office.com/mail/",
+    "icone": "fas fa-envelope-open-text",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 12
+  },
+  {
+    "id": "card-auditorio",
+    "nome": "Reserva Auditório, Recepção PA e In Loco",
+    "url": "/auditorio",
+    "icone": "fas fa-calendar-days",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_self",
+    "ativo": true,
+    "ordem": 13
+  },
+  {
+    "id": "card-diretoria",
+    "nome": "Reserva Sala de Reuniões Diretoria",
+    "url": "/diretoria",
+    "icone": "fas fa-handshake",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_self",
+    "ativo": true,
+    "ordem": 14
+  },
+  {
+    "id": "card-interact",
+    "nome": "Interact NQSP",
+    "url": "https://osimsbi.ddns.net:8443/sa/apps/cmn/LauncherLogin.jsp",
+    "icone": "fas fa-award",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 15
+  },
+  {
+    "id": "card-dashboard-nqsp",
+    "nome": "Dashboard NQSP",
+    "url": "/nqsp",
+    "icone": "fas fa-chart-line",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_self",
+    "ativo": true,
+    "ordem": 16
+  },
+  {
+    "id": "card-telefonia",
+    "nome": "Ramais Internos",
+    "url": "javascript:abrirTelefonia()",
+    "icone": "fas fa-phone-volume",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_self",
+    "ativo": true,
+    "ordem": 17
+  },
+  {
+    "id": "card-huddle",
+    "nome": "Presença SAFETY HUDDLE",
+    "url": "/huddle",
+    "icone": "fas fa-users-rays",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_self",
+    "ativo": true,
+    "ordem": 18
+  },
+  {
+    "id": "card-links-mon",
+    "nome": "Monitoramento de Links",
+    "url": "http://10.172.0.61:3001/status/hrmj",
+    "icone": "fas fa-network-wired",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 19
+  },
+  {
+    "id": "card-cme",
+    "nome": "SIG - CME",
+    "url": "/cme",
+    "icone": "fas fa-boxes-packing",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_self",
+    "ativo": true,
+    "ordem": 20
+  },
+  {
+    "id": "card-cadsus",
+    "nome": "CADSUS Web",
+    "url": "https://cadastro.saude.gov.br/operador/",
+    "icone": "fas fa-address-card",
+    "categoria": "Sistemas e Acesso Rápido",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 21
+  },
+  {
+    "id": "card-glpi-externo",
+    "nome": "GLPI Externo",
+    "url": "http://131.72.97.28:5500/front/central.php",
+    "icone": "fas fa-headset",
+    "categoria": "Acesso Externo",
+    "tipo_alvo": "_blank",
+    "ativo": true,
+    "ordem": 22
+  }
+]

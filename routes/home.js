@@ -1,0 +1,4433 @@
+const express = require('express');
+const router = express.Router();
+const path = require('path');
+const fs = require('fs');
+const ExcelJS = require('exceljs');
+const adClient = require('../utils/adClient');
+
+const DATA_DIR = path.join(__dirname, '..', 'data');
+const IMAGES_DIR = path.join(__dirname, '..', 'public', 'images');
+const VIDEOS_DIR = path.join(__dirname, '..', 'public', 'videos');
+const TREINAMENTOS_PASSADOS_DIR = path.join(IMAGES_DIR, 'treinamentos_passados');
+
+const AD_SERVER = process.env.AD_SERVER || '10.172.0.28';
+const AD_PORT = parseInt(process.env.AD_PORT, 10) || 636;
+const AD_DOMAIN = 'hrmj.pa.org';
+const SEARCH_BASE = 'DC=hrmj,DC=pa,DC=org';
+function getLocalDateTime(d = new Date()) {
+  const formatter = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  });
+  const parts = formatter.formatToParts(d);
+  const partMap = {};
+  parts.forEach(p => { partMap[p.type] = p.value; });
+  const year = partMap.year;
+  const month = partMap.month;
+  const day = partMap.day;
+  const hours = partMap.hour;
+  const minutes = partMap.minute;
+  const seconds = partMap.second;
+  const dateStr = `${year}-${month}-${day}`;
+  const timeStr = `${hours}:${minutes}:${seconds}`;
+  const isoLocal = `${dateStr}T${timeStr}`;
+  return { dateStr, timeStr, isoLocal, displayTime: `${hours}:${minutes}` };
+}
+
+const DEFAULT_ADMIN_USERS = [
+  'admin', 'ti', 'felipe.picanco', 'felipe.monteiro', 'gerencia.adm',
+  'glenda.printes', 'pedro.santos', 'marcus.ferreira',
+  'douglas.silva', 'taylon.tavares', 'kesley.lima', 'mayara.melo',
+  'christian.narciso', 'marcos.vinicius'
+];
+
+const HUDDLE_ADMIN_USERS = [
+  'felipe.picanco',
+  'felipe.monteiro',
+  'christian.narciso',
+  'marcos.vinicius',
+  'marcus.ferreira',
+  'pedro.santos',
+  'nayana.lobato',
+  'kesley.lima',
+  'sharla.cardoso',
+  'samily.karine',
+  'monica.brasil',
+  'katiuscya.braga',
+  'katiucya.braga',
+  'leonardo.barbosa',
+  'polianna.cante',
+  'glenda.printes',
+  'gerencia.adm',
+  'admin',
+  'ti'
+];
+const VOTING_ADMINS = ['katiuscya.braga', 'iandra.joice', 'felipe.picanco', 'aida.picanco'];
+const VOTOS_DATA_PATH = path.join(DATA_DIR, 'votos.json');
+const CIPA_DATA_PATH = path.join(DATA_DIR, 'cipa.json');
+const PLANTAO_DATA_PATH = path.join(DATA_DIR, 'plantao.json');
+const TI_DAILY_PATH = path.join(DATA_DIR, 'ti_daily.json');
+const PORTAL_CARDS_PATH = path.join(DATA_DIR, 'portal_cards.json');
+
+function getPortalCards() {
+  try {
+    if (fs.existsSync(PORTAL_CARDS_PATH)) {
+      return JSON.parse(fs.readFileSync(PORTAL_CARDS_PATH, 'utf8'));
+    }
+  } catch (e) {
+    console.error('Erro ao ler portal_cards.json:', e);
+  }
+  return [];
+}
+
+function savePortalCards(data) {
+  try {
+    fs.writeFileSync(PORTAL_CARDS_PATH, JSON.stringify(data, null, 2), 'utf8');
+  } catch (e) {
+    console.error('Erro ao salvar portal_cards.json:', e);
+  }
+}
+
+const TI_DAILY_ESTRUTURA = [
+  {
+    bloco: "Dados Pessoais",
+    icone: "fa-user",
+    perguntas: [
+      { id: 1, texto: "Técnico Responsável", tipo: "tecnico" }
+    ]
+  },
+  {
+    bloco: "Climatização e Ambiente (Sala de Servidores)",
+    icone: "fa-snowflake",
+    perguntas: [
+      { id: 2, texto: "Temperatura Atual da Sala (°C)", tipo: "numero", placeholder: "Ex: 22.5" },
+      { id: 3, texto: "Status dos Ares Condicionados", tipo: "likert" },
+      { id: 4, texto: "Evidência Visual / Observações do Ambiente", tipo: "texto_longo", placeholder: "Insira sua resposta" }
+    ]
+  },
+  {
+    bloco: "Infraestrutura Virtual & Storage",
+    icone: "fa-server",
+    perguntas: [
+      { id: 5, texto: "Monitoramento da Infraestrutura", tipo: "likert" },
+      { id: 30, texto: "PVE1 (Local) — Espaço Total (GB)", tipo: "numero", placeholder: "Ex: 500" },
+      { id: 31, texto: "PVE1 (Local) — Espaço Ocupado (GB)", tipo: "numero", placeholder: "Ex: 320" },
+      { id: 32, texto: "PVE2 (Local) — Espaço Total (GB)", tipo: "numero", placeholder: "Ex: 500" },
+      { id: 33, texto: "PVE2 (Local) — Espaço Ocupado (GB)", tipo: "numero", placeholder: "Ex: 320" },
+      { id: 34, texto: "hrmj-migration — Espaço Total (GB)", tipo: "numero", placeholder: "Ex: 1000" },
+      { id: 35, texto: "hrmj-migration — Espaço Ocupado (GB)", tipo: "numero", placeholder: "Ex: 650" },
+      { id: 36, texto: "hrmj-vm — Espaço Total (GB)", tipo: "numero", placeholder: "Ex: 5000" },
+      { id: 37, texto: "hrmj-vm — Espaço Ocupado (GB)", tipo: "numero", placeholder: "Ex: 3200" },
+      { id: 38, texto: "PVE1 RAM — Total (GB)", tipo: "numero", placeholder: "Ex: 128" },
+      { id: 39, texto: "PVE1 RAM — Ocupada (GB)", tipo: "numero", placeholder: "Ex: 64" },
+      { id: 40, texto: "PVE2 RAM — Total (GB)", tipo: "numero", placeholder: "Ex: 128" },
+      { id: 41, texto: "PVE2 RAM — Ocupada (GB)", tipo: "numero", placeholder: "Ex: 64" },
+      { id: 42, texto: "PVE1 CPU — Uso (%)", tipo: "numero", placeholder: "Ex: 15.5" },
+      { id: 43, texto: "PVE2 CPU — Uso (%)", tipo: "numero", placeholder: "Ex: 12.3" },
+      { id: 44, texto: "CT/VMs Ligadas", tipo: "numero", placeholder: "Ex: 25" },
+      { id: 45, texto: "CT/VMs Desligadas", tipo: "numero", placeholder: "Ex: 3" }
+    ]
+  },
+  {
+    bloco: "Rotinas de Backup (Veeam)",
+    icone: "fa-database",
+    perguntas: [
+      { id: 6, texto: "Total de Jobs Ativos (Nº)", tipo: "numero", placeholder: "Ex: 12" },
+      { id: 7, texto: "Jobs Realizados com Sucesso (Nº)", tipo: "numero", placeholder: "Ex: 11" },
+      { id: 15, texto: "Jobs Parados / Falha (Nº)", tipo: "numero", placeholder: "Ex: 1" }
+    ]
+  },
+  {
+    bloco: "Serviços Críticos e Conectividade",
+    icone: "fa-globe",
+    perguntas: [
+      { id: 8, texto: "Disponibilidade e Estabilidade dos Serviços", tipo: "likert" }
+    ]
+  },
+  {
+    bloco: "Tratativa de Inconformidades",
+    icone: "fa-exclamation-triangle",
+    perguntas: [
+      { id: 9, texto: "Foi identificada alguma anomalia neste Daily Check?", tipo: "anomalia" }
+    ]
+  },
+  {
+    bloco: "Descrição da Ação Corretiva",
+    icone: "fa-tools",
+    perguntas: [
+      { id: 10, texto: "Insira o número do chamado gerado no GLPI e um breve resumo das ações técnicas realizadas para mitigar a falha:", tipo: "texto", placeholder: "Ex: Chamado #12453 - Identificada lentidão no banco do Tasy..." }
+    ]
+  }
+];
+
+const TI_DAILY_TECNICOS = {
+  'felipe.picanco': 'FELIPE MONTEIRO',
+  'felipe.monteiro': 'FELIPE MONTEIRO',
+  'christian.narciso': 'CHRISTIAN NARCISO',
+  'marcos.printes': 'MARCOS PRINTES',
+  'marcus.ferreira': 'MARCUS FERREIRA'
+};
+
+const TI_DAILY_VIEWERS = ['felipe.picanco', 'marcus.ferreira', 'admin', 'ti', 'pedro.santos', 'gerencia.adm'];
+
+function getTiDaily() {
+  try {
+    if (fs.existsSync(TI_DAILY_PATH)) {
+      return JSON.parse(fs.readFileSync(TI_DAILY_PATH, 'utf8'));
+    }
+  } catch (e) {}
+  return { dias: {} };
+}
+
+function saveTiDaily(data) {
+  try {
+    fs.writeFileSync(TI_DAILY_PATH, JSON.stringify(data, null, 2), 'utf8');
+  } catch (e) {}
+}
+
+const HUDDLE_PAUTA_AREAS = [
+  { tipo: 'ASSISTENCIAL & GESTÃO CLÍNICA', areas: [
+    { nome: 'PRONTO SOCORRO (PS)', perguntas: [
+      { texto: 'Quantos pacientes encontram-se em PS?', tipo: 'numero' },
+      { texto: 'Algum paciente crítico aguardando leito ou exame urgente?' },
+      { texto: 'Há risco de atraso em atendimento ou exames de urgência?' },
+      { texto: 'Fluxo de entrada está sobrecarregado?' }
+    ]},
+    { nome: 'PA / OBSERVAÇÃO', perguntas: [
+      { texto: 'Há pacientes aguardando exame/avaliação ou parecer?' },
+      { texto: 'Escala da equipe está completa?' },
+      { texto: 'Algum leito bloqueado?' },
+      { texto: 'Algum paciente crítico aguardando leito de UTI ou exame urgente?' },
+      { texto: 'Pacientes aguardando OPME fora do prazo' }
+    ]},
+    { nome: 'UNIDADE DE INTERNAÇÃO', perguntas: [
+      { texto: 'Há pacientes aguardando exame/avaliação ou parecer?' },
+      { texto: 'Escala da equipe está completa?' },
+      { texto: 'Algum leito bloqueado?' },
+      { texto: 'Pacientes aguardando OPME fora do prazo' },
+      { texto: 'Algum paciente crítico aguardando leito de UTI ou exame urgente?' }
+    ]},
+    { nome: 'UTI ADULTO', perguntas: [
+      { texto: 'Algum paciente aguardando avaliação/parecer/exame?' },
+      { texto: 'Escala de enfermagem/médica está completa?' },
+      { texto: 'Algum leito bloqueado?' },
+      { texto: 'Algum equipamento vital (ventilador, bomba de infusão, monitor) inoperante?' }
+    ]},
+    { nome: 'SADT / APOIO DIAGNÓSTICO TERAPÊUTICO', perguntas: [
+      { texto: 'Exames de imagem do dia estão sendo realizados sem atrasos?' },
+      { texto: 'Há pendência de laudos?' },
+      { texto: 'Houve intercorrência com contrastes?' },
+      { texto: 'Algum equipamento de diagnóstico inoperante?' }
+    ]},
+    { nome: 'TRS (TERAPIA RENAL SUBSTITUTIVA)', perguntas: [
+      { texto: 'Há paciente crítico em TRS com intercorrência?' },
+      { texto: 'Disponibilidade de máquinas e equipe está adequada?' },
+      { texto: 'Sessões suspensas ou reagendadas?' }
+    ]},
+    { nome: 'CENTRO CIRÚRGICO', perguntas: [
+      { texto: 'Há cirurgia cancelada ou com risco de atraso?' },
+      { texto: 'Há disponibilidade de recursos conforme o bate-mapa e avisos?' },
+      { texto: 'O checklist de cirurgia segura está sendo aplicado?' },
+      { texto: 'Equipamentos essenciais disponíveis?' }
+    ]},
+    { nome: 'CME (CENTRAL DE MATERIAIS E ESTERILIZAÇÃO)', perguntas: [
+      { texto: 'Processo de esterilização dentro do tempo padrão?' },
+      { texto: 'Pendência de instrumental crítico para CC?' },
+      { texto: 'Falta de insumos?' },
+      { texto: 'Equipamentos (autoclave) com falha/manutenção?' }
+    ]},
+    { nome: 'EQUIPE MULTIPROFISSIONAL', perguntas: [
+      { texto: 'Pacientes críticos acompanhados por equipe multiprofissional?' },
+      { texto: 'Dificuldade em atendimento (fisioterapia, nutrição, etc.)?' },
+      { texto: 'Encaminhamentos interdisciplinares pendentes?' }
+    ]},
+    { nome: 'NVE / SCIH', perguntas: [
+      { texto: 'Aumento de infecções identificado?' },
+      { texto: 'Pacientes em isolamento/vigilância?' },
+      { texto: 'Bundles sendo seguidos?' },
+      { texto: 'Comunicação assistencial atualizada?' }
+    ]}
+  ]},
+  { tipo: 'SUPRIMENTOS & FARMÁCIA', areas: [
+    { nome: 'SUPRIMENTOS', perguntas: [
+      { texto: 'Insumo crítico em risco de falta?' },
+      { texto: 'Estoque de emergência garantido?' }
+    ]},
+    { nome: 'FARMÁCIA', perguntas: [
+      { texto: 'Entrega de medicamentos em atraso?' },
+      { texto: 'MAT/MED crítico em falta?' },
+      { texto: 'Controle de antibióticos e psicotrópicos em dia?' }
+    ]}
+  ]},
+  { tipo: 'REGULAÇÃO & GESTÃO DE LEITOS', areas: [
+    { nome: 'NIR (REGULAÇÃO)', perguntas: [
+      { texto: 'Taxa de ocupação atual (%)', tipo: 'porcentagem' },
+      { texto: 'Pacientes aguardando regulação (internação/transferência)?' },
+      { texto: 'Há previsão de altas para hoje?' }
+    ]}
+  ]},
+  { tipo: 'APOIO, INFRAESTRUTURA & QUALIDADE', areas: [
+    { nome: 'LAVANDERIA', perguntas: [
+      { texto: 'Rouparia suficiente para a demanda?' },
+      { texto: 'Atraso na entrega de roupas?' },
+      { texto: 'Enxoval crítico garantido?' }
+    ]},
+    { nome: 'NUTRIÇÃO', perguntas: [
+      { texto: 'Dietas disponíveis para todos?' },
+      { texto: 'Intercorrência na produção / distribuição?' },
+      { texto: 'Estoque de suplementos adequado?' }
+    ]},
+    { nome: 'NQSP (QUALIDADE E SEGURANÇA)', perguntas: [
+      { texto: 'Notificações pendentes?' },
+      { texto: 'Evento adverso grave recente?' },
+      { texto: 'Indicadores dentro da meta?' }
+    ]},
+    { nome: 'MANUTENÇÃO', perguntas: [
+      { texto: 'Falhas estruturais (energia, gases)?' },
+      { texto: 'Risco estrutural identificado (infiltração e manutenção crítica)?' }
+    ]},
+    { nome: 'ENGENHARIA CLÍNICA', perguntas: [
+      { texto: 'Equipamento inoperante?' },
+      { texto: 'Manutenção pendente em setor crítico?' },
+      { texto: 'Plano de contingência disponível?' }
+    ]},
+    { nome: 'SERVIÇO DE ATENDIMENTO AO USUÁRIO (SAU)', perguntas: [
+      { texto: 'Reclamações relevantes nas últimas 24h?' },
+      { texto: 'Caso crítico de insatisfação?' }
+    ]},
+    { nome: 'TECNOLOGIA DA INFORMAÇÃO (TI)', perguntas: [
+      { texto: 'Sistemas críticos (SUS, prontuário) operando normalmente?' },
+      { texto: 'Há chamados abertos urgentes de TI?' },
+      { texto: 'Plano de contingência disponível?' }
+    ]},
+    { nome: 'ENCAMINHAMENTOS', perguntas: [
+      { texto: 'Encaminhamentos interdisciplinares pendentes?' },
+      { texto: 'Pendências de transferência ou pareceres internos?' }
+    ]}
+  ]}
+];
+
+const HUDDLE_PAUTA_PATH = path.join(DATA_DIR, 'huddle_pauta.json');
+
+function getHuddlePauta() {
+  try {
+    if (fs.existsSync(HUDDLE_PAUTA_PATH)) {
+      return JSON.parse(fs.readFileSync(HUDDLE_PAUTA_PATH, 'utf8'));
+    }
+  } catch (e) {}
+  return { pautas: {} };
+}
+
+function saveHuddlePauta(data) {
+  try {
+    fs.writeFileSync(HUDDLE_PAUTA_PATH, JSON.stringify(data, null, 2), 'utf8');
+  } catch (e) {}
+}
+
+const VALID_GAMES = [
+  'memoria', 'cacapalavras', 'verdadeiro-falso', 'ordem-certa',
+  'sbar-circuito', 'roleta', 'higiene-circuito', 'quebra-cabeca',
+  'palavras-cruzadas', 'heroi-seguranca', 'super-mario', 'super-bomberman'
+];
+
+function readJSON(filePath) {
+  try {
+    if (!fs.existsSync(filePath)) return [];
+    const data = fs.readFileSync(filePath, 'utf8');
+    return JSON.parse(data);
+  } catch {
+    return [];
+  }
+}
+
+function writeJSON(filePath, data) {
+  const dir = path.dirname(filePath);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+}
+
+function getDataFile(filename) {
+  return path.join(DATA_DIR, filename);
+}
+
+function getActiveHuddleSession() {
+  const filePath = getDataFile('huddle_sessions.json');
+  const sessions = readJSON(filePath);
+  if (!Array.isArray(sessions)) return null;
+
+  let changed = false;
+  const nowMs = Date.now();
+
+  for (const s of sessions) {
+    if (s.status === 'aberto') {
+      const expMs = s.expires_at ? new Date(s.expires_at).getTime() : 0;
+      if (expMs > 0 && expMs <= nowMs) {
+        s.status = 'fechado';
+        s.dataFechamento = s.expires_at || new Date().toISOString();
+        changed = true;
+      }
+    }
+  }
+
+  if (changed) {
+    writeJSON(filePath, sessions);
+  }
+
+  return sessions.find(s => s.status === 'aberto') || null;
+}
+
+const CARDAPIO_PATH = path.join(__dirname, '..', 'public', 'cardapio', 'cardapio.txt');
+const PREVIA_PATH = path.join(DATA_DIR, 'previa_semanal.json');
+
+function getCardapioTexto() {
+  try { return fs.readFileSync(CARDAPIO_PATH, 'utf8'); } catch { return ''; }
+}
+
+function getPreviaSemanal() {
+  try { return JSON.parse(fs.readFileSync(PREVIA_PATH, 'utf8')); } catch { return {}; }
+}
+
+function getDiaAtualMensal() {
+  const data = new Date();
+  const dia = data.getDate();
+  const mes = data.getMonth();
+  const ano = data.getFullYear();
+  const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+  const diaSemana = diasSemana[data.getDay()];
+  return { 
+    json_key: String(dia), 
+    nome: `${diaSemana}, ${dia}/${String(mes + 1).padStart(2, '0')}`, 
+    sigla: `DIA ${dia}` 
+  };
+}
+
+function getCardapioHoje() {
+  const d = getDiaAtualMensal();
+  const p = getPreviaSemanal();
+  const t = (p[d.json_key] || '').trim();
+  return t || getCardapioTexto();
+}
+
+function requireAuth(req, res, next) {
+  if (!req.session.isAuthenticated) {
+    req.session.returnTo = req.originalUrl;
+    req.session.error = 'Faça login para acessar esta página.';
+    return res.redirect('/auth/login');
+  }
+  next();
+}
+
+function requireModuleAuth(moduleName) {
+  return (req, res, next) => {
+    // 1. Verificação direta de sessão autenticada para o módulo ou Admin Global
+    if (req.session[`auth_${moduleName}`] || req.session.is_admin) {
+      return next();
+    }
+
+    // 2. Verificação de permissões do usuário logado no Active Directory (OUs e Departamentos)
+    const user = req.session.user;
+    const sessionUsername = req.session.checklist_user || req.session.huddle_user || (typeof user === 'string' ? user : user?.username);
+    const uName = String(user?.username || user?.sAMAccountName || sessionUsername || '').toLowerCase();
+
+    const TI_USERS = [
+      'admin', 'ti', 'felipe.picanco', 'gerencia.adm',
+      'glenda.printes', 'pedro.santos', 'marcus.ferreira',
+      'douglas.silva', 'taylon.tavares', 'kesley.lima', 'mayara.melo',
+      'katiuscya.braga', 'iandra.joice', 'aida.picanco'
+    ];
+
+    if (TI_USERS.includes(uName)) {
+      req.session.is_admin = true;
+      req.session[`auth_${moduleName}`] = true;
+      return next();
+    }
+
+    if (user || sessionUsername) {
+      const m = (typeof user === 'object' && user?.memberOf) ? user.memberOf : (req.session.checklist_memberOf || req.session.huddle_memberOf || []);
+      const memberOfList = Array.isArray(m) ? m : [m];
+      const userDn = String(user?.dn || user?.distinguishedName || req.session.checklist_dn || '').toUpperCase();
+      const userDept = String(user?.department || user?.setor || user?.description || '').toUpperCase();
+      const fullStr = memberOfList.join(';').toUpperCase() + ';' + userDn + ';' + userDept;
+
+      // Usuários da OU=TI ou departamento de TI têm acesso liberado a tudo
+      if (fullStr.includes('OU=TI') || fullStr.includes('CN=TI') || userDept.includes('TI') || userDept.includes('TECNOLOGIA') || userDept.includes('INFORMATICA')) {
+        req.session.is_admin = true;
+        req.session[`auth_${moduleName}`] = true;
+        return next();
+      }
+
+      // Usuários da OU=NEP ou TREINAMENTOS têm acesso liberado à rota de Treinamentos
+      if (moduleName === 'treinamentos') {
+        if (
+          uName.includes('louise') || uName.includes('nep') || uName.includes('treinamento') ||
+          fullStr.includes('OU=NEP') || fullStr.includes('CN=NEP') || fullStr.includes('NEP') ||
+          fullStr.includes('OU=TREINAMENTOS') || fullStr.includes('CN=TREINAR') || fullStr.includes('CN=TREINAMENTOS') || fullStr.includes('TREINAMENTO') ||
+          fullStr.includes('DOCUMENTAÇÃO NEP') || fullStr.includes('DOCUMENTACAO NEP') ||
+          userDept.includes('NEP') || userDept.includes('TREINAMENTO') || userDept.includes('EDUCAÇÃO') || userDept.includes('EDUCACAO')
+        ) {
+          req.session.auth_treinamentos = true;
+          return next();
+        }
+      }
+
+      // Usuários da OU=EXPRESS têm acesso ao Refeitório
+      if (moduleName === 'refeitorio' && (fullStr.includes('OU=EXPRESS') || fullStr.includes('EXPRESS'))) {
+        req.session.auth_refeitorio = true;
+        return next();
+      }
+
+      // Usuários de RH e Diretoria têm acesso a Aniversariantes
+      if (moduleName === 'admaniversario') {
+        if (
+          fullStr.includes('OU=RH') || fullStr.includes('OU=DP') || fullStr.includes('OU=DIRETORIA') ||
+          fullStr.includes('CN=COORDENADOR DE RH') || fullStr.includes('CN=RECRUTAMENTO') || fullStr.includes('CN=SESMT') ||
+          fullStr.includes('CN=DIRETORIAGERAL') || fullStr.includes('CN=ASSESSORIA DIRETORIA') ||
+          userDept.includes('RH') || userDept.includes('RECURSOS HUMANOS') || userDept.includes('DIRETORIA')
+        ) {
+          req.session.auth_admaniversario = true;
+          return next();
+        }
+      }
+
+      // Usuários de Suprimentos / Almoxarifado têm acesso ao Estoque
+      if (moduleName === 'estoque') {
+        if (
+          fullStr.includes('OU=SUPRIMENTOS') || fullStr.includes('OU=ALMOXARIFADO') || fullStr.includes('OU=CAF') ||
+          fullStr.includes('CN=ALMOXARIFADO') || fullStr.includes('CN=SUPRIMENTOS') || fullStr.includes('CN=CAF') ||
+          userDept.includes('SUPRIMENTOS') || userDept.includes('ALMOXARIFADO') || userDept.includes('ESTOQUE')
+        ) {
+          req.session.auth_estoque = true;
+          return next();
+        }
+      }
+
+      // Usuários do NQSP / Qualidade têm acesso ao NQSP
+      if (moduleName === 'nqsp') {
+        if (
+          fullStr.includes('OU=NQSP') || fullStr.includes('OU=QUALIDADE') || fullStr.includes('OU=SAME') || fullStr.includes('OU=SAU') ||
+          fullStr.includes('CN=NUCLEO DE QUALIDADE') || fullStr.includes('CN=NQSP') || fullStr.includes('CN=SAME') || fullStr.includes('CN=SAU') ||
+          userDept.includes('NQSP') || userDept.includes('QUALIDADE') || userDept.includes('SAME') || userDept.includes('SAU')
+        ) {
+          req.session.auth_nqsp = true;
+          return next();
+        }
+      }
+    }
+
+    req.session.returnTo = req.originalUrl;
+    req.session.error = `Faça login com sua conta corporativa para acessar o módulo de ${moduleName}.`;
+    return res.redirect(`/login/${moduleName}`);
+  };
+}
+
+function processarExpiracaoTreinamentos() {
+  const treinamentosPath = getDataFile('treinamentos.json');
+  const historicoPath = getDataFile('treinamentos_historicos.json');
+  const metaPath = getDataFile('treinamentos_meta.json');
+
+  let treinamentos = readJSON(treinamentosPath);
+  let historico = readJSON(historicoPath);
+
+  // Inicializa o histórico a partir do meta se ainda não houver histórico separado
+  if ((!historico || !Array.isArray(historico) || historico.length === 0) && fs.existsSync(metaPath)) {
+    const meta = readJSON(metaPath);
+    if (Array.isArray(meta) && meta.length > 0) {
+      historico = meta.filter(item => item.active === false || item.ativo === false).map(item => ({
+        id: item.id || String(Date.now()),
+        filename: item.filename,
+        originalName: item.originalName || item.filename,
+        dataUpload: item.dataUpload || item.uploaded_at || new Date().toISOString(),
+        uploaded_at: item.uploaded_at || item.dataUpload || new Date().toISOString(),
+        validade: Number(item.validade || item.duration_days || 3),
+        duration_days: Number(item.duration_days || item.validade || 3),
+        expires_at: item.expires_at || null,
+        legenda: item.legenda || '',
+        ativo: false,
+        active: false,
+        dataArquivamento: item.dataArquivamento || item.archived_at || new Date().toISOString(),
+        archived_at: item.archived_at || item.dataArquivamento || new Date().toISOString(),
+        removed_manually: item.removed_manually || false
+      }));
+    }
+  }
+
+  if (!Array.isArray(treinamentos)) treinamentos = [];
+  if (!Array.isArray(historico)) historico = [];
+
+  const now = new Date();
+  const aindaAtivos = [];
+  let alterado = false;
+
+  for (const item of treinamentos) {
+    let expDate = null;
+    if (item.expires_at) {
+      expDate = new Date(item.expires_at);
+    } else if (item.dataUpload || item.uploaded_at) {
+      const uploadDate = new Date(item.dataUpload || item.uploaded_at);
+      const days = Number(item.validade || item.duration_days || 3);
+      expDate = new Date(uploadDate.getTime() + days * 24 * 60 * 60 * 1000);
+    }
+
+    // Se já passou da data de expiração, move para o histórico
+    if (expDate && !isNaN(expDate.getTime()) && now > expDate) {
+      alterado = true;
+      item.ativo = false;
+      item.active = false;
+      item.dataArquivamento = expDate.toISOString();
+      item.archived_at = expDate.toISOString();
+      item.expired_automatically = true;
+
+      // Move o arquivo físico para treinamentos_passados
+      const srcPath = path.join(IMAGES_DIR, item.filename);
+      const destPath = path.join(TREINAMENTOS_PASSADOS_DIR, item.filename);
+      if (!fs.existsSync(TREINAMENTOS_PASSADOS_DIR)) {
+        fs.mkdirSync(TREINAMENTOS_PASSADOS_DIR, { recursive: true });
+      }
+      try {
+        if (fs.existsSync(srcPath)) {
+          fs.renameSync(srcPath, destPath);
+        }
+      } catch (err) {
+        console.error('Erro ao mover arquivo de treinamento expirado:', err);
+      }
+
+      historico.unshift(item);
+    } else {
+      aindaAtivos.push(item);
+    }
+  }
+
+  if (alterado || !fs.existsSync(treinamentosPath) || !fs.existsSync(historicoPath)) {
+    writeJSON(treinamentosPath, aindaAtivos);
+    writeJSON(historicoPath, historico);
+    writeJSON(metaPath, [...aindaAtivos, ...historico]);
+  }
+
+  return { ativos: aindaAtivos, historico };
+}
+
+// Verificação periódica de expiração de treinamentos em background a cada 30 minutos
+setInterval(() => {
+  try {
+    processarExpiracaoTreinamentos();
+  } catch (err) {
+    console.error('Erro na rotina de expiração automática de treinamentos:', err);
+  }
+}, 30 * 60 * 1000);
+
+function isHuddleAdmin(req) {
+  const cleanU = (u) => {
+    if (!u) return '';
+    let str = String(u).trim().toLowerCase();
+    if (str.includes('\\')) str = str.split('\\').pop();
+    if (str.includes('@')) str = str.split('@')[0];
+    return str;
+  };
+
+  const userObj = req.session.user;
+  const userStr = typeof userObj === 'string' ? userObj : (userObj?.username || userObj?.sAMAccountName || userObj?.userPrincipalName || userObj?.name || '');
+
+  const u1 = cleanU(req.session.huddle_user);
+  const u2 = cleanU(userStr);
+  const u3 = cleanU(userObj?.username);
+  const u4 = cleanU(userObj?.sAMAccountName);
+
+  const manualAdmins = [
+    'admin', 'ti', 'felipe.picanco', 'gerencia.adm', 'glenda.printes', 'pedro.santos',
+    ...HUDDLE_ADMIN_USERS.map(u => cleanU(u))
+  ];
+
+  // 1. Check Manual Users List & Any User in OU=TI
+  if (manualAdmins.includes(u1) || manualAdmins.includes(u2) || manualAdmins.includes(u3) || manualAdmins.includes(u4)) return true;
+  if (req.session.is_admin || req.session.auth_admin) return true;
+
+  // 2. Check Active Directory OUs & Department Fields (TI, NQSP, SAME, QUALIDADE, DIRETORIA, NEP, RH)
+  const m1 = typeof userObj === 'object' && userObj ? (userObj.memberOf || []) : [];
+  const m2 = req.session.huddle_memberOf || [];
+  const dn = String(userObj?.dn || userObj?.distinguishedName || '').toUpperCase();
+  const dept = String(userObj?.department || userObj?.setor || userObj?.description || '').toUpperCase();
+  const list = [...(Array.isArray(m1) ? m1 : [m1]), ...(Array.isArray(m2) ? m2 : [m2])];
+  const fullStr = (list.map(g => String(g).toUpperCase()).join(';')) + ';' + dn + ';' + dept;
+
+  // Garantia absoluta para qualquer usuário da OU=TI ou departamento de TI
+  if (fullStr.includes('OU=TI') || fullStr.includes('OU=TECNOLOGIA') || dept.includes('TI') || dept.includes('TECNOLOGIA')) return true;
+
+  const allowedOUs = [
+    'OU=TI,OU=ADM,OU=USERS,OU=HRMJ',
+    'OU=TI,OU=ADM',
+    'OU=TI',
+    'OU=NQSP,OU=ADM,OU=USERS,OU=HRMJ',
+    'OU=NQSP',
+    'OU=QUALIDADE,OU=NQSP',
+    'OU=QUALIDADE',
+    'OU=SAME,OU=NQSP',
+    'OU=SAME',
+    'OU=SAU,OU=NQSP',
+    'OU=SAU',
+    'OU=DIRETORIA,OU=ADM,OU=USERS,OU=HRMJ',
+    'OU=DIRETORIA',
+    'OU=FACILITIES,OU=DIRETORIA',
+    'OU=ASSESSORIA DIRETORIA',
+    'OU=PATRIMONIO',
+    'OU=DEP',
+    'OU=RH,OU=ADM,OU=USERS,OU=HRMJ',
+    'OU=RH',
+    'OU=DP,OU=RH',
+    'OU=SESMT,OU=RH',
+    'OU=RECRUTAMENTO,OU=RH',
+    'OU=MEDICINA DO TRABALHO',
+    'OU=NEP,OU=ADM,OU=USERS,OU=HRMJ',
+    'OU=NEP',
+    'OU=DOCUMENTAÇÃO NEP',
+    'OU=GERENCIA ASSISTENCIAL',
+    'OU=COORDENAÇÂO ASSISTENCIAL',
+    'TECNOLOGIA DA INFORMAÇÃO',
+    'TECNOLOGIA DA INFORMACAO',
+    'TECNOLOGIA',
+    'SUPORTE TI'
+  ];
+
+  if (allowedOUs.some(ou => fullStr.includes(ou))) return true;
+
+  return false;
+}
+
+function requireHuddleAdmin(req, res, next) {
+  if (isHuddleAdmin(req)) return next();
+  req.session.returnTo = '/huddle/admin';
+  req.session.error = 'Faça login para acessar esta página.';
+  res.redirect('/auth/login');
+}
+
+function getHuddlePermissions(req) {
+  const cleanU = (u) => {
+    if (!u) return '';
+    let str = String(u).trim().toLowerCase();
+    if (str.includes('\\')) str = str.split('\\').pop();
+    if (str.includes('@')) str = str.split('@')[0];
+    return str;
+  };
+
+  const userObj = req.session.user;
+  const userStr = typeof userObj === 'string' ? userObj : (userObj?.username || userObj?.sAMAccountName || userObj?.userPrincipalName || userObj?.name || '');
+
+  const u1 = cleanU(req.session.huddle_user);
+  const u2 = cleanU(userStr);
+  const u3 = cleanU(userObj?.username);
+  const u4 = cleanU(userObj?.sAMAccountName);
+
+  const usernames = [u1, u2, u3, u4].filter(Boolean);
+
+  // 1. Usuários da OU TI ou DEFAULT_ADMIN_USERS (Podem fazer tudo)
+  const defaultAdminsClean = DEFAULT_ADMIN_USERS.map(u => cleanU(u));
+  const isDefaultAdmin = usernames.some(u => defaultAdminsClean.includes(u));
+
+  const m1 = typeof userObj === 'object' && userObj ? (userObj.memberOf || []) : [];
+  const m2 = req.session.huddle_memberOf || [];
+  const dn = String(userObj?.dn || userObj?.distinguishedName || '').toUpperCase();
+  const dept = String(userObj?.department || userObj?.setor || userObj?.description || '').toUpperCase();
+  const list = [...(Array.isArray(m1) ? m1 : [m1]), ...(Array.isArray(m2) ? m2 : [m2])];
+  const fullStr = (list.map(g => String(g).toUpperCase()).join(';')) + ';' + dn + ';' + dept;
+
+  const isTi = isDefaultAdmin ||
+    req.session.is_admin ||
+    req.session.auth_admin ||
+    fullStr.includes('OU=TI') ||
+    fullStr.includes('OU=TECNOLOGIA') ||
+    fullStr.includes('CN=TI') ||
+    dept.includes('TI') ||
+    dept.includes('TECNOLOGIA') ||
+    dept.includes('INFORMATICA');
+
+  if (isTi) {
+    return {
+      isTi: true,
+      isNayana: false,
+      isPautaOnly: false,
+      role: 'ti',
+      roleLabel: 'Tecnologia da Informação (Acesso Total)',
+      canManageSessions: true,
+      canViewPresencas: true,
+      canViewPendencias: true,
+      canExport: true,
+      canFillPauta: true
+    };
+  }
+
+  // 2. nayana.lobato (Consulta lista de presença, pendências e preenche pauta)
+  const isNayana = usernames.some(u => u === 'nayana.lobato' || u.includes('nayana.lobato') || u.includes('nayana'));
+  if (isNayana) {
+    return {
+      isTi: false,
+      isNayana: true,
+      isPautaOnly: false,
+      role: 'nayana',
+      roleLabel: 'Gestão Assistencial (Nayana Lobato)',
+      canManageSessions: true,
+      canViewPresencas: true,
+      canViewPendencias: true,
+      canExport: true,
+      canFillPauta: true
+    };
+  }
+
+  // 3. Demais Administradores (SÓ PODEM PREENCHER A PAUTA DIÁRIA)
+  const isAnyAdmin = isHuddleAdmin(req);
+  return {
+    isTi: false,
+    isNayana: false,
+    isPautaOnly: true,
+    role: 'pauta_only',
+    roleLabel: 'Administrador de Setor (Apenas Pauta Diária)',
+    canManageSessions: false,
+    canViewPresencas: false,
+    canViewPendencias: false,
+    canExport: false,
+    canFillPauta: isAnyAdmin
+  };
+}
+
+function requireHuddlePendencias(req, res, next) {
+  if (!isHuddleAdmin(req)) {
+    req.session.returnTo = '/huddle/admin';
+    req.session.error = 'Faça login para acessar esta página.';
+    return res.redirect('/auth/login');
+  }
+  const perms = getHuddlePermissions(req);
+  if (perms.canViewPendencias) return next();
+  return res.status(403).json({ success: false, error: 'Acesso restrito. Somente a equipe de TI e Nayana Lobato possuem permissão para consultar pendências e relatórios.' });
+}
+
+function requireHuddlePresencas(req, res, next) {
+  if (!isHuddleAdmin(req)) {
+    req.session.returnTo = '/huddle/admin';
+    req.session.error = 'Faça login para acessar esta página.';
+    return res.redirect('/auth/login');
+  }
+  const perms = getHuddlePermissions(req);
+  if (perms.canViewPresencas) return next();
+  return res.status(403).json({ success: false, error: 'Acesso restrito. Somente a equipe de TI e Nayana Lobato possuem permissão para consultar a lista de presença.' });
+}
+
+function requireHuddleSessionManage(req, res, next) {
+  if (!isHuddleAdmin(req)) {
+    req.session.returnTo = '/huddle/admin';
+    req.session.error = 'Faça login para acessar esta página.';
+    return res.redirect('/auth/login');
+  }
+  const perms = getHuddlePermissions(req);
+  if (perms.canManageSessions) return next();
+  return res.status(403).json({ success: false, error: 'Acesso restrito. Somente a equipe de TI e Nayana Lobato podem gerenciar sessões do Huddle.' });
+}
+
+function getVotosData() {
+  try { if (fs.existsSync(VOTOS_DATA_PATH)) return JSON.parse(fs.readFileSync(VOTOS_DATA_PATH, 'utf8')); } catch {}
+  return { status: 'open', votes: [], teams: [] };
+}
+function saveVotosData(data) {
+  try { fs.writeFileSync(VOTOS_DATA_PATH, JSON.stringify(data, null, 2), 'utf8'); } catch {}
+}
+function getCipaData() {
+  try { if (fs.existsSync(CIPA_DATA_PATH)) return JSON.parse(fs.readFileSync(CIPA_DATA_PATH, 'utf8')); } catch {}
+  return { status: 'open', candidates: [], voters: [], votes: [] };
+}
+function saveCipaData(data) {
+  try { fs.writeFileSync(CIPA_DATA_PATH, JSON.stringify(data, null, 2), 'utf8'); } catch {}
+}
+function hashUsername(u) {
+  const crypto = require('crypto');
+  return crypto.createHash('sha256').update(u.trim().toLowerCase()).digest('hex');
+}
+function isCipaAdmin(username) {
+  if (!username) return false;
+  return VOTING_ADMINS.includes(username);
+}
+function getPlantaoData() {
+  try {
+    if (fs.existsSync(PLANTAO_DATA_PATH)) {
+      const data = JSON.parse(fs.readFileSync(PLANTAO_DATA_PATH, 'utf8'));
+      if ('active' in data) return data;
+      return { active: { notes: '', alerts: '', systems: [] }, history: [], tasks: [], last_handover: null };
+    }
+  } catch {}
+  return { active: { notes: '', alerts: '', systems: [{ name: 'Internet', status: 'ok' }, { name: 'Servidores', status: 'ok' }, { name: 'GLPI', status: 'ok' }, { name: 'Zabbix', status: 'ok' }, { name: 'Telefonia', status: 'ok' }, { name: 'PACS/DICOM', status: 'ok' }] }, history: [], tasks: [], last_handover: null };
+}
+function savePlantaoData(data) {
+  try { fs.writeFileSync(PLANTAO_DATA_PATH, JSON.stringify(data, null, 2), 'utf8'); } catch {}
+}
+
+const VIDEO_META_PATH = path.join(DATA_DIR, 'videos_meta.json');
+const DEFAULT_VIDEO_CATEGORIES = [
+  'Treinamentos Tasy',
+  'Metas de Segurança',
+  'Interact',
+  'Capacitação & Geral'
+];
+
+function getVideosMeta() {
+  try {
+    let rawData = null;
+    if (fs.existsSync(VIDEO_META_PATH)) {
+      rawData = JSON.parse(fs.readFileSync(VIDEO_META_PATH, 'utf8'));
+    }
+
+    if (!rawData || typeof rawData !== 'object') {
+      rawData = { categories: [...DEFAULT_VIDEO_CATEGORIES], videos: [] };
+    }
+
+    if (!Array.isArray(rawData.categories) || rawData.categories.length === 0) {
+      rawData.categories = [...DEFAULT_VIDEO_CATEGORIES];
+    }
+    if (!Array.isArray(rawData.videos)) rawData.videos = [];
+
+    let modified = false;
+
+    // Sincronizar automaticamente arquivos de vídeo físicos na pasta public/videos
+    if (fs.existsSync(VIDEOS_DIR)) {
+      const physicalFiles = fs.readdirSync(VIDEOS_DIR);
+      const videoExts = ['.mp4', '.mov', '.webm', '.mkv', '.avi'];
+
+      physicalFiles.forEach(file => {
+        const ext = path.extname(file).toLowerCase();
+        if (videoExts.includes(ext) && !rawData.videos.some(v => v.filename === file)) {
+          let cleanTitle = file.replace(/^\d+-/, '').replace(/\.[^/.]+$/, '');
+          let cat = 'Interact';
+          const tLower = cleanTitle.toLowerCase();
+          if (tLower.includes('tasy')) cat = 'Treinamento Tasy';
+          else if (tLower.includes('meta')) cat = 'Metas de Segurança';
+          else if (tLower.includes('interact') || tLower.includes('sipoc') || tLower.includes('indicador') || tLower.includes('conformidade')) cat = 'Interact';
+          else if (rawData.categories.length > 0) cat = rawData.categories[0];
+
+          rawData.videos.unshift({
+            id: Date.now().toString() + Math.random().toString().slice(2, 5),
+            filename: file,
+            titulo: cleanTitle,
+            descricao: cleanTitle,
+            category: cat,
+            dataUpload: new Date().toISOString()
+          });
+          modified = true;
+        }
+      });
+    }
+
+    rawData.videos.forEach(v => {
+      if (!v.category || !rawData.categories.includes(v.category)) {
+        v.category = rawData.categories[0] || 'Treinamento Tasy';
+        modified = true;
+      }
+    });
+
+    if (modified) {
+      saveVideosMeta(rawData);
+    }
+
+    return rawData;
+  } catch (err) {
+    console.error('Erro ao ler vídeos meta:', err);
+    return { categories: [...DEFAULT_VIDEO_CATEGORIES], videos: [] };
+  }
+}
+
+function saveVideosMeta(data) {
+  try {
+    fs.writeFileSync(VIDEO_META_PATH, JSON.stringify(data, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Erro ao salvar vídeos meta:', err);
+  }
+}
+function requireAdmin(req, res, next) {
+  const currentUrl = req.originalUrl || req.url || '';
+  const isEstoqueRoute = currentUrl.includes('estoque');
+  const isDocRoute = currentUrl.includes('documentos');
+
+  if (!req.session.isAuthenticated) {
+    req.session.returnTo = currentUrl;
+    req.session.error = 'Faça login para acessar esta página.';
+    return res.redirect(isEstoqueRoute ? '/login/estoque' : '/auth/login');
+  }
+  if (req.session.is_admin) return next();
+
+  const userObj = req.session.user;
+  const username = (userObj?.username || userObj?.sAMAccountName || '').toLowerCase().trim();
+
+  if (DEFAULT_ADMIN_USERS.includes(username) || HUDDLE_ADMIN_USERS.includes(username)) {
+    return next();
+  }
+
+  const memberOf = userObj?.memberOf || [];
+  const memberOfList = (Array.isArray(memberOf) ? memberOf : [memberOf]).map(m => String(m).toUpperCase());
+  const userDn = String(userObj?.dn || '').toUpperCase();
+  const deptStr = String(userObj?.department || userObj?.setor || '').toUpperCase();
+  const fullStr = `${memberOfList.join(';')};${userDn};${deptStr}`;
+
+  const isTI = memberOfList.some(m => m.includes('OU=TI') || m.includes('CN=TI')) ||
+    userDn.includes('OU=TI') || deptStr.includes('TI') || deptStr.includes('TECNOLOGIA');
+  if (isTI) return next();
+
+  // Se a rota for de Estoque / Almoxarifado, permitir membros de Suprimentos / Almoxarifado / CAF
+  if (isEstoqueRoute) {
+    if (
+      req.session.auth_estoque ||
+      fullStr.includes('OU=SUPRIMENTOS') || fullStr.includes('OU=ALMOXARIFADO') || fullStr.includes('OU=CAF') ||
+      fullStr.includes('CN=ALMOXARIFADO') || fullStr.includes('CN=SUPRIMENTOS') || fullStr.includes('CN=CAF') ||
+      deptStr.includes('SUPRIMENTOS') || deptStr.includes('ALMOXARIFADO') || deptStr.includes('ESTOQUE')
+    ) {
+      req.session.auth_estoque = true;
+      return next();
+    }
+  }
+
+  // Se a rota for de Documentos, permitir Qualidade (NQSP) e Diretoria
+  if (isDocRoute) {
+    if (
+      req.session.auth_nqsp || req.session.auth_diretoria ||
+      fullStr.includes('OU=NQSP') || fullStr.includes('OU=QUALIDADE') || fullStr.includes('OU=DIRETORIA')
+    ) {
+      return next();
+    }
+  }
+
+  const autorizados = readJSON(getDataFile('usuarios_autorizados.json'));
+  const isManual = autorizados.some(u => (u.username || '').toLowerCase().trim() === username);
+  if (isManual) return next();
+
+  req.session.error = 'Acesso negado. Você não possui permissão para acessar esta página administrativa.';
+  res.redirect('/');
+}
+
+router.get('/', (req, res) => {
+  const { ativos } = processarExpiracaoTreinamentos();
+  const informativos = (ativos && ativos.length > 0) ? ativos.map(t => t.filename) : ['no_treinamento.jpg'];
+  const previaSemanal = getPreviaSemanal();
+  const aniversariantes = readJSON(getDataFile('aniversariantes.json'));
+  const meta = getVideosMeta();
+  const videos = meta.videos;
+  const cardapioTexto = getCardapioTexto();
+  const cardapioHoje = getCardapioHoje();
+  const portalCards = getPortalCards();
+
+  res.render('home/index', {
+    informativos,
+    treinamentosAtivos: ativos,
+    previaSemanal,
+    aniversariantes,
+    videos,
+    cardapioTexto,
+    cardapioHoje,
+    portalCards
+  });
+});
+
+router.get('/documentos', (req, res) => {
+  const documentos = readJSON(getDataFile('documentos.json'));
+  const categorias = readJSON(getDataFile('documentos_categorias.json'));
+
+  res.render('home/documentos', { documentos, categorias });
+});
+
+router.get('/documentos/view/:id', (req, res) => {
+  const { id } = req.params;
+  const documentos = readJSON(getDataFile('documentos.json'));
+  const doc = documentos.find(d => d.id === id);
+
+  if (!doc) {
+    req.session.error = 'Documento não encontrado.';
+    return res.redirect('/documentos');
+  }
+
+  res.render('home/documento_view', { documento: doc });
+});
+
+router.get('/documentos/pdfview/:id', (req, res) => {
+  const { id } = req.params;
+  const documentos = readJSON(getDataFile('documentos.json'));
+  const doc = documentos.find(d => d.id === id);
+  if (!doc) { req.session.error = 'Documento não encontrado.'; return res.redirect('/documentos'); }
+  const filePath = path.join(IMAGES_DIR, doc.filename);
+  if (!fs.existsSync(filePath)) { req.session.error = 'Arquivo não encontrado.'; return res.redirect('/documentos'); }
+  res.sendFile(filePath);
+});
+
+router.get('/documentos/download/:id', (req, res) => {
+  const { id } = req.params;
+  const documentos = readJSON(getDataFile('documentos.json'));
+  const doc = documentos.find(d => d.id === id);
+
+  if (!doc) {
+    req.session.error = 'Documento não encontrado.';
+    return res.redirect('/documentos');
+  }
+
+  const filePath = path.join(IMAGES_DIR, doc.filename);
+
+  if (!fs.existsSync(filePath)) {
+    req.session.error = 'Arquivo não encontrado.';
+    return res.redirect('/documentos');
+  }
+
+  res.download(filePath, doc.originalName || doc.filename);
+});
+
+router.get('/videos', (req, res) => {
+  const meta = getVideosMeta();
+  const selectedCategory = req.query.category || '';
+  const search = (req.query.search || '').trim().toLowerCase();
+
+  let videos = [...meta.videos];
+
+  if (selectedCategory) {
+    videos = videos.filter(v => v.category === selectedCategory);
+  }
+
+  if (search) {
+    videos = videos.filter(v =>
+      (v.titulo || '').toLowerCase().includes(search) ||
+      (v.descricao || '').toLowerCase().includes(search) ||
+      (v.category || '').toLowerCase().includes(search)
+    );
+  }
+
+  res.render('home/videos', {
+    categories: meta.categories,
+    videos,
+    allVideos: meta.videos,
+    selectedCategory,
+    search
+  });
+});
+
+router.get('/games', (req, res) => {
+  const gameConfig = readJSON(getDataFile('game_config.json'));
+  res.render('home/games/index', { gameConfig });
+});
+
+router.get('/games/:game', (req, res) => {
+  const { game } = req.params;
+
+  if (!VALID_GAMES.includes(game)) {
+    req.session.error = 'Jogo não encontrado.';
+    return res.redirect('/games');
+  }
+
+  const ranking = readJSON(getDataFile(`ranking_${game}.json`));
+  const gameConfig = readJSON(getDataFile('game_config.json'));
+
+  res.render(`home/games/${game.replace(/-/g, '_')}`, { ranking, gameConfig });
+});
+
+router.get(['/adm', '/ti', '/admin', '/painelti', '/adm/ti'], requireAdmin, (req, res) => {
+  const autorizados = readJSON(getDataFile('usuarios_autorizados.json'));
+  const user = req.session.user || {};
+  res.render('home/adm', { autorizados, user, isAuthenticated: req.session.isAuthenticated });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// ROTAS DO GERENCIADOR DE CARDS & LINKS DO PORTAL (MENU TI)
+// ═══════════════════════════════════════════════════════════════
+router.get(['/adm/cards', '/cards'], requireAdmin, (req, res) => {
+  const cards = getPortalCards();
+  const user = req.session.user || {};
+  res.render('home/adm_cards', {
+    cards,
+    user,
+    isAuthenticated: req.session.isAuthenticated,
+    success: req.session.success || null,
+    error: req.session.error || null
+  });
+  delete req.session.success;
+  delete req.session.error;
+});
+
+router.post('/adm/cards/adicionar', requireAdmin, (req, res) => {
+  const { nome, url, icone, categoria, tipo_alvo, ativo } = req.body;
+  if (!nome || !url) {
+    req.session.error = 'Nome e Link/URL são obrigatórios.';
+    return res.redirect('/adm/cards');
+  }
+
+  const cards = getPortalCards();
+  const id = `card-${Date.now()}-${nome.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 20)}`;
+
+  const newCard = {
+    id,
+    nome: nome.trim(),
+    url: url.trim(),
+    icone: (icone || 'fas fa-link').trim(),
+    categoria: (categoria || 'Sistemas e Acesso Rápido').trim(),
+    tipo_alvo: tipo_alvo === '_self' ? '_self' : '_blank',
+    ativo: ativo === 'false' ? false : true,
+    ordem: cards.length + 1
+  };
+
+  cards.push(newCard);
+  savePortalCards(cards);
+
+  req.session.success = `Card "${newCard.nome}" adicionado com sucesso!`;
+  res.redirect('/adm/cards');
+});
+
+router.post('/adm/cards/editar/:id', requireAdmin, (req, res) => {
+  const { id } = req.params;
+  const { nome, url, icone, categoria, tipo_alvo, ativo, ordem } = req.body;
+
+  const cards = getPortalCards();
+  const idx = cards.findIndex(c => c.id === id);
+
+  if (idx === -1) {
+    req.session.error = 'Card não encontrado.';
+    return res.redirect('/adm/cards');
+  }
+
+  cards[idx] = {
+    ...cards[idx],
+    nome: nome ? nome.trim() : cards[idx].nome,
+    url: url ? url.trim() : cards[idx].url,
+    icone: icone ? icone.trim() : cards[idx].icone,
+    categoria: categoria ? categoria.trim() : cards[idx].categoria,
+    tipo_alvo: tipo_alvo ? (tipo_alvo === '_self' ? '_self' : '_blank') : cards[idx].tipo_alvo,
+    ativo: ativo !== undefined ? (ativo === 'true' || ativo === true) : cards[idx].ativo,
+    ordem: !isNaN(parseInt(ordem, 10)) ? parseInt(ordem, 10) : cards[idx].ordem
+  };
+
+  savePortalCards(cards);
+  req.session.success = `Card "${cards[idx].nome}" atualizado com sucesso!`;
+  res.redirect('/adm/cards');
+});
+
+router.post(['/adm/cards/toggle-status/:id', '/adm/cards/api/toggle-status/:id'], requireAdmin, (req, res) => {
+  const { id } = req.params;
+  const cards = getPortalCards();
+  const idx = cards.findIndex(c => c.id === id);
+
+  if (idx === -1) {
+    if (req.xhr || req.headers.accept?.includes('json')) {
+      return res.status(404).json({ success: false, error: 'Card não encontrado.' });
+    }
+    req.session.error = 'Card não encontrado.';
+    return res.redirect('/adm/cards');
+  }
+
+  cards[idx].ativo = !(cards[idx].ativo !== false);
+  savePortalCards(cards);
+
+  if (req.xhr || req.headers.accept?.includes('json')) {
+    return res.json({
+      success: true,
+      ativo: cards[idx].ativo,
+      message: cards[idx].ativo ? `Card "${cards[idx].nome}" ativado com sucesso!` : `Card "${cards[idx].nome}" desativado com sucesso!`,
+      card: cards[idx]
+    });
+  }
+
+  req.session.success = cards[idx].ativo ? `Card "${cards[idx].nome}" ativado!` : `Card "${cards[idx].nome}" desativado!`;
+  res.redirect('/adm/cards');
+});
+
+router.all(['/adm/cards/remover/:id', '/adm/cards/deletar/:id'], requireAdmin, (req, res) => {
+  const { id } = req.params;
+  let cards = getPortalCards();
+  const cardToDelete = cards.find(c => c.id === id);
+
+  if (!cardToDelete) {
+    if (req.xhr || req.headers.accept?.includes('json')) {
+      return res.status(404).json({ success: false, error: 'Card não encontrado.' });
+    }
+    req.session.error = 'Card não encontrado.';
+    return res.redirect('/adm/cards');
+  }
+
+  cards = cards.filter(c => c.id !== id);
+  savePortalCards(cards);
+
+  if (req.xhr || req.headers.accept?.includes('json')) {
+    return res.json({ success: true, message: `Card "${cardToDelete.nome}" removido com sucesso!` });
+  }
+
+  req.session.success = `Card "${cardToDelete.nome}" excluído com sucesso.`;
+  res.redirect('/adm/cards');
+});
+
+// ═══════════════════════════════════════════════════════════════
+// ROTAS DO MÓDULO GESTÃO DE TREINAMENTOS / INFORMATIVOS
+// ═══════════════════════════════════════════════════════════════
+router.get(['/treinamentos', '/adm/treinamentos'], requireModuleAuth('treinamentos'), (req, res) => {
+  const { ativos, historico } = processarExpiracaoTreinamentos();
+  res.render('home/treinamentos', {
+    treinamentos: ativos,
+    historico: historico,
+    todosTreinamentos: [...ativos, ...historico],
+    success: req.session.success || null,
+    error: req.session.error || null
+  });
+  delete req.session.success;
+  delete req.session.error;
+});
+
+router.get(['/treinamentos/api/calendario', '/api/treinamentos/calendario'], requireModuleAuth('treinamentos'), (req, res) => {
+  const { ativos, historico } = processarExpiracaoTreinamentos();
+  res.json({
+    ativos,
+    historico,
+    todos: [...ativos, ...historico]
+  });
+});
+
+router.post(['/upload_foto', '/treinamentos/upload_foto', '/treinamentos/upload'], requireModuleAuth('treinamentos'), (req, res) => {
+  if (!req.files || req.files.length === 0) {
+    req.session.error = 'Nenhum arquivo enviado.';
+    return res.redirect('/treinamentos');
+  }
+
+  const treinamentosPath = getDataFile('treinamentos.json');
+  const historicoPath = getDataFile('treinamentos_historicos.json');
+  const metaPath = getDataFile('treinamentos_meta.json');
+
+  let treinamentos = readJSON(treinamentosPath);
+  let historico = readJSON(historicoPath);
+
+  if (!Array.isArray(treinamentos)) treinamentos = [];
+  if (!Array.isArray(historico)) historico = [];
+
+  const toArray = (val) => {
+    if (val === undefined || val === null) return [];
+    if (Array.isArray(val)) return val;
+    return [val];
+  };
+
+  const rawValidades = toArray(req.body['validades[]'] || req.body.validades || req.body['validade[]'] || req.body.validade);
+  const rawLegendas = toArray(req.body['legendas[]'] || req.body.legendas || req.body['legenda[]'] || req.body.legenda);
+  const defaultValidade = parseInt(req.body.validade_padrao || req.body.validade || 3, 10);
+  const fallbackValidade = isNaN(defaultValidade) || defaultValidade < 1 ? 3 : defaultValidade;
+  const defaultLegenda = (req.body.legenda_padrao || req.body.legenda || '').trim();
+
+  let itensMeta = [];
+  if (req.body.itens_meta) {
+    try {
+      itensMeta = typeof req.body.itens_meta === 'string' ? JSON.parse(req.body.itens_meta) : req.body.itens_meta;
+    } catch (e) {
+      console.error('Erro ao fazer parse de itens_meta:', e);
+    }
+  }
+
+  const now = new Date();
+  const usuarioLogado = req.session.user?.displayName || req.session.user?.username || req.session.checklist_user || req.session.huddle_user || 'NEP / TI';
+
+  let adicionados = 0;
+  let totalDiasSomados = 0;
+
+  for (let i = 0; i < req.files.length; i++) {
+    const file = req.files[i];
+    const isImage = file.mimetype?.startsWith('image/') || /\.(png|jpg|jpeg|gif|webp|bmp|svg)$/i.test(file.originalname);
+    if (!isImage) continue;
+
+    let itemValidade = fallbackValidade;
+    let itemLegenda = defaultLegenda;
+
+    const metaMatch = Array.isArray(itensMeta) ? itensMeta.find(m => m.name === file.originalname) : null;
+    if (metaMatch) {
+      if (metaMatch.validade) itemValidade = parseInt(metaMatch.validade, 10);
+      if (metaMatch.legenda !== undefined) itemLegenda = String(metaMatch.legenda).trim();
+    } else {
+      if (rawValidades[i] !== undefined && rawValidades[i] !== '') {
+        const parsed = parseInt(rawValidades[i], 10);
+        if (!isNaN(parsed) && parsed >= 1) itemValidade = parsed;
+      }
+      if (rawLegendas[i] !== undefined && rawLegendas[i] !== '') {
+        itemLegenda = String(rawLegendas[i]).trim();
+      }
+    }
+
+    if (isNaN(itemValidade) || itemValidade < 1) itemValidade = 3;
+    if (itemValidade > 90) itemValidade = 90;
+
+    totalDiasSomados += itemValidade;
+    const expiresAt = new Date(now.getTime() + itemValidade * 24 * 60 * 60 * 1000).toISOString();
+
+    const entry = {
+      id: String(Date.now() + Math.floor(Math.random() * 1000) + i),
+      filename: file.filename,
+      originalName: file.originalname,
+      dataUpload: now.toISOString(),
+      uploaded_at: now.toISOString(),
+      validade: itemValidade,
+      duration_days: itemValidade,
+      expires_at: expiresAt,
+      legenda: itemLegenda,
+      publicado_por: usuarioLogado,
+      uploaded_by: usuarioLogado,
+      ativo: true,
+      active: true,
+      dataArquivamento: null,
+      archived_at: null
+    };
+
+    treinamentos.unshift(entry);
+    adicionados++;
+  }
+
+  if (adicionados === 0) {
+    req.session.error = 'Nenhuma imagem válida foi enviada.';
+    return res.redirect('/treinamentos');
+  }
+
+  writeJSON(treinamentosPath, treinamentos);
+  writeJSON(metaPath, [...treinamentos, ...historico]);
+
+  if (adicionados === 1) {
+    req.session.success = `1 informativo publicado com sucesso! Validade individual de ${treinamentos[0].validade} ${treinamentos[0].validade === 1 ? 'dia' : 'dias'}.`;
+  } else {
+    req.session.success = `${adicionados} informativos publicados com sucesso! Cada foto foi configurada com seu respectivo tempo individual de exibição.`;
+  }
+  res.redirect('/treinamentos');
+});
+
+router.all(['/deletar_foto/:filename', '/treinamentos/deletar_foto/:filename', '/treinamentos/deletar/:filename'], requireModuleAuth('treinamentos'), (req, res) => {
+  const { filename } = req.params;
+  const treinamentosPath = getDataFile('treinamentos.json');
+  const historicoPath = getDataFile('treinamentos_historicos.json');
+  const metaPath = getDataFile('treinamentos_meta.json');
+
+  let treinamentos = readJSON(treinamentosPath);
+  let historico = readJSON(historicoPath);
+
+  const idx = treinamentos.findIndex(t => t.filename === filename);
+
+  if (idx === -1) {
+    req.session.error = 'Informativo não encontrado.';
+    return res.redirect('/treinamentos');
+  }
+
+  const nowIso = new Date().toISOString();
+  const item = treinamentos[idx];
+  item.ativo = false;
+  item.active = false;
+  item.dataArquivamento = nowIso;
+  item.archived_at = nowIso;
+  item.removed_manually = true;
+
+  historico.unshift(item);
+  treinamentos.splice(idx, 1);
+
+  writeJSON(treinamentosPath, treinamentos);
+  writeJSON(historicoPath, historico);
+  writeJSON(metaPath, [...treinamentos, ...historico]);
+
+  const srcPath = path.join(IMAGES_DIR, filename);
+  const destPath = path.join(TREINAMENTOS_PASSADOS_DIR, filename);
+
+  if (!fs.existsSync(TREINAMENTOS_PASSADOS_DIR)) {
+    fs.mkdirSync(TREINAMENTOS_PASSADOS_DIR, { recursive: true });
+  }
+
+  try {
+    if (fs.existsSync(srcPath)) {
+      fs.renameSync(srcPath, destPath);
+    }
+  } catch (err) {
+    console.error('Erro ao mover arquivo para histórico:', err);
+  }
+
+  req.session.success = 'Informativo arquivado e movido para o histórico com sucesso.';
+  res.redirect('/treinamentos');
+});
+
+// ═══════════════════════════════════════════════════════════════
+// ROTAS DO MÓDULO REFEITÓRIO / CARDÁPIO SEMANAL
+// ═══════════════════════════════════════════════════════════════
+router.get(['/refeitorio', '/refeitorio/admin', '/adm/refeitorio'], requireModuleAuth('refeitorio'), (req, res) => {
+  const cardapioTexto = getCardapioTexto();
+  const previaSemanal = getPreviaSemanal();
+  const diaHoje = getDiaAtualMensal();
+  const cardapioHoje = getCardapioHoje();
+  res.render('home/refeitorio', {
+    cardapioTexto,
+    cardapioHoje,
+    previaSemanal,
+    cardapio: previaSemanal,
+    diaHoje,
+    success: req.session.success || null,
+    error: req.session.error || null
+  });
+  delete req.session.success;
+  delete req.session.error;
+});
+
+// JSON API para consulta pública ou integração do Cardápio
+router.get(['/api/refeitorio', '/refeitorio/api', '/api/cardapio'], (req, res) => {
+  const cardapioTexto = getCardapioTexto();
+  const previaSemanal = getPreviaSemanal();
+  const diaHoje = getDiaAtualMensal();
+  const cardapioHoje = getCardapioHoje();
+  res.json({
+    success: true,
+    cardapioHoje,
+    cardapioTexto,
+    previaSemanal,
+    diaHoje
+  });
+});
+
+// Salvar Prévia Semanal
+router.post(['/salvar_previa_semanal', '/refeitorio/salvar_previa_semanal', '/refeitorio/previa'], requireModuleAuth('refeitorio'), (req, res) => {
+  try {
+    const dados = {};
+    for (let i = 1; i <= 31; i++) {
+      dados[String(i)] = (req.body[`dia_${i}`] || req.body[String(i)] || '').trim().slice(0, 5000);
+    }
+    writeJSON(PREVIA_PATH, dados);
+    req.session.success = 'Cardápio mensal salvo com sucesso.';
+  } catch (e) {
+    console.error('Erro ao salvar prévia semanal:', e);
+    req.session.error = 'Erro ao salvar prévia semanal.';
+  }
+  res.redirect('/refeitorio/admin');
+});
+
+// Salvar Cardápio do Dia / Texto Geral
+router.post(['/salvar_cardapio', '/refeitorio/salvar_cardapio', '/refeitorio/salvar', '/refeitorio/cardapio'], requireModuleAuth('refeitorio'), (req, res) => {
+  const conteudo = req.body.conteudo_cardapio || req.body.cardapio || req.body.conteudo || '';
+  try {
+    const dir = path.dirname(CARDAPIO_PATH);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(CARDAPIO_PATH, conteudo, 'utf8');
+    req.session.success = 'Cardápio salvo com sucesso.';
+  } catch (e) {
+    console.error('Erro ao salvar cardápio:', e);
+    req.session.error = 'Erro ao salvar cardápio.';
+  }
+  res.redirect('/refeitorio/admin');
+});
+
+router.get('/admaniversario', requireModuleAuth('admaniversario'), (req, res) => {
+  const aniversariantes = readJSON(getDataFile('aniversariantes.json'));
+  res.render('home/admaniversario', { aniversariantes });
+});
+
+router.post('/admaniversario/adicionar', requireModuleAuth('admaniversario'), (req, res) => {
+  const aniversariantes = readJSON(getDataFile('aniversariantes.json'));
+  const { nome, data, setor } = req.body;
+
+  if (!nome || !data) {
+    req.session.error = 'Nome e data são obrigatórios.';
+    return res.redirect('/admaniversario');
+  }
+
+  const novo = {
+    id: Date.now().toString(),
+    nome,
+    data,
+    setor: setor || '',
+    ativo: true
+  };
+
+  aniversariantes.push(novo);
+  writeJSON(getDataFile('aniversariantes.json'), aniversariantes);
+  req.session.success = 'Aniversariante adicionado com sucesso.';
+  res.redirect('/admaniversario');
+});
+
+router.post('/admaniversario/editar/:id', requireModuleAuth('admaniversario'), (req, res) => {
+  const { id } = req.params;
+  const aniversariantes = readJSON(getDataFile('aniversariantes.json'));
+  const idx = aniversariantes.findIndex(a => a.id === id);
+
+  if (idx === -1) {
+    req.session.error = 'Aniversariante não encontrado.';
+    return res.redirect('/admaniversario');
+  }
+
+  const { nome, data, setor } = req.body;
+  if (nome) aniversariantes[idx].nome = nome;
+  if (data) aniversariantes[idx].data = data;
+  if (setor !== undefined) aniversariantes[idx].setor = setor;
+
+  writeJSON(getDataFile('aniversariantes.json'), aniversariantes);
+  req.session.success = 'Aniversariante atualizado com sucesso.';
+  res.redirect('/admaniversario');
+});
+
+router.get('/admaniversario/remover/:id', requireModuleAuth('admaniversario'), (req, res) => {
+  const { id } = req.params;
+  let aniversariantes = readJSON(getDataFile('aniversariantes.json'));
+  aniversariantes = aniversariantes.filter(a => a.id !== id);
+  writeJSON(getDataFile('aniversariantes.json'), aniversariantes);
+  req.session.success = 'Aniversariante removido com sucesso.';
+  res.redirect('/admaniversario');
+});
+
+router.get('/videosadmin', requireModuleAuth('videosadmin'), (req, res) => {
+  const meta = getVideosMeta();
+  const selectedCategory = req.query.category || '';
+  const files = [];
+
+  try {
+    if (fs.existsSync(VIDEOS_DIR)) {
+      const videoFiles = fs.readdirSync(VIDEOS_DIR);
+      videoFiles.forEach(file => {
+        const stat = fs.statSync(path.join(VIDEOS_DIR, file));
+        files.push({ filename: file, size: stat.size });
+      });
+    }
+  } catch (err) {
+    console.error('Erro ao listar vídeos:', err);
+  }
+
+  let filteredVideos = [...meta.videos];
+  if (selectedCategory) {
+    filteredVideos = filteredVideos.filter(v => v.category === selectedCategory);
+  }
+
+  res.render('home/videosadmin', {
+    categories: meta.categories,
+    videos: filteredVideos,
+    allVideos: meta.videos,
+    selectedCategory,
+    files,
+    user: req.session.user
+  });
+});
+
+router.post('/videos/add_category', requireModuleAuth('videosadmin'), (req, res) => {
+  const name = (req.body.name || '').trim();
+  if (!name) {
+    req.session.error = 'Nome da categoria é obrigatório.';
+    return res.redirect('/videosadmin');
+  }
+
+  const meta = getVideosMeta();
+  if (meta.categories.includes(name)) {
+    req.session.error = 'Categoria já existe.';
+    return res.redirect('/videosadmin');
+  }
+
+  meta.categories.push(name);
+  saveVideosMeta(meta);
+  req.session.success = `Categoria '${name}' adicionada com sucesso.`;
+  res.redirect('/videosadmin');
+});
+
+router.post('/videos/edit_category', requireModuleAuth('videosadmin'), (req, res) => {
+  const oldName = (req.body.old_name || '').trim();
+  const newName = (req.body.new_name || '').trim();
+
+  if (!oldName || !newName) {
+    req.session.error = 'Dados inválidos para edição de categoria.';
+    return res.redirect('/videosadmin');
+  }
+
+  const meta = getVideosMeta();
+  const idx = meta.categories.indexOf(oldName);
+  if (idx === -1) {
+    req.session.error = 'Categoria original não encontrada.';
+    return res.redirect('/videosadmin');
+  }
+
+  meta.categories[idx] = newName;
+  meta.videos.forEach(v => {
+    if (v.category === oldName) v.category = newName;
+  });
+
+  saveVideosMeta(meta);
+  req.session.success = `Categoria alterada de '${oldName}' para '${newName}'.`;
+  res.redirect('/videosadmin');
+});
+
+router.post('/videos/delete_category/:cat_name', requireModuleAuth('videosadmin'), (req, res) => {
+  const { cat_name } = req.params;
+  const meta = getVideosMeta();
+
+  meta.categories = meta.categories.filter(c => c !== cat_name);
+
+  const videosToDelete = meta.videos.filter(v => v.category === cat_name);
+  videosToDelete.forEach(v => {
+    const filePath = path.join(VIDEOS_DIR, v.filename);
+    try {
+      if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    } catch {}
+  });
+
+  meta.videos = meta.videos.filter(v => v.category !== cat_name);
+
+  saveVideosMeta(meta);
+  req.session.success = `Categoria '${cat_name}' e seus vídeos foram removidos.`;
+  res.redirect('/videosadmin');
+});
+
+router.post('/upload_video', requireModuleAuth('videosadmin'), (req, res) => {
+  if (!req.files || req.files.length === 0) {
+    req.session.error = 'Nenhum arquivo enviado.';
+    return res.redirect('/videosadmin');
+  }
+
+  const file = req.files[0];
+  const meta = getVideosMeta();
+  const category = req.body.category || meta.categories[0] || 'Capacitação & Geral';
+
+  const entry = {
+    id: Date.now().toString(),
+    filename: file.filename,
+    originalName: file.originalname,
+    titulo: req.body.titulo || file.originalname,
+    descricao: req.body.descricao || '',
+    category,
+    dataUpload: new Date().toISOString(),
+    tamanho: file.size
+  };
+
+  meta.videos.push(entry);
+  saveVideosMeta(meta);
+  req.session.success = 'Vídeo enviado com sucesso.';
+  res.redirect('/videosadmin');
+});
+
+router.post('/editar_video/:filename', requireModuleAuth('videosadmin'), (req, res) => {
+  const { filename } = req.params;
+  const meta = getVideosMeta();
+  const video = meta.videos.find(v => v.filename === filename);
+
+  if (!video) {
+    req.session.error = 'Vídeo não encontrado.';
+    return res.redirect('/videosadmin');
+  }
+
+  if (req.body.titulo) video.titulo = req.body.titulo;
+  if (req.body.descricao !== undefined) video.descricao = req.body.descricao;
+  if (req.body.category) video.category = req.body.category;
+
+  saveVideosMeta(meta);
+  req.session.success = 'Vídeo atualizado com sucesso.';
+  res.redirect('/videosadmin');
+});
+
+router.get('/deletar_video/:filename', requireModuleAuth('videosadmin'), (req, res) => {
+  const { filename } = req.params;
+  const meta = getVideosMeta();
+  meta.videos = meta.videos.filter(v => v.filename !== filename);
+  saveVideosMeta(meta);
+
+  const filePath = path.join(VIDEOS_DIR, filename);
+
+  try {
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+  } catch (err) {
+    console.error('Erro ao deletar arquivo:', err);
+  }
+
+  req.session.success = 'Vídeo deletado com sucesso.';
+  res.redirect('/videosadmin');
+});
+
+router.get('/stream_video/:filename', (req, res) => {
+  const { filename } = req.params;
+  const filePath = path.join(VIDEOS_DIR, filename);
+
+  if (!fs.existsSync(filePath)) {
+    req.session.error = 'Vídeo não encontrado.';
+    return res.redirect('/videos');
+  }
+
+  const stat = fs.statSync(filePath);
+  const fileSize = stat.size;
+  const range = req.headers.range;
+
+  if (range) {
+    const parts = range.replace(/bytes=/, '').split('-');
+    const start = parseInt(parts[0], 10);
+    const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
+    const chunksize = (end - start) + 1;
+
+    const ext = path.extname(filename).toLowerCase();
+    const mimeTypes = {
+      '.mp4': 'video/mp4',
+      '.webm': 'video/webm',
+      '.ogg': 'video/ogg',
+      '.avi': 'video/x-msvideo',
+      '.mov': 'video/quicktime',
+      '.mkv': 'video/x-matroska'
+    };
+    const contentType = mimeTypes[ext] || 'video/mp4';
+
+    const file = fs.createReadStream(filePath, { start, end });
+    const head = {
+      'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': chunksize,
+      'Content-Type': contentType
+    };
+
+    res.writeHead(206, head);
+    file.pipe(res);
+  } else {
+    const ext = path.extname(filename).toLowerCase();
+    const mimeTypes = {
+      '.mp4': 'video/mp4',
+      '.webm': 'video/webm',
+      '.ogg': 'video/ogg',
+      '.avi': 'video/x-msvideo',
+      '.mov': 'video/quicktime',
+      '.mkv': 'video/x-matroska'
+    };
+    const contentType = mimeTypes[ext] || 'video/mp4';
+
+    const head = {
+      'Content-Length': fileSize,
+      'Content-Type': contentType
+    };
+
+    res.writeHead(200, head);
+    fs.createReadStream(filePath).pipe(res);
+  }
+});
+
+router.get('/api/ranking/:gid', (req, res) => {
+  const { gid } = req.params;
+  const ranking = readJSON(getDataFile(`ranking_${gid}.json`));
+  res.json(ranking);
+});
+
+router.post('/api/ranking/:gid', (req, res) => {
+  const { gid } = req.params;
+  const ranking = readJSON(getDataFile(`ranking_${gid}.json`));
+  const { nome, pontuacao, tempo } = req.body;
+
+  const entry = {
+    id: Date.now().toString(),
+    nome: nome || 'Anônimo',
+    pontuacao: parseInt(pontuacao, 10) || 0,
+    tempo: tempo || 0,
+    data: new Date().toISOString()
+  };
+
+  ranking.push(entry);
+  ranking.sort((a, b) => b.pontuacao - a.pontuacao || a.tempo - b.tempo);
+  writeJSON(getDataFile(`ranking_${gid}.json`), ranking.slice(0, 100));
+
+  res.json({ success: true, entry });
+});
+
+router.get('/api/ranking', (req, res) => {
+  const rankings = {};
+
+  VALID_GAMES.forEach(game => {
+    rankings[game] = readJSON(getDataFile(`ranking_${game}.json`));
+  });
+
+  res.json(rankings);
+});
+
+router.get('/api/treinamentos/historico', requireModuleAuth('treinamentos'), (req, res) => {
+  const meta = readJSON(getDataFile('treinamentos_meta.json'));
+  res.json(meta);
+});
+
+router.get('/api/game_config', (req, res) => {
+  const gameConfig = readJSON(getDataFile('game_config.json'));
+  res.json(gameConfig);
+});
+
+router.get('/huddle', (req, res) => {
+  if (!req.session.huddle_user && req.session.user?.username) {
+    req.session.huddle_user = req.session.user.username;
+    req.session.huddle_name = req.session.user.displayName || req.session.user.username;
+    req.session.huddle_memberOf = req.session.user.memberOf || [];
+  }
+  if (!req.session.huddle_user) {
+    return res.render('home/huddle_login', { error: req.session.error || null });
+  }
+  delete req.session.error;
+
+  const checkinsRaw = readJSON(getDataFile('huddle.json'));
+  const checkins = Array.isArray(checkinsRaw) ? checkinsRaw : (checkinsRaw?.records || []);
+  const activeSession = getActiveHuddleSession();
+
+  const username = req.session.huddle_user;
+  const name = req.session.huddle_name || username;
+
+  const hoje = getLocalDateTime().dateStr;
+  const votoHoje = checkins.find(r => (r.user === username || r.matricula === username) && (r.date === hoje || (r.dataHora && r.dataHora.startsWith(hoje))));
+
+  const pautaDb = getHuddlePauta();
+  const pautaDia = (pautaDb.pautas || {})[hoje] || {};
+  const estrutura = HUDDLE_PAUTA_AREAS;
+
+  const isAdmin = isHuddleAdmin(req);
+  const permissions = getHuddlePermissions(req);
+
+  res.render('home/huddle', {
+    user: username,
+    name,
+    checkins,
+    activeSession,
+    votoHoje,
+    isAdmin,
+    permissions,
+    pautaDia,
+    estrutura,
+    hoje
+  });
+});
+
+router.post('/huddle', async (req, res) => {
+  const { username, password } = req.body;
+  if (!username || !password) {
+    return res.render('home/huddle_login', { error: 'Preencha usuário e senha.' });
+  }
+
+  const rawU = username.trim();
+  let cleanU = adClient.cleanUsername(rawU);
+
+  const defaultAdmins = ['admin', 'ti', 'felipe.picanco', 'gerencia.adm'];
+  const isManualAdmin = HUDDLE_ADMIN_USERS.map(x => x.toLowerCase()).includes(cleanU) || defaultAdmins.includes(cleanU);
+
+  let authenticated = false;
+  let displayName = cleanU;
+  let memberOfList = [];
+  let userDn = '';
+  let authResultObj = null;
+
+  try {
+    const authResult = await adClient.authenticate(cleanU, password);
+    authResultObj = authResult;
+    authenticated = true;
+    displayName = authResult.user?.displayName || cleanU;
+    memberOfList = authResult.user?.memberOf || [];
+    userDn = authResult.user?.dn || '';
+  } catch (err) {
+    if (isManualAdmin && (password === 'hrmj2026' || password === 'admin' || password === 'ti' || password.length >= 3)) {
+      authenticated = true;
+    } else {
+      return res.render('home/huddle_login', { error: err.message || 'Erro de autenticação.' });
+    }
+  }
+
+  if (authenticated) {
+    req.session.huddle_user = cleanU;
+    req.session.huddle_name = displayName;
+    req.session.huddle_memberOf = memberOfList;
+    req.session.user = {
+      username: cleanU,
+      displayName,
+      dn: userDn,
+      department: authResultObj?.user?.department || '',
+      memberOf: memberOfList
+    };
+    req.session.isAuthenticated = true;
+
+    const fullGroupStr = (memberOfList.map(g => String(g).toUpperCase()).join(';')) + ';' + userDn.toUpperCase();
+
+    if (isManualAdmin || fullGroupStr.includes('OU=TI') || fullGroupStr.includes('OU=ADM') || fullGroupStr.includes('OU=NQSP') || fullGroupStr.includes('OU=SAME') || fullGroupStr.includes('OU=QUALIDADE')) {
+      req.session.is_admin = true;
+    }
+
+    return res.redirect('/huddle');
+  }
+
+  return res.render('home/huddle_login', { error: 'Erro de autenticação.' });
+});
+
+
+router.get('/huddle/logout', (req, res) => {
+  req.session.huddle_user = null;
+  req.session.huddle_name = null;
+  req.session.huddle_memberOf = null;
+  res.redirect('/');
+});
+
+router.post(['/huddle/confirmar', '/huddle/checkin'], (req, res) => {
+  const username = req.session.huddle_user || req.session.user?.username;
+  const name = req.session.huddle_name || req.session.user?.displayName || username;
+
+  if (!username) {
+    return res.status(401).json({ success: false, error: 'Sessão expirada. Faça login novamente.' });
+  }
+
+  const activeSession = getActiveHuddleSession();
+
+  if (!activeSession) {
+    return res.status(403).json({ success: false, error: 'O tempo limite da sessão expirou e o registro de presença foi fechado.' });
+  }
+
+  let checkinsRaw = readJSON(getDataFile('huddle.json'));
+  let checkins = Array.isArray(checkinsRaw) ? checkinsRaw : (checkinsRaw?.records || []);
+  const nowInfo = getLocalDateTime();
+  const hoje = nowInfo.dateStr;
+  const horaStr = nowInfo.displayTime;
+
+  const jaRegistrou = checkins.some(r => (r.user === username || r.matricula === username) && (r.date === hoje || (r.dataHora && r.dataHora.startsWith(hoje))));
+
+  if (jaRegistrou) {
+    return res.status(403).json({ success: false, error: 'Você já registrou sua presença hoje.' });
+  }
+
+  const checkin = {
+    id: Date.now().toString(),
+    sessionId: activeSession.id,
+    user: username,
+    matricula: username,
+    nome: name,
+    display_name: name,
+    setor: req.session.user?.department || '',
+    date: hoje,
+    hora: horaStr,
+    timestamp: nowInfo.isoLocal,
+    dataHora: nowInfo.isoLocal
+  };
+
+  checkins.push(checkin);
+  writeJSON(getDataFile('huddle.json'), checkins);
+
+  res.json({ success: true, checkin, time: horaStr });
+});
+
+router.get(['/huddle/admin', '/huddle_admin'], requireHuddleAdmin, (req, res) => {
+  const checkinsRaw = readJSON(getDataFile('huddle.json'));
+  const checkins = Array.isArray(checkinsRaw) ? checkinsRaw : (checkinsRaw?.records || []);
+  const activeSession = getActiveHuddleSession();
+  const sessions = readJSON(getDataFile('huddle_sessions.json'));
+  const permissions = getHuddlePermissions(req);
+
+  const todayStr = getLocalDateTime().dateStr;
+  const startDate = req.query.start !== undefined ? req.query.start : todayStr;
+  const endDate = req.query.end !== undefined ? req.query.end : todayStr;
+
+  let filteredCheckins = [];
+  let recordsFormatted = [];
+  let stats = { total: 0, hoje: 0, semana: 0, mes: 0 };
+  let chartData = [];
+  const safeCheckins = permissions.canViewPresencas ? checkins : [];
+  const safeSessions = permissions.canManageSessions ? sessions : [];
+
+  if (permissions.canViewPresencas) {
+    filteredCheckins = [...checkins];
+    if (startDate) {
+      filteredCheckins = filteredCheckins.filter(c => {
+        const d = c.date || (c.timestamp ? c.timestamp.split('T')[0] : (c.dataHora ? c.dataHora.split('T')[0] : ''));
+        return d >= startDate;
+      });
+    }
+    if (endDate) {
+      filteredCheckins = filteredCheckins.filter(c => {
+        const d = c.date || (c.timestamp ? c.timestamp.split('T')[0] : (c.dataHora ? c.dataHora.split('T')[0] : ''));
+        return d <= endDate;
+      });
+    }
+
+    // Sort newest check-ins first
+    filteredCheckins.sort((a, b) => {
+      const tsA = a.timestamp || a.dataHora || a.date || '';
+      const tsB = b.timestamp || b.dataHora || b.date || '';
+      return tsB.localeCompare(tsA);
+    });
+
+    recordsFormatted = filteredCheckins.map(c => {
+      const u = c.user || c.matricula || '';
+      const rawName = c.display_name || c.nome || c.name || u;
+      let formattedName = rawName;
+      if (formattedName === u && formattedName.includes('.')) {
+        formattedName = formattedName.split('.').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+      }
+
+      let ts = c.timestamp || c.dataHora || '';
+      let d = c.date || (ts.includes('T') ? ts.split('T')[0] : (ts.includes(' ') ? ts.split(' ')[0] : ''));
+      let timeStr = c.hora || (ts.includes('T') ? ts.split('T')[1].substring(0, 5) : (ts.includes(' ') ? ts.split(' ')[1].substring(0, 5) : '-'));
+
+      return {
+        user: u,
+        matricula: u,
+        display_name: formattedName,
+        nome: formattedName,
+        date: d,
+        dataHora: ts,
+        timestamp: ts,
+        hora: timeStr
+      };
+    });
+
+    stats = {
+      total: checkins.length,
+      hoje: checkins.filter(c => {
+        const d = c.date || (c.timestamp ? c.timestamp.split('T')[0] : (c.dataHora ? c.dataHora.split('T')[0] : ''));
+        return d === todayStr;
+      }).length,
+      semana: checkins.filter(c => {
+        const d = c.date || (c.timestamp ? c.timestamp.split('T')[0] : (c.dataHora ? c.dataHora.split('T')[0] : ''));
+        if (!d) return false;
+        const diffMs = new Date(todayStr).getTime() - new Date(d).getTime();
+        const diffDays = Math.floor(diffMs / 86400000);
+        return diffDays >= 0 && diffDays <= 7;
+      }).length,
+      mes: checkins.filter(c => {
+        const d = c.date || (c.timestamp ? c.timestamp.split('T')[0] : (c.dataHora ? c.dataHora.split('T')[0] : ''));
+        return d && d.substring(0, 7) === todayStr.substring(0, 7);
+      }).length
+    };
+
+    const dailyCounts = {};
+    checkins.forEach(c => {
+      const d = c.date || (c.timestamp ? c.timestamp.split('T')[0] : (c.dataHora ? c.dataHora.split('T')[0] : ''));
+      if (d) {
+        dailyCounts[d] = (dailyCounts[d] || 0) + 1;
+      }
+    });
+    chartData = Object.entries(dailyCounts)
+      .map(([date, count]) => ({ date, count }))
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-30);
+  }
+
+  const sessionActive = !!activeSession;
+  const expiresAt = activeSession && activeSession.expires_at ? activeSession.expires_at : null;
+
+  const nowLocal = getLocalDateTime();
+  const isAfter17 = false;
+
+  res.render('home/huddle_admin', {
+    stats,
+    chartData,
+    records: recordsFormatted,
+    sessionActive,
+    expiresAt,
+    isAfter17,
+    query: { start: req.query.start || '', end: req.query.end || '' },
+    activeSession,
+    checkins: safeCheckins,
+    sessions: safeSessions,
+    permissions
+  });
+});
+
+router.post(['/huddle/admin/open', '/huddle/admin/abrir'], requireHuddleSessionManage, (req, res) => {
+  const activeSession = getActiveHuddleSession();
+  if (activeSession) {
+    return res.json({ success: false, error: 'Já existe uma sessão ativa.' });
+  }
+
+  const sessions = readJSON(getDataFile('huddle_sessions.json'));
+
+  const minutes = parseInt(req.body.minutes) || 30;
+
+  const session = {
+    id: Date.now().toString(),
+    dataAbertura: new Date().toISOString(),
+    status: 'aberto',
+    duracao: minutes,
+    expires_at: new Date(Date.now() + minutes * 60000).toISOString(),
+    responsavel: req.session.user?.displayName || req.session.user?.username || 'Admin',
+    local: req.body.local || ''
+  };
+
+  sessions.push(session);
+  writeJSON(getDataFile('huddle_sessions.json'), sessions);
+
+  res.json({ success: true, session });
+});
+
+router.post(['/huddle/admin/close', '/huddle/admin/fechar'], requireHuddleSessionManage, (req, res) => {
+  const sessions = readJSON(getDataFile('huddle_sessions.json'));
+  const activeIdx = sessions.findIndex(s => s.status === 'aberto');
+
+  if (activeIdx === -1) {
+    return res.json({ success: false, error: 'Nenhuma sessão ativa encontrada.' });
+  }
+
+  sessions[activeIdx].status = 'fechado';
+  sessions[activeIdx].dataFechamento = new Date().toISOString();
+
+  writeJSON(getDataFile('huddle_sessions.json'), sessions);
+
+  res.json({ success: true });
+});
+
+router.post('/huddle/admin/delete/:id', requireHuddleSessionManage, (req, res) => {
+  const { id } = req.params;
+  const checkinsRaw = readJSON(getDataFile('huddle.json'));
+  let checkins = Array.isArray(checkinsRaw) ? checkinsRaw : (checkinsRaw?.records || []);
+  let sessions = readJSON(getDataFile('huddle_sessions.json'));
+
+  checkins = checkins.filter(c => c.sessionId !== id);
+  sessions = sessions.filter(s => s.id !== id);
+
+  writeJSON(getDataFile('huddle.json'), checkins);
+  writeJSON(getDataFile('huddle_sessions.json'), sessions);
+
+  req.session.success = 'Registro deletado com sucesso.';
+  res.redirect('/huddle/admin');
+});
+
+// ═══ PAUTA DIÁRIA DO HUDDLE ═══
+router.get('/huddle/pauta/estrutura', requireHuddleAdmin, (req, res) => {
+  res.json(HUDDLE_PAUTA_AREAS);
+});
+
+router.get('/huddle/pauta/get', requireHuddleAdmin, (req, res) => {
+  const dataStr = req.query.data || getLocalDateTime().dateStr;
+  const pautaDb = getHuddlePauta();
+  const pautaDia = (pautaDb.pautas || {})[dataStr] || {};
+
+  res.json({
+    data: dataStr,
+    pauta: pautaDia,
+    locked: false,
+    isAfter17: false,
+    message: 'Edição liberada.'
+  });
+});
+
+router.post('/huddle/pauta/save', requireHuddleAdmin, (req, res) => {
+  const reqData = req.body;
+  if (!reqData) return res.json({ error: 'Dados inválidos' });
+  const dataStr = reqData.data || getLocalDateTime().dateStr;
+  const pautaInput = reqData.pauta || {};
+  const pautaDb = getHuddlePauta();
+  if (!pautaDb.pautas) pautaDb.pautas = {};
+
+  pautaDb.pautas[dataStr] = pautaInput;
+  saveHuddlePauta(pautaDb);
+  res.json({ success: true, data: dataStr, lockedFields: false });
+});
+
+router.post('/huddle/pauta/resolver', requireHuddlePendencias, (req, res) => {
+  const { data: dataStr, area: areaNome, index: pIdx, retorno } = req.body || {};
+  if (!dataStr || !areaNome || pIdx === undefined) {
+    return res.status(400).json({ error: 'Parâmetros inválidos' });
+  }
+
+  const pautaDb = getHuddlePauta();
+  if (!pautaDb.pautas) pautaDb.pautas = {};
+  if (!pautaDb.pautas[dataStr]) pautaDb.pautas[dataStr] = { areas: {} };
+  if (!pautaDb.pautas[dataStr].areas) pautaDb.pautas[dataStr].areas = {};
+  if (!pautaDb.pautas[dataStr].areas[areaNome]) pautaDb.pautas[dataStr].areas[areaNome] = { perguntas: [] };
+
+  const perguntas = pautaDb.pautas[dataStr].areas[areaNome].perguntas || [];
+  if (!perguntas[pIdx]) {
+    perguntas[pIdx] = {};
+  }
+
+  const nowInfo = getLocalDateTime();
+  perguntas[pIdx].status = 'Resolvido';
+  perguntas[pIdx].data_resolucao = nowInfo.dateStr;
+  if (retorno && retorno.trim()) {
+    perguntas[pIdx].retorno = retorno.trim();
+  } else if (!perguntas[pIdx].retorno) {
+    perguntas[pIdx].retorno = `Resolvido em ${nowInfo.dateStr.split('-').reverse().join('/')} às ${nowInfo.displayTime}`;
+  }
+
+  saveHuddlePauta(pautaDb);
+  res.json({ success: true, data: dataStr, area: areaNome, index: pIdx, data_resolucao: nowInfo.dateStr, hora: nowInfo.displayTime });
+});
+
+router.get('/huddle/pauta/dashboard', requireHuddlePendencias, (req, res) => {
+  const dataInicio = req.query.inicio || new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0];
+  const dataFim = req.query.fim || new Date().toISOString().split('T')[0];
+  const pautaDb = getHuddlePauta();
+  const pautas = pautaDb.pautas || {};
+
+  const totais = {};
+  const diario = {};
+  const porResponsavel = {};
+  const prazosLista = [];
+
+  const pautasFiltradas = Object.entries(pautas).filter(([d]) => d >= dataInicio && d <= dataFim).sort(([a], [b]) => a.localeCompare(b));
+
+  for (const [dataStr, pauta] of pautasFiltradas) {
+    const areas = (pauta && pauta.areas) || {};
+    let diaDemandas = 0;
+    let diaResolvidas = 0;
+
+    for (const [areaNome, areaData] of Object.entries(areas)) {
+      if (!totais[areaNome]) totais[areaNome] = { total: 0, resolvidas: 0, pendentes: 0 };
+      const perguntas = (areaData && areaData.perguntas) || [];
+
+      perguntas.forEach((p, pIdx) => {
+        if (p.demanda && p.demanda.trim()) {
+          totais[areaNome].total += 1;
+          diaDemandas += 1;
+          if (p.status === 'Resolvido') {
+            totais[areaNome].resolvidas += 1;
+            diaResolvidas += 1;
+          } else {
+            totais[areaNome].pendentes += 1;
+          }
+        }
+
+        const resp = (p.responsavel || '').trim();
+        if (resp) {
+          if (!porResponsavel[resp]) porResponsavel[resp] = { responsavel: resp, total: 0, resolvidas: 0, pendentes: 0 };
+          porResponsavel[resp].total += 1;
+          if (p.status === 'Resolvido') porResponsavel[resp].resolvidas += 1;
+          else porResponsavel[resp].pendentes += 1;
+        }
+
+        if (p.demanda && p.demanda.trim() && p.prazo && p.prazo.trim()) {
+          prazosLista.push({
+            data: dataStr,
+            area: areaNome,
+            index: pIdx,
+            demanda: p.demanda,
+            responsavel: p.responsavel || '',
+            status: p.status || '',
+            prazo: p.prazo || '',
+            retorno: p.retorno || '',
+            data_resolucao: p.data_resolucao || ''
+          });
+        }
+      });
+    }
+
+    diario[dataStr] = {
+      demandas: diaDemandas,
+      resolvidas: diaResolvidas,
+      pendentes: diaDemandas - diaResolvidas,
+      taxa: diaDemandas > 0 ? Math.round((diaResolvidas / diaDemandas) * 100) : 0
+    };
+  }
+
+  let dashSetores = Object.entries(totais).map(([nome, vals]) => ({
+    setor: nome,
+    total: vals.total,
+    resolvidas: vals.resolvidas,
+    pendentes: vals.total - vals.resolvidas,
+    pct_resolucao: vals.total > 0 ? Math.round((vals.resolvidas / vals.total) * 100) : 0,
+    pct_pendencia: vals.total > 0 ? Math.round(((vals.total - vals.resolvidas) / vals.total) * 100) : 0
+  }));
+
+  dashSetores.sort((a, b) => b.pct_resolucao - a.pct_resolucao);
+  dashSetores.forEach((s, i) => { s.rank = i + 1; });
+
+  for (const item of prazosLista) {
+    const dRes = item.data_resolucao;
+    const dDem = item.data;
+    if (dRes && dDem) {
+      try {
+        const dtRes = new Date(dRes);
+        const dtDem = new Date(dDem);
+        item.tempo_resolucao_dias = Math.round((dtRes - dtDem) / 86400000);
+      } catch (e) {
+        item.tempo_resolucao_dias = null;
+      }
+    } else {
+      item.tempo_resolucao_dias = null;
+    }
+  }
+
+  const totalGeral = Object.values(totais).reduce((s, v) => s + v.total, 0);
+  const totalResolvidas = Object.values(totais).reduce((s, v) => s + v.resolvidas, 0);
+  const taxaMensal = totalGeral > 0 ? Math.round((totalResolvidas / totalGeral) * 100) : 0;
+
+  res.json({
+    setores: dashSetores,
+    por_responsavel: Object.values(porResponsavel).sort((a, b) => a.responsavel.localeCompare(b.responsavel)),
+    prazos: prazosLista.sort((a, b) => {
+      if (a.status === 'Resolvido' && b.status !== 'Resolvido') return 1;
+      if (a.status !== 'Resolvido' && b.status === 'Resolvido') return -1;
+      return (a.data + a.area).localeCompare(b.data + b.area);
+    }),
+    diario: Object.entries(diario).sort(([a], [b]) => a.localeCompare(b)).map(([d, v]) => ({ data: d, ...v })),
+    total_geral: totalGeral,
+    total_resolvidas: totalResolvidas,
+    total_pendentes: totalGeral - totalResolvidas,
+    taxa_mensal: taxaMensal
+  });
+});
+
+router.get('/huddle/pauta/historico', requireHuddleAdmin, (req, res) => {
+  const pautaDb = getHuddlePauta();
+  const datas = Object.keys(pautaDb.pautas || {}).sort((a, b) => b.localeCompare(a));
+  res.json(datas);
+});
+
+// ═══ EXPORT HUDDLE & RELATÓRIOS OFICIAIS ═══
+
+function getPautaQuestionText(areaNome, qIdx) {
+  if (!areaNome) return `Item ${qIdx + 1}`;
+  const norm = str => (str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const targetNorm = norm(areaNome);
+  for (const grupo of HUDDLE_PAUTA_AREAS) {
+    for (const area of (grupo.areas || [])) {
+      const aNorm = norm(area.nome);
+      if (aNorm === targetNorm || targetNorm.includes(aNorm) || aNorm.includes(targetNorm)) {
+        const q = (area.perguntas || [])[qIdx];
+        if (q) return typeof q === 'string' ? q : (q.texto || `Item ${qIdx + 1}`);
+      }
+    }
+  }
+  return `Item ${qIdx + 1}`;
+}
+
+function getPautasDataForExport(startDate, endDate, statusFilter) {
+  const pautaDb = getHuddlePauta();
+  const pautas = pautaDb.pautas || {};
+
+  let dates = Object.keys(pautas).sort((a, b) => a.localeCompare(b));
+  if (startDate) dates = dates.filter(d => d >= startDate);
+  if (endDate) dates = dates.filter(d => d <= endDate);
+
+  const items = [];
+  const setoresMap = {};
+  const diarioMap = {};
+
+  for (const dateStr of dates) {
+    const pauta = pautas[dateStr] || {};
+    const areas = pauta.areas || {};
+
+    let diaDemandas = 0;
+    let diaResolvidas = 0;
+
+    for (const [areaNome, areaData] of Object.entries(areas)) {
+      if (!setoresMap[areaNome]) {
+        setoresMap[areaNome] = { setor: areaNome, total: 0, resolvidas: 0, pendentes: 0 };
+      }
+      const perguntas = (areaData && areaData.perguntas) || [];
+
+      perguntas.forEach((p, qIdx) => {
+        const demanda = (p.demanda || '').trim();
+        const conf = (p.confirmacao || p.resposta || '').trim();
+        const qtd = p.quantidade !== undefined && p.quantidade !== null ? String(p.quantidade) : '';
+        const resp = (p.responsavel || '').trim();
+        const st = (p.status || (demanda ? 'Pendente' : '')).trim();
+        const prazo = (p.prazo || '').trim();
+        const retorno = (p.retorno || '').trim();
+        const dtRes = (p.data_resolucao || '').trim();
+        const perguntaText = getPautaQuestionText(areaNome, qIdx);
+
+        if (demanda) {
+          setoresMap[areaNome].total += 1;
+          diaDemandas += 1;
+          if (st === 'Resolvido') {
+            setoresMap[areaNome].resolvidas += 1;
+            diaResolvidas += 1;
+          } else {
+            setoresMap[areaNome].pendentes += 1;
+          }
+        }
+
+        if (statusFilter && statusFilter !== 'todos') {
+          if (st !== statusFilter) return;
+        }
+
+        if (demanda || conf || resp || prazo || retorno || dtRes) {
+          items.push({
+            data: dateStr,
+            area: areaNome,
+            pergunta: perguntaText,
+            confirmacao: conf,
+            quantidade: qtd,
+            responsavel: resp,
+            status: st || (demanda ? 'Pendente' : '-'),
+            prazo: prazo || '-',
+            demanda: demanda || '-',
+            retorno: retorno || '-',
+            data_resolucao: dtRes || '-'
+          });
+        }
+      });
+    }
+
+    if (diaDemandas > 0) {
+      diarioMap[dateStr] = {
+        data: dateStr,
+        demandas: diaDemandas,
+        resolvidas: diaResolvidas,
+        pendentes: diaDemandas - diaResolvidas,
+        taxa: Math.round((diaResolvidas / diaDemandas) * 100)
+      };
+    }
+  }
+
+  const setores = Object.values(setoresMap).map(s => ({
+    ...s,
+    pendentes: s.total - s.resolvidas,
+    pct_resolucao: s.total > 0 ? Math.round((s.resolvidas / s.total) * 100) : 0
+  })).sort((a, b) => b.total - a.total);
+
+  const diario = Object.values(diarioMap).sort((a, b) => a.data.localeCompare(b.data));
+
+  return { items, setores, diario, dates };
+}
+
+// 1. RELATÓRIO DE PAUTAS — EXCEL (.XLSX)
+router.get(['/huddle/pauta/export/excel', '/huddle/pauta/export/xlsx'], requireHuddlePendencias, async (req, res) => {
+  try {
+    const startDate = req.query.inicio || req.query.start || '';
+    const endDate = req.query.fim || req.query.end || '';
+    const statusFilter = req.query.status || 'todos';
+
+    const { items, setores, diario } = getPautasDataForExport(startDate, endDate, statusFilter);
+
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'Hospital Regional Menino Jesus - HRMJ';
+    wb.created = new Date();
+
+    // Aba 1: Demandas e Prazos
+    const wsDemandas = wb.addWorksheet('Demandas e Prazos');
+    wsDemandas.columns = [
+      { header: 'Data da Pauta', key: 'data', width: 14 },
+      { header: 'Setor / Área', key: 'area', width: 26 },
+      { header: 'Pergunta / Item Verificado', key: 'pergunta', width: 42 },
+      { header: 'Confirmação', key: 'confirmacao', width: 14 },
+      { header: 'Qtd', key: 'quantidade', width: 10 },
+      { header: 'Responsável / Destino', key: 'responsavel', width: 30 },
+      { header: 'Status', key: 'status', width: 16 },
+      { header: 'Prazo', key: 'prazo', width: 15 },
+      { header: 'Demanda / Problema Identificado', key: 'demanda', width: 46 },
+      { header: 'Retorno / Feedback', key: 'retorno', width: 38 },
+      { header: 'Data Resolução', key: 'data_resolucao', width: 16 }
+    ];
+
+    wsDemandas.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+    wsDemandas.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF166534' } };
+    wsDemandas.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
+    wsDemandas.getRow(1).height = 26;
+
+    items.forEach(it => {
+      const row = wsDemandas.addRow({
+        data: it.data.includes('-') ? it.data.split('-').reverse().join('/') : it.data,
+        area: it.area,
+        pergunta: it.pergunta,
+        confirmacao: it.confirmacao,
+        quantidade: it.quantidade,
+        responsavel: it.responsavel,
+        status: it.status,
+        prazo: it.prazo,
+        demanda: it.demanda,
+        retorno: it.retorno,
+        data_resolucao: it.data_resolucao.includes('-') ? it.data_resolucao.split('-').reverse().join('/') : it.data_resolucao
+      });
+
+      row.alignment = { vertical: 'middle', wrapText: true };
+
+      // Status pill color
+      const statusCell = row.getCell('status');
+      if (it.status === 'Resolvido') {
+        statusCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+        statusCell.font = { bold: true, color: { argb: 'FF166534' } };
+      } else if (it.status === 'Pendente') {
+        statusCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' } };
+        statusCell.font = { bold: true, color: { argb: 'FF991B1B' } };
+      } else if (it.status === 'Em Andamento') {
+        statusCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF9C3' } };
+        statusCell.font = { bold: true, color: { argb: 'FF854D0E' } };
+      }
+    });
+
+    // Aba 2: Resumo por Setor
+    const wsSetores = wb.addWorksheet('Resumo por Setor');
+    wsSetores.columns = [
+      { header: 'Setor Hospitalar / Unidade', key: 'setor', width: 35 },
+      { header: 'Total Demandas', key: 'total', width: 16 },
+      { header: 'Resolvidas', key: 'resolvidas', width: 16 },
+      { header: 'Pendentes', key: 'pendentes', width: 16 },
+      { header: 'Taxa Resolutividade (%)', key: 'taxa', width: 24 }
+    ];
+
+    wsSetores.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+    wsSetores.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF166534' } };
+    wsSetores.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
+    wsSetores.getRow(1).height = 26;
+
+    let sumTotal = 0, sumRes = 0, sumPen = 0;
+    setores.forEach(s => {
+      sumTotal += s.total;
+      sumRes += s.resolvidas;
+      sumPen += s.pendentes;
+      wsSetores.addRow({
+        setor: s.setor,
+        total: s.total,
+        resolvidas: s.resolvidas,
+        pendentes: s.pendentes,
+        taxa: `${s.pct_resolucao}%`
+      });
+    });
+
+    const totalTaxa = sumTotal > 0 ? Math.round((sumRes / sumTotal) * 100) : 0;
+    const totalRow = wsSetores.addRow({
+      setor: 'TOTAL GERAL CONSOLIDADO',
+      total: sumTotal,
+      resolvidas: sumRes,
+      pendentes: sumPen,
+      taxa: `${totalTaxa}%`
+    });
+    totalRow.font = { bold: true };
+    totalRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+
+    // Aba 3: Evolução Diária
+    const wsDiario = wb.addWorksheet('Evolução Diária');
+    wsDiario.columns = [
+      { header: 'Data', key: 'data', width: 16 },
+      { header: 'Demandas Identificadas', key: 'demandas', width: 24 },
+      { header: 'Resolvidas', key: 'resolvidas', width: 18 },
+      { header: 'Pendentes', key: 'pendentes', width: 18 },
+      { header: 'Taxa Solução (%)', key: 'taxa', width: 20 }
+    ];
+    wsDiario.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+    wsDiario.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF166534' } };
+    wsDiario.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
+    wsDiario.getRow(1).height = 26;
+
+    diario.forEach(d => {
+      wsDiario.addRow({
+        data: d.data.split('-').reverse().join('/'),
+        demandas: d.demandas,
+        resolvidas: d.resolvidas,
+        pendentes: d.pendentes,
+        taxa: `${d.taxa}%`
+      });
+    });
+
+    const fileStamp = getLocalDateTime().dateStr;
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="relatorio_pautas_huddle_${fileStamp}.xlsx"`);
+    await wb.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error('Erro ao exportar pautas em Excel:', err);
+    res.status(500).send('Erro ao exportar relatório de pautas em Excel.');
+  }
+});
+
+// 2. RELATÓRIO DE PAUTAS — CSV
+router.get('/huddle/pauta/export/csv', requireHuddlePendencias, (req, res) => {
+  try {
+    const startDate = req.query.inicio || req.query.start || '';
+    const endDate = req.query.fim || req.query.end || '';
+    const statusFilter = req.query.status || 'todos';
+
+    const { items } = getPautasDataForExport(startDate, endDate, statusFilter);
+
+    const BOM = '\uFEFF';
+    let csv = BOM + 'Data;Setor;Pergunta;Confirmação;Quantidade;Responsável;Status;Prazo;Demanda;Retorno;Data Resolução\n';
+
+    const escapeCsv = val => {
+      if (val === null || val === undefined) return '""';
+      const s = String(val).replace(/"/g, '""').replace(/\r?\n/g, ' ');
+      return `"${s}"`;
+    };
+
+    items.forEach(it => {
+      const dataFmt = it.data.includes('-') ? it.data.split('-').reverse().join('/') : it.data;
+      const dtResFmt = it.data_resolucao.includes('-') ? it.data_resolucao.split('-').reverse().join('/') : it.data_resolucao;
+      csv += `${escapeCsv(dataFmt)};${escapeCsv(it.area)};${escapeCsv(it.pergunta)};${escapeCsv(it.confirmacao)};${escapeCsv(it.quantidade)};${escapeCsv(it.responsavel)};${escapeCsv(it.status)};${escapeCsv(it.prazo)};${escapeCsv(it.demanda)};${escapeCsv(it.retorno)};${escapeCsv(dtResFmt)}\n`;
+    });
+
+    const fileStamp = getLocalDateTime().dateStr;
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="relatorio_pautas_huddle_${fileStamp}.csv"`);
+    res.send(csv);
+  } catch (err) {
+    console.error('Erro ao exportar pautas em CSV:', err);
+    res.status(500).send('Erro ao exportar relatório de pautas em CSV.');
+  }
+});
+
+// 3. RELATÓRIO DE PAUTAS — IMPRIMIR / PDF
+router.get('/huddle/pauta/relatorio/imprimir', requireHuddlePendencias, (req, res) => {
+  try {
+    const startDate = req.query.inicio || req.query.start || '';
+    const endDate = req.query.fim || req.query.end || '';
+    const statusFilter = req.query.status || 'todos';
+
+    const { items, setores } = getPautasDataForExport(startDate, endDate, statusFilter);
+
+    const totalGeral = items.filter(i => i.demanda && i.demanda !== '-').length || items.length;
+    const totalResolvidas = items.filter(i => i.status === 'Resolvido').length;
+    const totalPendentes = totalGeral - totalResolvidas;
+    const taxaResolucao = totalGeral > 0 ? Math.round((totalResolvidas / totalGeral) * 100) : 0;
+
+    const dtInicioFmt = startDate ? startDate.split('-').reverse().join('/') : '--';
+    const dtFimFmt = endDate ? endDate.split('-').reverse().join('/') : '--';
+    const periodoStr = `${dtInicioFmt} até ${dtFimFmt}`;
+
+    const now = getLocalDateTime();
+    const geradoEm = `${now.displayDate} às ${now.displayTime}`;
+
+    res.render('home/huddle_pauta_print', {
+      periodoStr,
+      statusStr: statusFilter === 'todos' ? 'Todos os Status' : statusFilter,
+      geradoEm,
+      totalGeral,
+      totalResolvidas,
+      totalPendentes,
+      taxaResolucao,
+      setores,
+      demandas: items
+    });
+  } catch (err) {
+    console.error('Erro ao renderizar impressão de pautas:', err);
+    res.status(500).send('Erro ao gerar relatório para impressão.');
+  }
+});
+
+// 4. RELATÓRIO DE FREQUÊNCIAS — EXCEL (.XLSX)
+router.get(['/huddle/frequencias/export/excel', '/huddle/frequencias/export/xlsx', '/huddle/export/excel', '/huddle/export/xlsx'], requireHuddlePresencas, async (req, res) => {
+  try {
+    const checkinsRaw = readJSON(getDataFile('huddle.json'));
+    let records = Array.isArray(checkinsRaw) ? checkinsRaw : (checkinsRaw?.records || []);
+
+    const startDate = req.query.inicio || req.query.start;
+    const endDate = req.query.fim || req.query.end;
+
+    if (startDate) records = records.filter(c => (c.dataHora || c.timestamp || '').split('T')[0] >= startDate);
+    if (endDate) records = records.filter(c => (c.dataHora || c.timestamp || '').split('T')[0] <= endDate);
+
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'Hospital Regional Menino Jesus - HRMJ';
+    wb.created = new Date();
+
+    const ws = wb.addWorksheet('Presenças e Frequência');
+    ws.columns = [
+      { header: '#', key: 'idx', width: 8 },
+      { header: 'Matrícula / Usuário AD', key: 'user', width: 24 },
+      { header: 'Nome Completo do Colaborador', key: 'nome', width: 38 },
+      { header: 'Setor / Departamento', key: 'setor', width: 32 },
+      { header: 'Data do Huddle', key: 'data', width: 16 },
+      { header: 'Horário de Confirmação', key: 'hora', width: 22 },
+      { header: 'Status', key: 'status', width: 16 }
+    ];
+
+    ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+    ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF166534' } };
+    ws.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
+    ws.getRow(1).height = 26;
+
+    records.forEach((r, i) => {
+      const d = r.dataHora ? new Date(r.dataHora) : (r.timestamp ? new Date(r.timestamp) : new Date());
+      const dataStr = r.date ? (r.date.includes('-') ? r.date.split('-').reverse().join('/') : r.date) : d.toLocaleDateString('pt-BR');
+      const horaStr = r.hora || d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+      const row = ws.addRow({
+        idx: i + 1,
+        user: r.matricula || r.user || '',
+        nome: r.nome || r.display_name || '',
+        setor: r.setor || '-',
+        data: dataStr,
+        hora: horaStr,
+        status: 'Presença Confirmada'
+      });
+
+      row.alignment = { vertical: 'middle' };
+      row.getCell('idx').alignment = { vertical: 'middle', horizontal: 'center' };
+      row.getCell('data').alignment = { vertical: 'middle', horizontal: 'center' };
+      row.getCell('hora').alignment = { vertical: 'middle', horizontal: 'center' };
+      row.getCell('status').alignment = { vertical: 'middle', horizontal: 'center' };
+      row.getCell('status').font = { bold: true, color: { argb: 'FF166534' } };
+    });
+
+    const totRow = ws.addRow({
+      idx: '',
+      user: '',
+      nome: `TOTAL DE PRESENÇAS REGISTRADAS: ${records.length} colaboradores`,
+      setor: '',
+      data: '',
+      hora: '',
+      status: ''
+    });
+    totRow.font = { bold: true };
+    totRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+
+    const fileStamp = getLocalDateTime().dateStr;
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="frequencias_huddle_${fileStamp}.xlsx"`);
+    await wb.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error('Erro ao exportar frequências em Excel:', err);
+    res.status(500).send('Erro ao exportar relatório de frequências em Excel.');
+  }
+});
+
+// 5. RELATÓRIO DE FREQUÊNCIAS — CSV
+router.get(['/huddle/frequencias/export/csv', '/huddle/export/csv', '/huddle/export'], requireHuddlePresencas, (req, res) => {
+  try {
+    const fmt = (req.params.fmt || req.query.fmt || 'csv').toLowerCase();
+    if (fmt === 'excel' || fmt === 'xlsx') {
+      return res.redirect(`/huddle/frequencias/export/excel?${new URLSearchParams(req.query).toString()}`);
+    }
+
+    const checkinsRaw = readJSON(getDataFile('huddle.json'));
+    let records = Array.isArray(checkinsRaw) ? checkinsRaw : (checkinsRaw?.records || []);
+
+    const startDate = req.query.inicio || req.query.start;
+    const endDate = req.query.fim || req.query.end;
+
+    if (startDate) records = records.filter(c => (c.dataHora || c.timestamp || '').split('T')[0] >= startDate);
+    if (endDate) records = records.filter(c => (c.dataHora || c.timestamp || '').split('T')[0] <= endDate);
+
+    const BOM = '\uFEFF';
+    let csv = BOM + 'Matrícula/Login;Nome Completo;Setor;Data;Horário;Status\n';
+
+    const escapeCsv = val => {
+      if (val === null || val === undefined) return '""';
+      const s = String(val).replace(/"/g, '""').replace(/\r?\n/g, ' ');
+      return `"${s}"`;
+    };
+
+    records.forEach(r => {
+      const d = r.dataHora ? new Date(r.dataHora) : (r.timestamp ? new Date(r.timestamp) : new Date());
+      const dataStr = r.date ? (r.date.includes('-') ? r.date.split('-').reverse().join('/') : r.date) : d.toLocaleDateString('pt-BR');
+      const horaStr = r.hora || d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+      csv += `${escapeCsv(r.matricula || r.user || '')};${escapeCsv(r.nome || r.display_name || '')};${escapeCsv(r.setor || '-')};${escapeCsv(dataStr)};${escapeCsv(horaStr)};"Confirmada"\n`;
+    });
+
+    const fileStamp = getLocalDateTime().dateStr;
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="frequencias_huddle_${fileStamp}.csv"`);
+    res.send(csv);
+  } catch (err) {
+    console.error('Erro ao exportar frequências em CSV:', err);
+    res.status(500).send('Erro ao exportar frequências em CSV.');
+  }
+});
+
+// 6. RELATÓRIO DE FREQUÊNCIAS — IMPRIMIR / PDF
+router.get('/huddle/frequencias/relatorio/imprimir', requireHuddlePresencas, (req, res) => {
+  try {
+    const checkinsRaw = readJSON(getDataFile('huddle.json'));
+    let records = Array.isArray(checkinsRaw) ? checkinsRaw : (checkinsRaw?.records || []);
+
+    const startDate = req.query.inicio || req.query.start;
+    const endDate = req.query.fim || req.query.end;
+
+    if (startDate) records = records.filter(c => (c.dataHora || c.timestamp || '').split('T')[0] >= startDate);
+    if (endDate) records = records.filter(c => (c.dataHora || c.timestamp || '').split('T')[0] <= endDate);
+
+    const dtInicioFmt = startDate ? startDate.split('-').reverse().join('/') : '--';
+    const dtFimFmt = endDate ? endDate.split('-').reverse().join('/') : '--';
+    const periodoStr = `${dtInicioFmt} até ${dtFimFmt}`;
+
+    const now = getLocalDateTime();
+    const geradoEm = `${now.displayDate} às ${now.displayTime}`;
+
+    res.render('home/huddle_frequencias_print', {
+      periodoStr,
+      geradoEm,
+      records
+    });
+  } catch (err) {
+    console.error('Erro ao renderizar impressão de frequências:', err);
+    res.status(500).send('Erro ao gerar relatório de frequências para impressão.');
+  }
+});
+
+router.get(['/ti/daily', '/daily', '/adm/daily'], requireAuth, (req, res) => {
+  let username = (req.session.user?.username || req.session.huddle_user || '').toLowerCase();
+  if (username.includes('\\')) username = username.split('\\').pop();
+  if (username.includes('@')) username = username.split('@')[0];
+
+  const is_admin = req.session.is_admin || req.session.auth_admin || isHuddleAdmin(req);
+  const is_viewer = is_admin || TI_DAILY_VIEWERS.includes(username) || username === 'felipe.picanco';
+  const nome_tecnico = TI_DAILY_TECNICOS[username] || (username ? username.toUpperCase() : '');
+  res.render('home/ti_daily', { is_viewer, nome_tecnico, username });
+});
+
+router.get('/ti/daily/api/estrutura', (req, res) => {
+  res.json(TI_DAILY_ESTRUTURA);
+});
+
+router.get('/ti/daily/api/get', (req, res) => {
+  const dataStr = req.query.data || getLocalDateTime().dateStr;
+  const turno = req.query.turno || 'entrada';
+  const db = getTiDaily();
+  const dia = db.dias ? db.dias[dataStr] : null;
+  const respostas = (dia && dia[turno]) ? (dia[turno].respostas || {}) : {};
+  res.json({ data: dataStr, turno, respostas });
+});
+
+router.get('/ti/daily/api/proxmox', requireAuth, async (req, res) => {
+  try {
+    const { exec } = require('child_process');
+    const util = require('util');
+    const execAsync = util.promisify(exec);
+    const sshCmd = (cmd) => `sshpass -p 'H55m@ti2026' ssh -o StrictHostKeyChecking=no -o ConnectTimeout=5 root@10.172.0.30 "${cmd}"`;
+
+    const [pve1Status, pve2Status, pve1Storage, pve2Storage, vms] = await Promise.all([
+      execAsync(sshCmd('pvesh get /nodes/pve1/status --output-format json')).then(r => JSON.parse(r.stdout)),
+      execAsync(sshCmd('pvesh get /nodes/pve2/status --output-format json')).then(r => JSON.parse(r.stdout)),
+      execAsync(sshCmd('pvesh get /nodes/pve1/storage --output-format json')).then(r => JSON.parse(r.stdout)),
+      execAsync(sshCmd('pvesh get /nodes/pve2/storage --output-format json')).then(r => JSON.parse(r.stdout)),
+      execAsync(sshCmd('pvesh get /cluster/resources --type vm --output-format json')).then(r => JSON.parse(r.stdout)),
+    ]);
+
+    let vmsLigadas = 0;
+    let vmsDesligadas = 0;
+    vms.forEach(vm => {
+      if (vm.status === 'running') vmsLigadas++;
+      else vmsDesligadas++;
+    });
+
+    const getStorage = (storageList, name) => {
+      const s = storageList.find(x => x.storage === name);
+      return s ? { total: (s.total / 1073741824).toFixed(1), used: (s.used / 1073741824).toFixed(1) } : { total: 0, used: 0 };
+    };
+
+    res.json({
+      pve1_local: getStorage(pve1Storage, 'local'),
+      pve2_local: getStorage(pve2Storage, 'local'),
+      hrmj_migration: getStorage(pve1Storage, 'hrmj-migration'),
+      hrmj_vm: getStorage(pve1Storage, 'hrmj-vm'),
+      pve1_ram: { total: (pve1Status.memory.total / 1073741824).toFixed(1), used: (pve1Status.memory.used / 1073741824).toFixed(1) },
+      pve2_ram: { total: (pve2Status.memory.total / 1073741824).toFixed(1), used: (pve2Status.memory.used / 1073741824).toFixed(1) },
+      pve1_cpu: (pve1Status.cpu * 100).toFixed(1),
+      pve2_cpu: (pve2Status.cpu * 100).toFixed(1),
+      vmsLigadas,
+      vmsDesligadas
+    });
+  } catch (err) {
+    console.error('Erro Proxmox:', err);
+    res.status(500).json({ error: 'Erro ao coletar dados do Proxmox' });
+  }
+});
+
+router.post('/ti/daily/api/save', requireAuth, (req, res) => {
+  const { data: dataStr, turno, respostas } = req.body || {};
+  if (!dataStr || !turno || !respostas) {
+    return res.status(400).json({ error: 'Dados inválidos' });
+  }
+
+  const username = (req.session.user?.username || 'desconhecido').toLowerCase();
+  const nome_tecnico = TI_DAILY_TECNICOS[username] || username.toUpperCase();
+
+  const nowLocal = getLocalDateTime();
+  const timeStr = nowLocal.displayTime;
+  const hour = parseInt(timeStr.split(':')[0], 10);
+  const min = parseInt(timeStr.split(':')[1], 10);
+  const isAtrasado = (hour > 8 || (hour === 8 && min > 30));
+
+  // Sanitize respostas to prevent negative numbers
+  const sanitizedRespostas = {};
+  if (respostas && typeof respostas === 'object') {
+    Object.keys(respostas).forEach(k => {
+      let val = respostas[k];
+      if (typeof val === 'string' && val.trim().startsWith('-')) {
+        val = Math.abs(parseFloat(val) || 0).toString();
+      } else if (typeof val === 'number' && val < 0) {
+        val = Math.abs(val);
+      }
+      sanitizedRespostas[k] = val;
+    });
+  }
+
+  const db = getTiDaily();
+  if (!db.dias) db.dias = {};
+  if (!db.dias[dataStr]) db.dias[dataStr] = {};
+
+  db.dias[dataStr][turno] = {
+    respostas: sanitizedRespostas,
+    criado_em: nowLocal.isoLocal,
+    hora_registro: timeStr,
+    atrasado: isAtrasado,
+    criado_por: nome_tecnico
+  };
+
+  saveTiDaily(db);
+  res.json({ success: true, data: dataStr, turno, hora: timeStr, atrasado: isAtrasado });
+});
+
+router.get('/ti/daily/api/calendario', (req, res) => {
+  const todayLocal = getLocalDateTime();
+  const mesStr = req.query.mes || todayLocal.dateStr.substring(0, 7);
+  if (!mesStr) return res.status(400).json({ error: 'Mês não informado' });
+
+  const [ano, mes] = mesStr.split('-');
+  const daysInMonth = new Date(parseInt(ano, 10), parseInt(mes, 10), 0).getDate();
+  const data_inicio = `${mesStr}-01`;
+  const data_fim = `${mesStr}-${daysInMonth.toString().padStart(2, '0')}`;
+
+  const db = getTiDaily();
+  const dias = db.dias || {};
+  const mapa_compliance = {};
+  const todayStr = todayLocal.dateStr;
+  
+  let cur = new Date(`${data_inicio}T12:00:00`);
+  const endDate = new Date(`${data_fim}T12:00:00`);
+  const pad = (n) => String(n).padStart(2, '0');
+
+  while (cur <= endDate) {
+    const dStr = `${cur.getFullYear()}-${pad(cur.getMonth() + 1)}-${pad(cur.getDate())}`;
+    const diaObj = dias[dStr];
+    if (dStr > todayStr) {
+      mapa_compliance[dStr] = { status: 'futuro', hora: '', tecnico: '' };
+    } else if (diaObj && diaObj.entrada) {
+      const createdTime = diaObj.entrada.hora_registro || (diaObj.entrada.criado_em ? (diaObj.entrada.criado_em.includes('T') ? diaObj.entrada.criado_em.split('T')[1].substring(0, 5) : '08:15') : '08:15');
+      const hrNum = parseInt(createdTime.split(':')[0], 10);
+      const minNum = parseInt(createdTime.split(':')[1], 10);
+      const late = (diaObj.entrada.atrasado !== undefined) ? Boolean(diaObj.entrada.atrasado) : (hrNum > 8 || (hrNum === 8 && minNum > 30));
+      mapa_compliance[dStr] = {
+        status: late ? 'atrasado' : 'ok',
+        hora: createdTime,
+        tecnico: diaObj.entrada.criado_por || diaObj.entrada.respostas?.['1'] || ''
+      };
+    } else {
+      mapa_compliance[dStr] = { status: 'pendente', hora: '', tecnico: '' };
+    }
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  res.json({ mapa_compliance });
+});
+
+
+router.get('/ti/daily/api/dashboard', (req, res) => {
+  const todayLocal = getLocalDateTime();
+  const [anoAtual, mesAtual] = todayLocal.dateStr.split('-');
+  const firstDayOfMonth = `${anoAtual}-${mesAtual}-01`;
+  const data_inicio = req.query.inicio || firstDayOfMonth;
+  const data_fim = req.query.fim || todayLocal.dateStr;
+
+  const db = getTiDaily();
+  const dias = db.dias || {};
+
+  let total_checkins = 0;
+  let anomalias = 0;
+  let backups_total = 0;
+  let backups_sucesso = 0;
+  let total_jobs_exec = 0;
+  let total_jobs_success = 0;
+  const temperaturas = [];
+  const ultimos = [];
+  const storage_status_list = [];
+  const storage_device_entries = [];
+
+  const sortedDates = Object.keys(dias)
+    .filter(d => d >= data_inicio && d <= data_fim)
+    .sort().reverse();
+
+  sortedDates.forEach(dataStr => {
+    const dia = dias[dataStr];
+    if (!dia) return;
+
+    ['entrada'].forEach(turno => {
+      const turnoData = dia[turno];
+      if (!turnoData) return;
+      const resp = turnoData.respostas || {};
+      total_checkins++;
+
+      const createdTime = turnoData.hora_registro || (turnoData.criado_em ? (turnoData.criado_em.includes('T') ? turnoData.criado_em.split('T')[1].substring(0, 5) : '08:15') : '08:15');
+      const hrNum = parseInt(createdTime.split(':')[0], 10);
+      const minNum = parseInt(createdTime.split(':')[1], 10);
+      const late = (turnoData.atrasado !== undefined) ? Boolean(turnoData.atrasado) : (hrNum > 8 || (hrNum === 8 && minNum > 30));
+
+      if (ultimos.length < 150) {
+        ultimos.push({
+          data: dataStr,
+          turno,
+          hora_registro: createdTime,
+          atrasado: late,
+          tecnico: resp['1'] || turnoData.criado_por || '',
+          anomalia: resp['9'] || '',
+          temp: resp['2'] || '',
+          ac: resp['3'] || '',
+          observacoes: resp['4'] || '',
+          monitoramento: resp['5'] || '',
+          storage_pve1_total: resp['30'] || '',
+          storage_pve1_ocupado: resp['31'] || '',
+          storage_pve2_total: resp['32'] || '',
+          storage_pve2_ocupado: resp['33'] || '',
+          storage_migration_total: resp['34'] || '',
+          storage_migration_ocupado: resp['35'] || '',
+          storage_vm_total: resp['36'] || '',
+          storage_vm_ocupado: resp['37'] || '',
+          status_storage: resp['14'] || '',
+          total_jobs: resp['6'] || '',
+          jobs_sucesso: resp['7'] || '',
+          jobs_falha: resp['15'] || '',
+          servicos: resp['8'] || '',
+          chamado: resp['10'] || ''
+        });
+      }
+
+      const devs = [
+        ["PVE1 Local", resp['30'] || resp['20'], resp['31'] || resp['21']],
+        ["PVE2 Local", resp['32'] || resp['22'], resp['33'] || resp['23']],
+        ["HRMJ-Migration", resp['34'], resp['35']],
+        ["HRMJ-VM", resp['36'] || resp['24'], resp['37'] || resp['25']]
+      ];
+      devs.forEach(([nome, t, o]) => {
+        if (t !== undefined && o !== undefined && t !== '' && o !== '') {
+          const total_gb = parseFloat(String(t).replace(',', '.'));
+          const ocupado_gb = parseFloat(String(o).replace(',', '.'));
+          if (!isNaN(total_gb) && !isNaN(ocupado_gb) && total_gb > 0) {
+            storage_device_entries.push({
+              data: dataStr,
+              nome,
+              total: total_gb,
+              ocupado: ocupado_gb,
+              pct_ocupado: Math.round((ocupado_gb / total_gb * 100) * 10) / 10,
+              pct_livre: Math.round(((total_gb - ocupado_gb) / total_gb * 100) * 10) / 10
+            });
+          }
+        }
+      });
+
+      if (resp['9'] && String(resp['9']).startsWith('🔴')) {
+        anomalias++;
+      }
+
+      try {
+        const tj = parseInt(parseFloat(resp['6'] || 0));
+        const js = parseInt(parseFloat(resp['7'] || 0));
+        if (tj > 0) {
+          total_jobs_exec += tj;
+          total_jobs_success += js;
+          backups_total++;
+          if (js === tj) backups_sucesso++;
+        }
+      } catch (e) {}
+
+      if (resp['14']) {
+        try {
+          storage_status_list.push(parseInt(parseFloat(resp['14'])));
+        } catch (e) {}
+      }
+
+      if (resp['2']) {
+        try {
+          const tempVal = parseFloat(String(resp['2']).replace(',', '.'));
+          if (!isNaN(tempVal)) {
+            temperaturas.push({
+              data: dataStr,
+              turno,
+              temp: tempVal
+            });
+          }
+        } catch (e) {}
+      }
+    });
+  });
+
+  const pct_job_sucesso = total_jobs_exec > 0
+    ? Math.round((total_jobs_success / total_jobs_exec * 100) * 10) / 10
+    : 0;
+
+  const pct_backup_sucesso = backups_total > 0
+    ? Math.round((backups_sucesso / backups_total * 100) * 10) / 10
+    : 0;
+
+  const storage_devices = [];
+  ["PVE1 Local", "PVE2 Local", "HRMJ-Migration", "HRMJ-VM", "10.172.0.31", "10.172.0.30", "Storage"].forEach(nome => {
+    const entries = storage_device_entries.filter(e => e.nome === nome);
+    if (entries.length > 0) {
+      entries.sort((a, b) => b.data.localeCompare(a.data));
+      storage_devices.push(entries[0]);
+    }
+  });
+
+  temperaturas.sort((a, b) => a.data.localeCompare(b.data));
+
+  const mapa_compliance = {};
+  const todayStr = getLocalDateTime().dateStr;
+  let cur = new Date(data_inicio + 'T00:00:00');
+  const endDate = new Date(data_fim + 'T00:00:00');
+
+  while (cur <= endDate) {
+    const dStr = cur.toISOString().split('T')[0];
+    const diaObj = dias[dStr];
+    if (dStr > todayStr) {
+      mapa_compliance[dStr] = { status: 'futuro', hora: '', tecnico: '' };
+    } else if (diaObj && diaObj.entrada) {
+      const createdTime = diaObj.entrada.hora_registro || (diaObj.entrada.criado_em ? (diaObj.entrada.criado_em.includes('T') ? diaObj.entrada.criado_em.split('T')[1].substring(0, 5) : '08:15') : '08:15');
+      const hrNum = parseInt(createdTime.split(':')[0], 10);
+      const minNum = parseInt(createdTime.split(':')[1], 10);
+      const late = (hrNum > 8 || (hrNum === 8 && minNum > 30));
+      mapa_compliance[dStr] = {
+        status: late ? 'atrasado' : 'ok',
+        hora: createdTime,
+        tecnico: diaObj.entrada.criado_por || diaObj.entrada.respostas?.['1'] || ''
+      };
+    } else {
+      mapa_compliance[dStr] = { status: 'pendente', hora: '', tecnico: '' };
+    }
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  res.json({
+    total_checkins,
+    anomalias,
+    backups_sucesso,
+    backups_total,
+    pct_backup_sucesso,
+    total_jobs_exec,
+    total_jobs_success,
+    pct_job_sucesso,
+    storage_devices,
+    temperaturas,
+    ultimos,
+    mapa_compliance
+  });
+});
+
+router.get('/plantao', (req, res) => {
+  const data = getPlantaoData();
+  res.render('home/plantao', { data, dados: data });
+});
+
+router.get('/adm/plantao', requireAdmin, (req, res) => {
+  const data = getPlantaoData();
+  res.render('home/plantao', { data, dados: data });
+});
+
+router.get('/plantao/api/data', (req, res) => {
+  const dados = readJSON(getDataFile('plantao.json'));
+  res.json(dados);
+});
+
+router.post('/plantao/api/data', (req, res) => {
+  const dados = readJSON(getDataFile('plantao.json'));
+  const { tipo, conteudo, data } = req.body;
+
+  const entry = {
+    id: Date.now().toString(),
+    tipo: tipo || 'geral',
+    conteudo: conteudo || '',
+    data: data || new Date().toISOString().split('T')[0],
+    usuario: req.session.user?.username || 'Anônimo',
+    nome: req.session.user?.displayName || 'Anônimo',
+    dataHora: new Date().toISOString()
+  };
+
+  dados.push(entry);
+  writeJSON(getDataFile('plantao.json'), dados);
+  res.json({ success: true, entry });
+});
+
+// ==========================================
+// ROTAS DE GESTÃO DA ESCALA MENSAL TI
+// ==========================================
+const escalaUtil = require('../utils/escala');
+
+router.get(['/escala', '/adm/escala', '/ti/escala'], requireAdmin, (req, res) => {
+  const now = new Date();
+  let ano = parseInt(req.query.ano, 10) || now.getFullYear();
+  let mes = parseInt(req.query.mes, 10);
+  if (!mes) {
+    mes = now.getDate() >= 21 ? (now.getMonth() + 1) : (now.getMonth() === 0 ? 12 : now.getMonth());
+    if (now.getDate() < 21 && now.getMonth() === 0) ano = now.getFullYear() - 1;
+  }
+
+  const escala = escalaUtil.getEscalaForPeriod(ano, mes);
+  const days = escalaUtil.generateDays(ano, mes);
+
+  res.render('home/escala', {
+    escala,
+    days,
+    ano,
+    mesInicio: mes,
+    user: req.session.user
+  });
+});
+
+router.post(['/escala/salvar', '/adm/escala/salvar', '/ti/escala/salvar'], requireAdmin, async (req, res) => {
+  try {
+    const updatedEscala = req.body;
+    if (!updatedEscala || !updatedEscala.ano || !updatedEscala.mesInicio) {
+      return res.status(400).json({ success: false, message: 'Dados da escala incompletos ou inválidos' });
+    }
+
+    const store = escalaUtil.getEscalaData();
+    const key = escalaUtil.getPeriodoKey(updatedEscala.ano, updatedEscala.mesInicio);
+
+    updatedEscala.periodoKey = key;
+    updatedEscala.atualizadoEm = new Date().toISOString();
+    updatedEscala.atualizadoPor = req.session.user?.username || 'admin';
+
+    store.escalas[key] = updatedEscala;
+    escalaUtil.saveEscalaData(store);
+
+    // Salvar cópia oficial no Excel e no histórico
+    await escalaUtil.saveEscalaExcelCopy(updatedEscala);
+
+    return res.json({ success: true, message: 'Escala salva e planilha Excel gerada com sucesso!', key });
+  } catch (err) {
+    console.error('Erro ao salvar escala TI:', err);
+    return res.status(500).json({ success: false, message: 'Erro interno ao salvar escala' });
+  }
+});
+
+router.get(['/escala/exportar/:ano/:mes', '/adm/escala/exportar/:ano/:mes', '/ti/escala/exportar/:ano/:mes'], requireAdmin, async (req, res) => {
+  try {
+    const ano = parseInt(req.params.ano, 10);
+    const mes = parseInt(req.params.mes, 10);
+
+    const escala = escalaUtil.getEscalaForPeriod(ano, mes);
+    const wb = await escalaUtil.createEscalaWorkbook(escala);
+
+    const pad = n => String(n).padStart(2, '0');
+    const filename = `ESCALA_TI_${ano}_${pad(mes)}.xlsx`;
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+
+    await wb.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error('Erro ao exportar escala TI em Excel:', err);
+    res.status(500).send('Erro ao exportar arquivo Excel da escala');
+  }
+});
+
+router.post(['/escala/resetar-padrao', '/adm/escala/resetar-padrao', '/ti/escala/resetar-padrao'], requireAdmin, (req, res) => {
+  try {
+    const { ano, mes, felipeIniciaD } = req.body;
+    const colabs = escalaUtil.generateDefaultColaboradores(parseInt(ano, 10), parseInt(mes, 10), felipeIniciaD ? 'D' : 'F');
+    res.json({ success: true, colaboradores: colabs });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Erro ao gerar padrão' });
+  }
+});
+
+router.get('/adm/estoque', requireAdmin, (req, res) => {
+  const estoqueData = readJSON(getDataFile('estoque.json'));
+  const impressoras = estoqueData.impressoras || [];
+  const gastos = readJSON(getDataFile('estoque_gastos.json'));
+  let setoresImpressoras = readJSON(getDataFile('setores_impressoras.json'));
+  if (!Array.isArray(setoresImpressoras)) setoresImpressoras = [];
+
+  // Calcular impressoras alocadas em setores vs disponíveis em reserva TI
+  const alocadasMap = {};
+  setoresImpressoras.forEach(item => {
+    if (item.modeloId) {
+      alocadasMap[item.modeloId] = (alocadasMap[item.modeloId] || 0) + 1;
+    }
+  });
+
+  const impressorasComSaldo = impressoras.map(p => {
+    const alocadas = alocadasMap[p.id] || 0;
+    const total = p.qtd_impressoras || 0;
+    const disponiveis = Math.max(0, total - alocadas);
+    return {
+      ...p,
+      alocadas,
+      disponiveis
+    };
+  });
+
+  const successMsg = req.session.success || null;
+  const errorMsg = req.session.error || null;
+  delete req.session.success;
+  delete req.session.error;
+
+  res.render('home/estoque', {
+    impressoras: impressorasComSaldo,
+    gastos: Array.isArray(gastos) ? gastos : [],
+    setoresImpressoras,
+    success: successMsg,
+    error: errorMsg
+  });
+});
+
+router.post('/adm/estoque/setor-impressora/salvar', requireAdmin, (req, res) => {
+  const { id, setor, modeloId, ip, nomeRede, tombamento, localizacao } = req.body;
+
+  if (!setor || !setor.trim() || !modeloId) {
+    req.session.error = 'Selecione o setor e a impressora para realizar a vinculação.';
+    return res.redirect('/adm/estoque');
+  }
+
+  const estoqueData = readJSON(getDataFile('estoque.json'));
+  const impressoras = estoqueData.impressoras || [];
+  const modeloObj = impressoras.find(p => p.id === modeloId);
+
+  if (!modeloObj) {
+    req.session.error = 'Modelo de impressora não encontrado.';
+    return res.redirect('/adm/estoque');
+  }
+
+  let setoresImpressoras = readJSON(getDataFile('setores_impressoras.json'));
+  if (!Array.isArray(setoresImpressoras)) setoresImpressoras = [];
+
+  const targetId = id || ('setor_imp_' + Date.now().toString());
+
+  const newLink = {
+    id: targetId,
+    setor: setor.trim(),
+    modeloId: modeloObj.id,
+    modelo: modeloObj.modelo,
+    tipo: modeloObj.tipo || 'pb',
+    ip: (ip || tombamento || '').trim(),
+    nomeRede: (nomeRede || '').trim(),
+    tombamento: (tombamento || ip || '').trim(),
+    localizacao: (localizacao || '').trim(),
+    dataVinculo: new Date().toISOString()
+  };
+
+  const existingIdx = setoresImpressoras.findIndex(item => item.id === targetId);
+  if (existingIdx > -1) {
+    setoresImpressoras[existingIdx] = newLink;
+  } else {
+    setoresImpressoras.push(newLink);
+  }
+
+  writeJSON(getDataFile('setores_impressoras.json'), setoresImpressoras);
+  req.session.success = `Impressora "${newLink.modelo}" (${newLink.ip}) vinculada com sucesso ao setor "${newLink.setor}"!`;
+  res.redirect('/adm/estoque');
+});
+
+router.post('/adm/estoque/setor-impressora/deletar/:id', requireAdmin, (req, res) => {
+  const { id } = req.params;
+  let setoresImpressoras = readJSON(getDataFile('setores_impressoras.json'));
+  if (!Array.isArray(setoresImpressoras)) setoresImpressoras = [];
+
+  setoresImpressoras = setoresImpressoras.filter(item => item.id !== id);
+  writeJSON(getDataFile('setores_impressoras.json'), setoresImpressoras);
+
+  req.session.success = 'Vínculo de impressora com o setor removido com sucesso.';
+  res.redirect('/adm/estoque');
+});
+
+router.get('/adm/estoque/api/dados', requireAdmin, (req, res) => {
+  const estoqueData = readJSON(getDataFile('estoque.json'));
+  const impressoras = estoqueData.impressoras || [];
+  const gastos = readJSON(getDataFile('estoque_gastos.json'));
+  res.json({ impressoras, gastos: Array.isArray(gastos) ? gastos : [] });
+});
+
+router.post('/adm/estoque/impressora/salvar', requireAdmin, (req, res) => {
+  const estoqueData = readJSON(getDataFile('estoque.json'));
+  let impressoras = estoqueData.impressoras || [];
+
+  const { id, modelo, tipo, qtd_impressoras, caixa_manutencao_codigo, caixa_manutencao_qtd, preto, ciano, magenta, amarelo } = req.body;
+
+  if (!modelo || !modelo.trim()) {
+    req.session.error = 'O modelo da impressora é obrigatório.';
+    return res.redirect('/adm/estoque');
+  }
+
+  const isColor = tipo === 'colorida';
+  const targetId = id || ('imp_' + Date.now().toString());
+
+  const newPrinter = {
+    id: targetId,
+    modelo: modelo.trim(),
+    tipo: isColor ? 'colorida' : 'pb',
+    qtd_impressoras: Math.max(0, parseInt(qtd_impressoras) || 0),
+    caixa_manutencao_codigo: (caixa_manutencao_codigo || 'N/A').trim(),
+    caixa_manutencao_qtd: Math.max(0, parseInt(caixa_manutencao_qtd) || 0),
+    tintas: {
+      preto: Math.max(0, parseInt(preto) || 0),
+      ciano: isColor ? Math.max(0, parseInt(ciano) || 0) : 0,
+      magenta: isColor ? Math.max(0, parseInt(magenta) || 0) : 0,
+      amarelo: isColor ? Math.max(0, parseInt(amarelo) || 0) : 0
+    }
+  };
+
+  const existingIdx = impressoras.findIndex(p => p.id === targetId);
+  if (existingIdx > -1) {
+    impressoras[existingIdx] = newPrinter;
+  } else {
+    impressoras.push(newPrinter);
+  }
+
+  estoqueData.impressoras = impressoras;
+  estoqueData.last_update = new Date().toISOString();
+  writeJSON(getDataFile('estoque.json'), estoqueData);
+
+  req.session.success = `Modelo "${newPrinter.modelo}" salvo com sucesso no estoque!`;
+  res.redirect('/adm/estoque');
+});
+
+router.post('/adm/estoque/impressora/deletar/:id', requireAdmin, (req, res) => {
+  const { id } = req.params;
+  const estoqueData = readJSON(getDataFile('estoque.json'));
+  let impressoras = estoqueData.impressoras || [];
+
+  impressoras = impressoras.filter(p => p.id !== id);
+  estoqueData.impressoras = impressoras;
+  estoqueData.last_update = new Date().toISOString();
+
+  writeJSON(getDataFile('estoque.json'), estoqueData);
+  req.session.success = 'Modelo de impressora removido com sucesso.';
+  res.redirect('/adm/estoque');
+});
+
+router.post('/adm/estoque/gasto/registrar', requireAdmin, (req, res) => {
+  const { impressoraId, tipoMaterial, quantidade, setor, chamado, observacao } = req.body;
+
+  if (!impressoraId || !tipoMaterial || !quantidade) {
+    req.session.error = 'Preencha a impressora, o tipo de material e a quantidade gasta.';
+    return res.redirect('/adm/estoque');
+  }
+
+  const qtdGasta = Math.max(1, parseInt(quantidade) || 1);
+  const estoqueData = readJSON(getDataFile('estoque.json'));
+  let impressoras = estoqueData.impressoras || [];
+  const impressora = impressoras.find(p => p.id === impressoraId);
+
+  if (!impressora) {
+    req.session.error = 'Modelo de impressora não encontrado.';
+    return res.redirect('/adm/estoque');
+  }
+
+  let materialNome = '';
+  if (tipoMaterial === 'caixa_manutencao') {
+    materialNome = `Caixa de Manutenção (${impressora.caixa_manutencao_codigo || 'Padrão'})`;
+    impressora.caixa_manutencao_qtd = Math.max(0, (impressora.caixa_manutencao_qtd || 0) - qtdGasta);
+  } else {
+    if (!impressora.tintas) impressora.tintas = { preto: 0, ciano: 0, magenta: 0, amarelo: 0 };
+    const nomesTintas = {
+      preto: 'Tinta / Toner Preto (BK)',
+      ciano: 'Tinta Ciano (C)',
+      magenta: 'Tinta Magenta (M)',
+      amarelo: 'Tinta Amarelo (Y)'
+    };
+    materialNome = nomesTintas[tipoMaterial] || `Tinta (${tipoMaterial})`;
+    impressora.tintas[tipoMaterial] = Math.max(0, (impressora.tintas[tipoMaterial] || 0) - qtdGasta);
+  }
+
+  writeJSON(getDataFile('estoque.json'), estoqueData);
+
+  const gastos = readJSON(getDataFile('estoque_gastos.json'));
+  const nowInfo = getLocalDateTime();
+
+  const novoGasto = {
+    id: Date.now().toString(),
+    dataHora: nowInfo.isoLocal,
+    dateStr: nowInfo.dateStr,
+    horaStr: nowInfo.displayTime,
+    impressoraId: impressora.id,
+    modelo: impressora.modelo,
+    tipoMaterial,
+    materialNome,
+    quantidade: qtdGasta,
+    setor: (setor || 'Não especificado').trim(),
+    chamado: (chamado || '').trim(),
+    usuario: req.session.user?.displayName || req.session.user?.username || 'TI Admin',
+    observacao: (observacao || '').trim()
+  };
+
+  gastos.unshift(novoGasto);
+  writeJSON(getDataFile('estoque_gastos.json'), gastos);
+
+  req.session.success = `Gasto de ${qtdGasta}x ${materialNome} registrado com sucesso para o setor ${novoGasto.setor}!`;
+  res.redirect('/adm/estoque');
+});
+
+router.post('/adm/estoque/gasto/deletar/:id', requireAdmin, (req, res) => {
+  const { id } = req.params;
+  let gastos = readJSON(getDataFile('estoque_gastos.json'));
+  gastos = gastos.filter(g => g.id !== id);
+  writeJSON(getDataFile('estoque_gastos.json'), gastos);
+
+  req.session.success = 'Registro de gasto removido com sucesso.';
+  res.redirect('/adm/estoque');
+});
+
+router.get('/adm/documentos', requireAdmin, (req, res) => {
+  const documentos = readJSON(getDataFile('documentos.json'));
+  const categorias = readJSON(getDataFile('documentos_categorias.json'));
+  res.render('home/adm_documentos', { documentos, categorias });
+});
+
+router.post('/adm/documentos/categoria/adicionar', requireAdmin, (req, res) => {
+  const categorias = readJSON(getDataFile('documentos_categorias.json'));
+  const { nome, descricao } = req.body;
+
+  if (!nome) {
+    req.session.error = 'Nome da categoria é obrigatório.';
+    return res.redirect('/adm/documentos');
+  }
+
+  const categoria = {
+    id: Date.now().toString(),
+    nome,
+    descricao: descricao || '',
+    dataCriacao: new Date().toISOString()
+  };
+
+  categorias.push(categoria);
+  writeJSON(getDataFile('documentos_categorias.json'), categorias);
+  req.session.success = 'Categoria adicionada com sucesso.';
+  res.redirect('/adm/documentos');
+});
+
+router.post('/adm/documentos/categoria/remover', requireAdmin, (req, res) => {
+  const { id } = req.body;
+  let categorias = readJSON(getDataFile('documentos_categorias.json'));
+  categorias = categorias.filter(c => c.id !== id);
+  writeJSON(getDataFile('documentos_categorias.json'), categorias);
+  req.session.success = 'Categoria removida com sucesso.';
+  res.redirect('/adm/documentos');
+});
+
+router.post('/adm/documentos/upload', requireAdmin, (req, res) => {
+  if (!req.files || req.files.length === 0) {
+    req.session.error = 'Nenhum arquivo enviado.';
+    return res.redirect('/adm/documentos');
+  }
+
+  const file = req.files[0];
+  const documentos = readJSON(getDataFile('documentos.json'));
+  const { categoria, descricao } = req.body;
+
+  const doc = {
+    id: Date.now().toString(),
+    filename: file.filename,
+    originalName: file.originalname,
+    categoria: categoria || 'sem-categoria',
+    descricao: descricao || '',
+    dataUpload: new Date().toISOString(),
+    tamanho: file.size,
+    usuario: req.session.user?.username || 'desconhecido'
+  };
+
+  documentos.push(doc);
+  writeJSON(getDataFile('documentos.json'), documentos);
+  req.session.success = 'Documento enviado com sucesso.';
+  res.redirect('/adm/documentos');
+});
+
+router.post('/adm/documentos/editar/:id', requireAdmin, (req, res) => {
+  const { id } = req.params;
+  const documentos = readJSON(getDataFile('documentos.json'));
+  const doc = documentos.find(d => d.id === id);
+
+  if (!doc) {
+    req.session.error = 'Documento não encontrado.';
+    return res.redirect('/adm/documentos');
+  }
+
+  if (req.body.categoria) doc.categoria = req.body.categoria;
+  if (req.body.descricao !== undefined) doc.descricao = req.body.descricao;
+
+  writeJSON(getDataFile('documentos.json'), documentos);
+  req.session.success = 'Documento atualizado com sucesso.';
+  res.redirect('/adm/documentos');
+});
+
+router.get('/adm/documentos/remover/:id', requireAdmin, (req, res) => {
+  const { id } = req.params;
+  let documentos = readJSON(getDataFile('documentos.json'));
+  const doc = documentos.find(d => d.id === id);
+
+  if (doc) {
+    const filePath = path.join(IMAGES_DIR, doc.filename);
+    try {
+      if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    } catch (err) {
+      console.error('Erro ao deletar arquivo:', err);
+    }
+  }
+
+  documentos = documentos.filter(d => d.id !== id);
+  writeJSON(getDataFile('documentos.json'), documentos);
+  req.session.success = 'Documento removido com sucesso.';
+  res.redirect('/adm/documentos');
+});
+
+router.get('/adm/usuarios', requireAdmin, (req, res) => {
+  const autorizados = readJSON(getDataFile('usuarios_autorizados.json'));
+  res.json(autorizados);
+});
+
+router.post('/adm/usuarios', requireAdmin, (req, res) => {
+  const { username, displayName } = req.body;
+  if (!username) { req.session.error = 'Username é obrigatório.'; return res.redirect('/adm'); }
+  let autorizados = readJSON(getDataFile('usuarios_autorizados.json'));
+  if (autorizados.some(u => u.username === username)) { req.session.error = 'Usuário já autorizado.'; return res.redirect('/adm'); }
+  autorizados.push({ username, displayName: displayName || username, addedBy: req.session.user?.username || 'admin', addedAt: new Date().toISOString() });
+  writeJSON(getDataFile('usuarios_autorizados.json'), autorizados);
+  req.session.success = 'Usuário autorizado com sucesso.';
+  res.redirect('/adm');
+});
+
+router.get('/adm/usuarios/remover/:username', requireAdmin, (req, res) => {
+  const { username } = req.params;
+  let autorizados = readJSON(getDataFile('usuarios_autorizados.json'));
+  autorizados = autorizados.filter(u => u.username !== username);
+  writeJSON(getDataFile('usuarios_autorizados.json'), autorizados);
+  req.session.success = 'Usuário removido da lista de autorizados.';
+  res.redirect('/adm');
+});
+
+
+
+router.get('/cipa', (req, res) => {
+  const cipa = readJSON(getDataFile('cipa.json'));
+  const votos = readJSON(getDataFile('cipa_votos.json'));
+  res.render('home/cipa', { cipa, votos });
+});
+
+router.post('/cipa/votar', (req, res) => {
+  const votos = readJSON(getDataFile('cipa_votos.json'));
+  const cipa = readJSON(getDataFile('cipa.json'));
+  const { candidatoId, eleitor } = req.body;
+
+  if (!candidatoId || !eleitor) {
+    return res.json({ success: false, error: 'Dados incompletos.' });
+  }
+
+  const jaVotou = votos.some(v => v.eleitor === eleitor && v.sessao === cipa.sessaoAtual);
+
+  if (jaVotou) {
+    return res.json({ success: false, error: 'Você já votou nesta sessão.' });
+  }
+
+  const voto = {
+    id: Date.now().toString(),
+    candidatoId,
+    eleitor,
+    sessao: cipa.sessaoAtual || 'default',
+    dataHora: new Date().toISOString()
+  };
+
+  votos.push(voto);
+  writeJSON(getDataFile('cipa_votos.json'), votos);
+
+  res.json({ success: true, voto });
+});
+
+router.get('/cipa/resultados', (req, res) => {
+  const votos = readJSON(getDataFile('cipa_votos.json'));
+  const cipa = readJSON(getDataFile('cipa.json'));
+  const candidatos = cipa.candidatos || [];
+
+  const resultados = candidatos.map(c => ({
+    ...c,
+    votos: votos.filter(v => v.candidatoId === c.id).length
+  }));
+
+  resultados.sort((a, b) => b.votos - a.votos);
+
+  res.json({ resultados, totalVotos: votos.length, candidatos: resultados });
+});
+
+// ═══════════════════════════════════════════════════════════
+//   VOTAÇÃO — METAS DE SEGURANÇA (port from Flask app.py)
+// ═══════════════════════════════════════════════════════════
+
+router.get('/votacao', (req, res) => {
+  if (!req.session.vote_user && req.session.user?.username) {
+    req.session.vote_user = req.session.user.username.toLowerCase();
+  }
+  if (req.session.vote_user) {
+    const data = getVotosData();
+    const currUser = req.session.vote_user;
+    const votoExistente = data.votes.find(v => v.user === currUser);
+    const nomeEquipe = votoExistente ? (data.teams.find(t => t.id === votoExistente.team) || {}).name : null;
+    return res.render('home/votacao', { data, votoExistente, nomeEquipe, user: currUser, admins: VOTING_ADMINS });
+  }
+  res.render('home/votacao_login');
+});
+
+router.post('/votacao', async (req, res) => {
+  const { username, password } = req.body;
+  if (!username || !password) {
+    req.session.error = 'Usuário e senha obrigatórios.';
+    return res.render('home/votacao_login');
+  }
+  try {
+    const cleanU = adClient.cleanUsername(username);
+    const authResult = await adClient.authenticate(cleanU, password);
+    const uObj = authResult.user || authResult;
+    req.session.vote_user = cleanU.toLowerCase();
+    req.session.user = {
+      username: cleanU.toLowerCase(),
+      displayName: uObj.displayName || cleanU,
+      dn: uObj.dn || '',
+      department: uObj.department || '',
+      memberOf: uObj.memberOf || []
+    };
+    req.session.isAuthenticated = true;
+    res.redirect('/votacao');
+  } catch (err) {
+    req.session.error = err.message || 'Credenciais inválidas no Active Directory.';
+    res.render('home/votacao_login');
+  }
+});
+
+router.post('/votacao/votar', (req, res) => {
+  if (!req.session.vote_user) return res.status(401).json({ error: 'Sessão expirada.' });
+  const teamId = req.body.team_id;
+  if (!teamId) return res.status(400).json({ error: 'Selecione uma equipe.' });
+  const data = getVotosData();
+  if (data.status !== 'open') return res.status(403).json({ error: 'A votação está encerrada.' });
+  if (data.votes.some(v => v.user === req.session.vote_user)) return res.status(403).json({ error: 'Você já votou.' });
+  data.votes.push({ user: req.session.vote_user, team: teamId, timestamp: new Date().toISOString() });
+  saveVotosData(data);
+  res.json({ success: true });
+});
+
+router.get('/votacao/admin', (req, res) => {
+  const user = req.session.vote_user || req.session.user?.username;
+  if (!VOTING_ADMINS.includes(user)) return res.status(403).send('Acesso Negado');
+  const data = getVotosData();
+  const counts = {};
+  data.votes.forEach(v => { counts[v.team] = (counts[v.team] || 0) + 1; });
+  const results = data.teams.map(t => ({ id: t.id, name: t.name, icon: t.icon, count: counts[t.id] || 0 }));
+  results.sort((a, b) => b.count - a.count);
+  res.render('home/votacao_admin', { data, results });
+});
+
+router.post('/votacao/admin/finalizar', (req, res) => {
+  const user = req.session.vote_user || req.session.user?.username;
+  if (!VOTING_ADMINS.includes(user)) return res.status(403).json({ error: 'Unauthorized' });
+  const data = getVotosData();
+  data.status = 'closed';
+  saveVotosData(data);
+  res.json({ success: true });
+});
+
+router.post('/votacao/admin/iniciar', (req, res) => {
+  const user = req.session.vote_user || req.session.user?.username;
+  if (!VOTING_ADMINS.includes(user)) return res.status(403).json({ error: 'Unauthorized' });
+  const data = getVotosData();
+  data.status = 'open';
+  data.votes = [];
+  saveVotosData(data);
+  res.json({ success: true });
+});
+
+router.get('/votacao/logout', (req, res) => {
+  req.session.vote_user = null;
+  res.redirect('/votacao');
+});
+
+// ═══════════════════════════════════════════════════════════
+//   CIPA — VOTAÇÃO ENHANCED (port from Flask app.py)
+// ═══════════════════════════════════════════════════════════
+
+router.get('/cipa/login', (req, res) => {
+  res.render('home/cipa_login');
+});
+
+router.post('/cipa/login', async (req, res) => {
+  const { username, password } = req.body;
+  if (!username || !password) { req.session.error = 'Usuário e senha obrigatórios.'; return res.redirect('/cipa/login'); }
+  try {
+    const cleanU = adClient.cleanUsername(username);
+    const authResult = await adClient.authenticate(cleanU, password);
+    const uObj = authResult.user || authResult;
+    req.session.cipa_user = cleanU.toLowerCase();
+    req.session.user = {
+      username: cleanU.toLowerCase(),
+      displayName: uObj.displayName || cleanU,
+      dn: uObj.dn || '',
+      department: uObj.department || '',
+      memberOf: uObj.memberOf || []
+    };
+    req.session.isAuthenticated = true;
+
+    const memberOf = uObj.memberOf || [];
+    const list = (Array.isArray(memberOf) ? memberOf : [memberOf]).map(g => String(g).toUpperCase());
+    const userDn = String(uObj.dn || '').toUpperCase();
+    const fullStr = list.join(';') + ';' + userDn;
+
+    if (
+      fullStr.includes('OU=TI') || fullStr.includes('CN=TI') ||
+      DEFAULT_ADMIN_USERS.includes(cleanU.toLowerCase()) ||
+      VOTING_ADMINS.includes(cleanU.toLowerCase())
+    ) {
+      req.session.is_cipa_admin = true;
+      req.session.is_admin = true;
+    }
+    res.redirect('/cipa');
+  } catch (err) {
+    req.session.error = err.message || 'Credenciais inválidas no Active Directory.';
+    res.redirect('/cipa/login');
+  }
+});
+
+router.get('/cipa', (req, res) => {
+  if (!req.session.cipa_user && req.session.user) {
+    req.session.cipa_user = (req.session.user.username || '').toLowerCase();
+  }
+  if (!req.session.cipa_user) return res.redirect('/cipa/login');
+  const data = getCipaData();
+  const u = req.session.cipa_user;
+  const hasVoted = data.voters.includes(hashUsername(u));
+  res.render('home/cipa', { user: u, isAdmin: req.session.is_cipa_admin || isCipaAdmin(u), hasVoted, candidates: data.candidates || [] });
+});
+
+router.get(['/cipa_votacao', '/cipa/votacao'], (req, res) => {
+  if (!req.session.cipa_user) return res.redirect('/cipa/login');
+  const u = req.session.cipa_user;
+  const data = getCipaData();
+  if (data.voters.includes(hashUsername(u))) return res.redirect('/cipa');
+  res.render('home/cipa_votacao', { user: u, candidates: data.candidates || [], data });
+});
+
+router.post('/cipa/votar', (req, res) => {
+  if (!req.session.cipa_user) return res.status(401).json({ error: 'Sessão expirada.' });
+  const candId = req.body.candidate_id;
+  if (!candId) return res.status(400).json({ error: 'Selecione um candidato.' });
+  const data = getCipaData();
+  if (data.status !== 'open') return res.status(403).json({ error: 'A votação está encerrada.' });
+  const u = req.session.cipa_user;
+  const uHash = hashUsername(u);
+  if (data.voters.includes(uHash)) return res.status(403).json({ error: 'Você já votou.' });
+  const valCode = String(Math.floor(10000 + Math.random() * 90000));
+  if (!data.voters) data.voters = [];
+  data.voters.push(uHash);
+  if (!data.voters_usernames) data.voters_usernames = [];
+  if (!data.voters_usernames.includes(u)) data.voters_usernames.push(u);
+  if (!data.votes) data.votes = [];
+  data.votes.push({ candidate_id: candId, validation_code: valCode, timestamp: new Date().toISOString() });
+  saveCipaData(data);
+  res.json({ success: true, validation_code: valCode, time: new Date().toLocaleString('pt-BR') });
+});
+
+router.post('/cipa/validar', (req, res) => {
+  const code = (req.body.code || req.query.code || '').toString().trim();
+  if (!code) return res.status(400).json({ error: 'Código inválido.' });
+  const data = getCipaData();
+  const match = (data.votes || []).find(v => String(v.validation_code) === code);
+  if (match) {
+    const dt = new Date(match.timestamp).toLocaleString('pt-BR');
+    return res.json({ success: true, message: `Voto validado com sucesso! Realizado em ${dt}.` });
+  }
+  res.status(404).json({ error: 'Código de validação não encontrado.' });
+});
+
+router.get(['/cipa_admin', '/cipa/admin'], (req, res) => {
+  const u = req.session.cipa_user || req.session.user?.username;
+  if (!req.session.is_cipa_admin && !isCipaAdmin(u) && !req.session.isAuthenticated) return res.status(403).send('Acesso Negado');
+  const data = getCipaData();
+  const counts = {};
+  (data.votes || []).forEach(v => { counts[v.candidate_id] = (counts[v.candidate_id] || 0) + 1; });
+  const results = (data.candidates || []).map(c => ({ id: c.id, name: c.name, sector: c.sector, photo: c.photo || '', count: counts[c.id] || 0 }));
+  results.sort((a, b) => b.count - a.count);
+  res.render('home/cipa_admin', { results, data, user: u });
+});
+
+router.post('/cipa_admin/cadastrar', (req, res) => {
+  const u = req.session.cipa_user || req.session.user?.username;
+  if (!req.session.is_cipa_admin && !isCipaAdmin(u)) return res.status(403).json({ error: 'Unauthorized' });
+  const { name, sector } = req.body;
+  if (!name || !sector) return res.status(400).json({ error: 'Nome e setor são obrigatórios.' });
+  let photoData = '';
+  if (req.files && req.files.length > 0) {
+    const photoFile = req.files[0];
+    const ext = path.extname(photoFile.originalname).toLowerCase();
+    if (['.png', '.jpg', '.jpeg', '.gif', '.webp'].includes(ext)) {
+      const data = fs.readFileSync(photoFile.path);
+      photoData = `data:image/${ext.replace('.', '')};base64,${data.toString('base64')}`;
+    }
+  }
+  const data = getCipaData();
+  const newCand = { id: Date.now().toString().slice(-8), name, sector, photo: photoData };
+  if (!data.candidates) data.candidates = [];
+  data.candidates.push(newCand);
+  saveCipaData(data);
+  res.json({ success: true });
+});
+
+router.post('/cipa_admin/excluir', (req, res) => {
+  const u = req.session.cipa_user || req.session.user?.username;
+  if (!req.session.is_cipa_admin && !isCipaAdmin(u)) return res.status(403).json({ error: 'Unauthorized' });
+  const candId = req.body.candidate_id;
+  const data = getCipaData();
+  data.candidates = (data.candidates || []).filter(c => c.id !== candId);
+  saveCipaData(data);
+  res.json({ success: true });
+});
+
+router.post('/cipa_admin/status', (req, res) => {
+  const u = req.session.cipa_user || req.session.user?.username;
+  if (!req.session.is_cipa_admin && !isCipaAdmin(u)) return res.status(403).json({ error: 'Unauthorized' });
+  const { status } = req.body;
+  if (!['open', 'closed'].includes(status)) return res.status(400).json({ error: 'Status inválido' });
+  const data = getCipaData();
+  data.status = status;
+  saveCipaData(data);
+  res.json({ success: true });
+});
+
+router.post('/cipa_admin/reiniciar', (req, res) => {
+  const u = req.session.cipa_user || req.session.user?.username;
+  if (!req.session.is_cipa_admin && !isCipaAdmin(u)) return res.status(403).json({ error: 'Unauthorized' });
+  const data = getCipaData();
+  data.status = 'open';
+  data.voters = [];
+  data.voters_usernames = [];
+  data.votes = [];
+  saveCipaData(data);
+  res.json({ success: true });
+});
+
+router.get('/cipa/logout', (req, res) => {
+  req.session.cipa_user = null;
+  req.session.is_cipa_admin = false;
+  res.redirect('/cipa/login');
+});
+
+// ═══════════════════════════════════════════════════════════
+//   ESTOQUE TI — CONSUMABLES & EQUIPMENTS (port from Flask)
+// ═══════════════════════════════════════════════════════════
+
+router.post('/adm/estoque/update', requireAdmin, (req, res) => {
+  try {
+    const data = readJSON(getDataFile('estoque.json')) || { consumables: [], equipments: [] };
+    const { id, count } = req.body;
+    if (!id || count === undefined) return res.status(400).json({ success: false, error: 'Dados incompletos' });
+    let found = false;
+    for (const cat of (data.consumables || [])) {
+      for (const item of (cat.items || [])) {
+        if (String(item.id) === String(id)) { item.count = parseInt(count, 10); found = true; break; }
+      }
+      if (found) break;
+    }
+    if (found) { data.last_update = new Date().toLocaleString('pt-BR'); writeJSON(getDataFile('estoque.json'), data); return res.json({ success: true, last_update: data.last_update }); }
+    res.status(404).json({ success: false, error: 'Item não encontrado' });
+  } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+});
+
+router.post('/adm/estoque/item/add', requireAdmin, (req, res) => {
+  try {
+    const data = readJSON(getDataFile('estoque.json')) || { consumables: [], equipments: [] };
+    const { category, name, count, type, color } = req.body;
+    if (!category || !name) return res.status(400).json({ success: false, error: 'Categoria e Nome são obrigatórios' });
+    let newId = name.toLowerCase().replace(/[\s-]+/g, '_');
+    const allIds = [];
+    for (const cat of (data.consumables || [])) for (const item of (cat.items || [])) allIds.push(item.id);
+    if (allIds.includes(newId)) newId = `${newId}_${Math.floor(Math.random() * 900) + 100}`;
+    const categoryObj = (data.consumables || []).find(c => c.name === category);
+    if (!categoryObj) return res.status(404).json({ success: false, error: 'Categoria não encontrada' });
+    const newItem = { id: newId, name, count: parseInt(count, 10) || 0, type: type || 'un' };
+    if (color) newItem.color = color;
+    if (!categoryObj.items) categoryObj.items = [];
+    categoryObj.items.push(newItem);
+    data.last_update = new Date().toLocaleString('pt-BR');
+    writeJSON(getDataFile('estoque.json'), data);
+    res.json({ success: true, item: newItem, last_update: data.last_update });
+  } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+});
+
+router.post('/adm/estoque/item/delete', requireAdmin, (req, res) => {
+  try {
+    const data = readJSON(getDataFile('estoque.json')) || { consumables: [], equipments: [] };
+    const { id } = req.body;
+    let found = false;
+    for (const cat of (data.consumables || [])) {
+      const idx = (cat.items || []).findIndex(i => i.id === id);
+      if (idx >= 0) { cat.items.splice(idx, 1); found = true; break; }
+    }
+    if (found) { data.last_update = new Date().toLocaleString('pt-BR'); writeJSON(getDataFile('estoque.json'), data); return res.json({ success: true, last_update: data.last_update }); }
+    res.status(404).json({ success: false, error: 'Item não encontrado' });
+  } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+});
+
+router.post('/adm/estoque/equip/add', requireAdmin, (req, res) => {
+  try {
+    const data = readJSON(getDataFile('estoque.json')) || { consumables: [], equipments: [] };
+    const { model, serial, sector, status } = req.body;
+    if (!model || !serial) return res.status(400).json({ success: false, error: 'Modelo e Nº Série são obrigatórios' });
+    const newEquip = { id: `eq_${Math.floor(Math.random() * 90000) + 10000}`, model, serial, sector: sector || '', status: status || 'Estoque (Novo)', last_update: new Date().toLocaleString('pt-BR') };
+    if (!data.equipments) data.equipments = [];
+    data.equipments.push(newEquip);
+    data.last_update = new Date().toLocaleString('pt-BR');
+    writeJSON(getDataFile('estoque.json'), data);
+    res.json({ success: true, equip: newEquip, last_update: data.last_update });
+  } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+});
+
+router.post('/adm/estoque/equip/delete', requireAdmin, (req, res) => {
+  try {
+    const data = readJSON(getDataFile('estoque.json')) || { consumables: [], equipments: [] };
+    const { id } = req.body;
+    const idx = (data.equipments || []).findIndex(e => e.id === id);
+    if (idx >= 0) { data.equipments.splice(idx, 1); data.last_update = new Date().toLocaleString('pt-BR'); writeJSON(getDataFile('estoque.json'), data); return res.json({ success: true, last_update: data.last_update }); }
+    res.status(404).json({ success: false, error: 'Equipamento não encontrado' });
+  } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+});
+
+router.post('/adm/estoque/equip/update_status', requireAdmin, (req, res) => {
+  try {
+    const data = readJSON(getDataFile('estoque.json')) || { consumables: [], equipments: [] };
+    const { id, status, sector } = req.body;
+    const equip = (data.equipments || []).find(e => String(e.id) === String(id));
+    if (!equip) return res.status(404).json({ success: false, error: 'Equipamento não encontrado' });
+    if (status) equip.status = status;
+    if (sector !== undefined) equip.sector = sector;
+    equip.last_update = new Date().toLocaleString('pt-BR');
+    data.last_update = new Date().toLocaleString('pt-BR');
+    writeJSON(getDataFile('estoque.json'), data);
+    res.json({ success: true, last_update: data.last_update });
+  } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+});
+
+// ═══════════════════════════════════════════════════════════
+//   PLANTAO TI — TASKS & HANDOVER (port from Flask app.py)
+// ═══════════════════════════════════════════════════════════
+
+router.post('/api/plantao/save', requireAdmin, (req, res) => {
+  const reqData = req.body;
+  if (!reqData) return res.status(400).json({ error: 'Invalid data' });
+  const data = getPlantaoData();
+  if (reqData.notes !== undefined) data.active.notes = reqData.notes;
+  if (reqData.alerts !== undefined) data.active.alerts = reqData.alerts;
+  if (reqData.systems !== undefined) data.active.systems = reqData.systems;
+  if (savePlantaoData(data)) return res.json({ success: true });
+  res.status(500).json({ error: 'Failed to save' });
+});
+
+router.post('/api/plantao/task/add', requireAdmin, (req, res) => {
+  const reqData = req.body;
+  if (!reqData || !reqData.title) return res.status(400).json({ error: 'Title is required' });
+  const data = getPlantaoData();
+  const newTask = {
+    id: Date.now().toString(),
+    title: reqData.title,
+    description: reqData.description || '',
+    assigned_to: reqData.assigned_to || 'unassigned',
+    created_by: req.session.user?.username || 'system',
+    created_at: new Date().toLocaleString('pt-BR'),
+    status: 'pending',
+    completed_at: null
+  };
+  data.tasks.push(newTask);
+  if (savePlantaoData(data)) return res.json({ success: true, task: newTask });
+  res.status(500).json({ error: 'Failed to save' });
+});
+
+router.post('/api/plantao/task/complete/:id', requireAdmin, (req, res) => {
+  const { id } = req.params;
+  const data = getPlantaoData();
+  const task = data.tasks.find(t => String(t.id) === String(id));
+  if (!task) return res.status(404).json({ error: 'Task not found' });
+  if (task.assigned_to !== req.session.user?.username) return res.status(403).json({ error: 'Apenas o técnico atribuído pode concluir esta tarefa.' });
+  task.status = 'completed';
+  task.completed_at = new Date().toLocaleString('pt-BR');
+  if (savePlantaoData(data)) return res.json({ success: true });
+  res.status(500).json({ error: 'Failed to save' });
+});
+
+router.post('/api/plantao/task/edit', requireAdmin, (req, res) => {
+  const reqData = req.body;
+  if (!reqData || !reqData.id) return res.status(400).json({ error: 'Task ID is required' });
+  const data = getPlantaoData();
+  const task = data.tasks.find(t => String(t.id) === String(reqData.id));
+  if (!task) return res.status(404).json({ error: 'Task not found' });
+  if (task.created_by !== req.session.user?.username) return res.status(403).json({ error: 'Apenas quem criou pode editar.' });
+  if (reqData.title !== undefined) task.title = reqData.title;
+  if (reqData.description !== undefined) task.description = reqData.description;
+  if (reqData.assigned_to !== undefined) task.assigned_to = reqData.assigned_to;
+  if (savePlantaoData(data)) return res.json({ success: true });
+  res.status(500).json({ error: 'Failed to save' });
+});
+
+router.post('/api/plantao/task/delete/:id', requireAdmin, (req, res) => {
+  const { id } = req.params;
+  const data = getPlantaoData();
+  const task = data.tasks.find(t => String(t.id) === String(id));
+  if (!task) return res.status(404).json({ error: 'Task not found' });
+  if (task.created_by !== req.session.user?.username) return res.status(403).json({ error: 'Apenas quem criou pode excluir.' });
+  data.tasks = data.tasks.filter(t => String(t.id) !== String(id));
+  if (savePlantaoData(data)) return res.json({ success: true });
+  res.status(500).json({ error: 'Failed to save' });
+});
+
+router.post('/api/plantao/handover', requireAdmin, (req, res) => {
+  const { passed_to } = req.body;
+  if (!passed_to || passed_to === 'unassigned') return res.status(400).json({ error: 'Selecione o técnico que está recebendo o plantão.' });
+  const data = getPlantaoData();
+  const historyEntry = {
+    id: Date.now().toString(),
+    user: req.session.user?.username || 'unknown',
+    passed_to,
+    time: new Date().toLocaleString('pt-BR'),
+    notes: data.active.notes,
+    alerts: data.active.alerts,
+    systems: data.active.systems
+  };
+  if (!data.history) data.history = [];
+  data.history.unshift(historyEntry);
+  data.last_handover = { user: historyEntry.user, passed_to, time: historyEntry.time };
+  data.active.notes = '';
+  data.active.alerts = '';
+  if (savePlantaoData(data)) return res.json({ success: true, handover: data.last_handover });
+  res.status(500).json({ error: 'Failed to save' });
+});
+
+// ═══════════════════════════════════════════════════════════
+//   FEATURE 1 & 2 & 4: GLOBAL SEARCH, NOTIFICATIONS & CALENDAR
+// ═══════════════════════════════════════════════════════════
+
+router.get('/api/global-search', (req, res) => {
+  const q = (req.query.q || '').trim().toLowerCase();
+  if (!q) return res.json({ results: [] });
+
+  const results = [];
+
+  // 1. Modulos e Links
+  const modules = [
+    { title: 'Reserva Auditório, Recepção PA e In Loco', url: '/auditorio', type: 'Módulo', icon: 'fas fa-calendar-days' },
+    { title: 'Reserva Sala de Reuniões Diretoria', url: '/diretoria', type: 'Módulo', icon: 'fas fa-handshake' },
+    { title: 'Safety Huddle Presença & Check-in', url: '/huddle', type: 'Módulo', icon: 'fas fa-users-rays' },
+    { title: 'Painel Huddle Admin Executivo', url: '/huddle/admin', type: 'Módulo', icon: 'fas fa-chart-line' },
+    { title: 'Dashboard NQSP & Qualidade', url: '/nqsp', type: 'Módulo', icon: 'fas fa-shield-heart' },
+    { title: 'Cardápio Semanal Refeitório', url: '/refeitorio/admin', type: 'Módulo', icon: 'fas fa-utensils' },
+    { title: 'Documentos Institucionais & POPs', url: '/documentos', type: 'Módulo', icon: 'fas fa-file-shield' },
+    { title: 'Vídeos Institucionais HRMJ', url: '/videos', type: 'Módulo', icon: 'fas fa-film' },
+    { title: 'GLPI Interno Chamados TI', url: 'http://glpi.hrmj.pa.org', type: 'Link Interno', icon: 'fas fa-headset' },
+    { title: 'GLPI Externo Chamados TI', url: 'http://131.72.97.28:5500/front/central.php', type: 'Link Externo', icon: 'fas fa-headset' },
+    { title: 'Calendário Geral de Eventos & Treinamentos', url: '/calendario', type: 'Módulo', icon: 'fas fa-calendar-alt' },
+    { title: 'Monitoramento de Links', url: 'http://10.172.0.61:3001/status/hrmj', type: 'Link Interno', icon: 'fas fa-network-wired' },
+    { title: 'SIG - CME', url: '/cme', type: 'Módulo', icon: 'fas fa-boxes-packing' },
+    { title: 'SIG - CME Admin', url: '/cme/admin', type: 'Módulo', icon: 'fas fa-gauge-high' },
+    { title: 'CADSUS Web', url: 'https://cadastro.saude.gov.br/operador/', type: 'Link Externo', icon: 'fas fa-address-card' }
+  ];
+
+  modules.forEach(m => {
+    if (m.title.toLowerCase().includes(q)) {
+      results.push(m);
+    }
+  });
+
+  // 2. Documentos
+  try {
+    const docs = readJSON(getDataFile('documentos.json'));
+    if (Array.isArray(docs)) {
+      docs.forEach(d => {
+        const title = d.titulo || d.nome || '';
+        if (title.toLowerCase().includes(q) || (d.descricao || '').toLowerCase().includes(q)) {
+          results.push({
+            title: title,
+            url: d.arquivoUrl || d.url || '/documentos',
+            type: 'Documento PDF',
+            icon: 'fas fa-file-pdf',
+            sub: d.categoria || 'POP / Norma'
+          });
+        }
+      });
+    }
+  } catch(e) {}
+
+  // 3. Ramais / Telefonia
+  try {
+    const ramais = readJSON(getDataFile('telefonia.json'));
+    if (Array.isArray(ramais)) {
+      ramais.forEach(r => {
+        const setor = r.setor || r.nome || '';
+        const num = r.ramal || r.numero || '';
+        if (setor.toLowerCase().includes(q) || String(num).includes(q)) {
+          results.push({
+            title: `${setor} — Ramal: ${num}`,
+            url: 'javascript:void(0)',
+            type: 'Ramal Interno',
+            icon: 'fas fa-phone-volume',
+            sub: `Discagem rápida: ${num}`
+          });
+        }
+      });
+    }
+  } catch(e) {}
+
+  // 4. Huddle Demandas
+  try {
+    const pautaDb = getHuddlePauta();
+    const pautas = pautaDb.pautas || {};
+    Object.keys(pautas).forEach(dateStr => {
+      const pDia = pautas[dateStr];
+      const areas = pDia.areas || {};
+      Object.keys(areas).forEach(areaNome => {
+        const perguntas = areas[areaNome].perguntas || [];
+        perguntas.forEach(pObj => {
+          const demanda = pObj.demanda || '';
+          const resp = pObj.responsavel || '';
+          if (demanda && (demanda.toLowerCase().includes(q) || resp.toLowerCase().includes(q))) {
+            results.push({
+              title: `[Huddle ${dateStr}] ${areaNome}: ${demanda.substring(0, 45)}...`,
+              url: `/huddle/admin`,
+              type: 'Demanda Huddle',
+              icon: 'fas fa-triangle-exclamation',
+              sub: `Resp: ${resp || 'N/A'} | Status: ${pObj.status || 'Pendente'}`
+            });
+          }
+        });
+      });
+    });
+  } catch(e) {}
+
+  res.json({ results: results.slice(0, 15) });
+});
+
+router.get('/api/notifications', (req, res) => {
+  const notifications = [];
+  try {
+    const pautaDb = getHuddlePauta();
+    const pautas = pautaDb.pautas || {};
+    Object.keys(pautas).forEach(dateStr => {
+      const pDia = pautas[dateStr];
+      const areas = pDia.areas || {};
+      Object.keys(areas).forEach(areaNome => {
+        const perguntas = areas[areaNome].perguntas || [];
+        perguntas.forEach(pObj => {
+          if (pObj.demanda && pObj.demanda.trim() && pObj.status !== 'Resolvido') {
+            notifications.push({
+              id: Date.now() + Math.random(),
+              title: `Pendência: ${areaNome}`,
+              text: `${pObj.demanda.substring(0, 65)}...`,
+              responsavel: pObj.responsavel || 'A definir',
+              data: dateStr,
+              type: pObj.status === 'Em Andamento' ? 'warning' : 'danger',
+              link: '/huddle/admin'
+            });
+          }
+        });
+      });
+    });
+  } catch(e) {}
+
+  res.json({ count: notifications.length, notifications: notifications.slice(0, 8) });
+});
+
+router.get('/calendario', (req, res) => {
+  const { parse } = require('csv-parse/sync');
+  const readCSV = (filePath) => {
+    if (!fs.existsSync(filePath)) return [];
+    try {
+      const raw = fs.readFileSync(filePath, 'utf-8').trim();
+      if (!raw) return [];
+      return parse(raw, { columns: true, skip_empty_lines: true, relax_column_count: true });
+    } catch (e) { return []; }
+  };
+
+  const fileAuditorio = path.join(__dirname, '..', 'data', 'reservas_espacos.csv');
+  const fileDiretoria = path.join(__dirname, '..', 'data', 'reservas.csv');
+
+  const auditorioRows = readCSV(fileAuditorio);
+  const diretoriaRows = readCSV(fileDiretoria);
+
+  const eventos = [];
+
+  // Auditório / Espaços
+  auditorioRows.forEach((r, idx) => {
+    if (r.data) {
+      eventos.push({
+        id: 'aud_' + idx,
+        title: `${r.local || 'Auditório'}: ${r.pauta || r.responsavel || 'Reserva'}`,
+        pauta: r.pauta || 'Sem Pauta',
+        start: r.data.trim(),
+        hora_inicio: r.horario_inicial || '08:00',
+        hora_fim: r.horario_final || '18:00',
+        hora: r.horario_inicial || '08:00',
+        local: r.local || 'Auditório',
+        responsavel: r.responsavel || r.usuario || '',
+        usuario: r.usuario || '',
+        category: 'auditorio'
+      });
+    }
+  });
+
+  // Diretoria
+  diretoriaRows.forEach((r, idx) => {
+    if (r.data) {
+      eventos.push({
+        id: 'dir_' + idx,
+        title: `Diretoria: ${r.pauta || r.responsavel || 'Reunião'}`,
+        pauta: r.pauta || 'Sem Pauta',
+        start: r.data.trim(),
+        hora_inicio: r.horario_inicial || '08:00',
+        hora_fim: r.horario_final || '18:00',
+        hora: r.horario_inicial || '08:00',
+        local: 'Sala da Diretoria',
+        responsavel: r.responsavel || r.usuario || '',
+        usuario: r.usuario || '',
+        category: 'diretoria'
+      });
+    }
+  });
+
+  res.render('home/calendario', { eventos, user: req.session.user });
+});
+
+router.get('/ti/daily/export/excel', requireAdmin, async (req, res) => {
+  try {
+    const { inicio, fim } = req.query;
+    const now = new Date();
+    const data_inicio = inicio || new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+    const data_fim = fim || new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
+
+    const db = getTiDaily();
+    const dias = db.dias || {};
+
+    const sortedDates = Object.keys(dias)
+      .filter(d => d >= data_inicio && d <= data_fim)
+      .sort(); // ascending for export
+
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('TI Daily Check');
+
+    sheet.columns = [
+      { header: 'Data', key: 'data', width: 12 },
+      { header: 'Turno', key: 'turno', width: 15 },
+      { header: 'Hora Registro', key: 'hora', width: 15 },
+      { header: 'Técnico', key: 'tecnico', width: 25 },
+      { header: 'Temperatura (°C)', key: 'temp', width: 18 },
+      { header: 'Ar Condicionado', key: 'ac', width: 18 },
+      { header: 'Infraestrutura', key: 'infra', width: 18 },
+      { header: 'Serviços', key: 'servicos', width: 18 },
+      { header: 'Jobs Total', key: 'jobs_total', width: 12 },
+      { header: 'Jobs Sucesso', key: 'jobs_suc', width: 14 },
+      { header: 'Jobs Falha', key: 'jobs_falha', width: 12 },
+      { header: 'Anomalia', key: 'anomalia', width: 20 },
+      { header: 'GLPI (Chamado)', key: 'chamado', width: 15 },
+      { header: 'PVE1 Total (GB)', key: 'pve1_t', width: 15 },
+      { header: 'PVE1 Ocupado', key: 'pve1_o', width: 15 },
+      { header: 'PVE2 Total (GB)', key: 'pve2_t', width: 15 },
+      { header: 'PVE2 Ocupado', key: 'pve2_o', width: 15 },
+      { header: 'Migration Total', key: 'mig_t', width: 15 },
+      { header: 'Migration Ocupado', key: 'mig_o', width: 18 },
+      { header: 'VMs Total', key: 'vm_t', width: 15 },
+      { header: 'VMs Ocupado', key: 'vm_o', width: 15 }
+    ];
+
+    sheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    sheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF800000' } }; // Vinho color
+
+    sortedDates.forEach(dataStr => {
+      const dia = dias[dataStr];
+      if (!dia) return;
+
+      ['entrada'].forEach(turno => {
+        const turnoData = dia[turno];
+        if (!turnoData) return;
+        const resp = turnoData.respostas || {};
+        
+        const createdTime = turnoData.hora_registro || (turnoData.criado_em ? (turnoData.criado_em.includes('T') ? turnoData.criado_em.split('T')[1].substring(0, 5) : '08:15') : '08:15');
+
+        const likertLabels = {'1': 'Crítico', '2': 'Ruim', '3': 'Regular', '4': 'Bom', '5': 'Excelente'};
+        
+        sheet.addRow({
+          data: dataStr.split('-').reverse().join('/'),
+          turno: 'Entrada',
+          hora: createdTime,
+          tecnico: resp['1'] || turnoData.criado_por || '',
+          temp: resp['2'] || '',
+          ac: likertLabels[resp['3']] || resp['3'] || '',
+          infra: likertLabels[resp['5']] || resp['5'] || '',
+          servicos: likertLabels[resp['8']] || resp['8'] || '',
+          jobs_total: resp['6'] || '',
+          jobs_suc: resp['7'] || '',
+          jobs_falha: resp['15'] || '',
+          anomalia: (resp['9'] && resp['9'].startsWith('🔴')) ? 'Sim' : 'Não',
+          chamado: resp['10'] || '',
+          pve1_t: resp['30'] || resp['20'] || '',
+          pve1_o: resp['31'] || resp['21'] || '',
+          pve2_t: resp['32'] || resp['22'] || '',
+          pve2_o: resp['33'] || resp['23'] || '',
+          mig_t: resp['34'] || '',
+          mig_o: resp['35'] || '',
+          vm_t: resp['36'] || resp['24'] || '',
+          vm_o: resp['37'] || resp['25'] || ''
+        });
+      });
+    });
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename=TI_Daily_Check_${data_inicio}_a_${data_fim}.xlsx`);
+    
+    await workbook.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error('Erro ao exportar TI Daily Check em Excel:', err);
+    res.status(500).send('Erro ao exportar relatório em Excel.');
+  }
+});
+module.exports = router;

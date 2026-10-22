@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <meta charset="utf-8">
+    <title>Full Screen Mario</title>
+    <meta name="robots" content="noindex, nofollow"/>
+    
+    <link rel="preload" href="fonts/super_plumber_brothers-webfont.woff" as="font" crossorigin="anonymous" />
+    <link rel="preload" href="fonts/pressstart2p-webfont.woff" as="font" crossorigin="anonymous" />
+
+    <script src="all.js"></script>
+    <script src="modal.js"></script>
+
+    <style>
+        html { background: black; }
+        html, body, .text, .display {
+            border: 0;
+            margin: 0;
+            padding: 0;
+            color: #fafafa;
+            text-align: center;
+            vertical-align: middle;
+            font-family: 'Press Start';
+            z-index: 84;
+            -webkit-font-smoothing: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        canvas {
+            position: absolute;
+            left: 0;
+        }
+
+        /* Game objects */
+        .display {
+            position: fixed;
+            font-size: 21px;
+        }
+        .indisplay {
+            margin: 7px 14px 0 14px;
+            text-align: center;
+            z-index: 14;
+        }
+        .indisplay.counter, .indisplay.seed {
+            position: fixed;
+            padding: 3px 7px;
+            bottom: 0;
+            background: rgba(0,0,0,.49);
+        }
+        .indisplay.counter { right: 0; }
+        .indisplay.seed{ left: 0; }
+
+        .text {
+            position: absolute;
+            z-index: 14;
+            line-height: 210%;
+            vertical-align: middle;
+            height: 489px;
+        }
+
+        .text * {
+            margin: 0;
+        }
+
+        .text .span {
+            width: 100%;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            align-self: center;
+            height: 489px;
+            margin-left: 340px;
+        }
+
+        .text:nth-child(2n) .span {
+            margin-top: -64px;
+        }
+
+        .score {
+            width: 35px;
+            height: 14px;
+            font-size: 21px;
+            z-index: 14;
+        }
+
+        /* Strict Editor Hiding to leave only the map part */
+        #sidebar, #bottombar, #maplines, .scroller, #follower, #controls {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        @font-face {
+            font-family: 'Press Start';
+            src: url('fonts/pressstart2p-webfont.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Super Plumber Bros';
+            src: url('fonts/super_plumber_brothers-webfont.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        #paused {
+            background: rgba(0,0,0,.3);
+            font-size: 24px;
+            text-transform: uppercase;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.5em;
+        }
+        #explanation {
+            display: none;
+        }
+    </style>
+
+    <script>
+        var is_mobile = false;
+    </script>
+
+</head>
+<body onload="FullScreenMario()" style="position: relative;">
+    <div id="paused"><span>UNPAUSE</span></div>
+    <script>
+        document.body.addEventListener(
+          "keydown",
+          function(event) {
+            if ((event.keyCode === 32 || event.keyCode === 38 || event.keyCode === 40) && event.target === document.body) {
+              event.preventDefault();
+            }
+          },
+          false
+        );
+    </script>
+</body>
+</html>

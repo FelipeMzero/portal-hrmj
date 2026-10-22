@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Auditoria Registrada com Sucesso | Checklist HRMJ</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --primary:       #1e8449;
+      --primary-dark:  #0f5c33;
+      --primary-light: #2ecc71;
+      --bg:            #09180e;
+      --text-main:     #0f172a;
+      --text-muted:    #64748b;
+      --border-color:  #e2e8f0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      position: relative;
+      padding: 20px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 65% 50% at 15% 20%, rgba(30, 132, 73, 0.3) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 45% at 85% 85%, rgba(15, 92, 51, 0.25) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .card-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 600px;
+      animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 28px;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.4);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .card-top {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      color: #fff;
+      position: relative;
+    }
+
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      color: #fff;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .card-top h1 {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .card-top p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .card-body {
+      padding: 2rem;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 1.25rem;
+      border: 1px solid var(--border-color);
+      margin-bottom: 1.5rem;
+    }
+
+    .info-box span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .info-box strong {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi-box {
+      border-radius: 14px;
+      padding: 0.9rem;
+      text-align: center;
+      border: 1.5px solid transparent;
+    }
+
+    .kpi-box.conf { background: #f0fdf4; border-color: #bbf7d0; color: #16a34a; }
+    .kpi-box.nconf { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+    .kpi-box.na { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+
+    .kpi-box .val {
+      font-size: 1.4rem;
+      font-weight: 900;
+      display: block;
+    }
+
+    .kpi-box .lbl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .metas-list {
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.85rem;
+    }
+
+    .meta-row:last-child {
+      border-bottom: none;
+    }
+
+    .meta-row-title {
+      font-weight: 700;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-row-taxa {
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    .taxa-green { background: #dcfce7; color: #15803d; }
+    .taxa-yellow { background: #fef9c3; color: #854d0e; }
+    .taxa-red { background: #fee2e2; color: #b91c1c; }
+
+    .btn-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 0.95rem;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 14px rgba(30,132,73,0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(30,132,73,0.4);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="card-wrap">
+    <div class="card">
+      <div class="card-top">
+        <div class="success-icon">
+          <i class="fas fa-check"></i>
+        </div>
+        <h1>Auditoria Registrada!</h1>
+        <p>Os dados foram salvos com sucesso no sistema do HRMJ</p>
+      </div>
+
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-box" style="grid-column: span 2;">
+            <span>Paciente Auditado</span>
+            <strong>
+              <%= audit.paciente_nome || (audit.paciente ? audit.paciente.nome : '') || 'Não informado' %> 
+              <% if (audit.paciente_prontuario || (audit.paciente ? audit.paciente.prontuario : '')) { %>
+                (Prontuário: <%= audit.paciente_prontuario || audit.paciente.prontuario %>)
+              <% } %>
+            </strong>
+          </div>
+          <div class="info-box">
+            <span>Setor Auditado</span>
+            <strong><%= audit.setor %></strong>
+          </div>
+          <div class="info-box">
+            <span>Taxa de Conformidade</span>
+            <strong style="color: var(--primary); font-size: 1.15rem;"><%= audit.estatisticas?.taxaGeral || 0 %>%</strong>
+          </div>
+          <div class="info-box">
+            <span>Dupla de Auditores</span>
+            <strong><%= audit.auditor1_nome %> & <%= audit.auditor2_nome %></strong>
+          </div>
+          <div class="info-box">
+            <span>Data e Hora</span>
+            <strong><%= audit.data_formatada %> às <%= audit.hora %></strong>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-box conf">
+            <span class="val"><%= audit.estatisticas?.totalConforme || 0 %></span>
+            <span class="lbl">Conformes</span>
+          </div>
+          <div class="kpi-box nconf">
+            <span class="val"><%= audit.estatisticas?.totalNaoConforme || 0 %></span>
+            <span class="lbl">Não Conformes</span>
+          </div>
+          <div class="kpi-box na">
+            <span class="val"><%= audit.estatisticas?.totalNaoSeAplica || 0 %></span>
+            <span class="lbl">Não se Aplica</span>
+          </div>
+        </div>
+
+        <!-- Breakdown by Meta -->
+        <h4 style="font-size: 0.85rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.6rem;">
+          Conformidade por Meta
+        </h4>
+        <div class="metas-list">
+          <% metas.forEach(meta => { 
+            const pMeta = (audit.porMeta && audit.porMeta[meta.id]) || {};
+            const tx = pMeta.taxa_conformidade != null ? pMeta.taxa_conformidade : 100.0;
+            let txClass = 'taxa-green';
+            if (tx < 75) txClass = 'taxa-red';
+            else if (tx < 90) txClass = 'taxa-yellow';
+          %>
+            <div class="meta-row">
+              <div class="meta-row-title">
+                <i class="fas <%= meta.icone %>" style="color: <%= meta.cor %>; width: 18px;"></i>
+                <%= meta.codigo %>: <%= meta.titulo %>
+              </div>
+              <span class="meta-row-taxa <%= txClass %>"><%= tx %>%</span>
+            </div>
+          <% }) %>
+        </div>
+
+        <% const _base = typeof baseUrl !== 'undefined' ? baseUrl : '/checklist'; %>
+        <a href="<%= _base %>" class="btn-action btn-primary">
+          <i class="fas fa-plus"></i> Realizar Nova Auditoria (Outro Setor)
+        </a>
+
+        <% if (isAdmin) { %>
+          <a href="<%= _base %>/admin" class="btn-action btn-outline" style="color:#d97706; border-color:#fde68a;">
+            <i class="fas fa-chart-line"></i> Acessar Painel de KPIs (NQSP/TI)
+          </a>
+        <% } %>
+
+        <a href="/" class="btn-action btn-outline">
+          <i class="fas fa-house"></i> Voltar ao Portal HRMJ
+        </a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

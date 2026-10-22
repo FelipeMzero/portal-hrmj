@@ -1,0 +1,27 @@
+[
+  {
+    "id": "log_1790190783324_jlahw",
+    "timestamp": "2026-09-23T16:13:03-03:00",
+    "data_hora": "23/09/2026 16:13",
+    "evento": "EXCLUSAO_DUPLA_CONFIG",
+    "tipo": "CONFIG_DUPLA",
+    "admin": "suporte",
+    "dupla_id": "dupla_1790190783011_8fkw",
+    "nome": "Dupla 6",
+    "membros": "Moises Fernandes dos Santos & Iandra Joice"
+  },
+  {
+    "id": "log_1790190783012_howd5",
+    "timestamp": "2026-09-23T16:13:03-03:00",
+    "data_hora": "23/09/2026 16:13",
+    "evento": "CRIACAO_DUPLA_CONFIG",
+    "tipo": "CONFIG_DUPLA",
+    "admin": "suporte",
+    "dupla_id": "dupla_1790190783011_8fkw",
+    "nome": "Dupla 6",
+    "membros": "Moises Fernandes dos Santos & Iandra Joice",
+    "setores": [
+      "UTI Adulto"
+    ]
+  }
+]

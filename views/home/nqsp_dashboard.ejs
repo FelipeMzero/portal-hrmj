@@ -1,0 +1,1645 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard NQSP — HRMJ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a73e8; --primary-dark: #1557b0; --primary-light: #e8f0fe;
+            --success: #34a853; --warning: #fbbc04; --danger: #ea4335;
+            --bg: #f1f3f4; --bg-card: #ffffff; --text: #202124; --text-muted: #5f6368;
+            --border: #dadce0; --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-lg: 0 4px 16px rgba(0,0,0,0.12);
+            --radius: 12px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { overflow-x: hidden; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; overflow-x: hidden; width: 100%; }
+
+        .sidebar {
+            width: 240px; background: #1e293b; color: white; display: flex;
+            flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 100;
+        }
+        .sidebar-logo { padding: 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .sidebar-logo img { width: 36px; height: 36px; border-radius: 8px; }
+        .sidebar-logo-text { font-weight: 700; font-size: 1rem; }
+        .sidebar-logo-sub { font-size: 0.7rem; opacity: 0.6; }
+        .sidebar-nav { flex: 1; display: flex; flex-direction: column; padding: 8px 0; overflow-y: auto; }
+        .sidebar-nav ul { list-style: none; margin: 0; padding: 0; }
+        .sidebar-nav li { display: block; width: 100%; }
+        .sidebar-nav ul + ul { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; }
+        .sidebar-item {
+            display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+            color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.85rem;
+            font-weight: 500; transition: all 0.15s; cursor: pointer; border: none;
+            background: none; width: 100%; text-align: left; font-family: inherit;
+        }
+        .sidebar-item:hover { background: rgba(255,255,255,0.08); color: white; }
+        .sidebar-item.active { background: rgba(26,115,232,0.2); color: #60a5fa; }
+        .sidebar-item i { width: 18px; text-align: center; font-size: 0.9rem; }
+
+        .main-content { flex: 1; margin-left: 240px; display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; min-width: 0; }
+        .topbar {
+            background: white; border-bottom: 1px solid var(--border);
+            padding: 12px 24px; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 50; overflow: hidden;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 12px; }
+        .topbar-title { font-weight: 700; font-size: 1rem; }
+        .topbar-badge { background: var(--primary-light); color: var(--primary); padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; }
+        .topbar-orgs { display: flex; align-items: center; gap: 16px; }
+        .topbar-orgs img { height: 32px; object-fit: contain; opacity: 0.85; }
+        .topbar-dates { display: flex; gap: 6px; align-items: center; }
+        .topbar-dates label { font-size: 0.65rem; color: var(--text-muted); white-space: nowrap; }
+        .chart-filter-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--primary); color: #fff; padding: 3px 8px; border-radius: 10px; font-size: 0.65rem; }
+
+        .page-content { padding: 20px 24px; max-width: 100%; width: 100%; margin: 0 auto; overflow: hidden; }
+
+        .report-info {
+            background: white; border-radius: var(--radius); padding: 14px 20px;
+            box-shadow: var(--shadow); margin-bottom: 16px; display: flex;
+            justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+            overflow: hidden;
+        }
+        .report-info-left h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 2px; }
+        .report-info-left p { font-size: 0.75rem; color: var(--text-muted); }
+        .report-info-right { font-size: 0.78rem; color: var(--text-muted); }
+
+        .filter-bar {
+            background: white; border-radius: var(--radius); padding: 12px 18px;
+            margin-bottom: 16px; box-shadow: var(--shadow);
+            display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; overflow: hidden;
+        }
+        .filter-group { display: flex; flex-direction: column; gap: 3px; }
+        .filter-label { font-size: 0.65rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+        .filter-input, .filter-select {
+            padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px;
+            font-family: 'Outfit', sans-serif; font-size: 0.82rem; min-width: 180px;
+        }
+
+        .metrics-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 16px; overflow: hidden; }
+        .metric-card {
+            background: white; border-radius: var(--radius); padding: 16px 18px;
+            box-shadow: var(--shadow); border-left: 4px solid var(--primary); position: relative;
+            overflow: hidden; min-width: 0;
+        }
+        .metric-card.success { border-left-color: var(--success); }
+        .metric-card.warning { border-left-color: var(--warning); }
+        .metric-card.danger { border-left-color: var(--danger); }
+        .metric-card.info { border-left-color: #9c27b0; }
+        .metric-label { font-size: 0.65rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .metric-value { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+        .metric-sub { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+        .content-grid { display: grid; grid-template-columns: 1fr 260px; gap: 16px; margin-bottom: 16px; overflow: hidden; }
+        .charts-area { display: flex; flex-direction: column; gap: 16px; }
+
+        .charts-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; overflow: hidden; }
+        .charts-row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; overflow: hidden; }
+        .charts-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; overflow: hidden; }
+
+        .chart-card {
+            background: white; border-radius: var(--radius); padding: 16px;
+            box-shadow: var(--shadow); cursor: pointer; transition: box-shadow 0.2s;
+            overflow: hidden; min-width: 0;
+        }
+        .chart-card:hover { box-shadow: var(--shadow-lg); }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .chart-title { font-size: 0.82rem; font-weight: 600; }
+        .chart-expand { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.8rem; padding: 4px; }
+        .chart-expand:hover { color: var(--primary); }
+        .chart-container { position: relative; height: 240px; overflow: hidden; }
+        .chart-container.tall { height: 320px; overflow: hidden; }
+
+        .status-panel {
+            background: white; border-radius: var(--radius); box-shadow: var(--shadow);
+            overflow: hidden; align-self: flex-start; max-width: 100%;
+        }
+        .status-panel-header {
+            padding: 14px 16px; border-bottom: 1px solid var(--border);
+            font-size: 0.85rem; font-weight: 600;
+        }
+        .status-table { width: 100%; border-collapse: collapse; }
+        .status-table th {
+            padding: 8px 14px; text-align: left; font-size: 0.7rem; font-weight: 600;
+            color: var(--text-muted); text-transform: uppercase; background: #f8f9fa;
+            border-bottom: 1px solid var(--border);
+        }
+        .status-table td {
+            padding: 8px 14px; border-bottom: 1px solid #f0f0f0; font-size: 0.8rem;
+        }
+        .status-table tr:last-child td { border-bottom: none; }
+        .status-table tr:hover td { background: #f8f9fa; }
+        .status-bar-bg { background: #e8eaed; border-radius: 4px; height: 6px; flex: 1; }
+        .status-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+        .status-cell { display: flex; align-items: center; gap: 8px; }
+        .status-count { font-weight: 600; min-width: 28px; text-align: right; }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+            border-radius: 6px; border: none; cursor: pointer; font-family: 'Outfit', sans-serif;
+            font-size: 0.8rem; font-weight: 500; transition: all 0.15s;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+        .btn-ghost:hover { background: #f1f3f4; }
+        .btn-sm { padding: 5px 10px; font-size: 0.75rem; }
+
+        .table-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; margin-top: 16px; max-width: 100%; }
+        .table-header-bar {
+            padding: 14px 18px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .table-title { font-size: 0.9rem; font-weight: 600; }
+        .table-actions { display: flex; gap: 8px; align-items: center; }
+        .table-search {
+            padding: 7px 12px; border: 1px solid var(--border); border-radius: 6px;
+            font-family: 'Outfit', sans-serif; font-size: 0.8rem; width: 220px;
+        }
+        table.data-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        table.data-table th {
+            background: #f8f9fa; padding: 10px 14px; text-align: left;
+            font-size: 0.7rem; font-weight: 600; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        table.data-table td { padding: 10px 14px; border-bottom: 1px solid #f0f0f0; font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 250px; }
+        table.data-table tr:hover td { background: #f8f9fa; }
+        .pagination {
+            padding: 12px 18px; display: flex; justify-content: space-between;
+            align-items: center; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-muted);
+        }
+        .page-btn {
+            padding: 5px 10px; border: 1px solid var(--border); background: white;
+            border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-family: 'Outfit', sans-serif;
+        }
+        .page-btn:hover { background: #f1f3f4; }
+        .page-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 10px; font-size: 0.72rem; font-weight: 600; }
+        .badge-success { background: #e6f4ea; color: #1e8e3e; }
+        .badge-warning { background: #fef7e0; color: #b06000; }
+        .badge-danger { background: #fce8e6; color: #c5221f; }
+        .badge-info { background: #e8f0fe; color: #1a73e8; }
+        .badge-purple { background: #f3e8fd; color: #7b1fa2; }
+
+        .no-data { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+        .no-data i { font-size: 3rem; margin-bottom: 16px; opacity: 0.3; display: block; }
+
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            z-index: 1000; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background: white; border-radius: 14px; max-width: 900px; width: 100%;
+            max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+        }
+        .modal-header {
+            padding: 16px 20px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; background: white; z-index: 10; border-radius: 14px 14px 0 0;
+        }
+        .modal-title { font-size: 1rem; font-weight: 600; }
+        .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); padding: 4px; }
+        .modal-body { padding: 20px; }
+        .modal-chart-container { position: relative; height: 500px; }
+        .detail-row { display: flex; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+        .detail-label { width: 40%; font-weight: 600; font-size: 0.82rem; color: var(--text-muted); }
+        .detail-value { width: 60%; font-size: 0.82rem; word-break: break-word; }
+
+        .dashboard-footer {
+            text-align: center; padding: 16px; font-size: 0.72rem;
+            color: var(--text-muted); border-top: 1px solid var(--border); margin-top: 20px;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        @media (max-width: 1200px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .status-panel { order: -1; }
+            .charts-row, .charts-row-3 { grid-template-columns: repeat(2, 1fr); }
+            .metrics-row { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 900px) {
+            .charts-row, .charts-row-2, .charts-row-3 { grid-template-columns: 1fr; }
+            .metrics-row { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+            .metrics-row { grid-template-columns: 1fr 1fr; }
+            .page-content { padding: 12px; }
+        }
+        @media print {
+            .sidebar, .topbar, .filter-bar, .btn, .table-actions { display: none !important; }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <img src="/images/nqsp/hrmj.png" alt="HRMJ">
+            <div>
+                <div class="sidebar-logo-text">NQSP</div>
+                <div class="sidebar-logo-sub">Dashboards</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a class="sidebar-item active" href="/nqsp">
+                    <i class="fas fa-chart-bar"></i> Dashboard
+                </a></li>
+                <li><button class="sidebar-item" onclick="switchTab('nc')" id="btn-view-nc">
+                    <i class="fas fa-shield-alt"></i> Não Conformidades
+                </button></li>
+                <li><button class="sidebar-item" onclick="switchTab('ea')" id="btn-view-ea">
+                    <i class="fas fa-exclamation-triangle"></i> Eventos Adversos
+                </button></li>
+            </ul>
+            <ul>
+                <li><a class="sidebar-item" href="/nqsp/admin">
+                    <i class="fas fa-cog"></i> Admin
+                </a></li>
+                <li><button class="sidebar-item" onclick="exportPDF()">
+                    <i class="fas fa-file-pdf"></i> Exportar PDF
+                </button></li>
+                <li><button class="sidebar-item" onclick="exportImage()">
+                    <i class="fas fa-image"></i> Exportar Imagem
+                </button></li>
+            </ul>
+            <ul>
+                <% if (user) { %>
+                <li><a class="sidebar-item" href="/auth/logout/nqsp">
+                    <i class="fas fa-sign-out-alt"></i> Sair (<%= user.username %>)
+                </a></li>
+                <% } else { %>
+                <li><a class="sidebar-item" href="/auth/login/nqsp">
+                    <i class="fas fa-sign-in-alt"></i> Entrar
+                </a></li>
+                <% } %>
+            </ul>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+            <div class="topbar-left">
+                <span class="topbar-title" id="topbar-view-title">Não Conformidades</span>
+                <span class="topbar-badge" id="topbar-total">0 registros</span>
+                <div class="topbar-dates" id="topbar-dates" style="display:none;margin-left:12px;gap:6px;align-items:center;">
+                    <label style="font-size:0.65rem;color:var(--text-muted);">De</label>
+                    <input type="date" id="nqsp-inicio" class="filter-input" style="width:120px;padding:2px 6px;font-size:0.7rem;">
+                    <label style="font-size:0.65rem;color:var(--text-muted);">Até</label>
+                    <input type="date" id="nqsp-fim" class="filter-input" style="width:120px;padding:2px 6px;font-size:0.7rem;">
+                    <button class="btn btn-primary btn-sm" onclick="applyDateFilter()" style="padding:2px 8px;font-size:0.65rem;">Filtrar</button>
+                    <button class="btn btn-ghost btn-sm" onclick="clearDateFilter()" style="padding:2px 8px;font-size:0.65rem;">Limpar</button>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-orgs">
+                    <img src="/images/nqsp/logo_interact.png" alt="Interact" title="SAS Interact">
+                    <img src="/images/nqsp/hrmj.png" alt="HRMJ" title="HRMJ">
+                    <img src="/images/nqsp/estado.png" alt="Governo" title="Governo do Pará">
+                </div>
+            </div>
+        </header>
+
+        <div class="page-content" id="export-area">
+            <!-- ═══════════ NC TAB ═══════════ -->
+            <div id="tab-nc" class="tab-content active">
+                <div id="nc-no-data" class="no-data">
+                    <i class="fas fa-inbox"></i>
+                    <h3>Nenhum dado disponível</h3>
+                    <p>Faça o upload de dados pelo <a href="/nqsp/admin">painel admin</a>.</p>
+                </div>
+                <div id="nc-dashboard" style="display:none;">
+                    <div class="report-info">
+                        <div class="report-info-left">
+                            <h3>Relatório: Não Conformidades - NQSP</h3>
+                            <p>Núcleo de Qualidade e Segurança do Paciente — <span id="nc-filename"></span></p>
+                        </div>
+                        <div class="report-info-right" id="nc-date-range"></div>
+                    </div>
+
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <label class="filter-label">Setor Notificador</label>
+                            <select class="filter-select" id="nc-filter-setor-notificante"><option value="">Todos os Setores</option></select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Setor Notificado</label>
+                            <select class="filter-select" id="nc-filter-setor-notificado"><option value="">Todos os Setores</option></select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Turno</label>
+                            <select class="filter-select" id="nc-filter-turno">
+                                <option value="">Todos</option>
+                                <option value="Manhã">Manhã</option>
+                                <option value="Tarde">Tarde</option>
+                                <option value="Noite">Noite</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="applyNCFilters()"><i class="fas fa-check"></i> Aplicar</button>
+                        <button class="btn btn-ghost btn-sm" onclick="clearNCFilters()"><i class="fas fa-times"></i> Limpar</button>
+                    </div>
+
+                    <div class="metrics-row">
+                        <div class="metric-card"><div class="metric-label">Total de Registros</div><div class="metric-value" id="nc-total">0</div></div>
+                        <div class="metric-card success"><div class="metric-label">Status Concluído</div><div class="metric-value" id="nc-concluido">0%</div><div class="metric-sub" id="nc-concluido-sub"></div></div>
+                        <div class="metric-card warning"><div class="metric-label">Status Pendente</div><div class="metric-value" id="nc-pendente">0%</div><div class="metric-sub" id="nc-pendente-sub"></div></div>
+                        <div class="metric-card info"><div class="metric-label">Setores Envolvidos</div><div class="metric-value" id="nc-setores">0</div></div>
+                        <div class="metric-card danger"><div class="metric-label">Período dos Dados</div><div class="metric-value" id="nc-dias">0</div><div class="metric-sub" id="nc-dias-sub"></div></div>
+                    </div>
+
+                    <div class="content-grid">
+                        <div class="charts-area">
+                            <!-- Row 1: Status, Classificação da Ocorrência, Impacto no Processo -->
+                            <div class="charts-row">
+                                <div class="chart-card" onclick="expandChart('nc-status-chart','Status das NC','doughnut')">
+                                    <div class="chart-header"><span class="chart-title">Status</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container"><canvas id="nc-status-chart"></canvas></div>
+                                </div>
+                                <div class="chart-card" onclick="expandChart('nc-classificacao-chart','Classificação da Ocorrência','bar')">
+                                    <div class="chart-header"><span class="chart-title">Classificação da Ocorrência</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container"><canvas id="nc-classificacao-chart"></canvas></div>
+                                </div>
+                                <div class="chart-card" onclick="expandChart('nc-impacto-chart','Impacto no Processo','bar')">
+                                    <div class="chart-header"><span class="chart-title">Impacto no Processo</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container"><canvas id="nc-impacto-chart"></canvas></div>
+                                </div>
+                            </div>
+
+                            <!-- Row 2: Setor Notificador e Setor Notificado -->
+                            <div class="charts-row-2">
+                                <div class="chart-card" onclick="expandChart('nc-notificante-chart','Setor Notificador','bar-h')">
+                                    <div class="chart-header"><span class="chart-title">Setor Notificador</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container tall"><canvas id="nc-notificante-chart"></canvas></div>
+                                </div>
+                                <div class="chart-card" onclick="expandChart('nc-notificado-chart','Setor Notificado','bar-h')">
+                                    <div class="chart-header"><span class="chart-title">Setor Notificado</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container tall"><canvas id="nc-notificado-chart"></canvas></div>
+                                </div>
+                            </div>
+
+                            <!-- Row 3: Linha do Tempo e Tipo de Não Conformidade -->
+                            <div class="charts-row-2">
+                                <div class="chart-card" onclick="expandChart('nc-timeline-chart','Linha do Tempo (Registro vs. Ocorrência)','line')">
+                                    <div class="chart-header"><span class="chart-title">Linha do Tempo (Registro vs. Ocorrência)</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container"><canvas id="nc-timeline-chart"></canvas></div>
+                                </div>
+                                <div class="chart-card" onclick="expandChart('nc-tipo-chart','Tipo de Não Conformidade','bar')">
+                                    <div class="chart-header"><span class="chart-title">Tipo de Não Conformidade</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container"><canvas id="nc-tipo-chart"></canvas></div>
+                                </div>
+                            </div>
+
+                            <!-- Row 4: Responsável -->
+                            <div class="charts-row-2">
+                                <div class="chart-card" onclick="expandChart('nc-responsavel-chart','Responsável','bar-h')" style="grid-column: span 2;">
+                                    <div class="chart-header"><span class="chart-title">Responsável</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container tall"><canvas id="nc-responsavel-chart"></canvas></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="status-panel">
+                            <div class="status-panel-header">Status</div>
+                            <table class="status-table">
+                                <thead><tr><th>Status</th><th>Qtd</th><th style="width:80px;"></th></tr></thead>
+                                <tbody id="nc-status-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-header-bar">
+                            <span class="table-title">Lista Detalhada de Registros</span>
+                            <div class="table-actions">
+                                <input type="text" class="table-search" id="nc-table-search" placeholder="Buscar registro...">
+                                <button class="btn btn-ghost btn-sm" onclick="exportTableCSV('nc')"><i class="fas fa-download"></i> Exportar CSV</button>
+                            </div>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="data-table" id="nc-table">
+                                <thead><tr><th>Nº Requerimento</th><th>Data</th><th>Setor Notificante</th><th>Setor Notificado</th><th>Título/Descrição</th><th>Responsável</th><th>Status</th><th>Ações</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="nc-pagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════════ EA TAB ═══════════ -->
+            <div id="tab-ea" class="tab-content">
+                <div id="ea-no-data" class="no-data">
+                    <i class="fas fa-inbox"></i>
+                    <h3>Nenhum dado disponível</h3>
+                    <p>Faça o upload de dados pelo <a href="/nqsp/admin">painel admin</a>.</p>
+                </div>
+                <div id="ea-dashboard" style="display:none;">
+                    <div class="report-info">
+                        <div class="report-info-left">
+                            <h3>Relatório: Eventos Adversos - NQSP</h3>
+                            <p>Núcleo de Qualidade e Segurança do Paciente — <span id="ea-filename"></span></p>
+                        </div>
+                        <div class="report-info-right" id="ea-date-range"></div>
+                    </div>
+
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <label class="filter-label">Setor Notificador</label>
+                            <select class="filter-select" id="ea-filter-setor-notificante"><option value="">Todos os Setores</option></select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Setor Notificado</label>
+                            <select class="filter-select" id="ea-filter-setor-notificado"><option value="">Todos os Setores</option></select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Turno</label>
+                            <select class="filter-select" id="ea-filter-turno">
+                                <option value="">Todos</option>
+                                <option value="Manhã">Manhã</option>
+                                <option value="Tarde">Tarde</option>
+                                <option value="Noite">Noite</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="applyEAFilters()"><i class="fas fa-check"></i> Aplicar</button>
+                        <button class="btn btn-ghost btn-sm" onclick="clearEAFilters()"><i class="fas fa-times"></i> Limpar</button>
+                    </div>
+
+                    <div class="metrics-row">
+                        <div class="metric-card"><div class="metric-label">Total de Registros</div><div class="metric-value" id="ea-total">0</div></div>
+                        <div class="metric-card success"><div class="metric-label">Status Concluído</div><div class="metric-value" id="ea-concluido">0%</div><div class="metric-sub" id="ea-concluido-sub"></div></div>
+                        <div class="metric-card warning"><div class="metric-label">Status Pendente</div><div class="metric-value" id="ea-pendente">0%</div><div class="metric-sub" id="ea-pendente-sub"></div></div>
+                        <div class="metric-card info"><div class="metric-label">Setores Envolvidos</div><div class="metric-value" id="ea-setores">0</div></div>
+                        <div class="metric-card danger"><div class="metric-label">Período dos Dados</div><div class="metric-value" id="ea-dias">0</div><div class="metric-sub" id="ea-dias-sub"></div></div>
+                    </div>
+
+                    <div class="content-grid">
+                        <div class="charts-area">
+                            <!-- Row 1: Status, Classificação da Ocorrência, Impacto no Processo -->
+                            <div class="charts-row">
+                                <div class="chart-card" onclick="expandChart('ea-status-chart','Status dos EA','doughnut')">
+                                    <div class="chart-header"><span class="chart-title">Status</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container"><canvas id="ea-status-chart"></canvas></div>
+                                </div>
+                                <div class="chart-card" onclick="expandChart('ea-classificacao-chart','Classificação da Ocorrência','bar')">
+                                    <div class="chart-header"><span class="chart-title">Classificação da Ocorrência</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container"><canvas id="ea-classificacao-chart"></canvas></div>
+                                </div>
+                                <div class="chart-card" onclick="expandChart('ea-impacto-chart','Impacto no Processo','bar')">
+                                    <div class="chart-header"><span class="chart-title">Impacto no Processo</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container"><canvas id="ea-impacto-chart"></canvas></div>
+                                </div>
+                            </div>
+
+                            <!-- Row 2: Setor Notificador e Setor Notificado -->
+                            <div class="charts-row-2">
+                                <div class="chart-card" onclick="expandChart('ea-notificante-chart','Setor Notificador','bar-h')">
+                                    <div class="chart-header"><span class="chart-title">Setor Notificador</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container tall"><canvas id="ea-notificante-chart"></canvas></div>
+                                </div>
+                                <div class="chart-card" onclick="expandChart('ea-notificado-chart','Setor Notificado','bar-h')">
+                                    <div class="chart-header"><span class="chart-title">Setor Notificado</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container tall"><canvas id="ea-notificado-chart"></canvas></div>
+                                </div>
+                            </div>
+
+                            <!-- Row 3: Linha do Tempo e Classificação do Incidente -->
+                            <div class="charts-row-2">
+                                <div class="chart-card" onclick="expandChart('ea-timeline-chart','Linha do Tempo','line')">
+                                    <div class="chart-header"><span class="chart-title">Linha do Tempo (Registro vs. Ocorrência)</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container"><canvas id="ea-timeline-chart"></canvas></div>
+                                </div>
+                                <div class="chart-card" onclick="expandChart('ea-tipo-chart','Classificação do Incidente','bar')">
+                                    <div class="chart-header"><span class="chart-title">Classificação do Incidente</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container"><canvas id="ea-tipo-chart"></canvas></div>
+                                </div>
+                            </div>
+
+                            <!-- Row 4: Responsável -->
+                            <div class="charts-row-2">
+                                <div class="chart-card" onclick="expandChart('ea-responsavel-chart','Responsável','bar-h')" style="grid-column: span 2;">
+                                    <div class="chart-header"><span class="chart-title">Responsável</span><button class="chart-expand"><i class="fas fa-expand-alt"></i></button></div>
+                                    <div class="chart-container tall"><canvas id="ea-responsavel-chart"></canvas></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="status-panel">
+                            <div class="status-panel-header">Status</div>
+                            <table class="status-table">
+                                <thead><tr><th>Status</th><th>Qtd</th><th style="width:80px;"></th></tr></thead>
+                                <tbody id="ea-status-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-header-bar">
+                            <span class="table-title">Lista Detalhada de Registros</span>
+                            <div class="table-actions">
+                                <input type="text" class="table-search" id="ea-table-search" placeholder="Buscar registro...">
+                                <button class="btn btn-ghost btn-sm" onclick="exportTableCSV('ea')"><i class="fas fa-download"></i> Exportar CSV</button>
+                            </div>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="data-table" id="ea-table">
+                                <thead><tr><th>Nº Requerimento</th><th>Data</th><th>Setor Notificante</th><th>Setor Notificado</th><th>Título/Descrição</th><th>Responsável</th><th>Status</th><th>Ações</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="ea-pagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════════ DEMO TAB ═══════════ -->
+            <div id="tab-demo" class="tab-content">
+                <div class="no-data">
+                    <i class="fas fa-users"></i>
+                    <h3>Demografia & Desempenho</h3>
+                    <p>Seção em desenvolvimento.</p>
+                </div>
+            </div>
+
+            <div class="dashboard-footer">
+                Fonte de dados: Interact — Núcleo de Qualidade e Segurança do Paciente — HRMJ
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detalhes -->
+    <div class="modal-overlay" id="detailModal" style="z-index: 1010;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title" id="modal-title">Detalhes do Registro</span>
+                <button class="modal-close" onclick="closeModal('detailModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Modal Requerimentos Filtrados -->
+    <div class="modal-overlay" id="filteredRequirementsModal">
+        <div class="modal-content" style="max-width: 950px; width: 95%;">
+            <div class="modal-header">
+                <span class="modal-title" id="filtered-title">Requerimentos Filtrados</span>
+                <button class="modal-close" onclick="closeModal('filteredRequirementsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="filtered-body" style="max-height: 70vh; overflow-y: auto; padding: 0;"></div>
+        </div>
+    </div>
+
+    <!-- Modal Gráfico Ampliado -->
+    <div class="modal-overlay" id="chartModal">
+        <div class="modal-content" style="max-width:1000px;">
+            <div class="modal-header">
+                <span class="modal-title" id="chart-modal-title">Gráfico</span>
+                <div style="display:flex;gap:8px;align-items:center;margin-right:15px;">
+                    <button class="btn btn-primary btn-sm" onclick="exportModalChart('png')"><i class="fas fa-image"></i> Exportar PNG</button>
+                    <button class="btn btn-primary btn-sm" onclick="exportModalChart('pdf')"><i class="fas fa-file-pdf"></i> Exportar PDF</button>
+                </div>
+                <button class="modal-close" onclick="closeModal('chartModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-chart-container"><canvas id="modal-chart-canvas"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const ncMeta = <%- JSON.stringify(ncMeta) %>;
+    const eaMeta = <%- JSON.stringify(eaMeta) %>;
+    let ncData = [], eaData = [];
+    let ncCharts = {}, eaCharts = {};
+    let ncFiltered = [], eaFiltered = [];
+    let modalChart = null;
+    let chartFilter = { tab: null, field: null, value: null };
+    let currentNCTableData = [];
+    let currentEATableData = [];
+
+    const CONCLUDED = /^(conclu|encerrad|efetiv|verificad|analisad|aprovad|aceit|revisit|ignorad|convertid)/i;
+    const PENDING = /^(em\s|nova|cadastro)/i;
+    const STATUS_COLORS = ['#1a73e8','#34a853','#ea4335','#fbbc04','#9c27b0','#00bcd4','#ff5722','#607d8b','#e91e63','#795548','#009688','#3f51b5','#ff9800','#8bc34a'];
+    const BAR_COLORS = ['#1a73e8','#34a853','#ea4335','#fbbc04','#9c27b0','#00bcd4','#ff5722','#607d8b','#e91e63','#795548'];
+
+    function getDateFilter() {
+        const inicio = document.getElementById('nqsp-inicio').value;
+        const fim = document.getElementById('nqsp-fim').value;
+        return { inicio, fim };
+    }
+    function filterByDate(data, inicio, fim) {
+        if (!inicio && !fim) return data;
+        return data.filter(r => {
+            const d = (r['Criado em'] || r['Data de Registro'] || '').trim();
+            if (!d || d === 'None' || d === 'n/d') return true;
+            const parts = d.split('/');
+            let iso;
+            if (parts.length === 3) {
+                iso = parts[2] + '-' + parts[1].padStart(2,'0') + '-' + parts[0].padStart(2,'0');
+            } else {
+                const dt = new Date(d);
+                if (isNaN(dt)) return true;
+                iso = dt.toISOString().slice(0, 10);
+            }
+            if (inicio && iso < inicio) return false;
+            if (fim && iso > fim) return false;
+            return true;
+        });
+    }
+    function applyChartFilterToData(data) {
+        if (!chartFilter.field || !chartFilter.value) return data;
+        return data.filter(r => (r[chartFilter.field] || '').trim() === chartFilter.value);
+    }
+    let filteredRequirementsActiveList = [];
+
+    function showFilteredRequirementDetails(idx) {
+        if (filteredRequirementsActiveList[idx]) {
+            showDetails(filteredRequirementsActiveList[idx]);
+        }
+    }
+
+    function openFilteredRequirements(tab, field, value) {
+        const activeData = tab === 'nc' ? currentNCTableData : currentEATableData;
+        let matches = [];
+        
+        if (field === 'timeline') {
+            const parts = value.split('/');
+            if (parts.length === 2) {
+                const searchMonthVal = parts[1] + '-' + parts[0].padStart(2, '0');
+                matches = activeData.filter(r => {
+                    return ['Criado em', '_data_ocorrido_resolved'].some(dateField => {
+                        const d = (r[dateField] || '').trim();
+                        if (!d || d === 'None' || d === 'n/d') return false;
+                        const p = d.split('/');
+                        let iso;
+                        if (p.length === 3) {
+                            iso = p[2] + '-' + p[1].padStart(2,'0');
+                        } else {
+                            const dt = new Date(d);
+                            if (isNaN(dt)) return false;
+                            iso = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+                        }
+                        return iso === searchMonthVal;
+                    });
+                });
+            }
+        } else {
+            matches = activeData.filter(r => (r[field] || '').trim() === value);
+        }
+
+        const fieldNames = {
+            'Status': 'Status',
+            '_setor_notificado_resolved': 'Setor Notificado',
+            '_setor_notificante_resolved': 'Setor Notificante',
+            'timeline': 'Linha do Tempo',
+            '_classificacao_resolved': 'Classificação',
+            '_tipo_resolved': 'Tipo',
+            '_impacto_resolved': 'Impacto',
+            'Responsável': 'Responsável'
+        };
+        const displayName = fieldNames[field] || 'Filtro';
+
+        filteredRequirementsActiveList = matches;
+        let html = '';
+        if (matches.length === 0) {
+            html = '<div style="padding:20px;text-align:center;color:#666;">Nenhum requerimento encontrado para este filtro.</div>';
+        } else {
+            html = `
+            <div style="overflow-x:auto;">
+                <table class="data-table" style="margin:0; width:100%;">
+                    <thead>
+                        <tr>
+                            <th style="width:160px;">Nº Requerimento</th>
+                            <th>Título/Descrição</th>
+                            <th>Responsável</th>
+                            <th style="width:120px;">Status</th>
+                            <th style="width:90px;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${matches.map((r, idx) => {
+                            const reqNum = r['Nº'] || '';
+                            const titulo = r['Título'] || r['Descrição'] || '';
+                            const short = titulo.length > 70 ? titulo.substring(0, 70) + '...' : titulo;
+                            const resp = r['Responsável'] || '';
+                            const status = r['Status'] || '';
+                            return `
+                            <tr>
+                                <td style="white-space:nowrap;font-weight:600;">${reqNum}</td>
+                                <td title="${titulo}">${short}</td>
+                                <td>${resp}</td>
+                                <td><span class="badge ${statusBadgeClass(status)}">${status}</span></td>
+                                <td><button class="btn btn-primary btn-sm" onclick="showFilteredRequirementDetails(${idx})">Visualizar</button></td>
+                            </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+            `;
+        }
+        document.getElementById('filtered-title').textContent = `Requerimentos — ${displayName}: ${value}`;
+        document.getElementById('filtered-body').innerHTML = html;
+        document.getElementById('filteredRequirementsModal').classList.add('active');
+    }
+
+    function setChartFilter(chartKey, field, value) {
+        const tab = document.querySelector('.tab-content.active')?.id === 'tab-nc' ? 'nc' : 'ea';
+        let isCleared = false;
+        
+        if (field === '_setor_notificado_resolved' || field === '_setor_notificante_resolved') {
+            const searchInput = document.getElementById(tab + '-table-search');
+            if (searchInput) {
+                if (searchInput.value === value) {
+                    searchInput.value = '';
+                    isCleared = true;
+                } else {
+                    searchInput.value = value;
+                }
+                searchInput.dispatchEvent(new Event('input'));
+                const tableCard = document.querySelector(tab === 'nc' ? '#nc-table' : '#ea-table')?.closest('.table-card');
+                if (tableCard) tableCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                
+                if (!isCleared) {
+                    openFilteredRequirements(tab, field, value);
+                }
+                return;
+            }
+        }
+        
+        if (chartFilter.tab === tab && chartFilter.field === field && chartFilter.value === value) {
+            chartFilter = { tab: null, field: null, value: null };
+            isCleared = true;
+        } else {
+            chartFilter = { tab, field, value };
+        }
+        if (tab === 'nc') processNCData();
+        else processEAData();
+        
+        const tableCard = document.querySelector(tab === 'nc' ? '#nc-table' : '#ea-table')?.closest('.table-card');
+        if (tableCard) tableCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        
+        if (!isCleared) {
+            openFilteredRequirements(tab, field, value);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (ncMeta.active_file) loadNCData();
+        if (eaMeta.active_file) loadEAData();
+        document.getElementById('nqsp-inicio').addEventListener('change', applyDateFilterAction);
+        document.getElementById('nqsp-fim').addEventListener('change', applyDateFilterAction);
+        
+        document.getElementById('nc-filter-setor-notificante')?.addEventListener('change', applyNCFilters);
+        document.getElementById('nc-filter-setor-notificado')?.addEventListener('change', applyNCFilters);
+        document.getElementById('nc-filter-turno')?.addEventListener('change', applyNCFilters);
+        document.getElementById('ea-filter-setor-notificante')?.addEventListener('change', applyEAFilters);
+        document.getElementById('ea-filter-setor-notificado')?.addEventListener('change', applyEAFilters);
+        document.getElementById('ea-filter-turno')?.addEventListener('change', applyEAFilters);
+    });
+
+    function showDateFilter() {
+        const el = document.getElementById('topbar-dates');
+        if (el) el.style.display = 'flex';
+    }
+    function hideDateFilter() {
+        const el = document.getElementById('topbar-dates');
+        if (el) el.style.display = 'none';
+    }
+    function applyDateFilterAction() {
+        const tab = document.querySelector('.tab-content.active')?.id;
+        if (tab === 'tab-nc') applyNCFilters();
+        else if (tab === 'tab-ea') applyEAFilters();
+    }
+    function clearDateFilter() {
+        document.getElementById('nqsp-inicio').value = '';
+        document.getElementById('nqsp-fim').value = '';
+        chartFilter = { tab: null, field: null, value: null };
+        applyDateFilterAction();
+    }
+    function applyDateFilter() { applyDateFilterAction(); }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + tab).classList.add('active');
+        const btn = document.getElementById('btn-view-' + tab);
+        if (btn) btn.classList.add('active');
+        document.getElementById('topbar-view-title').textContent =
+            tab === 'nc' ? 'Não Conformidades' : tab === 'ea' ? 'Eventos Adversos' : 'Demografia & Desempenho';
+        const data = tab === 'nc' ? ncData : eaData;
+        document.getElementById('topbar-total').textContent = data.length + ' registros';
+        chartFilter = { tab: null, field: null, value: null };
+    }
+
+    async function loadNCData() {
+        try {
+            const r = await fetch('/nqsp/api/data/nc');
+            const d = await r.json();
+            if (d.data && d.data.length > 0) {
+                ncData = d.data;
+                ncFiltered = [...ncData];
+                document.getElementById('nc-no-data').style.display = 'none';
+                document.getElementById('nc-dashboard').style.display = 'block';
+                document.getElementById('nc-filename').textContent = d.filename || '';
+                document.getElementById('topbar-total').textContent = ncData.length + ' registros';
+                showDateFilter();
+                processNCData();
+            }
+        } catch (e) { console.error('Erro NC:', e); }
+    }
+
+    function processNCData() {
+        const df = getDateFilter();
+        let data = filterByDate(ncFiltered, df.inicio, df.fim);
+        data = applyChartFilterToData(data);
+        const total = data.length;
+        const concluido = data.filter(r => CONCLUDED.test(r['Status'] || '')).length;
+        const pendente = data.filter(r => PENDING.test(r['Status'] || '')).length;
+        const setoresNotificantes = new Set();
+        const setoresNotificados = new Set();
+        const dates = [];
+        data.forEach(r => {
+            const s1 = (r['_setor_notificante_resolved'] || '').trim();
+            const s2 = (r['_setor_notificado_resolved'] || '').trim();
+            if (s1) setoresNotificantes.add(s1);
+            if (s2) setoresNotificados.add(s2);
+            const d = (r['Criado em'] || '').trim();
+            if (d && d !== 'None' && d !== 'n/d') dates.push(d);
+        });
+
+        document.getElementById('nc-total').textContent = total;
+        document.getElementById('nc-concluido').textContent = total ? Math.round(concluido/total*100) + '%' : '0%';
+        document.getElementById('nc-concluido-sub').textContent = concluido + ' de ' + total;
+        document.getElementById('nc-pendente').textContent = total ? Math.round(pendente/total*100) + '%' : '0%';
+        document.getElementById('nc-pendente-sub').textContent = pendente + ' de ' + total;
+        document.getElementById('nc-setores').textContent = new Set([...setoresNotificantes, ...setoresNotificados]).size;
+
+        if (dates.length) {
+            const sorted = dates.map(parseDate).filter(Boolean).sort((a,b) => a-b);
+            if (sorted.length) {
+                const diff = Math.ceil((sorted[sorted.length-1] - sorted[0]) / 86400000);
+                document.getElementById('nc-dias').textContent = diff + ' dias';
+                document.getElementById('nc-dias-sub').textContent = formatPtDate(sorted[0]) + ' a ' + formatPtDate(sorted[sorted.length-1]);
+                document.getElementById('nc-date-range').textContent = formatPtDate(sorted[0]) + ' a ' + formatPtDate(sorted[sorted.length-1]);
+            }
+        }
+
+        populateSelect('nc-filter-setor-notificante', setoresNotificantes);
+        populateSelect('nc-filter-setor-notificado', setoresNotificados);
+        renderNCStatusTable(data);
+        renderNCCharts(data);
+        renderNCTable(data);
+    }
+
+    function renderNCStatusTable(data) {
+        const counts = {};
+        data.forEach(r => { const s = (r['Status'] || '').trim(); if (s && s !== 'None' && s !== 'n/d') counts[s] = (counts[s]||0)+1; });
+        const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+        const max = sorted.length ? sorted[0][1] : 1;
+        const tbody = document.getElementById('nc-status-tbody');
+        tbody.innerHTML = sorted.map(([s, c], i) => {
+            const pct = Math.round(c/max*100);
+            const color = STATUS_COLORS[i % STATUS_COLORS.length];
+            return `<tr><td style="font-weight:500;font-size:0.8rem;">${s}</td><td class="status-count">${c}</td>
+            <td><div class="status-bar-bg"><div class="status-bar-fill" style="width:${pct}%;background:${color};"></div></div></td></tr>`;
+        }).join('');
+    }
+
+    function renderNCCharts(data) {
+        const statusCounts = countBy(data, 'Status');
+        const notificadoCounts = countBy(data, '_setor_notificado_resolved');
+        const notificanteCounts = countBy(data, '_setor_notificante_resolved');
+        const classificacaoCounts = countBy(data, '_classificacao_resolved');
+        const tipoCounts = countBy(data, '_tipo_resolved');
+        const impactoCounts = countBy(data, '_impacto_resolved');
+        const responsavelCounts = countBy(data, 'Responsável');
+        const timelineData = buildTimeline(data);
+
+        createDoughnut('nc-status-chart', statusCounts, ncCharts, 'status', 'Status', 'nc');
+        createBarH('nc-notificado-chart', notificadoCounts, ncCharts, 'notificado', '#1a73e8', null, '_setor_notificado_resolved', 'nc');
+        createBarH('nc-notificante-chart', notificanteCounts, ncCharts, 'notificante', '#34a853', null, '_setor_notificante_resolved', 'nc');
+        createLine('nc-timeline-chart', timelineData, ncCharts, 'timeline', 'nc');
+        createBar('nc-classificacao-chart', classificacaoCounts, ncCharts, 'classificacao', '#ea4335', '_classificacao_resolved', 'nc');
+        createBar('nc-tipo-chart', tipoCounts, ncCharts, 'tipo', '#9c27b0', '_tipo_resolved', 'nc');
+        createBar('nc-impacto-chart', impactoCounts, ncCharts, 'impacto', '#ff5722', '_impacto_resolved', 'nc');
+        createBarH('nc-responsavel-chart', responsavelCounts, ncCharts, 'responsavel', '#607d8b', 10, 'Responsável', 'nc');
+    }
+
+    function renderNCTable(data, page = 1) {
+        currentNCTableData = data;
+        const perPage = 10, start = (page - 1) * perPage;
+        const rows = data.slice(start, start + perPage);
+        document.querySelector('#nc-table tbody').innerHTML = rows.map((r, i) => {
+            const d = formatDate(r['Criado em'] || r['Data de Registro'] || '');
+            const notificante = r['_setor_notificante_resolved'] || '';
+            const notificado = r['_setor_notificado_resolved'] || '';
+            const titulo = r['Título'] || r['Descrição'] || '';
+            const resp = r['Responsável'] || '';
+            const iniciais = resp.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+            const status = r['Status'] || '';
+            const short = titulo.length > 80 ? titulo.substring(0, 80) + '...' : titulo;
+            const globalIndex = start + i;
+            const reqNum = r['Nº'] || '';
+            return `<tr>
+                <td style="white-space:nowrap;font-weight:600;">${reqNum}</td>
+                <td style="white-space:nowrap;">${d}</td>
+                <td>${notificante}</td>
+                <td>${notificado}</td>
+                <td title="${titulo}">${short}</td>
+                <td title="${resp}">${iniciais}</td>
+                <td><span class="badge ${statusBadgeClass(status)}">${status}</span></td>
+                <td><button class="btn btn-primary btn-sm" onclick="showDetailsNC(${globalIndex})">Visualizar</button></td>
+            </tr>`;
+        }).join('');
+        renderPagination('nc-pagination', data.length, perPage, page, p => renderNCTable(data, p));
+    }
+
+    function applyNCFilters() {
+        const notificante = document.getElementById('nc-filter-setor-notificante').value;
+        const notificado = document.getElementById('nc-filter-setor-notificado').value;
+        const turno = document.getElementById('nc-filter-turno').value;
+        ncFiltered = ncData.filter(r => {
+            if (notificante) {
+                const s = (r['_setor_notificante_resolved'] || '').trim();
+                if (s !== notificante) return false;
+            }
+            if (notificado) {
+                const s = (r['_setor_notificado_resolved'] || '').trim();
+                if (s !== notificado) return false;
+            }
+            if (turno) {
+                const t = (r['_turno_resolved'] || '').trim();
+                if (t !== turno) return false;
+            }
+            return true;
+        });
+        processNCData();
+    }
+    function clearNCFilters() {
+        document.getElementById('nc-filter-setor-notificante').value = '';
+        document.getElementById('nc-filter-setor-notificado').value = '';
+        document.getElementById('nc-filter-turno').value = '';
+        ncFiltered = [...ncData];
+        processNCData();
+    }
+
+    async function loadEAData() {
+        try {
+            const r = await fetch('/nqsp/api/data/ea');
+            const d = await r.json();
+            if (d.data && d.data.length > 0) {
+                eaData = d.data;
+                eaFiltered = [...eaData];
+                document.getElementById('ea-no-data').style.display = 'none';
+                document.getElementById('ea-dashboard').style.display = 'block';
+                document.getElementById('ea-filename').textContent = d.filename || '';
+                showDateFilter();
+                processEAData();
+            }
+        } catch (e) { console.error('Erro EA:', e); }
+    }
+
+    function processEAData() {
+        const df = getDateFilter();
+        let data = filterByDate(eaFiltered, df.inicio, df.fim);
+        data = applyChartFilterToData(data);
+        const total = data.length;
+        const concluido = data.filter(r => CONCLUDED.test(r['Status'] || '')).length;
+        const pendente = data.filter(r => PENDING.test(r['Status'] || '')).length;
+        const setoresNotificantes = new Set();
+        const setoresNotificados = new Set();
+        const dates = [];
+        data.forEach(r => {
+            const s1 = (r['_setor_notificante_resolved'] || '').trim();
+            const s2 = (r['_setor_notificado_resolved'] || '').trim();
+            if (s1) setoresNotificantes.add(s1);
+            if (s2) setoresNotificados.add(s2);
+            const d = (r['Criado em'] || '').trim();
+            if (d && d !== 'None' && d !== 'n/d') dates.push(d);
+        });
+
+        document.getElementById('ea-total').textContent = total;
+        document.getElementById('ea-concluido').textContent = total ? Math.round(concluido/total*100) + '%' : '0%';
+        document.getElementById('ea-concluido-sub').textContent = concluido + ' de ' + total;
+        document.getElementById('ea-pendente').textContent = total ? Math.round(pendente/total*100) + '%' : '0%';
+        document.getElementById('ea-pendente-sub').textContent = pendente + ' de ' + total;
+        document.getElementById('ea-setores').textContent = new Set([...setoresNotificantes, ...setoresNotificados]).size;
+
+        if (dates.length) {
+            const sorted = dates.map(parseDate).filter(Boolean).sort((a,b) => a-b);
+            if (sorted.length) {
+                const diff = Math.ceil((sorted[sorted.length-1] - sorted[0]) / 86400000);
+                document.getElementById('ea-dias').textContent = diff + ' dias';
+                document.getElementById('ea-dias-sub').textContent = formatPtDate(sorted[0]) + ' a ' + formatPtDate(sorted[sorted.length-1]);
+                document.getElementById('ea-date-range').textContent = formatPtDate(sorted[0]) + ' a ' + formatPtDate(sorted[sorted.length-1]);
+            }
+        }
+
+        populateSelect('ea-filter-setor-notificante', setoresNotificantes);
+        populateSelect('ea-filter-setor-notificado', setoresNotificados);
+        renderEAStatusTable(data);
+        renderEACharts(data);
+        renderEATable(data);
+    }
+
+    function renderEAStatusTable(data) {
+        const counts = {};
+        data.forEach(r => { const s = (r['Status'] || '').trim(); if (s && s !== 'None' && s !== 'n/d') counts[s] = (counts[s]||0)+1; });
+        const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+        const max = sorted.length ? sorted[0][1] : 1;
+        const tbody = document.getElementById('ea-status-tbody');
+        tbody.innerHTML = sorted.map(([s, c], i) => {
+            const pct = Math.round(c/max*100);
+            const color = STATUS_COLORS[i % STATUS_COLORS.length];
+            return `<tr><td style="font-weight:500;font-size:0.8rem;">${s}</td><td class="status-count">${c}</td>
+            <td><div class="status-bar-bg"><div class="status-bar-fill" style="width:${pct}%;background:${color};"></div></div></td></tr>`;
+        }).join('');
+    }
+
+    function renderEACharts(data) {
+        const statusCounts = countBy(data, 'Status');
+        const notificadoCounts = countBy(data, '_setor_notificado_resolved');
+        const notificanteCounts = countBy(data, '_setor_notificante_resolved');
+        const classificacaoCounts = countBy(data, '_classificacao_resolved');
+        const tipoCounts = countBy(data, '_tipo_resolved');
+        const impactoCounts = countBy(data, '_impacto_resolved');
+        const responsavelCounts = countBy(data, 'Responsável');
+        const timelineData = buildTimeline(data);
+
+        createDoughnut('ea-status-chart', statusCounts, eaCharts, 'status', 'Status', 'ea');
+        createBarH('ea-notificado-chart', notificadoCounts, eaCharts, 'notificado', '#1a73e8', null, '_setor_notificado_resolved', 'ea');
+        createBarH('ea-notificante-chart', notificanteCounts, eaCharts, 'notificante', '#34a853', null, '_setor_notificante_resolved', 'ea');
+        createLine('ea-timeline-chart', timelineData, eaCharts, 'timeline', 'ea');
+        createBar('ea-classificacao-chart', classificacaoCounts, eaCharts, 'classificacao', '#ea4335', '_classificacao_resolved', 'ea');
+        createBar('ea-tipo-chart', tipoCounts, eaCharts, 'tipo', '#9c27b0', '_tipo_resolved', 'ea');
+        createBar('ea-impacto-chart', impactoCounts, eaCharts, 'impacto', '#ff5722', '_impacto_resolved', 'ea');
+        createBarH('ea-responsavel-chart', responsavelCounts, eaCharts, 'responsavel', '#607d8b', 10, 'Responsável', 'ea');
+    }
+
+    function renderEATable(data, page = 1) {
+        currentEATableData = data;
+        const perPage = 10, start = (page - 1) * perPage;
+        const rows = data.slice(start, start + perPage);
+        document.querySelector('#ea-table tbody').innerHTML = rows.map((r, i) => {
+            const d = formatDate(r['Criado em'] || r['Data de Registro'] || '');
+            const notificante = r['_setor_notificante_resolved'] || '';
+            const notificado = r['_setor_notificado_resolved'] || '';
+            const titulo = r['Título'] || r['Descrição'] || '';
+            const resp = r['Responsável'] || '';
+            const iniciais = resp.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+            const status = r['Status'] || '';
+            const short = titulo.length > 80 ? titulo.substring(0, 80) + '...' : titulo;
+            const globalIndex = start + i;
+            const reqNum = r['Nº'] || '';
+            return `<tr>
+                <td style="white-space:nowrap;font-weight:600;">${reqNum}</td>
+                <td style="white-space:nowrap;">${d}</td>
+                <td>${notificante}</td>
+                <td>${notificado}</td>
+                <td title="${titulo}">${short}</td>
+                <td title="${resp}">${iniciais}</td>
+                <td><span class="badge ${statusBadgeClass(status)}">${status}</span></td>
+                <td><button class="btn btn-primary btn-sm" onclick="showDetailsEA(${globalIndex})">Visualizar</button></td>
+            </tr>`;
+        }).join('');
+        renderPagination('ea-pagination', data.length, perPage, page, p => renderEATable(data, p));
+    }
+
+    function applyEAFilters() {
+        const notificante = document.getElementById('ea-filter-setor-notificante').value;
+        const notificado = document.getElementById('ea-filter-setor-notificado').value;
+        const turno = document.getElementById('ea-filter-turno').value;
+        eaFiltered = eaData.filter(r => {
+            if (notificante) {
+                const s = (r['_setor_notificante_resolved'] || '').trim();
+                if (s !== notificante) return false;
+            }
+            if (notificado) {
+                const s = (r['_setor_notificado_resolved'] || '').trim();
+                if (s !== notificado) return false;
+            }
+            if (turno) {
+                const t = (r['_turno_resolved'] || '').trim();
+                if (t !== turno) return false;
+            }
+            return true;
+        });
+        processEAData();
+    }
+    function clearEAFilters() {
+        document.getElementById('ea-filter-setor-notificante').value = '';
+        document.getElementById('ea-filter-setor-notificado').value = '';
+        document.getElementById('ea-filter-turno').value = '';
+        eaFiltered = [...eaData];
+        processEAData();
+    }
+
+    // ═══════════ HELPERS ═══════════
+    function countBy(data, field) {
+        const c = {};
+        data.forEach(r => { const v = (r[field]||'').trim(); if (v && v !== 'None' && v !== 'n/d') c[v] = (c[v]||0)+1; });
+        return c;
+    }
+
+    function buildTimeline(data) {
+        const registro = {}, ocorrencia = {};
+        data.forEach(r => {
+            const d1 = (r['Criado em'] || '').trim();
+            const d2 = (r['_data_ocorrido_resolved'] || '').trim();
+            
+            const getYearMonth = (dateStr) => {
+                if (!dateStr || dateStr === 'None' || dateStr === 'n/d') return null;
+                const parts = dateStr.split('/');
+                if (parts.length === 3) {
+                    return parts[2] + '-' + parts[1].padStart(2, '0');
+                }
+                const d = new Date(dateStr);
+                if (isNaN(d)) return null;
+                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+            };
+            
+            const m1 = getYearMonth(d1);
+            const m2 = getYearMonth(d2);
+            
+            if (m1) {
+                registro[m1] = (registro[m1]||0) + 1;
+            }
+            if (m2) {
+                ocorrencia[m2] = (ocorrencia[m2]||0) + 1;
+            }
+        });
+        const allMonths = [...new Set([...Object.keys(registro), ...Object.keys(ocorrencia)])].sort();
+        return { 
+            labels: allMonths.map(m => { 
+                const [y, mo] = m.split('-'); 
+                return mo + '/' + y; 
+            }), 
+            registro: allMonths.map(m => registro[m]||0), 
+            ocorrencia: allMonths.map(m => ocorrencia[m]||0) 
+        };
+    }
+
+    function parseDate(s) {
+        if (!s) return null;
+        const d = new Date(s);
+        return isNaN(d) ? null : d;
+    }
+    function formatPtDate(d) {
+        return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+    }
+    function formatDate(s) {
+        const d = parseDate(s);
+        return d ? formatPtDate(d) : s;
+    }
+
+    function statusBadgeClass(s) {
+        if (!s) return 'badge-info';
+        if (/encerrad|conclu|efetiv|verificad|ignorad|convertid/i.test(s)) return 'badge-success';
+        if (/aprovad|aceit|analisad|revisit/i.test(s)) return 'badge-purple';
+        if (/em\s|nova|cadastro/i.test(s)) return 'badge-warning';
+        return 'badge-info';
+    }
+
+    // ═══════════ CHARTS ═══════════
+    function getTooltipCallbacks(tab, field) {
+        return {
+            footer: function(tooltipItems) {
+                if (!field) return '';
+                const tooltipItem = tooltipItems[0];
+                const label = tooltipItem.label;
+                const activeData = tab === 'nc' ? currentNCTableData : currentEATableData;
+                
+                let matches = [];
+                if (field === 'timeline') {
+                    const parts = label.split('/');
+                    if (parts.length === 2) {
+                        const searchMonthVal = parts[1] + '-' + parts[0].padStart(2, '0');
+                        const isRegistro = tooltipItem.datasetIndex === 0;
+                        matches = activeData.filter(r => {
+                            const dateField = isRegistro ? 'Criado em' : '_data_ocorrido_resolved';
+                            const d = (r[dateField] || '').trim();
+                            if (!d || d === 'None' || d === 'n/d') return false;
+                            const p = d.split('/');
+                            let iso;
+                            if (p.length === 3) {
+                                iso = p[2] + '-' + p[1].padStart(2,'0');
+                            } else {
+                                const dt = new Date(d);
+                                if (isNaN(dt)) return false;
+                                iso = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+                            }
+                            return iso === searchMonthVal;
+                        });
+                    }
+                } else {
+                    matches = activeData.filter(r => {
+                        const val = (r[field] || '').trim();
+                        return val === label;
+                    });
+                }
+                
+                const reqNumbers = matches.map(r => r['Nº']).filter(Boolean);
+                if (reqNumbers.length === 0) return '';
+                
+                const maxShow = 8;
+                if (reqNumbers.length <= maxShow) {
+                    return 'Requerimentos:\n' + reqNumbers.join('\n');
+                } else {
+                    const shown = reqNumbers.slice(0, maxShow);
+                    return 'Requerimentos:\n' + shown.join('\n') + '\n(+ ' + (reqNumbers.length - maxShow) + ' mais)';
+                }
+            }
+        };
+    }
+
+    // ═══════════ CHARTS ═══════════
+    function createDoughnut(id, counts, obj, key, field, tab) {
+        if (obj[key]) obj[key].destroy();
+        const labels = Object.keys(counts), values = Object.values(counts);
+        const chart = new Chart(document.getElementById(id), {
+            type: 'doughnut',
+            data: { labels, datasets: [{ data: values, backgroundColor: STATUS_COLORS.slice(0, labels.length), borderWidth: 2, borderColor: '#fff' }] },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '55%', onClick: field ? (e, els) => { if (els.length) setChartFilter(key, field, chart.data.labels[els[0].index]); } : undefined,
+                plugins: { legend: { position: 'right', labels: { font: { family: 'Outfit', size: 11 }, padding: 8 } },
+                    datalabels: { color: '#fff', font: { weight: 'bold', size: 11 },
+                        formatter: (v, ctx) => { const t = ctx.chart.data.datasets[0].data.reduce((a,b)=>a+b,0); return t > 0 ? ((v/t)*100).toFixed(0)+'%' : ''; } },
+                    tooltip: {
+                        callbacks: getTooltipCallbacks(tab, field)
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+        obj[key] = chart;
+    }
+
+    function createBar(id, counts, obj, key, color, field, tab) {
+        if (obj[key]) obj[key].destroy();
+        const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10);
+        const isYAxis = sorted.length > 5;
+        const chart = new Chart(document.getElementById(id), {
+            type: 'bar',
+            data: { labels: sorted.map(e=>e[0]), datasets: [{ data: sorted.map(e=>e[1]), backgroundColor: color, borderRadius: 4 }] },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: { top: 22, right: 35, left: 10, bottom: 8 } },
+                onClick: field ? (e, els) => { if (els.length) setChartFilter(key, field, chart.data.labels[els[0].index]); } : undefined,
+                indexAxis: isYAxis ? 'y' : 'x',
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'end',
+                        color: '#333',
+                        font: { weight: 'bold', family: 'Outfit', size: 10 }
+                    },
+                    tooltip: {
+                        callbacks: getTooltipCallbacks(tab, field)
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grace: '15%',
+                        grid: { display: false },
+                        ticks: {
+                            font: { family: 'Outfit', size: 9 },
+                            callback: function(value) {
+                                const label = this.getLabelForValue(value);
+                                const labelStr = label != null ? String(label) : '';
+                                if (isYAxis && labelStr.length > 20) {
+                                    return labelStr.substring(0, 17) + '...';
+                                }
+                                return labelStr;
+                            }
+                        }
+                    },
+                    x: {
+                        beginAtZero: true,
+                        grace: '15%',
+                        grid: { display: false },
+                        ticks: {
+                            font: { family: 'Outfit', size: 9 },
+                            callback: function(value) {
+                                const label = this.getLabelForValue(value);
+                                const labelStr = label != null ? String(label) : '';
+                                if (!isYAxis && labelStr.length > 15) {
+                                    return labelStr.substring(0, 12) + '...';
+                                }
+                                return labelStr;
+                            }
+                        }
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+        obj[key] = chart;
+    }
+
+    function createBarH(id, counts, obj, key, color, limit, field, tab) {
+        if (obj[key]) obj[key].destroy();
+        let sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+        if (limit) sorted = sorted.slice(0, limit);
+        const chart = new Chart(document.getElementById(id), {
+            type: 'bar',
+            data: { labels: sorted.map(e=>e[0]), datasets: [{ data: sorted.map(e=>e[1]), backgroundColor: color, borderRadius: 4 }] },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: { right: 35, left: 10, top: 10, bottom: 10 } },
+                onClick: field ? (e, els) => { if (els.length) setChartFilter(key, field, chart.data.labels[els[0].index]); } : undefined,
+                indexAxis: 'y',
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'end',
+                        color: '#333',
+                        font: { weight: 'bold', family: 'Outfit', size: 10 }
+                    },
+                    tooltip: {
+                        callbacks: getTooltipCallbacks(tab, field)
+                    }
+                },
+                scales: {
+                    y: {
+                        grid: { display: false },
+                        ticks: {
+                            font: { family: 'Outfit', size: 9 },
+                            callback: function(value) {
+                                const label = this.getLabelForValue(value);
+                                const labelStr = label != null ? String(label) : '';
+                                if (labelStr.length > 20) {
+                                    return labelStr.substring(0, 17) + '...';
+                                }
+                                return labelStr;
+                            }
+                        }
+                    },
+                    x: {
+                        beginAtZero: true,
+                        grace: '15%',
+                        grid: { display: false },
+                        ticks: { font: { family: 'Outfit', size: 9 } }
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+        obj[key] = chart;
+    }
+
+    function createLine(id, timeline, obj, key, tab) {
+        if (obj[key]) obj[key].destroy();
+        obj[key] = new Chart(document.getElementById(id), {
+            type: 'line',
+            data: {
+                labels: timeline.labels,
+                datasets: [
+                    { label: 'Registro', data: timeline.registro, borderColor: '#1a73e8', backgroundColor: 'rgba(26,115,232,0.1)', fill: true, tension: 0.3, pointRadius: 4 },
+                    { label: 'Ocorrência', data: timeline.ocorrencia, borderColor: '#ea4335', backgroundColor: 'rgba(234,67,53,0.1)', fill: true, tension: 0.3, pointRadius: 4 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { font: { family: 'Outfit', size: 11 } } },
+                    datalabels: { display: false },
+                    tooltip: {
+                        callbacks: getTooltipCallbacks(tab, 'timeline')
+                    }
+                },
+                scales: { y: { beginAtZero: true, grid: { color: '#f0f0f0' }, ticks: { font: { family: 'Outfit', size: 10 } } }, x: { grid: { display: false }, ticks: { font: { family: 'Outfit', size: 10 }, maxRotation: 45 } } } },
+            plugins: [ChartDataLabels]
+        });
+    }
+
+    function populateSelect(id, valuesSet) {
+        const sel = document.getElementById(id), cur = sel.value;
+        sel.innerHTML = '<option value="">Todos os Setores</option>';
+        Array.from(valuesSet).sort().forEach(v => {
+            const o = document.createElement('option'); o.value = v; o.textContent = v;
+            if (v === cur) o.selected = true; sel.appendChild(o);
+        });
+    }
+
+    function renderPagination(id, total, perPage, current, cb) {
+        const c = document.getElementById(id), pages = Math.ceil(total / perPage);
+        if (pages <= 1) { c.innerHTML = `<span>Registros ${total}</span>`; return; }
+        let h = `<span>Registros ${total} — Página ${current}/${pages}</span><div style="display:flex;gap:4px;">`;
+        if (current > 1) h += `<button class="page-btn" onclick="(${cb.toString()})(${current-1})">Anterior</button>`;
+        if (current < pages) h += `<button class="page-btn" onclick="(${cb.toString()})(${current+1})">Próxima</button>`;
+        c.innerHTML = h + '</div>';
+    }
+
+    // ═══════════ MODALS ═══════════
+    function showDetails(row) {
+        const body = document.getElementById('modal-body');
+        let h = '';
+        for (const [k,v] of Object.entries(row)) {
+            if (k && v && v !== 'None' && v !== 'n/d') h += `<div class="detail-row"><div class="detail-label">${k}</div><div class="detail-value">${v}</div></div>`;
+        }
+        body.innerHTML = h;
+        document.getElementById('detailModal').classList.add('active');
+    }
+
+    function cloneOptions(obj) {
+        if (obj === null || typeof obj !== 'object') return obj;
+        if (typeof obj === 'function') return obj;
+        if (Array.isArray(obj)) return obj.map(cloneOptions);
+        const cloned = {};
+        for (const key in obj) {
+            if (Object.prototype.hasOwnProperty.call(obj, key)) {
+                cloned[key] = cloneOptions(obj[key]);
+            }
+        }
+        return cloned;
+    }
+
+    function expandChart(canvasId, title, type) {
+        document.getElementById('chart-modal-title').textContent = title;
+        const modal = document.getElementById('chartModal');
+        modal.classList.add('active');
+
+        setTimeout(() => {
+            const srcCanvas = document.getElementById(canvasId);
+            const srcChart = Chart.getChart(srcCanvas);
+            if (!srcChart) return;
+            
+            if (modalChart) modalChart.destroy();
+            const destCanvas = document.getElementById('modal-chart-canvas');
+            
+            const clonedData = srcChart.data;
+            const clonedOpts = cloneOptions(srcChart.config.options || srcChart.options);
+            clonedOpts.maintainAspectRatio = false;
+            
+            const plugins = srcChart.config.plugins || [ChartDataLabels];
+            
+            modalChart = new Chart(destCanvas, {
+                type: srcChart.config.type,
+                data: clonedData,
+                options: clonedOpts,
+                plugins: plugins
+            });
+        }, 100);
+    }
+
+    function exportModalChart(format) {
+        const canvas = document.getElementById('modal-chart-canvas');
+        if (!canvas) return;
+        const title = document.getElementById('chart-modal-title').textContent || 'grafico';
+        const filename = title.toLowerCase().replace(/[^a-z0-9]/g, '_') + '_' + new Date().toISOString().slice(0,10);
+        
+        if (format === 'png') {
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = filename + '.png';
+            a.click();
+        } else if (format === 'pdf') {
+            const imgData = canvas.toDataURL('image/png');
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('l', 'mm', 'a4');
+            const w = pdf.internal.pageSize.getWidth();
+            const h = pdf.internal.pageSize.getHeight();
+            
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(16);
+            pdf.text(title, 15, 15);
+            
+            const imgW = w - 30;
+            const imgH = (canvas.height * imgW) / canvas.width;
+            
+            const maxH = h - 35;
+            let finalW = imgW;
+            let finalH = imgH;
+            if (imgH > maxH) {
+                finalH = maxH;
+                finalW = (canvas.width * finalH) / canvas.height;
+            }
+            
+            const xOffset = (w - finalW) / 2;
+            pdf.addImage(imgData, 'PNG', xOffset, 25, finalW, finalH);
+            pdf.save(filename + '.pdf');
+        }
+    }
+
+    function showDetailsNC(idx) {
+        if (currentNCTableData[idx]) {
+            showDetails(currentNCTableData[idx]);
+        }
+    }
+
+    function showDetailsEA(idx) {
+        if (currentEATableData[idx]) {
+            showDetails(currentEATableData[idx]);
+        }
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+        if (id === 'chartModal' && modalChart) { modalChart.destroy(); modalChart = null; }
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('detailModal'); closeModal('chartModal'); closeModal('filteredRequirementsModal'); } });
+
+    document.getElementById('nc-table-search')?.addEventListener('input', e => {
+        const t = e.target.value.toLowerCase();
+        renderNCTable(ncFiltered.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(t))));
+    });
+    document.getElementById('ea-table-search')?.addEventListener('input', e => {
+        const t = e.target.value.toLowerCase();
+        renderEATable(eaFiltered.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(t))));
+    });
+
+    // ═══════════ EXPORT ═══════════
+    function exportTableCSV(tipo) {
+        const data = tipo === 'nc' ? ncFiltered : eaFiltered;
+        if (!data.length) return;
+        const headers = ['Nº Requerimento', 'Data', 'Setor Notificante', 'Setor Notificado', 'Título', 'Responsável', 'Status'];
+        const rows = data.map(r => [
+            r['Nº'] || '',
+            formatDate(r['Criado em'] || ''),
+            r['_setor_notificante_resolved'] || '',
+            r['_setor_notificado_resolved'] || '',
+            (r['Título'] || r['Descrição'] || '').replace(/"/g, '""'),
+            r['Responsável'] || '',
+            r['Status'] || ''
+        ]);
+        const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(c => `"${c}"`).join(';')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `nqsp_${tipo}_${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+    }
+
+    async function exportPDF() {
+        const el = document.getElementById('export-area');
+        const canvas = await html2canvas(el, { 
+            scale: 1.5, 
+            useCORS: true,
+            ignoreElements: (element) => {
+                return element.classList.contains('tab-content') && !element.classList.contains('active');
+            }
+        });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        
+        const tab = document.querySelector('.tab-content.active')?.id === 'tab-nc' ? 'nao_conformidades' : 'eventos_adversos';
+        const pdf = new jsPDF('l', 'mm', 'a4');
+        const w = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+        
+        const imgW = w;
+        const imgH = (canvas.height * w) / canvas.width;
+        
+        let heightLeft = imgH;
+        let position = 0;
+        
+        pdf.addImage(imgData, 'PNG', 0, position, imgW, imgH);
+        heightLeft -= pageH;
+        
+        while (heightLeft > 0) {
+            position = heightLeft - imgH;
+            pdf.addPage();
+            pdf.addImage(imgData, 'PNG', 0, position, imgW, imgH);
+            heightLeft -= pageH;
+        }
+        
+        pdf.save(`nqsp_dashboard_${tab}_${new Date().toISOString().slice(0,10)}.pdf`);
+    }
+
+    async function exportImage() {
+        const el = document.getElementById('export-area');
+        const canvas = await html2canvas(el, { 
+            scale: 2, 
+            useCORS: true,
+            ignoreElements: (element) => {
+                return element.classList.contains('tab-content') && !element.classList.contains('active');
+            }
+        });
+        const tab = document.querySelector('.tab-content.active')?.id === 'tab-nc' ? 'nao_conformidades' : 'eventos_adversos';
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = `nqsp_dashboard_${tab}_${new Date().toISOString().slice(0,10)}.png`;
+        a.click();
+    }
+    </script>
+</body>
+</html>

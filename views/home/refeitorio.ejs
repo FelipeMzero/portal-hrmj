@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão do Refeitório — IMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --orange: #d4600a; --orange-deep: #a04608; --orange-light: #e8834e; --orange-glow: rgba(212,96,10,0.16); --orange-faint: rgba(212,96,10,0.05);
+            --bg: #faf6f2; --card: #ffffff; --text: #261810; --muted: #7a6050; --light: #c0a898;
+            --border: rgba(212,96,10,0.12); --border-s: rgba(212,96,10,0.26);
+            --shadow-sm: 0 2px 8px rgba(160,70,8,0.08); --shadow-md: 0 6px 24px rgba(160,70,8,0.12);
+            --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 28px;
+            --t: all 0.28s cubic-bezier(0.4,0,0.2,1);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Outfit', 'Segoe UI', sans-serif;
+            background: var(--bg); color: var(--text); min-height: 100vh; padding: 32px 20px 64px;
+            background-image: radial-gradient(ellipse 700px 500px at 100% 0%, rgba(212,96,10,0.06) 0%, transparent 60%);
+            background-attachment: fixed;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--orange-light); border-radius: 99px; }
+        .admin-container { max-width: 760px; margin: 0 auto; }
+        .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; animation: fadeSlideUp 0.45s ease both; }
+        .page-id { display: flex; align-items: center; gap: 14px; }
+        .page-icon { width: 48px; height: 48px; background: linear-gradient(135deg, var(--orange-deep), var(--orange)); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem; box-shadow: 0 4px 16px var(--orange-glow); }
+        .page-id h1 { font-weight: 800; font-size: 1.25rem; color: var(--text); }
+        .page-id p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+        .btn-back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 9px 18px; border: 1.5px solid var(--border); border-radius: 99px; transition: var(--t); }
+        .btn-back:hover { color: var(--orange); border-color: var(--border-s); background: var(--orange-faint); }
+        .alert { display: flex; align-items: center; gap: 10px; padding: 13px 16px; border-radius: var(--radius-sm); margin-bottom: 20px; font-size: 0.85rem; font-weight: 500; animation: fadeSlideUp 0.4s ease both; }
+        .alert-success { background: #f0fff4; color: #1a7a40; border: 1px solid #b0edc8; }
+        .alert-danger { background: #fff0f0; color: #c0392b; border: 1px solid #ffd0d0; }
+        .editor-card { background: var(--card); border-radius: var(--radius-xl); border: 1px solid var(--border); box-shadow: var(--shadow-md); overflow: hidden; animation: fadeSlideUp 0.5s 0.05s ease both; }
+        .editor-header { background: linear-gradient(135deg, var(--orange-deep), var(--orange)); padding: 20px 26px; display: flex; align-items: center; gap: 12px; color: white; }
+        .editor-header i { font-size: 1.1rem; opacity: 0.8; }
+        .editor-header div h3 { font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em; }
+        .editor-header div p { font-size: 0.78rem; color: rgba(255,255,255,0.65); margin-top: 2px; }
+        .editor-body { padding: 24px 26px 26px; }
+        textarea { width: 100%; height: 340px; padding: 16px; border: 1.5px solid var(--border); border-radius: var(--radius-md); font-family: 'DM Mono', 'Courier New', monospace; font-size: 0.88rem; line-height: 1.7; resize: vertical; background: var(--bg); color: var(--text); transition: var(--t); outline: none; }
+        textarea:focus { border-color: var(--orange); box-shadow: 0 0 0 4px var(--orange-glow); background: white; }
+        textarea::placeholder { color: var(--light); }
+        .btn-salvar { width: 100%; margin-top: 16px; padding: 14px; background: linear-gradient(135deg, var(--orange-deep), var(--orange)); color: white; border: none; border-radius: var(--radius-md); font-weight: 700; font-size: 0.88rem; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: var(--t); box-shadow: 0 4px 14px var(--orange-glow); }
+        .btn-salvar:hover { background: linear-gradient(135deg, var(--orange), var(--orange-light)); transform: translateY(-1px); box-shadow: 0 8px 24px var(--orange-glow); }
+        .tip-card { margin-top: 20px; padding: 16px 18px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; gap: 12px; font-size: 0.82rem; color: var(--muted); animation: fadeSlideUp 0.55s 0.12s ease both; line-height: 1.55; }
+        .tip-card i { color: var(--orange); font-size: 1rem; margin-top: 1px; flex-shrink: 0; }
+        .tip-card strong { color: var(--orange); }
+        .semanal-section { margin-top: 32px; animation: fadeSlideUp 0.6s 0.15s ease both; }
+        .semanal-section-header { margin-bottom: 20px; }
+        .semanal-section-title { display: flex; align-items: flex-start; gap: 14px; }
+        .semanal-section-title i { font-size: 1.4rem; color: var(--orange); margin-top: 3px; flex-shrink: 0; }
+        .semanal-section-title h2 { font-weight: 800; font-size: 1.1rem; color: var(--text); }
+        .semanal-section-title p { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+        .dias-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .dia-editor-card { background: var(--card); border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden; transition: var(--t); }
+        .dia-editor-card:hover { box-shadow: var(--shadow-md); border-color: var(--border-s); }
+        .dia-editor-header { background: linear-gradient(135deg, var(--orange-deep), var(--orange)); padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+        .dia-badge { background: rgba(255,255,255,0.2); color: white; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.3); }
+        .dia-nome { font-weight: 700; font-size: 0.88rem; color: white; }
+        .dia-textarea { width: 100%; height: 160px; padding: 14px 16px; border: none; border-top: 1px solid var(--border); font-family: 'DM Mono', 'Courier New', monospace; font-size: 0.82rem; line-height: 1.65; resize: vertical; background: #fffdf9; color: var(--text); outline: none; transition: var(--t); }
+        .dia-textarea:focus { background: white; box-shadow: inset 0 0 0 2px var(--orange); }
+        .btn-salvar-semanal { background: linear-gradient(135deg, #5c3a1e, var(--orange-deep)); margin-top: 0; }
+        .btn-salvar-semanal:hover { background: linear-gradient(135deg, var(--orange-deep), var(--orange)); }
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 580px) {
+            body { padding: 22px 16px 48px; }
+            .top-bar { flex-direction: column; align-items: flex-start; gap: 14px; }
+            .editor-header, .editor-body { padding-left: 18px; padding-right: 18px; }
+            .dias-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="admin-container">
+    <div class="top-bar">
+        <div class="page-id">
+            <div class="page-icon"><i class="fas fa-utensils"></i></div>
+            <div>
+                <h1>Gerenciar Cardápio</h1>
+                <p>Edite o cardápio exibido no portal interno</p>
+            </div>
+        </div>
+        <a href="/adm" class="btn-back"><i class="fas fa-arrow-left"></i> Voltar ao Painel</a>
+    </div>
+
+    <% if (typeof success !== 'undefined' && success) { %><div class="alert alert-success"><i class="fas fa-circle-check"></i> <%= success %></div><% } %>
+    <% if (typeof error !== 'undefined' && error) { %><div class="alert alert-danger"><i class="fas fa-circle-check"></i> <%= error %></div><% } %>
+
+    <div class="editor-card">
+        <div class="editor-header">
+            <i class="fas fa-pen-to-square"></i>
+            <div>
+                <h3>Editor de Cardápio</h3>
+                <p>Edite o cardápio do dia e salve</p>
+            </div>
+        </div>
+        <div class="editor-body">
+            <form action="/salvar_cardapio" method="POST">
+                <textarea name="conteudo_cardapio" id="editorPrincipal" spellcheck="false"
+                    placeholder="Almoço:&#10;&bull; Arroz branco&#10;&bull; Feijão carioca&#10;&bull; Frango grelhado&#10;&#10;Jantar:&#10;&bull; ..."><%= typeof cardapioTexto === 'string' ? cardapioTexto : (cardapioTexto && cardapioTexto.conteudo_cardapio ? cardapioTexto.conteudo_cardapio : '') %></textarea>
+                <button type="submit" class="btn-salvar"><i class="fas fa-floppy-disk"></i> Salvar Cardápio</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="tip-card">
+        <i class="fas fa-lightbulb"></i>
+        <div><strong>Dica:</strong> O portal detecta automaticamente seções como "Almoço:" e "Jantar:" e formata os itens abaixo delas. Mantenha cada refeição em uma linha de título seguida dos itens com "•" ou "-".</div>
+    </div>
+
+    <style>
+        .cal-layout { display: flex; gap: 20px; margin-top: 20px; align-items: flex-start; }
+        @media (max-width: 768px) { .cal-layout { flex-direction: column; } }
+        .cal-main-card { flex: 2; background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); padding: 20px; }
+        .cal-sidebar { flex: 1; min-width: 300px; background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; }
+        .cal-sidebar-header { background: linear-gradient(135deg, var(--orange-deep), var(--orange)); padding: 16px; color: white; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+        .cal-sidebar-header h3 { font-weight: 800; font-size: 1.1rem; }
+        .cal-sidebar-body { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: 800; font-size: 0.75rem; color: var(--muted); margin-bottom: 10px; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .cal-day { aspect-ratio: 1; border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; background: #fff; position: relative; }
+        .cal-day:hover { border-color: var(--orange); background: var(--orange-faint); }
+        .cal-day.active { background: var(--orange); color: white; border-color: var(--orange-deep); font-weight: 800; box-shadow: 0 4px 12px var(--orange-glow); }
+        .cal-day.empty { visibility: hidden; }
+        .cal-day-num { font-size: 1.1rem; font-weight: 700; }
+        .cal-day-ok { position: absolute; bottom: 4px; width: 6px; height: 6px; border-radius: 50%; background: #16a34a; }
+        .dia-editor { display: none; }
+        .dia-editor.active { display: block; }
+        .cal-month-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-weight: 800; font-size: 1.2rem; color: var(--orange-deep); text-transform: uppercase; }
+    </style>
+
+    <div class="semanal-section">
+        <div class="semanal-section-header" style="margin-bottom: 0;">
+            <div class="semanal-section-title">
+                <i class="fas fa-calendar-days"></i>
+                <div>
+                    <h2>Cardápio Mensal</h2>
+                    <p>Clique no dia do mês no calendário ao lado para cadastrar o almoço e jantar.</p>
+                </div>
+            </div>
+        </div>
+        
+        <form action="/salvar_previa_semanal" method="POST" id="formMensal">
+            <div class="cal-layout">
+                <div class="cal-main-card">
+                    <div class="cal-month-header" id="calMonthDisplay">MÊS ATUAL</div>
+                    <div class="cal-weekdays">
+                        <div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SÁB</div>
+                    </div>
+                    <div class="cal-grid" id="calGrid"></div>
+                </div>
+
+                <div class="cal-sidebar">
+                    <div class="cal-sidebar-header">
+                        <h3 id="sidebarTitle">Dia 01</h3>
+                    </div>
+                    <div class="cal-sidebar-body">
+                        <% for (var i = 1; i <= 31; i++) { %>
+                            <div class="dia-editor" id="editor_dia_<%= i %>">
+                                <label style="font-weight: 700; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; display: block;">Cardápio do Dia <%= i %>:</label>
+                                <textarea name="dia_<%= i %>" id="text_dia_<%= i %>" class="dia-textarea" spellcheck="false" style="border: 1px solid var(--border); border-radius: 8px; width: 100%; height: 260px; padding: 12px; resize: vertical;" placeholder="Almoço:&#10;&bull; Arroz&#10;&bull; Feijão&#10;&#10;Jantar:&#10;&bull; ..."><%= (typeof previaSemanal !== 'undefined' && previaSemanal && previaSemanal['' + i]) ? previaSemanal['' + i] : ((typeof cardapio !== 'undefined' && cardapio && cardapio['' + i]) ? cardapio['' + i] : '') %></textarea>
+                            </div>
+                        <% } %>
+                        <button type="submit" class="btn-salvar" style="margin-top: 10px;"><i class="fas fa-floppy-disk"></i> Salvar Tudo</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+        const hoje = new Date();
+        let diaSelecionado = hoje.getDate();
+        
+        function renderCalendario() {
+            document.getElementById('calMonthDisplay').innerText = meses[hoje.getMonth()] + ' ' + hoje.getFullYear();
+            const grid = document.getElementById('calGrid');
+            grid.innerHTML = '';
+            
+            const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1).getDay();
+            const diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
+            
+            for (let i = 0; i < primeiroDia; i++) {
+                grid.innerHTML += '<div class="cal-day empty"></div>';
+            }
+            
+            for (let dia = 1; dia <= diasNoMes; dia++) {
+                const temConteudo = document.getElementById('text_dia_' + dia).value.trim() !== '';
+                const active = dia === diaSelecionado ? 'active' : '';
+                const dot = temConteudo ? '<div class="cal-day-ok"></div>' : '';
+                grid.innerHTML += `<div class="cal-day ${active}" onclick="selecionarDia(${dia})">
+                    <span class="cal-day-num">${dia}</span>${dot}
+                </div>`;
+            }
+        }
+
+        function selecionarDia(dia) {
+            diaSelecionado = dia;
+            for (let i = 1; i <= 31; i++) {
+                const el = document.getElementById('editor_dia_' + i);
+                if (el) el.classList.remove('active');
+            }
+            const activeEl = document.getElementById('editor_dia_' + dia);
+            if (activeEl) activeEl.classList.add('active');
+            document.getElementById('sidebarTitle').innerText = 'Dia ' + String(dia).padStart(2, '0');
+            renderCalendario();
+        }
+
+        // Atualizar pontinhos verdes dinamicamente ao digitar
+        for (let i = 1; i <= 31; i++) {
+            const txt = document.getElementById('text_dia_' + i);
+            if (txt) {
+                txt.addEventListener('input', () => {
+                    renderCalendario();
+                });
+            }
+        }
+
+        // Init
+        selecionarDia(diaSelecionado);
+    </script>
+</div>
+<script>
+document.getElementById('editorPrincipal').addEventListener('input', function() {});
+</script>
+</body>
+</html>
+

@@ -1,0 +1,257 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passagem de Plantão TI — Instituto Mais Saúde</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --navy: #1a2a6c; --navy-deep: #0f1a44; --navy-light: #3b5ad9;
+            --bg: #f0f1f8; --card: #ffffff; --text: #1a1e2e; --text-muted: #6b7098; --text-light: #a8afc8;
+            --border: rgba(26,42,108,0.10); --border-s: rgba(26,42,108,0.22);
+            --alerta: #e67e22; --sucesso: #27ae60;
+            --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px;
+            --shadow-sm: 0 2px 8px rgba(15,26,68,0.08); --shadow-md: 0 8px 28px rgba(15,26,68,0.10);
+            --ease: cubic-bezier(0.4,0,0.2,1); --t: all 0.25s var(--ease);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; background-image: radial-gradient(ellipse 600px 400px at 100% 0%, rgba(26,42,108,0.05) 0%, transparent 60%); }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 99px; }
+        .header { background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: white; padding: 0; box-shadow: 0 4px 24px rgba(15,26,68,0.25); position: sticky; top: 0; z-index: 900; }
+        .header-inner { display: flex; justify-content: space-between; align-items: center; width: 92%; max-width: 1280px; margin: 0 auto; height: 68px; }
+        .header-title p { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.6; font-weight: 600; }
+        .header-title h1 { font-size: 1.2rem; font-weight: 800; }
+        .btn-back { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.8); text-decoration: none; font-weight: 600; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 16px; border-radius: 99px; border: 1.5px solid rgba(255,255,255,0.2); transition: var(--t); }
+        .btn-back:hover { background: rgba(255,255,255,0.1); color: white; border-color: rgba(255,255,255,0.35); }
+        .container { width: 92%; max-width: 1280px; margin: 0 auto; padding: 32px 0 48px; display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+        @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+        .card { background: var(--card); border-radius: var(--radius-md); padding: 22px; margin-bottom: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); transition: var(--t); }
+        .card:hover { box-shadow: var(--shadow-md); }
+        .section-label { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 16px; }
+        .section-label i { color: var(--navy); }
+        .systems-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+        .system-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: #f8f9fc; border-radius: var(--radius-sm); cursor: pointer; transition: var(--t); }
+        .system-item:hover { background: #eef0f8; }
+        .system-name { font-size: 0.82rem; font-weight: 600; }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .status-ok { background: var(--sucesso); box-shadow: 0 0 8px rgba(39,174,96,0.3); }
+        .status-err { background: #e74c3c; box-shadow: 0 0 8px rgba(231,76,60,0.3); }
+        .textarea-plain { width: 100%; min-height: 100px; padding: 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: 'Outfit', sans-serif; font-size: 0.85rem; line-height: 1.6; resize: vertical; background: #fafbfe; color: var(--text); outline: none; transition: var(--t); }
+        .textarea-plain:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(26,42,108,0.08); background: white; }
+        .alert-area { border-left: 3px solid var(--alerta); min-height: 80px; }
+        .notes-area { min-height: 160px; }
+        .btn-add-task { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: linear-gradient(135deg, var(--navy), var(--navy-light)); color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; transition: var(--t); }
+        .btn-add-task:hover { opacity: 0.9; transform: translateY(-1px); }
+        .history-grid { display: flex; flex-direction: column; gap: 6px; }
+        .history-card { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #f8f9fc; border-radius: var(--radius-sm); cursor: pointer; transition: var(--t); }
+        .history-card:hover { background: #eef0f8; }
+        .history-date { font-weight: 700; font-size: 0.78rem; color: var(--text); }
+        .history-user { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+        .btn-view-all { width: 100%; margin-top: 10px; padding: 10px; background: none; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-weight: 700; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); cursor: pointer; transition: var(--t); }
+        .btn-view-all:hover { border-color: var(--navy); color: var(--navy); }
+        .handover-card { border-left: 4px solid var(--navy); }
+        .select-tech { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: 'Outfit', sans-serif; font-size: 0.85rem; color: var(--text); background: #fafbfe; outline: none; }
+        .select-tech:focus { border-color: var(--navy); }
+        .btn-handover { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: var(--t); box-shadow: 0 4px 14px rgba(26,42,108,0.25); margin: 12px 0; }
+        .btn-handover:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(26,42,108,0.3); }
+        .handover-info { font-size: 0.76rem; color: var(--text-muted); line-height: 1.5; padding: 10px; background: #f8f9fc; border-radius: var(--radius-sm); }
+        .handover-info strong { color: var(--text); }
+        .task-input-group { display: flex; flex-direction: column; gap: 8px; }
+        .input-text { padding: 10px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: 'Outfit', sans-serif; font-size: 0.85rem; outline: none; }
+        .input-text:focus { border-color: var(--navy); }
+        .input-row { display: flex; gap: 8px; }
+        .tasks-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+        .task-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #f8f9fc; border-radius: var(--radius-sm); transition: var(--t); }
+        .task-item:hover { background: #eef0f8; }
+        .task-item.done { opacity: 0.55; }
+        .task-check { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--sucesso); display: flex; align-items: center; justify-content: center; color: var(--sucesso); cursor: pointer; flex-shrink: 0; font-size: 0.7rem; }
+        .task-content { flex: 1; min-width: 0; }
+        .task-title { font-weight: 600; font-size: 0.82rem; color: var(--text); }
+        .task-meta { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+        .badge-tech { display: inline-block; padding: 1px 8px; background: rgba(26,42,108,0.08); border-radius: 99px; font-weight: 600; font-size: 0.65rem; color: var(--navy); }
+        .btn-edit-task, .btn-del-task { background: none; border: none; cursor: pointer; padding: 4px 6px; color: var(--text-muted); font-size: 0.75rem; transition: var(--t); border-radius: 4px; }
+        .btn-edit-task:hover { color: var(--navy); background: rgba(26,42,108,0.06); }
+        .btn-del-task:hover { color: #e74c3c; background: rgba(231,76,60,0.06); }
+        .save-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a7a40; color: white; padding: 12px 24px; border-radius: 99px; font-weight: 600; font-size: 0.82rem; box-shadow: 0 8px 24px rgba(0,0,0,0.15); opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; }
+        .save-toast.show { opacity: 1; }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(8,5,18,0.7); backdrop-filter: blur(8px); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.open { display: flex; }
+        .modal { background: var(--card); border-radius: var(--radius-lg); padding: 28px; max-width: 480px; width: 100%; box-shadow: 0 24px 64px rgba(0,0,0,0.3); }
+        .modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        @media (max-width: 900px) { .container { padding: 20px 0 32px; } .header-inner { height: 60px; } }
+    </style>
+</head>
+<body>
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <div class="header-inner">
+        <div class="header-title">
+            <p>TECNOLOGIA DA INFORMAÇÃO</p>
+            <h1>Passagem de Plantão</h1>
+        </div>
+        <a href="/adm" class="btn-back"><i class="fas fa-arrow-left"></i> Voltar ao Painel</a>
+    </div>
+</header>
+
+<main class="container">
+    <div>
+        <div class="card">
+            <div class="section-label"><i class="fas fa-signal"></i> Status dos Sistemas Críticos</div>
+            <div class="systems-grid" id="systemsGrid">
+                <div class="system-item"><span class="system-name">Servidor AD</span><div class="status-dot status-ok"></div></div>
+                <div class="system-item"><span class="system-name">GLPI</span><div class="status-dot status-ok"></div></div>
+                <div class="system-item"><span class="system-name">Zabbix</span><div class="status-dot status-ok"></div></div>
+                <div class="system-item"><span class="system-name">Grafana</span><div class="status-dot status-ok"></div></div>
+                <div class="system-item"><span class="system-name">Internet</span><div class="status-dot status-ok"></div></div>
+                <div class="system-item"><span class="system-name">E-mail</span><div class="status-dot status-ok"></div></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left:5px solid var(--alerta);">
+            <div class="section-label" style="color:var(--alerta);"><i class="fas fa-exclamation-triangle"></i> Pendências Críticas / Alertas</div>
+            <textarea class="textarea-plain alert-area" id="alertInput" placeholder="Descreva aqui situações críticas que exigem atenção imediata..."></textarea>
+        </div>
+
+        <div class="card">
+            <div class="section-label"><i class="fas fa-file-alt"></i> Relatório de Passagem Detalhado</div>
+            <textarea class="textarea-plain notes-area" id="notesInput" placeholder="Descreva o andamento do plantão, manutenções realizadas, mudanças de rede, etc..."></textarea>
+            <div style="margin-top:15px;text-align:right;">
+                <button class="btn-add-task" onclick="saveGeneral()" style="padding:8px 16px;font-size:0.8rem;"><i class="fas fa-save"></i> SALVAR TUDO</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-label"><i class="fas fa-history"></i> Histórico de Passagens (Anteriores)</div>
+            <div class="history-grid" id="historyGrid">
+                <% if (data && data.history && data.history.length > 0) { %>
+                    <% data.history.slice(0,5).forEach(function(h) { %>
+                    <div class="history-card">
+                        <div>
+                            <div class="history-date"><%= (h.time || h.data || '').slice(0,10) %></div>
+                            <div class="history-user"><%= h.user || '—' %></div>
+                        </div>
+                        <i class="fas fa-chevron-right" style="opacity:0.3;"></i>
+                    </div>
+                    <% }) %>
+                <% } else { %>
+                <p style="font-size:0.8rem;color:var(--text-muted);text-align:center;">Nenhuma passagem anterior registrada.</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="card handover-card">
+            <div class="section-label"><i class="fas fa-exchange-alt"></i> Finalizar Turno</div>
+            <div style="margin-bottom:15px;">
+                <label style="font-size:0.72rem;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px;">PASSAR PARA:</label>
+                <select id="handoverReceiver" class="select-tech" style="width:100%;">
+                    <option value="">Selecionar técnico...</option>
+                </select>
+            </div>
+            <button class="btn-handover" onclick="doHandover()"><i class="fas fa-check-double"></i> REALIZAR PASSAGEM</button>
+            <div class="handover-info" id="handoverInfo">
+                Nenhuma passagem registrada recentemente.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-label"><i class="fas fa-tasks"></i> Tarefas Pendentes</div>
+            <div class="task-input-group">
+                <input type="text" id="taskTitle" class="input-text" placeholder="O que precisa ser feito?">
+                <div class="input-row">
+                    <select id="taskTech" class="select-tech" style="flex:1;">
+                        <option value="">Atribuir a...</option>
+                    </select>
+                    <button class="btn-add-task" onclick="addTask()"><i class="fas fa-plus"></i></button>
+                </div>
+            </div>
+            <div class="tasks-list" id="tasksList">
+                <% if (data && data.tasks) { %>
+                    <% data.tasks.forEach(function(task) { %>
+                    <div class="task-item" id="task-<%= task.id %>">
+                        <div class="task-check" onclick="completeTask('<%= task.id %>')"><i class="fas fa-check"></i></div>
+                        <div class="task-content">
+                            <div class="task-title"><%= task.title %></div>
+                            <div class="task-meta"><span class="badge-tech"><%= task.assigned_to || '—' %></span></div>
+                        </div>
+                        <button class="btn-del-task" onclick="deleteTask('<%= task.id %>')" title="Excluir"><i class="fas fa-trash"></i></button>
+                    </div>
+                    <% }) %>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="save-toast" id="toast">Alterações salvas com sucesso!</div>
+
+<script>
+function saveGeneral() {
+    var data = {
+        alerts: document.getElementById('alertInput').value,
+        notes: document.getElementById('notesInput').value
+    };
+    fetch('/plantao/api/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tipo: 'geral', conteudo: JSON.stringify(data), data: new Date().toISOString().split('T')[0] })
+    }).then(function(r) { return r.json(); }).then(function(d) {
+        if (d.success) showToast('Salvo com sucesso!');
+    }).catch(function() { showToast('Erro ao salvar'); });
+}
+
+function addTask() {
+    var title = document.getElementById('taskTitle').value.trim();
+    if (!title) return alert('Descreva a tarefa.');
+    fetch('/plantao/api/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tipo: 'tarefa', conteudo: title, data: new Date().toISOString().split('T')[0] })
+    }).then(function(r) { return r.json(); }).then(function(d) {
+        if (d.success) {
+            document.getElementById('taskTitle').value = '';
+            showToast('Tarefa adicionada!');
+            location.reload();
+        }
+    }).catch(function() { showToast('Erro ao adicionar tarefa'); });
+}
+
+function completeTask(id) {
+    showToast('Tarefa concluída (função em desenvolvimento)');
+}
+
+function deleteTask(id) {
+    if (!confirm('Excluir tarefa?')) return;
+    showToast('Tarefa excluída (função em desenvolvimento)');
+}
+
+function doHandover() {
+    var receiver = document.getElementById('handoverReceiver').value;
+    if (!receiver) return alert('Selecione um técnico para passar o plantão.');
+    if (!confirm('Realizar passagem de plantão?')) return;
+    fetch('/plantao/api/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tipo: 'passagem', conteudo: 'Passado para: ' + receiver, data: new Date().toISOString().split('T')[0] })
+    }).then(function(r) { return r.json(); }).then(function(d) {
+        if (d.success) { showToast('Passagem realizada!'); location.reload(); }
+    }).catch(function() { showToast('Erro ao realizar passagem'); });
+}
+
+function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 3000);
+}
+</script>
+</body>
+</html>
+

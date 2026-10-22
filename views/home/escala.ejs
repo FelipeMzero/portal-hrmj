@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escala Mensal TI — <%= escala.periodo %> — HRMJ</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+    :root {
+      --primary:       #0f172a;
+      --primary-accent:#1e293b;
+      --navy:          #0A192F;
+      --navy-light:    #1E3A5F;
+      --accent:        #0284c7;
+      --accent-glow:   rgba(2, 132, 199, 0.15);
+      --bg:            #f8fafc;
+      --bg-card:       #ffffff;
+      --text:          #0f172a;
+      --text-muted:    #64748b;
+      --border:        #e2e8f0;
+      --green:         #16a34a;
+      --green-bg:      #dcfce7;
+      --blue:          #2563eb;
+      --blue-bg:       #dbeafe;
+      --amber:         #d97706;
+      --amber-bg:      #fef3c7;
+      --purple:        #7c3aed;
+      --purple-bg:     #ede9fe;
+      --red:           #dc2626;
+      --red-bg:        #fee2e2;
+      --gray-bg:       #f1f5f9;
+      --radius-sm:     8px;
+      --radius:        14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Top Enterprise Header */
+    .top-bar {
+      background: linear-gradient(135deg, #0A192F 0%, #1E3A5F 100%);
+      color: #fff;
+      padding: 16px 24px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    .top-bar-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      color: #38bdf8;
+    }
+    .brand-text h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-text p {
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border: none;
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+    .btn-primary {
+      background: #0284c7;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+    .btn-primary:hover {
+      background: #0369a1;
+      transform: translateY(-1px);
+    }
+    .btn-success {
+      background: #16a34a;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+    }
+    .btn-success:hover {
+      background: #15803d;
+      transform: translateY(-1px);
+    }
+    .btn-emerald {
+      background: #059669;
+      color: #fff;
+    }
+    .btn-emerald:hover {
+      background: #047857;
+    }
+
+    /* Main Container */
+    .app-container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 24px;
+      width: 100%;
+      flex: 1;
+    }
+
+    /* Control Panel Card */
+    .control-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .periodo-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .periodo-badge {
+      background: #0A192F;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .doc-meta {
+      display: flex;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .doc-meta span {
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .periodo-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .periodo-picker select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    .periodo-picker select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Grid / Table Styling */
+    .table-container {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+      overflow-x: auto;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    table.escala-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.82rem;
+      min-width: 1100px;
+    }
+
+    table.escala-table th, table.escala-table td {
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: center;
+      padding: 6px 4px;
+    }
+    table.escala-table th:last-child, table.escala-table td:last-child {
+      border-right: none;
+    }
+
+    /* Table Headers */
+    .th-colab {
+      width: 260px;
+      min-width: 240px;
+      text-align: left !important;
+      padding: 10px 14px !important;
+      background: #0f172a !important;
+      color: #fff !important;
+      font-weight: 700;
+      position: sticky;
+      left: 0;
+      z-index: 10;
+    }
+    .th-tipo {
+      width: 130px;
+      min-width: 120px;
+      background: #1e293b !important;
+      color: #cbd5e1 !important;
+      font-weight: 600;
+    }
+    .th-horario {
+      width: 110px;
+      min-width: 100px;
+      background: #1e293b !important;
+      color: #cbd5e1 !important;
+      font-weight: 600;
+    }
+    .th-descanso {
+      width: 100px;
+      min-width: 95px;
+      background: #1e293b !important;
+      color: #cbd5e1 !important;
+      font-weight: 600;
+    }
+
+    .th-day-num {
+      background: #0A192F;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 8px 3px !important;
+      min-width: 38px;
+    }
+    .th-day-num.is-sunday {
+      background: #dc2626;
+      color: #fff;
+    }
+    .th-day-num.is-saturday {
+      background: #ea580c;
+      color: #fff;
+    }
+    .th-day-num.is-feriado {
+      background: #b45309;
+      color: #fff;
+    }
+
+    .th-day-dow {
+      background: #1E3A5F;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 4px 2px !important;
+      text-transform: uppercase;
+    }
+    .th-day-dow.is-sunday {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .th-day-dow.is-saturday {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    /* Colab Data Cells */
+    .td-colab-sticky {
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 5;
+      text-align: left !important;
+      padding: 10px 14px !important;
+      box-shadow: 2px 0 6px rgba(0,0,0,0.03);
+    }
+    .colab-name-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .colab-name {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 0.88rem;
+    }
+    .colab-role {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .td-meta {
+      font-size: 0.78rem;
+      color: #334155;
+      background: #f8fafc;
+      font-weight: 500;
+    }
+
+    /* Day Shift Cells & Badges */
+    .shift-cell {
+      padding: 3px !important;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease;
+      position: relative;
+    }
+    .shift-cell:hover {
+      filter: brightness(0.92);
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .shift-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 32px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      font-family: 'JetBrains Mono', monospace;
+      transition: transform 0.1s;
+    }
+    .shift-cell:active .shift-badge {
+      transform: scale(0.95);
+    }
+
+    /* Badge Color Palette */
+    .badge-D {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .badge-N {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+    .badge-F {
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1px solid #e2e8f0;
+      font-weight: 600;
+    }
+    .badge-FRD {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+    .badge-FE {
+      background: #ede9fe;
+      color: #6d28d9;
+      border: 1px solid #ddd6fe;
+    }
+    .badge-AM {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    .badge-AFT {
+      background: #ffedd5;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+    }
+    .badge-ADM {
+      background: #ccfbf1;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+    }
+    .badge-DEM {
+      background: #ffe4e6;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+    }
+    .badge-LM {
+      background: #fce7f3;
+      color: #be185d;
+      border: 1px solid #fbcfe8;
+    }
+    .badge-EMPTY {
+      background: transparent;
+      color: #cbd5e1;
+    }
+
+    /* Summary Section */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+    .stat-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .stat-card-header h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .stat-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* Legend Card */
+    .legend-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+    }
+    .legend-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #475569;
+    }
+    .legend-pill {
+      display: inline-block;
+      width: 32px;
+      height: 24px;
+      line-height: 22px;
+      text-align: center;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    /* Floating Shift Picker Modal */
+    .picker-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(2px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .picker-overlay.open {
+      display: flex;
+    }
+    .picker-box {
+      background: #fff;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 440px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .picker-box h3 {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    .picker-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .picker-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .picker-opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.15s;
+      text-align: left;
+    }
+    .picker-opt-btn:hover {
+      border-color: var(--accent);
+      background: #f0f9ff;
+    }
+
+    /* Toast */
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 2000;
+    }
+    .toast-msg.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* PRINT LAYOUT (A4 Landscape matching FO.HRMJ.DP.008) */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 5mm 5mm 5mm 5mm;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        font-family: Arial, sans-serif !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print, .top-bar, .control-card, .summary-grid, .picker-overlay, .toast-msg {
+        display: none !important;
+      }
+      .app-container {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .print-header-official {
+        display: table !important;
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 2px;
+      }
+      .print-header-official td {
+        border: 1px solid #000;
+        padding: 3px 6px;
+      }
+      .table-container {
+        border: none !important;
+        box-shadow: none !important;
+        margin-bottom: 4px !important;
+      }
+      table.escala-table {
+        font-size: 6.8pt !important;
+        min-width: 100% !important;
+      }
+      table.escala-table th, table.escala-table td {
+        border: 1px solid #000 !important;
+        padding: 2px 1px !important;
+      }
+      .th-colab, .td-colab-sticky {
+        position: static !important;
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 7.2pt !important;
+        font-weight: bold !important;
+        width: 24% !important;
+      }
+      .th-tipo, .th-horario, .th-descanso, .td-meta {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 6.8pt !important;
+      }
+      .th-day-num {
+        background: #f2f2f2 !important;
+        color: #000 !important;
+        font-size: 7pt !important;
+        font-weight: bold !important;
+      }
+      .th-day-dow {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 6.2pt !important;
+        font-weight: bold !important;
+      }
+      .shift-badge {
+        font-size: 7pt !important;
+        min-height: auto !important;
+        border: none !important;
+        background: transparent !important;
+        color: #000 !important;
+        font-weight: bold !important;
+      }
+      .badge-D { color: #000 !important; }
+      .badge-N { color: #000 !important; }
+      .badge-F { color: #000 !important; }
+      .badge-FRD { color: #000 !important; }
+
+      .legend-card {
+        border: 1px solid #000 !important;
+        padding: 4px 8px !important;
+        margin-top: 4px !important;
+        margin-bottom: 24px !important;
+        font-size: 6.8pt !important;
+      }
+      .legend-title {
+        display: none !important;
+      }
+      .legend-items {
+        gap: 6px 12px !important;
+      }
+      .legend-item {
+        font-size: 6.5pt !important;
+        color: #000 !important;
+      }
+      .legend-pill {
+        width: 20px !important;
+        height: 16px !important;
+        line-height: 15px !important;
+        font-size: 6.5pt !important;
+        border: 1px solid #000 !important;
+      }
+
+      .print-signatures {
+        display: flex !important;
+        justify-content: space-between;
+        margin-top: 40px;
+        padding: 0 10px;
+      }
+      .print-sig-col {
+        width: 30%;
+        text-align: center;
+        border-top: 1px solid #000;
+        padding-top: 4px;
+        font-size: 7.5pt;
+        font-weight: bold;
+      }
+    }
+
+    .print-header-official, .print-signatures {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Enterprise Header -->
+  <header class="top-bar no-print">
+    <div class="top-bar-inner">
+      <div class="brand-group">
+        <div class="brand-icon">
+          <i class="fas fa-calendar-check"></i>
+        </div>
+        <div class="brand-text">
+          <h1>Gestão de Escala TI — HRMJ</h1>
+          <p>Documento Oficial FO.HRMJ.DP.008 (Ciclo 21 ao dia 20)</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a href="/adm" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Painel TI</a>
+        <button class="btn btn-secondary" onclick="preencherPadrao12x36e6x1()"><i class="fas fa-magic"></i> Auto-Preencher 12x36 / 6x1</button>
+        <button class="btn btn-success" id="btnSalvar" onclick="salvarEscala()"><i class="fas fa-save"></i> Salvar Escala</button>
+        <a href="/adm/escala/exportar/<%= escala.ano %>/<%= escala.mesInicio %>" class="btn btn-emerald"><i class="fas fa-file-excel"></i> Baixar Excel</a>
+        <button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Imprimir Escala</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+
+    <!-- Printable Official Header Table (Exact match to Excel FO.001) -->
+    <table class="print-header-official">
+      <tr>
+        <td rowspan="3" style="width:130px; text-align:center; vertical-align:middle;">
+          <img src="/images/logo_escala_hrmj.png" alt="Logo HRMJ" style="max-height:55px; max-width:130px; object-fit:contain;">
+        </td>
+        <td colspan="3" style="text-align:center; font-weight:bold; font-size:10pt; height:20px;">
+          FORMULÁRIO - DEPARTAMENTO DE PESSOAL
+        </td>
+        <td rowspan="3" style="width:130px; text-align:center; vertical-align:middle;">
+          <img src="/images/logo_escala_estado.png" alt="Logo Governo do Pará" style="max-height:55px; max-width:130px; object-fit:contain;">
+        </td>
+      </tr>
+      <tr>
+        <td colspan="3" style="text-align:center; font-weight:bold; font-size:11pt; height:20px;">
+          ESCALA DE TRABALHO
+        </td>
+      </tr>
+      <tr>
+        <td style="font-weight:bold; font-size:8pt; width:30%;">Código:<br><%= escala.codigo || 'FO.HRMJ.DP.008' %></td>
+        <td style="text-align:center; font-weight:bold; font-size:8pt; width:30%;">Versão: <%= escala.versao || '005' %></td>
+        <td style="text-align:right; font-weight:bold; font-size:8pt;">Página: 1 de 1</td>
+      </tr>
+      <tr style="background:#f2f2f2;">
+        <td colspan="5" style="text-align:center; font-weight:bold; font-size:9pt; padding:4px;">
+          <%= escala.periodo %>
+        </td>
+      </tr>
+      <tr>
+        <td colspan="5" style="font-weight:bold; font-size:8.5pt; padding:4px;">
+          SETOR: <%= escala.setor || 'TECNOLOGIA DA INFORMAÇÃO' %>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Control Card -->
+    <div class="control-card no-print">
+      <div class="periodo-info">
+        <div class="periodo-badge">
+          <i class="fas fa-calendar-alt"></i> <%= escala.periodo %>
+        </div>
+        <div class="doc-meta">
+          <span><i class="fas fa-tag"></i> <%= escala.codigo || 'FO.HRMJ.DP.008' %></span>
+          <span><i class="fas fa-code-branch"></i> Versão <%= escala.versao || '005' %></span>
+          <span><i class="fas fa-building"></i> <%= escala.setor || 'TI' %></span>
+          <span><i class="fas fa-clock"></i> <%= days.length %> dias no período</span>
+        </div>
+      </div>
+
+      <div class="periodo-picker">
+        <label for="selectPeriodo" style="font-size:0.85rem; font-weight:700; color:var(--text-muted);">Mês de Início (dia 21):</label>
+        <select id="selectPeriodo" onchange="mudarPeriodo(this.value)">
+          <% 
+            const mesesNomes = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+            for (let m = 1; m <= 12; m++) {
+              const selected = (m === escala.mesInicio && escala.ano === 2026) ? 'selected' : '';
+              const nextM = m === 12 ? 1 : m + 1;
+              const padM = String(m).padStart(2, '0');
+              const padNext = String(nextM).padStart(2, '0');
+          %>
+            <option value="2026-<%= padM %>" <%= selected %>>
+              21/<%= padM %>/2026 a 20/<%= padNext %> (<%= mesesNomes[m - 1] %>)
+            </option>
+          <% } %>
+        </select>
+      </div>
+    </div>
+
+    <!-- Escala Table Container -->
+    <div class="table-container">
+      <table class="escala-table" id="tabelaEscala">
+        <thead>
+          <!-- Row 1: Day Numbers -->
+          <tr>
+            <th rowspan="2" class="th-colab">NOME COMPLETO</th>
+            <th rowspan="2" class="th-tipo">ESCALA</th>
+            <th rowspan="2" class="th-horario">HORÁRIO</th>
+            <th rowspan="2" class="th-descanso">DESCANSO</th>
+            <% days.forEach(d => { %>
+              <th class="th-day-num <%= d.isSunday ? 'is-sunday' : (d.isSaturday ? 'is-saturday' : '') %> <%= d.feriado ? 'is-feriado' : '' %>"
+                  title="<%= d.displayDate %> (<%= d.dowNome %><%= d.feriado ? ' - Feriado: ' + d.feriado : '' %>)">
+                <%= d.day %>
+              </th>
+            <% }) %>
+            <th rowspan="2" style="background:#0f172a; color:#fff; font-weight:700; width:90px;">ASSINATURA</th>
+          </tr>
+          <!-- Row 2: Day of Week -->
+          <tr>
+            <% days.forEach(d => { %>
+              <th class="th-day-dow <%= d.isSunday ? 'is-sunday' : (d.isSaturday ? 'is-saturday' : '') %>">
+                <%= d.dow %>
+              </th>
+            <% }) %>
+          </tr>
+        </thead>
+        <tbody>
+          <% escala.colaboradores.forEach((colab, colabIdx) => { %>
+            <tr data-colab-id="<%= colab.id %>" data-colab-index="<%= colabIdx %>">
+              <td class="td-colab-sticky">
+                <div class="colab-name-block">
+                  <span class="colab-name"><%= colab.nome %></span>
+                  <span class="colab-role"><%= colab.categoria || 'Técnico de TI' %></span>
+                </div>
+              </td>
+              <td class="td-meta">
+                <select class="no-print" style="border:1px solid #cbd5e1; border-radius:6px; padding:3px 6px; font-size:0.75rem; font-weight:600;"
+                        onchange="alterarTipoEscala('<%= colab.id %>', this.value)">
+                  <option value="12x36_D" <%= colab.escalaTipo === '12x36_D' ? 'selected' : '' %>>12x36 Diurno</option>
+                  <option value="12x36_N" <%= colab.escalaTipo === '12x36_N' ? 'selected' : '' %>>12x36 Noturno</option>
+                  <option value="6x1_N" <%= colab.escalaTipo === '6x1_N' ? 'selected' : '' %>>6x1 Noturno</option>
+                  <option value="6x1_D" <%= colab.escalaTipo === '6x1_D' ? 'selected' : '' %>>6x1 Diurno</option>
+                  <option value="5x2" <%= colab.escalaTipo === '5x2' ? 'selected' : '' %>>5x2 Comercial</option>
+                </select>
+                <span class="print-only" style="display:none;"><%= colab.escalaNome || colab.escalaTipo %></span>
+              </td>
+              <td class="td-meta"><%= colab.horario %></td>
+              <td class="td-meta"><%= colab.descanso %></td>
+
+              <% days.forEach(d => { 
+                const val = (colab.dias && colab.dias[d.dateStr]) ? colab.dias[d.dateStr] : '';
+              %>
+                <td class="shift-cell" 
+                    data-colab-id="<%= colab.id %>" 
+                    data-date="<%= d.dateStr %>" 
+                    data-current="<%= val %>"
+                    onclick="abrirSeletorTurno(this, '<%= colab.id %>', '<%= colab.nome %>', '<%= d.dateStr %>', '<%= d.displayDate %>', '<%= d.dowNome %>')">
+                  <span class="shift-badge badge-<%= val || 'EMPTY' %>">
+                    <%= val || '-' %>
+                  </span>
+                </td>
+              <% }) %>
+
+              <td style="background:#fff;"></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Summary Stats by Colaborator -->
+    <div class="summary-grid no-print">
+      <% escala.colaboradores.forEach(colab => { 
+        let dCount = 0, nCount = 0, fCount = 0, frdCount = 0, feCount = 0, amCount = 0;
+        days.forEach(d => {
+          const v = colab.dias ? colab.dias[d.dateStr] : '';
+          if (v === 'D') dCount++;
+          else if (v === 'N') nCount++;
+          else if (v === 'F') fCount++;
+          else if (v === 'FRD') frdCount++;
+          else if (v === 'FE') feCount++;
+          else if (v === 'AM') amCount++;
+        });
+      %>
+        <div class="stat-card" id="statCard_<%= colab.id %>">
+          <div class="stat-card-header">
+            <h3><%= colab.nome %></h3>
+            <span style="font-size:0.75rem; background:#f1f5f9; padding:3px 8px; border-radius:6px; font-weight:700; color:#475569;">
+              <%= colab.escalaNome || colab.escalaTipo %>
+            </span>
+          </div>
+          <div class="stat-pills">
+            <span class="stat-pill badge-D"><i class="fas fa-sun"></i> Diurno: <%= dCount %></span>
+            <span class="stat-pill badge-N"><i class="fas fa-moon"></i> Noturno: <%= nCount %></span>
+            <span class="stat-pill badge-F"><i class="fas fa-bed"></i> Folgas: <%= fCount %></span>
+            <% if (frdCount > 0) { %><span class="stat-pill badge-FRD"><i class="fas fa-star"></i> Feriados: <%= frdCount %></span><% } %>
+            <% if (feCount > 0) { %><span class="stat-pill badge-FE"><i class="fas fa-umbrella-beach"></i> Férias: <%= feCount %></span><% } %>
+            <% if (amCount > 0) { %><span class="stat-pill badge-AM"><i class="fas fa-notes-medical"></i> Atestado: <%= amCount %></span><% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend-card">
+      <div class="legend-title"><i class="fas fa-info-circle"></i> Legenda Oficial de Turnos e Afastamentos</div>
+      <div class="legend-items">
+        <div class="legend-item"><span class="legend-pill badge-D">D</span> <strong>Diurno</strong> (07:00 - 19:00)</div>
+        <div class="legend-item"><span class="legend-pill badge-N">N</span> <strong>Noturno</strong> (19:00 - 01:00)</div>
+        <div class="legend-item"><span class="legend-pill badge-F">F</span> <strong>Folga</strong></div>
+        <div class="legend-item"><span class="legend-pill badge-FRD">FRD</span> <strong>Feriado</strong></div>
+        <div class="legend-item"><span class="legend-pill badge-FE">FE</span> <strong>Férias</strong></div>
+        <div class="legend-item"><span class="legend-pill badge-AM">AM</span> <strong>Atestado Médico</strong></div>
+        <div class="legend-item"><span class="legend-pill badge-AFT">AFT</span> <strong>Afastamento INSS</strong></div>
+        <div class="legend-item"><span class="legend-pill badge-ADM">ADM</span> <strong>Admissão</strong></div>
+        <div class="legend-item"><span class="legend-pill badge-DEM">DEM</span> <strong>Demissão</strong></div>
+        <div class="legend-item"><span class="legend-pill badge-LM">LM</span> <strong>Licença Maternidade</strong></div>
+      </div>
+    </div>
+
+    <!-- Printable Signatures (Exact match to FO.001) -->
+    <div class="print-signatures">
+      <div class="print-sig-col">Departamento Pessoal</div>
+      <div class="print-sig-col">Coordenador (a) / Supervisor (a)</div>
+      <div class="print-sig-col">Diretor(a) de Área / Responsável da Área</div>
+    </div>
+    <div class="print-footer-banner" style="margin-top:20px; text-align:center;">
+      <img src="/images/rodape_escala.jpeg" style="width:100%; max-height:45px; object-fit:contain;" alt="Rodapé Oficial">
+    </div>
+  </main>
+
+  <!-- Shift Selection Popover Modal -->
+  <div class="picker-overlay" id="pickerModal" onclick="if(event.target===this) fecharSeletorTurno()">
+    <div class="picker-box">
+      <h3 id="pickerColabNome">Nome do Colaborador</h3>
+      <p class="picker-subtitle" id="pickerDataInfo">Data e Dia da Semana</p>
+
+      <div class="picker-options">
+        <button class="picker-opt-btn" onclick="aplicarTurno('D')">
+          <span class="legend-pill badge-D">D</span> Diurno (07h às 19h)
+        </button>
+        <button class="picker-opt-btn" onclick="aplicarTurno('N')">
+          <span class="legend-pill badge-N">N</span> Noturno (19h às 01h)
+        </button>
+        <button class="picker-opt-btn" onclick="aplicarTurno('F')">
+          <span class="legend-pill badge-F">F</span> Folga
+        </button>
+        <button class="picker-opt-btn" onclick="aplicarTurno('FRD')">
+          <span class="legend-pill badge-FRD">FRD</span> Feriado
+        </button>
+        <button class="picker-opt-btn" onclick="aplicarTurno('FE')">
+          <span class="legend-pill badge-FE">FE</span> Férias
+        </button>
+        <button class="picker-opt-btn" onclick="aplicarTurno('AM')">
+          <span class="legend-pill badge-AM">AM</span> Atestado Médico
+        </button>
+        <button class="picker-opt-btn" onclick="aplicarTurno('AFT')">
+          <span class="legend-pill badge-AFT">AFT</span> Afastamento INSS
+        </button>
+        <button class="picker-opt-btn" onclick="aplicarTurno('LM')">
+          <span class="legend-pill badge-LM">LM</span> Licença Maternidade
+        </button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="btn btn-secondary" style="color:#0f172a; border-color:#cbd5e1;" onclick="fecharSeletorTurno()">Cancelar</button>
+        <button class="btn btn-secondary" style="background:#fee2e2; color:#b91c1c; border:none;" onclick="aplicarTurno('')"><i class="fas fa-eraser"></i> Limpar Célula</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Message -->
+  <div class="toast-msg" id="toastMsg">
+    <i class="fas fa-check-circle" style="color:#4ade80;"></i>
+    <span id="toastText">Escala salva com sucesso!</span>
+  </div>
+
+  <script>
+    const escalaState = <%- JSON.stringify(escala) %>;
+    const daysState = <%- JSON.stringify(days) %>;
+    let currentCellTarget = null;
+    let currentCellColabId = null;
+    let currentCellDateStr = null;
+
+    function showToast(text, isError = false) {
+      const toast = document.getElementById('toastMsg');
+      const toastText = document.getElementById('toastText');
+      toastText.textContent = text;
+      toast.style.background = isError ? '#991b1b' : '#0f172a';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    function mudarPeriodo(val) {
+      const [ano, mes] = val.split('-');
+      window.location.href = `/adm/escala?ano=${ano}&mes=${parseInt(mes, 10)}`;
+    }
+
+    function abrirSeletorTurno(tdElem, colabId, colabNome, dateStr, displayDate, dowNome) {
+      currentCellTarget = tdElem;
+      currentCellColabId = colabId;
+      currentCellDateStr = dateStr;
+
+      document.getElementById('pickerColabNome').textContent = colabNome;
+      document.getElementById('pickerDataInfo').textContent = `${displayDate} (${dowNome})`;
+      document.getElementById('pickerModal').classList.add('open');
+    }
+
+    function fecharSeletorTurno() {
+      document.getElementById('pickerModal').classList.remove('open');
+      currentCellTarget = null;
+      currentCellColabId = null;
+      currentCellDateStr = null;
+    }
+
+    function aplicarTurno(sigla) {
+      if (!currentCellTarget || !currentCellColabId || !currentCellDateStr) return;
+
+      const colab = escalaState.colaboradores.find(c => c.id === currentCellColabId);
+      if (colab) {
+        if (!colab.dias) colab.dias = {};
+        colab.dias[currentCellDateStr] = sigla;
+      }
+
+      currentCellTarget.setAttribute('data-current', sigla);
+      currentCellTarget.innerHTML = `<span class="shift-badge badge-${sigla || 'EMPTY'}">${sigla || '-'}</span>`;
+
+      fecharSeletorTurno();
+      atualizarEstatisticas();
+    }
+
+    function alterarTipoEscala(colabId, novoTipo) {
+      const colab = escalaState.colaboradores.find(c => c.id === colabId);
+      if (!colab) return;
+
+      colab.escalaTipo = novoTipo;
+      if (novoTipo === '12x36_D') {
+        colab.escalaNome = '12x36 Diurno';
+        colab.horario = '07:00 - 19:00';
+        colab.descanso = '12:00 - 13:00';
+      } else if (novoTipo === '12x36_N') {
+        colab.escalaNome = '12x36 Noturno';
+        colab.horario = '19:00 - 07:00';
+        colab.descanso = '23:00 - 00:00';
+      } else if (novoTipo === '6x1_N') {
+        colab.escalaNome = '6x1 Noturno';
+        colab.horario = '19:00 - 1:00';
+        colab.descanso = '22:00 - 22:15';
+      } else if (novoTipo === '6x1_D') {
+        colab.escalaNome = '6x1 Diurno';
+        colab.horario = '07:00 - 13:15';
+        colab.descanso = '10:00 - 10:15';
+      } else if (novoTipo === '5x2') {
+        colab.escalaNome = '5x2 Comercial';
+        colab.horario = '08:00 - 17:00';
+        colab.descanso = '12:00 - 13:00';
+      }
+      showToast(`Escala de ${colab.nome.split(' ')[0]} ajustada para ${colab.escalaNome}`);
+    }
+
+    function preencherPadrao12x36e6x1() {
+      if (!confirm('Deseja preencher automaticamente o padrão 12x36 (Felipe e Christian) e 6x1 (Marcos)?')) return;
+
+      const felipe = escalaState.colaboradores.find(c => c.id === 'colab_felipe' || c.nome.includes('FELIPE'));
+      const christian = escalaState.colaboradores.find(c => c.id === 'colab_christian' || c.nome.includes('CHRISTIAN'));
+      const marcos = escalaState.colaboradores.find(c => c.id === 'colab_marcos' || c.nome.includes('MARCOS'));
+
+      daysState.forEach((d, idx) => {
+        if (felipe) {
+          if (!felipe.dias) felipe.dias = {};
+          felipe.dias[d.dateStr] = idx % 2 === 0 ? 'F' : 'D';
+        }
+        if (christian) {
+          if (!christian.dias) christian.dias = {};
+          christian.dias[d.dateStr] = idx % 2 === 0 ? 'D' : 'F';
+        }
+        if (marcos) {
+          if (!marcos.dias) marcos.dias = {};
+          if (d.feriado) marcos.dias[d.dateStr] = 'FRD';
+          else if (d.isSunday) marcos.dias[d.dateStr] = 'F';
+          else marcos.dias[d.dateStr] = 'N';
+        }
+      });
+
+      document.querySelectorAll('.shift-cell').forEach(cell => {
+        const colabId = cell.getAttribute('data-colab-id');
+        const dateStr = cell.getAttribute('data-date');
+        const colab = escalaState.colaboradores.find(c => c.id === colabId);
+        if (colab && colab.dias && colab.dias[dateStr]) {
+          const val = colab.dias[dateStr];
+          cell.setAttribute('data-current', val);
+          cell.innerHTML = `<span class="shift-badge badge-${val || 'EMPTY'}">${val || '-'}</span>`;
+        }
+      });
+
+      atualizarEstatisticas();
+      showToast('Escala preenchida automaticamente com sucesso!');
+    }
+
+    function atualizarEstatisticas() {
+      escalaState.colaboradores.forEach(colab => {
+        let dCount = 0, nCount = 0, fCount = 0, frdCount = 0, feCount = 0, amCount = 0;
+        daysState.forEach(d => {
+          const v = colab.dias ? colab.dias[d.dateStr] : '';
+          if (v === 'D') dCount++;
+          else if (v === 'N') nCount++;
+          else if (v === 'F') fCount++;
+          else if (v === 'FRD') frdCount++;
+          else if (v === 'FE') feCount++;
+          else if (v === 'AM') amCount++;
+        });
+
+        const card = document.getElementById(`statCard_${colab.id}`);
+        if (card) {
+          const pills = card.querySelector('.stat-pills');
+          if (pills) {
+            pills.innerHTML = `
+              <span class="stat-pill badge-D"><i class="fas fa-sun"></i> Diurno: ${dCount}</span>
+              <span class="stat-pill badge-N"><i class="fas fa-moon"></i> Noturno: ${nCount}</span>
+              <span class="stat-pill badge-F"><i class="fas fa-bed"></i> Folgas: ${fCount}</span>
+              ${frdCount > 0 ? `<span class="stat-pill badge-FRD"><i class="fas fa-star"></i> Feriados: ${frdCount}</span>` : ''}
+              ${feCount > 0 ? `<span class="stat-pill badge-FE"><i class="fas fa-umbrella-beach"></i> Férias: ${feCount}</span>` : ''}
+              ${amCount > 0 ? `<span class="stat-pill badge-AM"><i class="fas fa-notes-medical"></i> Atestado: ${amCount}</span>` : ''}
+            `;
+          }
+        }
+      });
+    }
+
+    async function salvarEscala() {
+      const btn = document.getElementById('btnSalvar');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
+
+      try {
+        const res = await fetch('/adm/escala/salvar', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(escalaState)
+        });
+
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+            showToast('Sessão expirada ou sem permissão. Redirecionando para login...', true);
+            setTimeout(() => { window.location.href = '/auth/login'; }, 1500);
+            return;
+          }
+          const errData = await res.json().catch(() => ({}));
+          showToast(errData.message || `Erro no servidor (Status: ${res.status})`, true);
+          return;
+        }
+
+        const data = await res.json();
+        if (data && data.success) {
+          showToast('Escala salva e planilha Excel gerada com sucesso!');
+        } else {
+          showToast((data && data.message) ? data.message : 'Erro ao salvar escala', true);
+        }
+      } catch (err) {
+        console.error('Erro ao salvar escala:', err);
+        showToast('Erro de comunicação com o servidor ao salvar.', true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save"></i> Salvar Escala';
+      }
+    }
+  </script>
+</body>
+</html>

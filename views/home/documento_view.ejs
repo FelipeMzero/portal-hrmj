@@ -1,0 +1,95 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= documento ? (documento.originalName || 'Documento') : 'Documento' %> — HRMJ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root { --navy: #1a2a6c; --navy-deep: #0f1a44; --navy-light: #2c3e8f; --navy-glow: rgba(26,42,108,0.16); --bg: #f0f1f8; --card: #ffffff; --text: #1a1e2e; --text-muted: #6b7098; --text-light: #a8afc8; --border: rgba(26,42,108,0.10); --border-s: rgba(26,42,108,0.22); --shadow-sm: 0 2px 8px rgba(15,26,68,0.08); --shadow-md: 0 6px 24px rgba(15,26,68,0.12); --radius-sm: 10px; --radius-md: 16px; --radius-lg: 22px; --ease: cubic-bezier(0.4,0,0.2,1); --t: all 0.28s var(--ease); }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 99px; }
+    header { background: linear-gradient(135deg, var(--navy-deep), var(--navy), var(--navy-light)); padding: 0; box-shadow: 0 4px 28px rgba(15,26,68,0.30); position: sticky; top: 0; z-index: 900; }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; width: 92%; max-width: 1100px; margin: 0 auto; height: 68px; }
+    .logo-img { height: 40px; filter: brightness(0) invert(1); }
+    .back-btn { display: flex; align-items: center; gap: 7px; color: rgba(255,255,255,0.85); text-decoration: none; font-weight: 600; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 18px; border-radius: 99px; border: 1.5px solid rgba(255,255,255,0.25); transition: var(--t); }
+    .back-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+    .container { width: 92%; max-width: 1100px; margin: 0 auto; padding: 36px 0 64px; }
+    .info-card { background: var(--card); border-radius: var(--radius-md); padding: 28px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 24px; animation: fadeUp 0.5s var(--ease) both; }
+    .info-grid { display: grid; grid-template-columns: auto 1fr; gap: 12px 24px; font-size: 0.88rem; }
+    .info-label { font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    .info-value { color: var(--text); }
+    .viewer-card { background: var(--card); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--border); animation: fadeUp 0.55s 0.05s var(--ease) both; }
+    .viewer-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); background: #fafbff; }
+    .viewer-toolbar h3 { font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .viewer-toolbar h3 i { color: var(--navy); }
+    .viewer-actions { display: flex; gap: 8px; }
+    .btn-download { display: inline-flex; align-items: center; gap: 7px; padding: 8px 18px; background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: white; border: none; border-radius: 8px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: var(--t); }
+    .btn-download:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .pdf-frame { width: 100%; min-height: 600px; border: none; }
+    .non-pdf-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 80px 20px; text-align: center; color: var(--text-light); }
+    .non-pdf-placeholder i { font-size: 3.4rem; opacity: 0.2; }
+    .non-pdf-placeholder h3 { font-weight: 700; font-size: 1rem; color: var(--text-muted); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 680px) { .header-inner { height: 60px; } .logo-img { height: 32px; } .container { padding: 24px 0 48px; } .pdf-frame { min-height: 400px; } }
+  </style>
+</head>
+<body>
+  
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <div class="header-inner">
+      <img src="https://www.institutomaissaude.org.br/wp-content/uploads/2024/04/cropped-IMS_logo_horizontal_principal_RGB-1-300x107.png" class="logo-img" alt="IMS">
+      <a href="/documentos" class="back-btn"><i class="fas fa-arrow-left"></i> Documentos</a>
+    </div>
+  </header>
+  <main class="container">
+    <% if (documento) { %>
+    <div class="info-card">
+      <div class="info-grid">
+        <span class="info-label">Nome:</span>
+        <span class="info-value"><strong><%= documento.originalName || documento.filename %></strong></span>
+        <span class="info-label">Categoria:</span>
+        <span class="info-value"><%= documento.categoria || '-' %></span>
+        <span class="info-label">Tamanho:</span>
+        <span class="info-value"><%= documento.tamanho ? (documento.tamanho / 1024).toFixed(1) + ' KB' : '-' %></span>
+        <span class="info-label">Data de Upload:</span>
+        <span class="info-value"><%= documento.dataUpload ? documento.dataUpload.slice(0,10) : '-' %></span>
+      </div>
+    </div>
+
+    <div class="viewer-card">
+      <div class="viewer-toolbar">
+        <h3><i class="fas fa-file"></i> Visualização do Documento</h3>
+        <div class="viewer-actions">
+          <a href="/documentos/download/<%= documento.id %>" class="btn-download"><i class="fas fa-download"></i> Download</a>
+        </div>
+      </div>
+      <% var ext = (documento.filename || '').split('.').pop().toLowerCase() %>
+      <% if (ext === 'pdf') { %>
+      <iframe src="/documentos/pdfview/<%= documento.id %>" class="pdf-frame" title="Visualizador de PDF"></iframe>
+      <% } else { %>
+      <div class="non-pdf-placeholder">
+        <i class="fas fa-file"></i>
+        <h3>Visualização não disponível</h3>
+        <p>Este tipo de arquivo não pode ser exibido no navegador. Faça o download para abri-lo.</p>
+        <a href="/documentos/download/<%= documento.id %>" class="btn-download" style="margin-top:8px;"><i class="fas fa-download"></i> Baixar Arquivo</a>
+      </div>
+      <% } %>
+    </div>
+    <% } else { %>
+    <div class="info-card" style="text-align:center;padding:60px 20px;">
+      <i class="fas fa-exclamation-triangle" style="font-size:2.4rem;opacity:0.2;margin-bottom:12px;display:block;"></i>
+      <h3 style="color:var(--text-muted);">Documento não encontrado</h3>
+      <p style="color:var(--text-light);font-size:0.84rem;">O documento solicitado não está disponível ou foi removido.</p>
+      <a href="/documentos" class="btn-download" style="margin-top:20px;display:inline-flex;"><i class="fas fa-arrow-left"></i> Voltar</a>
+    </div>
+    <% } %>
+  </main>
+</body>
+</html>
+

@@ -1,0 +1,299 @@
+{
+  "duplas": [
+    {
+      "id": "dupla_1791394133047_naq1",
+      "numero": 1,
+      "nome": "Dupla 1",
+      "membro1": {
+        "username": "marcus.ferreira",
+        "name": "Marcus Ferreira"
+      },
+      "membro2": {
+        "username": "kesley.lima",
+        "name": "Kesley Lima"
+      },
+      "setores": [
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "SADT / Exames",
+        "Unidade de Internação (UI)"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-07T17:28:53.047Z"
+    },
+    {
+      "id": "dupla_1791404518963_bbmt",
+      "numero": 2,
+      "nome": "Dupla 2",
+      "membro1": {
+        "username": "bruna.sousa",
+        "name": "Bruna Costa"
+      },
+      "membro2": {
+        "username": "barbara.souza",
+        "name": "Barbara Printes"
+      },
+      "setores": [
+        "Ambulatório",
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "Unidade de Internação (UI)"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-07T20:21:58.963Z"
+    },
+    {
+      "id": "dupla_1791404639145_uej9",
+      "numero": 3,
+      "nome": "Dupla 3",
+      "membro1": {
+        "username": "emilza.barbosa",
+        "name": "Emilza Barbosa"
+      },
+      "membro2": {
+        "username": "ila.silva",
+        "name": "Ila Farias"
+      },
+      "setores": [
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "Unidade de Internação (UI)",
+        "UTI Adulto"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-07T20:23:59.145Z"
+    },
+    {
+      "id": "dupla_1791404961144_zdz9",
+      "numero": 4,
+      "nome": "Dupla 4",
+      "membro1": {
+        "username": "iamille.seixas",
+        "name": "Iamille Seixas"
+      },
+      "membro2": {
+        "username": "dmyttri.lobato",
+        "name": "Dmyttri Lobato"
+      },
+      "setores": [
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "SADT / Exames",
+        "Unidade de Internação (UI)"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-07T20:29:21.144Z"
+    },
+    {
+      "id": "dupla_1791405013180_hx6i",
+      "numero": 5,
+      "nome": "Dupla 5",
+      "membro1": {
+        "username": "leo.barbosa",
+        "name": "Leonardo Lima"
+      },
+      "membro2": {
+        "username": "sharla.cardoso",
+        "name": "Sharla Neves"
+      },
+      "setores": [
+        "Ambulatório",
+        "Pronto Atendimento (PA)",
+        "SADT / Exames",
+        "Unidade de Internação (UI)"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-07T20:30:13.180Z"
+    },
+    {
+      "id": "dupla_1791405112685_ujwf",
+      "numero": 6,
+      "nome": "Dupla 6",
+      "membro1": {
+        "username": "leandra.pereira",
+        "name": "Leandra Lopes"
+      },
+      "membro2": {
+        "username": "louise.souza",
+        "name": "Louise Monteiro"
+      },
+      "setores": [
+        "Ambulatório",
+        "Centro Cirúrgico (CC)",
+        "Unidade de Internação (UI)",
+        "UTI Adulto"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-07T20:31:52.686Z"
+    },
+    {
+      "id": "dupla_1791405198317_w2yf",
+      "numero": 7,
+      "nome": "Dupla 7",
+      "membro1": {
+        "username": "samily.karine",
+        "name": "Sâmily Karine"
+      },
+      "membro2": {
+        "username": "dyana.printes",
+        "name": "Dyana Printes"
+      },
+      "setores": [
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "SADT / Exames",
+        "Unidade de Internação (UI)"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-07T20:33:18.317Z"
+    },
+    {
+      "id": "dupla_1791405281614_9r2j",
+      "numero": 8,
+      "nome": "Dupla 8",
+      "membro1": {
+        "username": "douglas.silva",
+        "name": "Douglas Silva"
+      },
+      "membro2": {
+        "username": "karine.andrade",
+        "name": "Karine Andrade"
+      },
+      "setores": [
+        "Ambulatório",
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "Unidade de Internação (UI)"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-07T20:34:41.614Z"
+    },
+    {
+      "id": "dupla_1791405387849_9c5k",
+      "numero": 10,
+      "nome": "Dupla 10",
+      "membro1": {
+        "username": "anniele.gato",
+        "name": "Anniele Gato"
+      },
+      "membro2": {
+        "username": "luciana.silva",
+        "name": "Luciana Gomes"
+      },
+      "setores": [
+        "Ambulatório",
+        "Pronto Atendimento (PA)",
+        "Unidade de Internação (UI)",
+        "UTI Adulto"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-07T20:36:27.849Z"
+    },
+    {
+      "id": "dupla_1791405656889_smf4",
+      "numero": 11,
+      "nome": "Dupla 11",
+      "membro1": {
+        "username": "maria.gemaque",
+        "name": "Maria Gemaque"
+      },
+      "membro2": {
+        "username": "thiago.gemaque",
+        "name": "Thiago Gemaque"
+      },
+      "setores": [
+        "Ambulatório",
+        "Pronto Atendimento (PA)",
+        "SADT / Exames",
+        "UTI Adulto"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-07T20:40:56.890Z"
+    },
+    {
+      "id": "dupla_1791405751660_devg",
+      "numero": 12,
+      "nome": "Dupla 12",
+      "membro1": {
+        "username": "ana.coelho",
+        "name": "Ana Coelho"
+      },
+      "membro2": {
+        "username": "iandra.joice",
+        "name": "Iandra Batista"
+      },
+      "setores": [
+        "Ambulatório",
+        "Pronto Atendimento (PA)",
+        "Unidade de Internação (UI)",
+        "UTI Adulto"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-07T20:42:31.660Z"
+    },
+    {
+      "id": "dupla_1791556257874_35aa",
+      "numero": 13,
+      "nome": "Dupla 13",
+      "membro1": {
+        "username": "naira.salgado",
+        "name": "Naira Almeida"
+      },
+      "membro2": {
+        "username": "angelica.printes",
+        "name": "Angelica Barreto"
+      },
+      "setores": [
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "Unidade de Internação (UI)",
+        "UTI Adulto"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-09T14:30:57.874Z"
+    },
+    {
+      "id": "dupla_1791556304597_danr",
+      "numero": 14,
+      "nome": "Dupla 14",
+      "membro1": {
+        "username": "elen.silva",
+        "name": "Elen Silva"
+      },
+      "membro2": {
+        "username": "jacimara.cruz",
+        "name": "Jacimara Valerio"
+      },
+      "setores": [
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "Unidade de Internação (UI)",
+        "UTI Adulto"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-09T14:31:44.597Z"
+    },
+    {
+      "id": "dupla_1791556371707_fogt",
+      "numero": 15,
+      "nome": "Dupla 15",
+      "membro1": {
+        "username": "emily.silva",
+        "name": "Emily Silva"
+      },
+      "membro2": {
+        "username": "gabriele.printes",
+        "name": "Gabriele Printes"
+      },
+      "setores": [
+        "Ambulatório",
+        "Pronto Atendimento (PA)",
+        "SADT / Exames",
+        "UTI Adulto"
+      ],
+      "ativo": true,
+      "created_at": "2026-10-09T14:32:51.707Z",
+      "updated_at": "2026-10-14T14:01:17.987Z"
+    }
+  ]
+}

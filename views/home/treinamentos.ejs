@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Informativos & Treinamentos — IMS HRMJ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a6b3c;
+            --primary-deep: #0f5c33;
+            --primary-light: #38b870;
+            --primary-glow: rgba(26, 107, 60, 0.18);
+            --primary-faint: rgba(26, 107, 60, 0.05);
+            --bg: #f5f9f6;
+            --card: #ffffff;
+            --text: #1a2a20;
+            --muted: #5a7062;
+            --border: rgba(26, 107, 60, 0.12);
+            --border-s: rgba(26, 107, 60, 0.28);
+            --shadow-sm: 0 2px 8px rgba(15, 92, 51, 0.08);
+            --shadow-md: 0 6px 24px rgba(15, 92, 51, 0.12);
+            --shadow-lg: 0 16px 40px rgba(15, 92, 51, 0.16);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 26px;
+            --t: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Outfit', 'Segoe UI', sans-serif;
+            background: var(--bg); color: var(--text); min-height: 100vh;
+            padding: 32px 20px 64px;
+            background-image: radial-gradient(ellipse 700px 500px at 100% 0%, rgba(26, 107, 60, 0.08) 0%, transparent 60%),
+                              radial-gradient(ellipse 500px 400px at 0% 100%, rgba(56, 184, 112, 0.06) 0%, transparent 60%);
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 99px; }
+        .admin-container { max-width: 1040px; margin: 0 auto; }
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 28px; animation: fadeSlideUp 0.4s ease both;
+        }
+        .page-id { display: flex; align-items: center; gap: 14px; }
+        .page-icon {
+            width: 52px; height: 52px; background: linear-gradient(135deg, var(--primary-deep), var(--primary));
+            border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.35rem; box-shadow: 0 4px 16px var(--primary-glow);
+        }
+        .page-id h1 { font-weight: 800; font-size: 1.35rem; color: var(--text); }
+        .page-id p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+            color: var(--muted); font-weight: 700; font-size: 0.76rem; letter-spacing: 0.04em;
+            text-transform: uppercase; padding: 10px 18px; background: white;
+            border: 1.5px solid var(--border); border-radius: 99px; transition: var(--t);
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-back:hover { color: var(--primary); border-color: var(--border-s); background: var(--primary-faint); transform: translateX(-2px); }
+        .alert {
+            display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: var(--radius-md);
+            margin-bottom: 22px; font-size: 0.88rem; font-weight: 600; animation: fadeSlideUp 0.35s ease both;
+        }
+        .alert-success { background: #f0fff4; color: #1a7a40; border: 1.5px solid #b0edc8; }
+        .alert-danger { background: #fff0f0; color: #c0392b; border: 1.5px solid #ffd0d0; }
+        .tab-bar { display: flex; gap: 8px; margin-bottom: 24px; }
+        .tab-btn {
+            padding: 13px 24px; border: 1.5px solid transparent; border-radius: var(--radius-md);
+            font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.86rem;
+            cursor: pointer; background: white; color: var(--muted);
+            transition: var(--t); display: flex; align-items: center; gap: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary-deep), var(--primary));
+            color: white; box-shadow: 0 4px 14px var(--primary-glow);
+        }
+        .tab-btn:hover:not(.active) { color: var(--primary); border-color: var(--border-s); background: var(--primary-faint); }
+        .tab-badge {
+            background: rgba(255, 255, 255, 0.25); color: white;
+            font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; font-weight: 800;
+        }
+        .tab-btn:not(.active) .tab-badge {
+            background: var(--primary-faint); color: var(--primary); border: 1px solid var(--border);
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; animation: fadeSlideUp 0.4s ease both; }
+        .upload-card {
+            background: var(--card); border-radius: var(--radius-xl);
+            border: 1px solid var(--border); box-shadow: var(--shadow-md);
+            overflow: hidden; margin-bottom: 32px;
+        }
+        .upload-header {
+            background: linear-gradient(135deg, var(--primary-deep), var(--primary));
+            padding: 20px 26px; display: flex; align-items: center; gap: 14px; color: white;
+        }
+        .upload-header i { font-size: 1.3rem; opacity: 0.9; }
+        .upload-header h3 { font-weight: 700; font-size: 1.05rem; }
+        .upload-header p { font-size: 0.8rem; color: rgba(255, 255, 255, 0.8); margin-top: 2px; }
+        .upload-body { padding: 26px; }
+        .form-row { display: flex; gap: 18px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-weight: 700; font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+        .form-control {
+            padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+            font-family: 'Outfit', sans-serif; font-size: 0.92rem; color: var(--text);
+            background: #f8faf8; outline: none; transition: var(--t);
+        }
+        .form-control:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 4px var(--primary-glow); }
+        .drop-zone {
+            border: 2px dashed var(--border-s); border-radius: var(--radius-md);
+            padding: 28px 20px; text-align: center; cursor: pointer;
+            transition: var(--t); background: var(--primary-faint); position: relative;
+        }
+        .drop-zone:hover, .drop-zone.drag-over { border-color: var(--primary); background: rgba(26, 107, 60, 0.08); }
+        .drop-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+        .drop-zone i.main-icon { font-size: 2.2rem; color: var(--primary-light); margin-bottom: 8px; display: block; }
+        .drop-zone p { font-size: 0.86rem; color: var(--muted); line-height: 1.5; }
+        .drop-zone strong { color: var(--primary); }
+        .file-label {
+            display: inline-block; margin-top: 10px; padding: 6px 16px;
+            background: var(--primary); color: white; border-radius: 99px;
+            font-weight: 700; font-size: 0.74rem; cursor: pointer;
+        }
+        .file-previews {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px; margin-top: 14px;
+        }
+        .file-preview-card {
+            background: #f0f7f2; border: 1px solid var(--border); border-radius: var(--radius-sm);
+            padding: 6px; text-align: center; font-size: 0.72rem; overflow: hidden;
+        }
+        .file-preview-thumb {
+            width: 100%; height: 70px; object-fit: cover; border-radius: 4px; margin-bottom: 4px;
+        }
+        .file-preview-name {
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); font-weight: 600;
+        }
+        .btn-upload {
+            width: 100%; margin-top: 18px; padding: 14px;
+            background: linear-gradient(135deg, var(--primary-deep), var(--primary));
+            color: white; border: none; border-radius: var(--radius-md); font-weight: 700;
+            font-size: 0.9rem; letter-spacing: 0.06em; text-transform: uppercase;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: var(--t); box-shadow: 0 4px 14px var(--primary-glow);
+        }
+        .btn-upload:hover { transform: translateY(-1px); box-shadow: 0 8px 24px var(--primary-glow); background: linear-gradient(135deg, var(--primary), var(--primary-light)); }
+        .section-label {
+            display: flex; align-items: center; gap: 10px; font-weight: 800;
+            font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
+            color: var(--muted); margin-bottom: 18px;
+        }
+        .section-label::after { content: ''; flex: 1; height: 1.5px; background: linear-gradient(90deg, var(--border), transparent); }
+        .section-label i { color: var(--primary); }
+        .grid-informativos {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 18px;
+        }
+        .card-foto {
+            background: var(--card); border-radius: var(--radius-lg); overflow: hidden;
+            border: 1.5px solid var(--border); box-shadow: var(--shadow-sm);
+            transition: var(--t); display: flex; flex-direction: column; position: relative;
+        }
+        .card-foto:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--border-s); }
+        .thumb-wrapper { position: relative; height: 190px; background: #eef4f0; overflow: hidden; cursor: pointer; }
+        .foto-thumb { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
+        .thumb-wrapper:hover .foto-thumb { transform: scale(1.04); }
+        .thumb-overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.3); display: flex;
+            align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s ease;
+            color: white; font-size: 1.4rem;
+        }
+        .thumb-wrapper:hover .thumb-overlay { opacity: 1; }
+        .foto-info { padding: 16px 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .foto-nome { font-weight: 700; font-size: 0.88rem; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .foto-legenda { font-size: 0.78rem; color: var(--muted); margin-top: 4px; font-style: italic; line-height: 1.3; }
+        .foto-meta-row { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+        .foto-meta-row i { font-size: 0.72rem; color: var(--primary); }
+        .badge-status {
+            display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+            padding: 4px 12px; border-radius: 99px; font-weight: 800; font-size: 0.68rem; text-transform: uppercase;
+        }
+        .badge-active { background: #f0fff4; color: #1a7a40; border: 1px solid #b0edc8; }
+        .badge-legacy { background: #fef9e7; color: #8a7a58; border: 1px solid #e8d5a0; }
+        .badge-warning { background: #fffbf0; color: #b45309; border: 1px solid #fde68a; }
+        .expiry-bar { width: 100%; height: 5px; background: #eef2ef; border-radius: 99px; margin-top: 10px; overflow: hidden; }
+        .expiry-bar-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+        .expiry-bar-fill.green { background: linear-gradient(90deg, #16a34a, #22c55e); }
+        .expiry-bar-fill.amber { background: linear-gradient(90deg, #d97706, #f59e0b); }
+        .expiry-bar-fill.red { background: linear-gradient(90deg, #dc2626, #ef4444); }
+        .btn-excluir {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px; background: #fef2f2; color: #dc2626; text-decoration: none;
+            font-weight: 700; font-size: 0.76rem; letter-spacing: 0.05em; text-transform: uppercase;
+            border-top: 1px solid var(--border); transition: var(--t);
+        }
+        .btn-excluir:hover { background: #fee2e2; color: #b91c1c; }
+        .empty-state {
+            text-align: center; padding: 48px 24px; background: white; border-radius: var(--radius-xl);
+            border: 1.5px dashed var(--border-s); color: var(--muted);
+        }
+        .empty-state i { font-size: 2.8rem; color: var(--primary-light); opacity: 0.5; margin-bottom: 14px; display: block; }
+        .empty-state h4 { font-size: 1.05rem; color: var(--text); font-weight: 700; margin-bottom: 6px; }
+        .empty-state p { font-size: 0.85rem; max-width: 480px; margin: 0 auto; line-height: 1.5; }
+        .search-wrap {
+            margin-bottom: 20px; display: flex; gap: 10px;
+        }
+        .search-box {
+            flex: 1; display: flex; align-items: center; gap: 10px; background: white;
+            padding: 10px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+        .search-box i { color: var(--muted); font-size: 0.9rem; }
+        .search-box input {
+            border: none; outline: none; background: transparent; font-family: 'Outfit', sans-serif;
+            font-size: 0.88rem; color: var(--text); width: 100%;
+        }
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        /* Configurações em Lote e Upload Individual */
+        .lote-config-box {
+            background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: var(--radius-md);
+            padding: 16px 18px; margin-top: 16px; margin-bottom: 16px; animation: fadeSlideUp 0.3s ease both;
+        }
+        .lote-config-header {
+            display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.78rem;
+            letter-spacing: 0.06em; text-transform: uppercase; color: #166534; margin-bottom: 12px;
+        }
+        .lote-config-row { display: flex; gap: 16px; flex-wrap: wrap; }
+        .lote-input-group { display: flex; flex-direction: column; gap: 4px; }
+        .lote-input-group label { font-size: 0.72rem; font-weight: 700; color: #15803d; text-transform: uppercase; }
+        .btn-lote-apply {
+            padding: 9px 14px; background: #16a34a; color: white; border: none; border-radius: var(--radius-sm);
+            font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+            transition: var(--t); white-space: nowrap;
+        }
+        .btn-lote-apply:hover { background: #15803d; transform: translateY(-1px); }
+        .preview-header-bar {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 4px 2px;
+        }
+        .preview-count-label { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+        .preview-count-label strong { color: var(--primary); }
+        .preview-count-label em { font-style: normal; color: var(--muted); font-weight: 500; }
+        .btn-clear-all {
+            background: none; border: none; color: #dc2626; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 4px;
+        }
+        .btn-clear-all:hover { background: #fee2e2; }
+        .selected-files-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+        .file-upload-item {
+            display: flex; align-items: center; gap: 14px; background: white; border: 1.5px solid var(--border);
+            border-radius: var(--radius-md); padding: 12px 14px; box-shadow: var(--shadow-sm);
+            transition: var(--t); animation: fadeSlideUp 0.3s ease both;
+        }
+        .file-upload-item:hover { border-color: var(--border-s); box-shadow: var(--shadow-md); }
+        .file-item-thumb-box {
+            position: relative; width: 72px; height: 72px; border-radius: var(--radius-sm); overflow: hidden;
+            background: #eef2ef; flex-shrink: 0; cursor: pointer; border: 1px solid var(--border);
+        }
+        .file-item-thumb { width: 100%; height: 100%; object-fit: cover; }
+        .file-item-overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.3); opacity: 0; display: flex; align-items: center;
+            justify-content: center; color: white; font-size: 0.9rem; transition: opacity 0.2s ease;
+        }
+        .file-item-thumb-box:hover .file-item-overlay { opacity: 1; }
+        .file-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+        .file-item-meta { display: flex; align-items: baseline; gap: 8px; overflow: hidden; }
+        .file-item-name { font-weight: 700; font-size: 0.85rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .file-item-size { font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
+        .file-item-fields { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+        .field-validade-group { width: 160px; }
+        .field-validade-group label, .field-legenda-group label {
+            font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; display: block;
+        }
+        .field-legenda-group { flex: 1; min-width: 200px; }
+        .input-val-item {
+            width: 100%; padding: 7px 10px; font-size: 0.82rem; border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border); background: #fafcfa; font-family: 'Outfit', sans-serif; font-weight: 700;
+        }
+        .input-val-item:focus { border-color: var(--primary); background: white; outline: none; }
+        .input-leg-item {
+            width: 100%; padding: 7px 10px; font-size: 0.82rem; border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border); background: #fafcfa; font-family: 'Outfit', sans-serif;
+        }
+        .input-leg-item:focus { border-color: var(--primary); background: white; outline: none; }
+        .item-expiry-hint { font-size: 0.7rem; color: var(--primary); font-weight: 600; margin-top: 3px; display: block; }
+        .btn-remove-item {
+            background: #fff0f0; border: 1px solid #ffd0d0; color: #dc2626; width: 34px; height: 34px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: var(--t); flex-shrink: 0;
+        }
+        .btn-remove-item:hover { background: #fee2e2; transform: scale(1.08); }
+
+        /* Calendário de Auditoria */
+        .cal-toolbar {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;
+        }
+        .cal-nav-group { display: flex; align-items: center; gap: 10px; }
+        .cal-btn-nav, .cal-btn-today {
+            background: white; border: 1.5px solid var(--border); padding: 8px 14px; border-radius: var(--radius-sm);
+            font-family: 'Outfit', sans-serif; font-size: 0.82rem; font-weight: 700; color: var(--text);
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: var(--t);
+            box-shadow: var(--shadow-sm);
+        }
+        .cal-btn-nav:hover, .cal-btn-today:hover { color: var(--primary); border-color: var(--border-s); background: var(--primary-faint); }
+        .cal-month-display {
+            font-size: 1.15rem; font-weight: 800; color: var(--text); min-width: 190px; text-align: center;
+        }
+        .btn-cal-print {
+            background: white; border: 1.5px solid var(--border); padding: 8px 16px; border-radius: 99px;
+            font-family: 'Outfit', sans-serif; font-size: 0.78rem; font-weight: 700; color: var(--muted);
+            cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: var(--t);
+            box-shadow: var(--shadow-sm); text-transform: uppercase; letter-spacing: 0.04em;
+        }
+        .btn-cal-print:hover { color: var(--primary); border-color: var(--border-s); background: var(--primary-faint); }
+        .cal-kpis-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px;
+        }
+        .cal-kpi-card {
+            background: white; border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: 14px 18px;
+            display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-sm);
+        }
+        .cal-kpi-icon {
+            width: 44px; height: 44px; border-radius: var(--radius-sm); display: flex; align-items: center;
+            justify-content: center; font-size: 1.15rem; flex-shrink: 0;
+        }
+        .cal-kpi-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; display: block; }
+        .cal-kpi-val { font-size: 1.35rem; font-weight: 800; color: var(--text); display: block; margin-top: 2px; }
+
+        .cal-layout {
+            display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start;
+        }
+        .cal-main-card {
+            background: white; border: 1.5px solid var(--border); border-radius: var(--radius-xl);
+            padding: 20px; box-shadow: var(--shadow-sm);
+        }
+        .cal-weekdays {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 8px; text-align: center;
+        }
+        .cal-weekday {
+            font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; padding: 6px 0;
+        }
+        .cal-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+        }
+        .cal-day-cell {
+            min-height: 85px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+            padding: 6px 8px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+            transition: var(--t); background: #fafcfa; position: relative;
+        }
+        .cal-day-cell:hover {
+            border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-sm); z-index: 2;
+        }
+        .cal-day-cell.other-month { opacity: 0.35; background: #f5f5f5; }
+        .cal-day-cell.is-today { border-color: var(--primary); background: #f0fff4; }
+        .cal-day-cell.is-selected {
+            border: 2px solid var(--primary) !important; background: #ecfdf5 !important;
+            box-shadow: 0 0 0 4px var(--primary-glow) !important;
+        }
+        .cal-day-num-row { display: flex; align-items: center; justify-content: space-between; }
+        .cal-day-num { font-size: 0.85rem; font-weight: 800; color: var(--text); }
+        .cal-day-cell.is-today .cal-day-num { color: var(--primary-deep); }
+        .cal-badge-today {
+            font-size: 0.6rem; font-weight: 800; background: var(--primary); color: white; padding: 1px 5px; border-radius: 4px;
+        }
+        .cal-day-status { margin-top: 4px; }
+        .badge-active-day {
+            background: #dcfce7; color: #15803d; font-size: 0.64rem; font-weight: 800;
+            padding: 2px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;
+        }
+        .badge-empty-day {
+            background: #f1f5f9; color: #64748b; font-size: 0.62rem; font-weight: 600;
+            padding: 1px 5px; border-radius: 4px; display: inline-block;
+        }
+        .cal-day-thumbs {
+            display: flex; gap: 3px; margin-top: 4px; overflow: hidden;
+        }
+        .cal-mini-thumb {
+            width: 22px; height: 22px; border-radius: 4px; object-fit: cover; border: 1px solid var(--border);
+        }
+        .cal-legend {
+            display: flex; align-items: center; gap: 18px; margin-top: 16px; padding-top: 12px;
+            border-top: 1px solid var(--border); font-size: 0.74rem; color: var(--muted); flex-wrap: wrap;
+        }
+        .cal-legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .legend-dot.green { background: #16a34a; }
+        .legend-dot.gray { background: #cbd5e1; }
+        .legend-dot.ring { border: 2px solid var(--primary); background: transparent; }
+
+        .cal-audit-sidebar {
+            background: white; border: 1.5px solid var(--border); border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm); overflow: hidden; position: sticky; top: 20px;
+        }
+        .audit-sidebar-header {
+            background: linear-gradient(135deg, var(--primary-deep), var(--primary)); color: white;
+            padding: 16px 20px;
+        }
+        .audit-sidebar-title { display: flex; align-items: center; gap: 10px; }
+        .audit-sidebar-title i { font-size: 1.2rem; opacity: 0.9; }
+        .audit-sidebar-title h4 { font-size: 0.96rem; font-weight: 800; }
+        .audit-sidebar-title span { font-size: 0.74rem; opacity: 0.85; display: block; margin-top: 2px; }
+        .audit-sidebar-body { padding: 18px; max-height: 600px; overflow-y: auto; }
+        .audit-item-card {
+            border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px;
+            margin-bottom: 12px; background: #fafcfa; transition: var(--t);
+        }
+        .audit-item-card:hover { border-color: var(--border-s); box-shadow: var(--shadow-sm); }
+        .audit-item-top { display: flex; gap: 10px; margin-bottom: 8px; }
+        .audit-thumb-wrap {
+            width: 60px; height: 60px; border-radius: var(--radius-sm); overflow: hidden;
+            flex-shrink: 0; cursor: pointer; border: 1px solid var(--border); background: #eee;
+        }
+        .audit-thumb { width: 100%; height: 100%; object-fit: cover; }
+        .audit-meta-col { flex: 1; min-width: 0; }
+        .audit-item-title { font-size: 0.82rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .audit-item-legenda { font-size: 0.74rem; color: var(--muted); font-style: italic; margin-top: 2px; }
+        .audit-detail-row { font-size: 0.72rem; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+        .audit-detail-row strong { color: var(--text); }
+        .audit-empty-card {
+            text-align: center; padding: 24px 14px; background: #fafafa; border: 1px dashed var(--border);
+            border-radius: var(--radius-md); color: var(--muted);
+        }
+        .audit-empty-card img { width: 90px; height: 60px; object-fit: cover; border-radius: 6px; margin-bottom: 10px; opacity: 0.85; }
+        .audit-empty-card h5 { font-size: 0.88rem; color: var(--text); margin-bottom: 4px; }
+        .audit-empty-card p { font-size: 0.74rem; line-height: 1.4; }
+
+        @media (max-width: 820px) {
+            .cal-layout { grid-template-columns: 1fr; }
+            .cal-day-cell { min-height: 65px; }
+            .cal-mini-thumb { display: none; }
+        }
+        @media print {
+            body { background: white; padding: 0; }
+            .top-bar, .tab-bar, .cal-toolbar button, .btn-upload, .upload-card, .btn-back, .alert { display: none !important; }
+            .tab-panel { display: none !important; }
+            #panelCalendario { display: block !important; }
+            .cal-layout { grid-template-columns: 1fr; }
+            .cal-main-card, .cal-audit-sidebar { box-shadow: none; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+<%
+function formatarData(dataIso) {
+    if (!dataIso) return '-';
+    try {
+        var d = new Date(dataIso);
+        if (isNaN(d.getTime())) return dataIso;
+        var dia = String(d.getDate()).padStart(2, '0');
+        var mes = String(d.getMonth() + 1).padStart(2, '0');
+        var ano = d.getFullYear();
+        var hora = String(d.getHours()).padStart(2, '0');
+        var min = String(d.getMinutes()).padStart(2, '0');
+        return dia + '/' + mes + '/' + ano + ' ' + hora + ':' + min;
+    } catch(e) {
+        return dataIso;
+    }
+}
+function formatarDataSimples(dataIso) {
+    if (!dataIso) return '-';
+    try {
+        var d = new Date(dataIso);
+        if (isNaN(d.getTime())) return dataIso;
+        var dia = String(d.getDate()).padStart(2, '0');
+        var mes = String(d.getMonth() + 1).padStart(2, '0');
+        var ano = d.getFullYear();
+        return dia + '/' + mes + '/' + ano;
+    } catch(e) {
+        return dataIso;
+    }
+}
+%>
+<div class="admin-container">
+    <div class="top-bar">
+        <div class="page-id">
+            <div class="page-icon"><i class="fas fa-images"></i></div>
+            <div>
+                <h1>Gestão de Informativos & Treinamentos</h1>
+                <p>Módulo autorizado para as equipes de <strong>TI</strong> e <strong>NEP</strong></p>
+            </div>
+        </div>
+        <a href="/adm" class="btn-back"><i class="fas fa-arrow-left"></i> Painel Geral</a>
+    </div>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+    <div class="alert alert-success"><i class="fas fa-circle-check"></i> <%= success %></div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-danger"><i class="fas fa-circle-exclamation"></i> <%= error %></div>
+    <% } %>
+
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('upload')" id="tabUpload">
+            <i class="fas fa-cloud-arrow-up"></i> Upload & Ativos
+            <span class="tab-badge"><%= (typeof treinamentos !== 'undefined' && treinamentos) ? treinamentos.length : 0 %></span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('historico')" id="tabHistorico">
+            <i class="fas fa-box-archive"></i> Histórico de Arquivados
+            <span class="tab-badge"><%= (typeof historico !== 'undefined' && historico) ? historico.length : 0 %></span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('calendario')" id="tabCalendario">
+            <i class="fas fa-calendar-days"></i> Calendário de Auditoria
+        </button>
+    </div>
+
+    <!-- PAINEL DE UPLOAD E ATIVOS -->
+    <div class="tab-panel active" id="panelUpload">
+        <div class="upload-card">
+            <div class="upload-header">
+                <i class="fas fa-cloud-arrow-up"></i>
+                <div>
+                    <h3>Publicar Novos Informativos</h3>
+                    <p>Faça upload de uma ou mais imagens. Você pode definir a quantidade de dias e a legenda <strong>individualmente para cada foto</strong>.</p>
+                </div>
+            </div>
+            <div class="upload-body">
+                <form action="/upload_foto" method="POST" enctype="multipart/form-data" id="uploadForm">
+                    <input type="hidden" name="itens_meta" id="itensMetaJson" value="">
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-images"></i> Selecionar Imagens do Informativo / Treinamento</label>
+                        <div class="drop-zone" id="dropZone">
+                            <input type="file" name="foto" id="fotoInput" accept="image/*" multiple>
+                            <i class="fas fa-image main-icon"></i>
+                            <p>Arraste uma ou mais imagens ou <strong>clique para selecionar do seu computador</strong></p>
+                            <span class="file-label"><i class="fas fa-folder-open"></i> Escolher Arquivos</span>
+                        </div>
+                    </div>
+
+                    <!-- Configuração Rápida em Lote (Aplicar a todas as selecionadas) -->
+                    <div class="lote-config-box" id="loteConfigBox" style="display:none;">
+                        <div class="lote-config-header">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                            <span>Configuração Rápida em Lote (Opcional — Replica para todas as imagens)</span>
+                        </div>
+                        <div class="lote-config-row">
+                            <div class="lote-input-group">
+                                <label><i class="fas fa-clock"></i> Validade para Todas (Dias):</label>
+                                <div style="display:flex;gap:6px;">
+                                    <input type="number" id="loteValidadeInput" class="form-control" value="3" min="1" max="90" style="width:85px;text-align:center;padding:8px 10px;">
+                                    <button type="button" class="btn-lote-apply" onclick="aplicarValidadeLote()">
+                                        <i class="fas fa-check-double"></i> Replicar Dias
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="lote-input-group" style="flex:1;min-width:240px;">
+                                <label><i class="fas fa-tag"></i> Legenda para Todas:</label>
+                                <div style="display:flex;gap:6px;">
+                                    <input type="text" id="loteLegendaInput" class="form-control" placeholder="Replicar a mesma legenda para todas..." maxlength="200" style="padding:8px 12px;">
+                                    <button type="button" class="btn-lote-apply" onclick="aplicarLegendaLote()">
+                                        <i class="fas fa-check-double"></i> Replicar Legenda
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lista Individual com Validade e Legenda Própria por Foto -->
+                    <div id="previewContainerWrapper" style="display:none;margin-top:16px;">
+                        <div class="preview-header-bar">
+                            <span class="preview-count-label">
+                                <i class="fas fa-list-check"></i> Fotos Selecionadas (<strong id="previewTotalCount">0</strong>) — <em>Defina o tempo de exibição de cada foto individualmente:</em>
+                            </span>
+                            <button type="button" class="btn-clear-all" onclick="limparTodasFotos()">
+                                <i class="fas fa-trash-can"></i> Remover Todas
+                            </button>
+                        </div>
+                        <div class="selected-files-list" id="selectedFilesList"></div>
+                    </div>
+
+                    <button type="submit" class="btn-upload" id="btnSubmitUpload" style="display:none;">
+                        <i class="fas fa-floppy-disk"></i> Publicar <span id="btnSubmitCount">0</span> Informativo(s) no Portal
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="section-label">
+            <i class="fas fa-layer-group"></i> Informativos Ativos no Portal (<%= (typeof treinamentos !== 'undefined' && treinamentos) ? treinamentos.length : 0 %>)
+        </div>
+
+        <% if (typeof treinamentos !== 'undefined' && treinamentos && treinamentos.length > 0) { %>
+        <div class="grid-informativos">
+            <% treinamentos.forEach(foto => { 
+                var uploadDate = foto.dataUpload || foto.uploaded_at ? new Date(foto.dataUpload || foto.uploaded_at) : new Date();
+                var daysVal = Number(foto.validade || foto.duration_days || 3);
+                var expDate = foto.expires_at ? new Date(foto.expires_at) : new Date(uploadDate.getTime() + daysVal * 24 * 60 * 60 * 1000);
+                var now = new Date();
+                var diffMs = expDate.getTime() - now.getTime();
+                var diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+                var diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+                var totalMs = expDate.getTime() - uploadDate.getTime();
+                var pctRemaining = totalMs > 0 ? Math.max(0, Math.min(100, Math.round((diffMs / totalMs) * 100))) : 0;
+                var barColor = pctRemaining > 45 ? 'green' : (pctRemaining > 15 ? 'amber' : 'red');
+            %>
+            <div class="card-foto">
+                <div class="thumb-wrapper" onclick="openLightbox('/images/<%= foto.filename %>')">
+                    <img class="foto-thumb" src="/images/<%= foto.filename %>" alt="<%= foto.originalName || foto.filename %>" loading="lazy" onerror="this.src='/images/treinamentos_passados/<%= foto.filename %>'">
+                    <div class="thumb-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
+                </div>
+                <div class="foto-info">
+                    <div>
+                        <div class="foto-nome" title="<%= foto.originalName || foto.filename %>"><%= foto.originalName || foto.filename %></div>
+                        <% if (foto.legenda) { %>
+                        <div class="foto-legenda"><%= foto.legenda %></div>
+                        <% } %>
+                        <div class="foto-meta-row">
+                            <i class="fas fa-calendar-plus"></i>
+                            <span>Upload: <strong><%= formatarData(foto.dataUpload || foto.uploaded_at) %></strong></span>
+                        </div>
+                        <div class="foto-meta-row">
+                            <i class="fas fa-hourglass-half"></i>
+                            <span>Expira: <strong><%= formatarData(expDate) %></strong></span>
+                        </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+                            <span class="badge-status badge-active"><i class="fas fa-circle" style="font-size:0.4rem;"></i> Ativo (<%= daysVal %>d)</span>
+                            <span style="font-size:0.72rem;font-weight:700;color:var(--<%= barColor === 'green' ? 'primary' : (barColor === 'amber' ? 'muted' : 'text') %>);">
+                                <%= diffDays > 1 ? (diffDays + ' dias restantes') : (diffDays === 1 ? '1 dia restante' : (diffHours > 0 ? diffHours + 'h restantes' : 'Expira hoje')) %>
+                            </span>
+                        </div>
+                        <div class="expiry-bar">
+                            <div class="expiry-bar-fill <%= barColor %>" style="width:<%= pctRemaining %>%;"></div>
+                        </div>
+                    </div>
+                </div>
+                <a href="/deletar_foto/<%= foto.filename %>" class="btn-excluir" onclick="return confirm('Deseja arquivar este informativo e movê-lo para o histórico agora?')">
+                    <i class="fas fa-box-archive"></i> Arquivar Agora
+                </a>
+            </div>
+            <% }) %>
+        </div>
+        <% } else { %>
+        <div class="empty-state">
+            <i class="fas fa-image"></i>
+            <h4>Nenhum informativo ativo no momento</h4>
+            <p>O portal principal está exibindo a imagem padrão informando que não há treinamentos cadastrados (<code>no_treinamento.jpg</code>). Use o formulário acima para publicar comunicados.</p>
+        </div>
+        <% } %>
+    </div>
+
+    <!-- PAINEL DE HISTÓRICO -->
+    <div class="tab-panel" id="panelHistorico">
+        <div class="search-wrap">
+            <div class="search-box">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="text" id="buscaHistorico" placeholder="Filtrar histórico por nome ou data..." oninput="filtrarHistorico()">
+            </div>
+        </div>
+
+        <div class="section-label">
+            <i class="fas fa-box-archive"></i> Histórico de Informativos Arquivados (<span id="countHistorico"><%= (typeof historico !== 'undefined' && historico) ? historico.length : 0 %></span>)
+        </div>
+
+        <% if (typeof historico !== 'undefined' && historico && historico.length > 0) { %>
+        <div class="grid-informativos" id="gridHistorico">
+            <% historico.forEach(foto => { %>
+            <div class="card-foto card-historico-item" data-nome="<%= (foto.originalName || foto.filename || '').toLowerCase() %>" data-upload="<%= (foto.dataUpload || foto.uploaded_at || '').slice(0,10) %>" style="opacity:0.92;">
+                <div class="thumb-wrapper" onclick="openLightbox('/images/treinamentos_passados/<%= foto.filename %>')">
+                    <img class="foto-thumb" src="/images/treinamentos_passados/<%= foto.filename %>" alt="<%= foto.originalName || foto.filename %>" loading="lazy" onerror="this.src='/images/<%= foto.filename %>'">
+                    <div class="thumb-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
+                </div>
+                <div class="foto-info">
+                    <div>
+                        <div class="foto-nome" title="<%= foto.originalName || foto.filename %>"><%= foto.originalName || foto.filename %></div>
+                        <% if (foto.legenda) { %>
+                        <div class="foto-legenda"><%= foto.legenda %></div>
+                        <% } %>
+                        <div class="foto-meta-row">
+                            <i class="fas fa-calendar-plus"></i>
+                            <span>Upload: <%= formatarDataSimples(foto.dataUpload || foto.uploaded_at) %></span>
+                        </div>
+                        <div class="foto-meta-row">
+                            <i class="fas fa-box-archive"></i>
+                            <span>Arquivado: <%= formatarDataSimples(foto.dataArquivamento || foto.archived_at) %></span>
+                        </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
+                            <span class="badge-status badge-legacy"><i class="fas fa-box-archive" style="font-size:0.4rem;"></i> Arquivado</span>
+                            <span style="font-size:0.72rem;color:var(--muted);">Vigência: <%= foto.validade || foto.duration_days || 3 %>d</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% }) %>
+        </div>
+        <% } else { %>
+        <div class="empty-state">
+            <i class="fas fa-box-archive"></i>
+            <h4>Histórico vazio</h4>
+            <p>Nenhum informativo arquivado até o momento.</p>
+        </div>
+        <% } %>
+    </div>
+
+    <!-- PAINEL DO CALENDÁRIO DE AUDITORIA -->
+    <div class="tab-panel" id="panelCalendario">
+        <!-- Top Toolbar for Calendar -->
+        <div class="cal-toolbar">
+            <div class="cal-nav-group">
+                <button type="button" class="cal-btn-nav" onclick="calMudarMes(-1)">
+                    <i class="fas fa-chevron-left"></i> Anterior
+                </button>
+                <div class="cal-month-display" id="calMonthDisplay">Carregando...</div>
+                <button type="button" class="cal-btn-nav" onclick="calMudarMes(1)">
+                    Próximo <i class="fas fa-chevron-right"></i>
+                </button>
+                <button type="button" class="cal-btn-today" onclick="calIrParaHoje()">
+                    <i class="fas fa-calendar-day"></i> Hoje
+                </button>
+            </div>
+            <div class="cal-actions-group">
+                <button type="button" class="btn-cal-print" onclick="window.print()">
+                    <i class="fas fa-print"></i> Imprimir Auditoria
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI summary banner for the selected month -->
+        <div class="cal-kpis-grid">
+            <div class="cal-kpi-card">
+                <div class="cal-kpi-icon" style="background:#eef7f1;color:var(--primary);"><i class="fas fa-images"></i></div>
+                <div>
+                    <span class="cal-kpi-label">Informativos no Mês</span>
+                    <strong class="cal-kpi-val" id="calKpiTotalMes">0</strong>
+                </div>
+            </div>
+            <div class="cal-kpi-card">
+                <div class="cal-kpi-icon" style="background:#e8f5e9;color:#2e7d32;"><i class="fas fa-calendar-check"></i></div>
+                <div>
+                    <span class="cal-kpi-label">Dias com Informativos Ativos</span>
+                    <strong class="cal-kpi-val" id="calKpiDiasAtivos">0</strong>
+                </div>
+            </div>
+            <div class="cal-kpi-card">
+                <div class="cal-kpi-icon" style="background:#f1f5f9;color:#64748b;"><i class="fas fa-calendar-xmark"></i></div>
+                <div>
+                    <span class="cal-kpi-label">Dias sem Informativos (Padrão)</span>
+                    <strong class="cal-kpi-val" id="calKpiDiasVazios">0</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Calendar Section: Grid + Day Audit Detail Panel -->
+        <div class="cal-layout">
+            <div class="cal-main-card">
+                <div class="cal-weekdays">
+                    <div class="cal-weekday">DOM</div>
+                    <div class="cal-weekday">SEG</div>
+                    <div class="cal-weekday">TER</div>
+                    <div class="cal-weekday">QUA</div>
+                    <div class="cal-weekday">QUI</div>
+                    <div class="cal-weekday">SEX</div>
+                    <div class="cal-weekday">SÁB</div>
+                </div>
+                <div class="cal-grid" id="calGrid">
+                    <!-- Gerado dinamicamente via JS -->
+                </div>
+                <div class="cal-legend">
+                    <div class="cal-legend-item"><span class="legend-dot green"></span> Com Informativos Vigentes</div>
+                    <div class="cal-legend-item"><span class="legend-dot gray"></span> Sem Informativo (no_treinamento.jpg)</div>
+                    <div class="cal-legend-item"><span class="legend-dot ring"></span> Hoje / Selecionado</div>
+                </div>
+            </div>
+
+            <!-- Audit Details Sidebar for Selected Day -->
+            <div class="cal-audit-sidebar" id="calAuditSidebar">
+                <div class="audit-sidebar-header">
+                    <div class="audit-sidebar-title">
+                        <i class="fas fa-clipboard-check"></i>
+                        <div>
+                            <h4 id="auditSelectedDateLabel">Auditoria do Dia</h4>
+                            <span id="auditSelectedDateSub">Clique em uma data para ver os informativos</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="audit-sidebar-body" id="auditSidebarBody">
+                    <!-- Populated dynamically with active trainings of that day or empty fallback -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lightbox Modal -->
+<div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:2100;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(8px);">
+    <img id="lightboxImg" src="" alt="Informativo HRMJ" style="max-width:90%;max-height:88vh;border-radius:12px;box-shadow:0 24px 64px rgba(0,0,0,0.6);border:3px solid rgba(255,255,255,0.8);object-fit:contain;">
+    <button style="position:fixed;top:20px;right:24px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:white;width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;" onclick="closeLightbox()"><i class="fas fa-xmark"></i></button>
+</div>
+
+<script>
+function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    var btn = document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+    var panel = document.getElementById('panel' + tab.charAt(0).toUpperCase() + tab.slice(1));
+    if (btn) btn.classList.add('active');
+    if (panel) panel.classList.add('active');
+}
+
+function openLightbox(src) {
+    var img = document.getElementById('lightboxImg');
+    img.src = src;
+    img.onerror = function() {
+        if (src.includes('treinamentos_passados')) {
+            img.src = src.replace('treinamentos_passados/', '');
+        }
+    };
+    document.getElementById('lightboxOverlay').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+    document.getElementById('lightboxOverlay').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DADOS UNIFICADOS PARA O CALENDÁRIO DE AUDITORIA
+// ═══════════════════════════════════════════════════════════════
+const dadosAuditoria = <%- JSON.stringify(typeof todosTreinamentos !== 'undefined' ? todosTreinamentos : ((typeof treinamentos !== 'undefined' ? treinamentos : []).concat(typeof historico !== 'undefined' ? historico : []))) %>;
+
+// ═══════════════════════════════════════════════════════════════
+// GERENCIAMENTO DE UPLOAD COM VIGÊNCIA INDIVIDUAL POR FOTO
+// ═══════════════════════════════════════════════════════════════
+let arquivosSelecionados = []; // { id, file, validade, legenda }
+let nextFileId = 1;
+
+const fotoInput = document.getElementById('fotoInput');
+const dropZone = document.getElementById('dropZone');
+const loteConfigBox = document.getElementById('loteConfigBox');
+const previewContainerWrapper = document.getElementById('previewContainerWrapper');
+const selectedFilesList = document.getElementById('selectedFilesList');
+const previewTotalCount = document.getElementById('previewTotalCount');
+const btnSubmitUpload = document.getElementById('btnSubmitUpload');
+const btnSubmitCount = document.getElementById('btnSubmitCount');
+const itensMetaJson = document.getElementById('itensMetaJson');
+const uploadForm = document.getElementById('uploadForm');
+
+function calcularDataExpiracaoStr(dias) {
+    const d = new Date();
+    d.setDate(d.getDate() + dias);
+    const dia = String(d.getDate()).padStart(2, '0');
+    const mes = String(d.getMonth() + 1).padStart(2, '0');
+    const ano = d.getFullYear();
+    const hora = String(d.getHours()).padStart(2, '0');
+    const min = String(d.getMinutes()).padStart(2, '0');
+    return `${dia}/${mes}/${ano} às ${hora}:${min} (${dias} ${dias === 1 ? 'dia' : 'dias'})`;
+}
+
+function adicionarArquivos(fileList) {
+    if (!fileList || !fileList.length) return;
+    const defaultVal = parseInt(document.getElementById('loteValidadeInput')?.value || 3, 10);
+    const validVal = isNaN(defaultVal) || defaultVal < 1 ? 3 : defaultVal;
+    const defaultLeg = (document.getElementById('loteLegendaInput')?.value || '').trim();
+
+    for (let i = 0; i < fileList.length; i++) {
+        const file = fileList[i];
+        const isImage = file.type.startsWith('image/') || /\.(png|jpg|jpeg|gif|webp|bmp|svg)$/i.test(file.name);
+        if (!isImage) continue;
+
+        arquivosSelecionados.push({
+            id: 'f_' + (nextFileId++),
+            file: file,
+            validade: validVal,
+            legenda: defaultLeg
+        });
+    }
+
+    sincronizarArquivosForm();
+    renderizarListaArquivos();
+}
+
+function sincronizarArquivosForm() {
+    try {
+        const dt = new DataTransfer();
+        arquivosSelecionados.forEach(item => {
+            dt.items.add(item.file);
+        });
+        if (fotoInput) fotoInput.files = dt.files;
+    } catch (e) {
+        console.warn('DataTransfer sync warning:', e);
+    }
+
+    const count = arquivosSelecionados.length;
+    if (previewTotalCount) previewTotalCount.textContent = count;
+    if (btnSubmitCount) btnSubmitCount.textContent = count;
+
+    if (count > 0) {
+        if (loteConfigBox) loteConfigBox.style.display = 'block';
+        if (previewContainerWrapper) previewContainerWrapper.style.display = 'block';
+        if (btnSubmitUpload) btnSubmitUpload.style.display = 'flex';
+    } else {
+        if (loteConfigBox) loteConfigBox.style.display = 'none';
+        if (previewContainerWrapper) previewContainerWrapper.style.display = 'none';
+        if (btnSubmitUpload) btnSubmitUpload.style.display = 'none';
+    }
+}
+
+function renderizarListaArquivos() {
+    if (!selectedFilesList) return;
+    selectedFilesList.innerHTML = '';
+
+    arquivosSelecionados.forEach(item => {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'file-upload-item';
+        itemEl.dataset.id = item.id;
+
+        const thumbUrl = URL.createObjectURL(item.file);
+        const sizeFormatted = (item.file.size / 1024).toFixed(0) + ' KB';
+        const expStr = calcularDataExpiracaoStr(item.validade);
+
+        itemEl.innerHTML = `
+            <div class="file-item-thumb-box" onclick="openLightbox('${thumbUrl}')" title="Clique para ampliar">
+                <img src="${thumbUrl}" alt="${item.file.name}" class="file-item-thumb">
+                <div class="file-item-overlay"><i class="fas fa-magnifying-glass"></i></div>
+            </div>
+            <div class="file-item-info">
+                <div class="file-item-meta">
+                    <span class="file-item-name" title="${item.file.name}">${item.file.name}</span>
+                    <span class="file-item-size">(${sizeFormatted})</span>
+                </div>
+                <div class="file-item-fields">
+                    <div class="field-validade-group">
+                        <label><i class="fas fa-clock"></i> Validade (Dias):</label>
+                        <input type="number" class="input-val-item" min="1" max="90" value="${item.validade}"
+                               onchange="atualizarValidadeItem('${item.id}', this.value)"
+                               oninput="atualizarValidadeItem('${item.id}', this.value)">
+                        <span class="item-expiry-hint" id="expHint_${item.id}">Expira: ${expStr}</span>
+                    </div>
+                    <div class="field-legenda-group">
+                        <label><i class="fas fa-tag"></i> Legenda / Descrição Individual:</label>
+                        <input type="text" class="input-leg-item" maxlength="200"
+                               placeholder="Ex: Treinamento NR-32 para equipe assistencial..."
+                               value="${item.legenda || ''}"
+                               oninput="atualizarLegendaItem('${item.id}', this.value)">
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn-remove-item" onclick="removerArquivo('${item.id}')" title="Remover esta foto">
+                <i class="fas fa-trash-can"></i>
+            </button>
+        `;
+        selectedFilesList.appendChild(itemEl);
+    });
+}
+
+function atualizarValidadeItem(id, val) {
+    const num = parseInt(val, 10);
+    const dias = isNaN(num) || num < 1 ? 1 : num;
+    const item = arquivosSelecionados.find(i => i.id === id);
+    if (item) {
+        item.validade = dias;
+        const hint = document.getElementById('expHint_' + id);
+        if (hint) hint.textContent = 'Expira: ' + calcularDataExpiracaoStr(dias);
+    }
+}
+
+function atualizarLegendaItem(id, val) {
+    const item = arquivosSelecionados.find(i => i.id === id);
+    if (item) {
+        item.legenda = val;
+    }
+}
+
+function removerArquivo(id) {
+    arquivosSelecionados = arquivosSelecionados.filter(i => i.id !== id);
+    sincronizarArquivosForm();
+    renderizarListaArquivos();
+}
+
+function limparTodasFotos() {
+    arquivosSelecionados = [];
+    sincronizarArquivosForm();
+    if (selectedFilesList) selectedFilesList.innerHTML = '';
+}
+
+function aplicarValidadeLote() {
+    const val = parseInt(document.getElementById('loteValidadeInput')?.value || 3, 10);
+    const dias = isNaN(val) || val < 1 ? 3 : val;
+    arquivosSelecionados.forEach(item => {
+        item.validade = dias;
+    });
+    renderizarListaArquivos();
+}
+
+function aplicarLegendaLote() {
+    const leg = (document.getElementById('loteLegendaInput')?.value || '').trim();
+    arquivosSelecionados.forEach(item => {
+        item.legenda = leg;
+    });
+    renderizarListaArquivos();
+}
+
+if (fotoInput) {
+    fotoInput.addEventListener('change', function() {
+        if (this.files && this.files.length) {
+            adicionarArquivos(this.files);
+        }
+    });
+}
+
+if (dropZone) {
+    dropZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', function() {
+        dropZone.classList.remove('drag-over');
+    });
+    dropZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        if (e.dataTransfer && e.dataTransfer.files.length) {
+            adicionarArquivos(e.dataTransfer.files);
+        }
+    });
+}
+
+if (uploadForm) {
+    uploadForm.addEventListener('submit', function(e) {
+        if (!arquivosSelecionados.length) {
+            e.preventDefault();
+            alert('Por favor, selecione pelo menos uma imagem para publicar.');
+            return false;
+        }
+
+        // Serializa metadata e garante inputs ocultos
+        const metaArray = arquivosSelecionados.map(item => ({
+            name: item.file.name,
+            validade: item.validade,
+            legenda: item.legenda
+        }));
+        if (itensMetaJson) itensMetaJson.value = JSON.stringify(metaArray);
+
+        // Remove inputs dinâmicos antigos
+        document.querySelectorAll('.dynamic-upload-field').forEach(el => el.remove());
+
+        // Adiciona validades[] e legendas[] na mesma ordem dos arquivos
+        arquivosSelecionados.forEach(item => {
+            const inputVal = document.createElement('input');
+            inputVal.type = 'hidden';
+            inputVal.name = 'validades[]';
+            inputVal.className = 'dynamic-upload-field';
+            inputVal.value = item.validade;
+            uploadForm.appendChild(inputVal);
+
+            const inputLeg = document.createElement('input');
+            inputLeg.type = 'hidden';
+            inputLeg.name = 'legendas[]';
+            inputLeg.className = 'dynamic-upload-field';
+            inputLeg.value = item.legenda || '';
+            uploadForm.appendChild(inputLeg);
+        });
+
+        return true;
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MOTOR DO CALENDÁRIO DE AUDITORIA (ONA / NEP / DIRETORIA)
+// ═══════════════════════════════════════════════════════════════
+const NOMES_MESES = [
+    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+];
+
+const calHoje = new Date();
+let calAnoAtual = calHoje.getFullYear();
+let calMesAtual = calHoje.getMonth();
+let calDataSelecionada = new Date(calHoje.getFullYear(), calHoje.getMonth(), calHoje.getDate());
+
+function getItemRange(item) {
+    const uploadIso = item.dataUpload || item.uploaded_at;
+    if (!uploadIso) return null;
+    const start = new Date(uploadIso);
+    if (isNaN(start.getTime())) return null;
+
+    let end = null;
+    if (item.dataArquivamento || item.archived_at) {
+        end = new Date(item.dataArquivamento || item.archived_at);
+    } else if (item.expires_at) {
+        end = new Date(item.expires_at);
+    } else {
+        const days = Number(item.validade || item.duration_days || 3);
+        end = new Date(start.getTime() + days * 86400000);
+    }
+
+    return { start, end };
+}
+
+function getItensAtivosNoDia(diaDate) {
+    const startOfDay = new Date(diaDate.getFullYear(), diaDate.getMonth(), diaDate.getDate(), 0, 0, 0, 0);
+    const endOfDay = new Date(diaDate.getFullYear(), diaDate.getMonth(), diaDate.getDate(), 23, 59, 59, 999);
+
+    return dadosAuditoria.filter(item => {
+        const range = getItemRange(item);
+        if (!range) return false;
+        return range.start <= endOfDay && range.end >= startOfDay;
+    });
+}
+
+function formatarDataIsoHora(iso) {
+    if (!iso) return '-';
+    try {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        const dia = String(d.getDate()).padStart(2, '0');
+        const mes = String(d.getMonth() + 1).padStart(2, '0');
+        const ano = d.getFullYear();
+        const hora = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        return `${dia}/${mes}/${ano} às ${hora}:${min}`;
+    } catch (e) {
+        return iso;
+    }
+}
+
+function renderizarCalendario() {
+    const calMonthDisplay = document.getElementById('calMonthDisplay');
+    const calGrid = document.getElementById('calGrid');
+    if (!calMonthDisplay || !calGrid) return;
+
+    calMonthDisplay.textContent = `${NOMES_MESES[calMesAtual]} de ${calAnoAtual}`;
+
+    const primeiroDia = new Date(calAnoAtual, calMesAtual, 1);
+    const totalDiasNoMes = new Date(calAnoAtual, calMesAtual + 1, 0).getDate();
+    const diaSemanaInicio = primeiroDia.getDay(); // 0 = Domingo
+
+    calGrid.innerHTML = '';
+
+    // Preenche dias do mês anterior
+    const totalDiasMesAnterior = new Date(calAnoAtual, calMesAtual, 0).getDate();
+    for (let i = diaSemanaInicio - 1; i >= 0; i--) {
+        const diaNum = totalDiasMesAnterior - i;
+        const cell = document.createElement('div');
+        cell.className = 'cal-day-cell other-month';
+        cell.innerHTML = `<div class="cal-day-num-row"><span class="cal-day-num">${diaNum}</span></div>`;
+        calGrid.appendChild(cell);
+    }
+
+    let diasComTreinamentos = 0;
+    let diasSemTreinamentos = 0;
+    const informativosUnicosNoMes = new Set();
+
+    // Dias do mês atual
+    for (let dia = 1; dia <= totalDiasNoMes; dia++) {
+        const dataDia = new Date(calAnoAtual, calMesAtual, dia);
+        const ativosNoDia = getItensAtivosNoDia(dataDia);
+
+        const cell = document.createElement('div');
+        cell.className = 'cal-day-cell';
+
+        const isToday = (dia === calHoje.getDate() && calMesAtual === calHoje.getMonth() && calAnoAtual === calHoje.getFullYear());
+        const isSelected = (calDataSelecionada && dia === calDataSelecionada.getDate() && calMesAtual === calDataSelecionada.getMonth() && calAnoAtual === calDataSelecionada.getFullYear());
+
+        if (isToday) cell.classList.add('is-today');
+        if (isSelected) cell.classList.add('is-selected');
+
+        let thumbsHtml = '';
+        if (ativosNoDia.length > 0) {
+            diasComTreinamentos++;
+            ativosNoDia.forEach(item => informativosUnicosNoMes.add(item.id || item.filename));
+
+            const miniThumbs = ativosNoDia.slice(0, 3).map(item => {
+                const src = item.ativo ? `/images/${item.filename}` : `/images/treinamentos_passados/${item.filename}`;
+                return `<img src="${src}" class="cal-mini-thumb" alt="Miniatura" onerror="this.src='/images/no_treinamento.jpg'">`;
+            }).join('');
+            thumbsHtml = `<div class="cal-day-thumbs">${miniThumbs}</div>`;
+        } else {
+            diasSemTreinamentos++;
+        }
+
+        cell.innerHTML = `
+            <div class="cal-day-num-row">
+                <span class="cal-day-num">${dia}</span>
+                ${isToday ? '<span class="cal-badge-today">Hoje</span>' : ''}
+            </div>
+            <div class="cal-day-status">
+                ${ativosNoDia.length > 0 
+                    ? `<span class="badge-active-day"><i class="fas fa-circle" style="font-size:0.35rem;"></i> ${ativosNoDia.length} no ar</span>` 
+                    : `<span class="badge-empty-day">Sem fotos</span>`}
+                ${thumbsHtml}
+            </div>
+        `;
+
+        cell.addEventListener('click', () => {
+            calDataSelecionada = dataDia;
+            document.querySelectorAll('.cal-day-cell').forEach(c => c.classList.remove('is-selected'));
+            cell.classList.add('is-selected');
+            exibirDetalhesAuditoriaDia(dataDia, ativosNoDia);
+        });
+
+        calGrid.appendChild(cell);
+    }
+
+    // Dias do próximo mês para fechar a última linha
+    const totalCelulas = diaSemanaInicio + totalDiasNoMes;
+    const resto = totalCelulas % 7;
+    if (resto > 0) {
+        const diasFaltam = 7 - resto;
+        for (let dia = 1; dia <= diasFaltam; dia++) {
+            const cell = document.createElement('div');
+            cell.className = 'cal-day-cell other-month';
+            cell.innerHTML = `<div class="cal-day-num-row"><span class="cal-day-num">${dia}</span></div>`;
+            calGrid.appendChild(cell);
+        }
+    }
+
+    // Atualiza KPIs
+    const elKpiTotal = document.getElementById('calKpiTotalMes');
+    const elKpiAtivos = document.getElementById('calKpiDiasAtivos');
+    const elKpiVazios = document.getElementById('calKpiDiasVazios');
+    if (elKpiTotal) elKpiTotal.textContent = informativosUnicosNoMes.size;
+    if (elKpiAtivos) elKpiAtivos.textContent = diasComTreinamentos;
+    if (elKpiVazios) elKpiVazios.textContent = diasSemTreinamentos;
+
+    // Atualiza detalhes do dia selecionado
+    const ativosDiaSel = getItensAtivosNoDia(calDataSelecionada);
+    exibirDetalhesAuditoriaDia(calDataSelecionada, ativosDiaSel);
+}
+
+function exibirDetalhesAuditoriaDia(dataDia, itens) {
+    const labelTitle = document.getElementById('auditSelectedDateLabel');
+    const labelSub = document.getElementById('auditSelectedDateSub');
+    const body = document.getElementById('auditSidebarBody');
+    if (!labelTitle || !body) return;
+
+    const dia = String(dataDia.getDate()).padStart(2, '0');
+    const mesExtenso = NOMES_MESES[dataDia.getMonth()];
+    const ano = dataDia.getFullYear();
+
+    labelTitle.textContent = `${dia} de ${mesExtenso} de ${ano}`;
+
+    if (itens && itens.length > 0) {
+        labelSub.textContent = `${itens.length} ${itens.length === 1 ? 'informativo exibido' : 'informativos exibidos'} no portal neste dia`;
+        
+        let html = '';
+        itens.forEach(foto => {
+            const imgSrc = foto.ativo ? `/images/${foto.filename}` : `/images/treinamentos_passados/${foto.filename}`;
+            const diasVal = foto.validade || foto.duration_days || 3;
+            const dataUploadFmt = formatarDataIsoHora(foto.dataUpload || foto.uploaded_at);
+            const dataExpFmt = formatarDataIsoHora(foto.expires_at || foto.dataArquivamento || foto.archived_at);
+            const statusPortal = foto.ativo ? '<span class="badge-status badge-active">Ativo no Portal</span>' : '<span class="badge-status badge-legacy">Arquivado</span>';
+            const publicadoPor = foto.publicado_por || foto.uploaded_by || 'NEP / TI';
+
+            html += `
+                <div class="audit-item-card">
+                    <div class="audit-item-top">
+                        <div class="audit-thumb-wrap" onclick="openLightbox('${imgSrc}')" title="Clique para ampliar">
+                            <img src="${imgSrc}" class="audit-thumb" alt="${foto.originalName || foto.filename}" onerror="this.src='/images/${foto.filename}'">
+                        </div>
+                        <div class="audit-meta-col">
+                            <div class="audit-item-title" title="${foto.originalName || foto.filename}">${foto.originalName || foto.filename}</div>
+                            ${foto.legenda ? `<div class="audit-item-legenda">${foto.legenda}</div>` : ''}
+                            <div style="margin-top:6px;">${statusPortal}</div>
+                        </div>
+                    </div>
+                    <div class="audit-detail-row">
+                        <i class="fas fa-calendar-plus" style="color:var(--primary);width:14px;"></i>
+                        <span>Upload: <strong>${dataUploadFmt}</strong></span>
+                    </div>
+                    <div class="audit-detail-row">
+                        <i class="fas fa-clock" style="color:var(--primary);width:14px;"></i>
+                        <span>Vigência Contratada: <strong>${diasVal} ${diasVal === 1 ? 'dia' : 'dias'}</strong></span>
+                    </div>
+                    <div class="audit-detail-row">
+                        <i class="fas fa-hourglass-end" style="color:var(--primary);width:14px;"></i>
+                        <span>Expiração / Arquivo: <strong>${dataExpFmt}</strong></span>
+                    </div>
+                    <div class="audit-detail-row">
+                        <i class="fas fa-user-shield" style="color:var(--primary);width:14px;"></i>
+                        <span>Publicado por: <strong>${publicadoPor}</strong></span>
+                    </div>
+                </div>
+            `;
+        });
+        body.innerHTML = html;
+    } else {
+        labelSub.textContent = 'Nenhum treinamento ou informativo específico ativo neste dia';
+        body.innerHTML = `
+            <div class="audit-empty-card">
+                <img src="/images/no_treinamento.jpg" alt="Não haverá treinamentos" onclick="openLightbox('/images/no_treinamento.jpg')" style="cursor:pointer;" title="Clique para ampliar">
+                <h5>Sem treinamentos vigentes</h5>
+                <p>Nesta data, o portal principal exibiu automaticamente a imagem padrão informando ausência de treinamentos (<code>no_treinamento.jpg</code>).</p>
+                <div style="margin-top:10px;">
+                    <span class="badge-status badge-legacy"><i class="fas fa-circle-info"></i> Auditoria ONA / NEP OK</span>
+                </div>
+            </div>
+        `;
+    }
+}
+
+function calMudarMes(delta) {
+    calMesAtual += delta;
+    if (calMesAtual > 11) {
+        calMesAtual = 0;
+        calAnoAtual++;
+    } else if (calMesAtual < 0) {
+        calMesAtual = 11;
+        calAnoAtual--;
+    }
+    calDataSelecionada = new Date(calAnoAtual, calMesAtual, 1);
+    renderizarCalendario();
+}
+
+function calIrParaHoje() {
+    calAnoAtual = calHoje.getFullYear();
+    calMesAtual = calHoje.getMonth();
+    calDataSelecionada = new Date(calHoje.getFullYear(), calHoje.getMonth(), calHoje.getDate());
+    renderizarCalendario();
+}
+
+// Inicializa o calendário ao carregar a página
+renderizarCalendario();
+
+// ═══════════════════════════════════════════════════════════════
+// FILTRO DE BUSCA NO HISTÓRICO
+// ═══════════════════════════════════════════════════════════════
+function filtrarHistorico() {
+    var termo = (document.getElementById('buscaHistorico').value || '').toLowerCase().trim();
+    var items = document.querySelectorAll('.card-historico-item');
+    var count = 0;
+    items.forEach(function(el) {
+        var nome = el.getAttribute('data-nome') || '';
+        var data = el.getAttribute('data-upload') || '';
+        if (!termo || nome.includes(termo) || data.includes(termo)) {
+            el.style.display = 'flex';
+            count++;
+        } else {
+            el.style.display = 'none';
+        }
+    });
+    var countEl = document.getElementById('countHistorico');
+    if (countEl) countEl.textContent = count;
+}
+
+document.getElementById('lightboxOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeLightbox();
+});
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeLightbox();
+});
+</script>
+</body>
+</html>
+

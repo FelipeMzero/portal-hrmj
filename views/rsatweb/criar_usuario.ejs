@@ -1,0 +1,214 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Novo Usuário — AD Manager HRMJ</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap');
+    :root {
+      --vinho: #8a1b3d; --vinho-deep: #5c1028; --vinho-light: #b8254f;
+      --vinho-glow: rgba(138,27,61,0.18); --vinho-faint: rgba(138,27,61,0.05);
+      --bg: #f0eff4; --surface: #ffffff; --text: #1c1018; --text-muted: #7a6875;
+      --border: rgba(138,27,61,0.10); --border-strong: rgba(138,27,61,0.22);
+      --success: #16a34a; --success-bg: #dcfce7; --danger: #dc2626; --danger-bg: #fee2e2;
+      --shadow-sm: 0 2px 8px rgba(92,16,40,0.07); --shadow-md: 0 6px 24px rgba(92,16,40,0.11);
+      --shadow-lg: 0 16px 48px rgba(92,16,40,0.15);
+      --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px;
+      --sidebar-w: 265px; --transition: all 0.28s cubic-bezier(0.4,0,0.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(ellipse 900px 600px at 100% 0%, rgba(138,27,61,.05) 0%, transparent 60%),
+        radial-gradient(ellipse 600px 400px at 0% 100%, rgba(138,27,61,.03) 0%, transparent 60%);
+      background-attachment: fixed; color: var(--text); margin: 0; display: flex; min-height: 100vh;
+    }
+    a { text-decoration: none; }
+    .sidebar {
+      width: var(--sidebar-w); background: linear-gradient(180deg, var(--vinho-deep) 0%, var(--vinho) 100%);
+      position: fixed; height: 100vh; display: flex; flex-direction: column;
+      box-shadow: 4px 0 24px rgba(92,16,40,0.25); z-index: 1000; overflow-y: auto;
+    }
+    .sidebar-brand { padding: 26px 22px 22px; color: rgba(255,255,255,.95); font-family: 'Outfit', sans-serif; font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.10); }
+    .sidebar-brand i { font-size: 1.3rem; color: rgba(255,255,255,.80); }
+    .sidebar-section { padding: 18px 20px 6px; font-family: 'Outfit', sans-serif; font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.4px; color: rgba(255,255,255,.35); }
+    .nav-link { color: rgba(255,255,255,.70); padding: 10px 20px; display: flex; align-items: center; gap: 11px; transition: var(--transition); border-left: 3px solid transparent; font-size: .855rem; font-weight: 500; }
+    .nav-link i { width: 17px; text-align: center; font-size: .95rem; }
+    .nav-link:hover, .nav-link.active { color: #fff; background: rgba(255,255,255,.10); border-left-color: rgba(255,255,255,.70); }
+    .sidebar-footer { margin-top: auto; padding: 14px 16px; border-top: 1px solid rgba(255,255,255,.08); }
+    .sidebar-footer .nav-link { color: rgba(255,180,180,.80); border-radius: var(--radius-sm); }
+    .sidebar-footer .nav-link:hover { color: #fff; background: rgba(220,38,38,.25); border-left-color: #f87171; }
+    .main-content { margin-left: var(--sidebar-w); flex: 1; width: calc(100% - var(--sidebar-w)); min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 13px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 900; box-shadow: var(--shadow-sm); }
+    .topbar-title { font-family: 'Outfit', sans-serif; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); }
+    .topbar-user { display: flex; align-items: center; gap: 10px; font-size: .855rem; font-weight: 600; color: var(--vinho-deep); font-family: 'Outfit', sans-serif; }
+    .topbar-user .avatar { width: 34px; height: 34px; background: linear-gradient(135deg, var(--vinho-deep), var(--vinho)); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; font-family: 'Outfit', sans-serif; box-shadow: 0 2px 8px var(--vinho-glow); }
+    .page-container { padding: 28px 30px; flex: 1; }
+    .flash-area { padding: 12px 30px 0; }
+    .alert { border: none; border-radius: var(--radius-md); padding: 12px 18px; font-size: .855rem; display: flex; align-items: center; gap: 10px; font-family: 'DM Sans', sans-serif; }
+    .alert-success { background: var(--success-bg); color: var(--success); border-left: 4px solid var(--success); }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border-left: 4px solid var(--danger); }
+    .btn { font-family: 'Outfit', sans-serif; border-radius: var(--radius-sm); font-weight: 600; font-size: .83rem; transition: var(--transition); }
+    .btn-hrmj { background: linear-gradient(135deg, var(--vinho-deep), var(--vinho)); color: #fff; border: none; box-shadow: 0 2px 10px var(--vinho-glow); }
+    .btn-hrmj:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 6px 20px var(--vinho-glow); filter: brightness(1.08); }
+    .form-control, .form-select { border-radius: var(--radius-sm); border: 1.5px solid var(--border-strong); padding: 10px 14px; font-size: .855rem; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); transition: var(--transition); }
+    .form-control:focus, .form-select:focus { border-color: var(--vinho); box-shadow: 0 0 0 4px var(--vinho-glow); background: #fff; outline: none; }
+    .form-label { font-family: 'Outfit', sans-serif; font-size: .72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 6px; }
+    .input-group-text { background: var(--bg); border: 1.5px solid var(--border-strong); color: var(--text-muted); font-size: .9rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+    .terminal-box { background: #1c1018; border: 1px solid rgba(138,27,61,.30); border-radius: var(--radius-md); padding: 14px 18px; }
+    .terminal-box .prompt { color: var(--vinho-light); margin-right: 8px; font-weight: 700; }
+    .terminal-box .value { color: rgba(255,255,255,.90); font-family: 'Courier New', monospace; font-weight: 600; }
+  </style>
+</head>
+<body>
+<div class="sidebar">
+  <a href="/rsatweb" class="sidebar-brand"><i class="fas fa-shield-halved"></i> AD Manager</a>
+  <nav class="nav flex-column mt-1">
+    <a class="nav-link" href="/rsatweb"><i class="fas fa-th-large"></i> Dashboard</a>
+    <div class="sidebar-section">Identidade</div>
+    <a class="nav-link" href="/rsatweb/buscar"><i class="fas fa-users-gear"></i> Usuários</a>
+    <a class="nav-link active" href="/rsatweb/criar"><i class="fas fa-user-plus"></i> Novo Usuário</a>
+    <a class="nav-link" href="/rsatweb/grupos"><i class="fas fa-users-rectangle"></i> Grupos</a>
+    <a class="nav-link" href="/rsatweb/unidades"><i class="fas fa-sitemap"></i> Unidades (OUs)</a>
+    <a class="nav-link" href="/rsatweb/relatorio/expiradas"><i class="fas fa-user-clock"></i> Contas Expiradas</a>
+    <div class="sidebar-section">Infraestrutura</div>
+    <a class="nav-link" href="/rsatweb/computadores"><i class="fas fa-desktop"></i> Computadores</a>
+    <a class="nav-link" href="/rsatweb/dhcp"><i class="fas fa-network-wired"></i> DHCP Server</a>
+    <a class="nav-link" href="/rsatweb/impressoras"><i class="fas fa-print"></i> Impressoras</a>
+    <div class="sidebar-section">Governança</div>
+    <a class="nav-link" href="/rsatweb/auditoria"><i class="fas fa-clipboard-list"></i> Auditoria</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="/rsatweb/logout" class="nav-link"><i class="fas fa-power-off"></i> Sair</a>
+  </div>
+</div>
+<div class="main-content">
+  <div class="topbar">
+    <span class="topbar-title">Hospital Regional Menino Jesus &mdash; HRMJ</span>
+    <div class="topbar-user">
+      <div class="avatar"><%= String(rsat_user || '?').substring(0,2).toUpperCase() %></div>
+      <%= rsat_user || '' %>
+    </div>
+  </div>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+  <div class="flash-area mt-3"><div class="alert alert-danger"><i class="fas fa-times-circle"></i> <%= error %></div></div>
+  <% } %>
+  <% if (typeof success !== 'undefined' && success) { %>
+  <div class="flash-area mt-3"><div class="alert alert-success"><i class="fas fa-check-circle"></i> <%= success %></div></div>
+  <% } %>
+
+  <div class="page-container">
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+      <div>
+        <h2 class="fw-bold" style="color:var(--vinho);"><i class="fas fa-user-plus me-2"></i>Admissão de Colaborador</h2>
+        <p class="text-muted">Provisionamento de novas contas no Active Directory (HRMJ).</p>
+      </div>
+      <a href="/rsatweb" class="btn btn-light border rounded-pill px-4 fw-bold"><i class="fas fa-arrow-left me-2"></i>Voltar</a>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="card overflow-hidden">
+          <div class="card-body p-5">
+            <form method="POST" action="/rsatweb/criar" id="createForm">
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <label class="form-label">Primeiro Nome</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-id-card text-muted"></i></span>
+                    <input type="text" name="nome" id="inputNome" class="form-control border-start-0 ps-0" placeholder="Ex: Felipe" required autofocus>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Sobrenome</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-user-tag text-muted"></i></span>
+                    <input type="text" name="sobrenome" id="inputSobrenome" class="form-control border-start-0 ps-0" placeholder="Ex: Monteiro" required>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="terminal-box">
+                    <small class="text-muted text-uppercase fw-bold" style="font-size:.65rem;letter-spacing:1px;">Sugestão de sAMAccountName</small>
+                    <div class="d-flex align-items-center mt-1">
+                      <span class="prompt">$</span>
+                      <span id="loginPreview" class="value">nome.sobrenome</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Unidade Organizacional (OU)</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-sitemap text-muted"></i></span>
+                    <select name="ou_dn" class="form-select border-start-0 ps-0" required>
+                      <option value="" selected disabled>Selecione a localização...</option>
+                      <% ous.forEach(function(ou) { %>
+                      <option value="<%= ou.dn %>"><%= ou.name %></option>
+                      <% }); %>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Grupo de Segurança</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-users-shield text-muted"></i></span>
+                    <select name="grupo_dn" class="form-select border-start-0 ps-0" required>
+                      <option value="" selected disabled>Vincular perfil de acesso...</option>
+                      <% grupos.forEach(function(g) { %>
+                      <option value="<%= g.dn %>"><%= g.cn %></option>
+                      <% }); %>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="alert border-0 rounded-3 d-flex align-items-center p-3" style="background:#fef3c7;color:#92400e;border-left:4px solid #f59e0b;">
+                    <i class="fas fa-shield-check fa-2x me-3 opacity-75"></i>
+                    <div>
+                      <h6 class="mb-0 fw-bold">Política de Acesso HRMJ</h6>
+                      <p class="mb-0 small">A conta será criada com a senha padrão <strong>hrmj@2026</strong> e ativada com <strong>troca obrigatória</strong> no primeiro acesso.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 mt-4">
+                  <button type="submit" class="btn btn-hrmj btn-lg w-100 shadow-sm fw-bold py-3" id="btnSubmit">
+                    <i class="fas fa-user-plus me-2"></i>Criar Usuário no Domínio
+                  </button>
+                  <p class="text-center mt-3 text-muted small"><i class="fas fa-database me-1"></i> Os dados serão replicados imediatamente para o cluster <strong>HRMJ-DC</strong>.</p>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const nome = document.getElementById('inputNome');
+  const sobrenome = document.getElementById('inputSobrenome');
+  const preview = document.getElementById('loginPreview');
+  const form = document.getElementById('createForm');
+  const btn = document.getElementById('btnSubmit');
+  function generateLogin() {
+    let user = (nome.value + "." + sobrenome.value).toLowerCase();
+    user = user.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    user = user.replace(/[^a-z0-9.]/g, "");
+    preview.innerText = user || "nome.sobrenome";
+  }
+  nome.addEventListener('input', generateLogin);
+  sobrenome.addEventListener('input', generateLogin);
+  form.addEventListener('submit', function() {
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Comunicando com o AD...';
+    btn.classList.add('disabled');
+  });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Checklist de Segurança do Paciente | HRMJ</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/checklist.css">
+
+  <!-- SweetAlert2 para Alertas e Toasts -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    /* Customizando o swal para ficar com a cara do portal */
+    .swal2-popup { font-family: 'Outfit', sans-serif !important; border-radius: 12px !important; }
+    .swal2-title { font-weight: 700 !important; }
+  </style>
+
+</head>
+<body>
+
+<% const _base = typeof baseUrl !== 'undefined' ? baseUrl : '/checklist'; %>
+<% const _isHomolog = typeof isHomologacao !== 'undefined' && isHomologacao; %>
+
+  <% if (_isHomolog) { %>
+    <div style="background:linear-gradient(90deg, #d97706, #b45309); color:#fff; padding:10px 16px; font-weight:800; font-size:0.92rem; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 2px 10px rgba(0,0,0,0.18); position:relative; z-index:1000;">
+      <i class="fas fa-vial-circle-check" style="font-size:1.2rem;"></i>
+      <span>AMBIENTE DE HOMOLOGAÇÃO / TESTES — NQSP (Auditorias de teste isoladas que não afetam a Produção)</span>
+      <a href="/checklist" style="margin-left:14px; background:rgba(255,255,255,0.22); color:#fff; text-decoration:none; padding:3px 10px; border-radius:6px; font-size:0.8rem; border:1px solid rgba(255,255,255,0.4);">Ir para Produção</a>
+    </div>
+  <% } %>
+
+  <!-- Header Banner -->
+  <header class="chk-header" style="<%= _isHomolog ? 'border-top:3px solid #f59e0b;' : '' %>">
+    <div class="chk-header-container">
+      <div class="chk-brand">
+        <img class="chk-brand-logo" src="/images/hrmj.png" alt="HRMJ Logo" onerror="this.src='/images/logo_escala_hrmj.png';">
+        <div class="chk-brand-titles">
+          <h1>Checklist de Segurança do Paciente <%= _isHomolog ? '<span style="font-size:0.75rem; background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:6px; border:1px solid #fde68a; vertical-align:middle; margin-left:6px;">HOMOLOGAÇÃO</span>' : '' %></h1>
+          <p>Auditoria Clínica das Metas Internacionais — Hospital Regional Menino Jesus - Oriximiná</p>
+        </div>
+      </div>
+
+      <div class="chk-header-actions">
+        <% if (isAdmin) { %>
+          <a href="<%= _base %>/admin" class="chk-btn-header admin" style="<%= _isHomolog ? 'background:#d97706; border-color:#b45309;' : '' %>">
+            <i class="fas fa-chart-pie"></i> Painel <%= _isHomolog ? 'Homologação' : 'KPIs' %> NQSP / TI
+          </a>
+        <% } %>
+        <a href="<%= _base %>/logout" class="chk-btn-header">
+          <i class="fas fa-right-from-bracket"></i> Trocar Dupla / Sair
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="chk-container" id="checklistApp" data-user="<%= user %>" data-name="<%= name %>" data-dupla="<%= dupla %>">
+
+    <!-- Banner de Auditoria Salva na Memória Pendente de Envio -->
+    <div id="pendingSubmissionBanner" style="display:none; background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border:2px solid #f59e0b; color:#92400e; padding:1.1rem 1.25rem; border-radius:14px; margin-bottom:1.5rem; box-shadow:0 4px 15px rgba(245, 158, 11, 0.15);"></div>
+
+    <!-- Notificação de Rascunho Restaurado -->
+    <div id="draftRestoredBanner" style="display:none; background:#eff6ff; border:1.5px solid #93c5fd; color:#1d4ed8; padding:0.9rem 1.25rem; border-radius:14px; margin-bottom:1.5rem; align-items:center; justify-content:space-between; gap:12px; font-weight:700;">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <i class="fas fa-clock-rotate-left" style="font-size:1.2rem; color:#2563eb;"></i>
+        <span id="draftRestoredText">Produção recuperada automaticamente do armazenamento seguro local!</span>
+      </div>
+      <button type="button" onclick="document.getElementById('draftRestoredBanner').style.display='none'" style="background:transparent; border:none; color:#1d4ed8; font-weight:800; cursor:pointer; font-size:1.1rem;">✕</button>
+    </div>
+
+    <!-- Flash Messages -->
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert" style="background:#f0fdf4; border:1.5px solid #bbf7d0; color:#15803d; padding:1rem; border-radius:14px; margin-bottom:1.5rem; display:flex; align-items:center; gap:10px; font-weight:700;">
+        <i class="fas fa-circle-check" style="font-size:1.2rem;"></i>
+        <div><%= success %></div>
+      </div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert" style="background:#fef2f2; border:1.5px solid #fecaca; color:#dc2626; padding:1rem; border-radius:14px; margin-bottom:1.5rem; display:flex; align-items:center; gap:10px; font-weight:700;">
+        <i class="fas fa-circle-exclamation"></i>
+        <div><%= error %></div>
+      </div>
+    <% } %>
+
+
+    <!-- ALERTA DE CICLO ENCERRADO -->
+    <% if (typeof auditoriasAbertas !== 'undefined' && !auditoriasAbertas) { %>
+      <div style="background:#fef2f2; border:2px solid #ef4444; color:#b91c1c; padding:20px; border-radius:14px; margin-bottom:1.5rem; text-align:center; box-shadow:0 4px 15px rgba(239, 68, 68, 0.15);">
+        <i class="fas fa-lock" style="font-size:2rem; margin-bottom:10px;"></i>
+        <h2 style="font-size:1.3rem; font-weight:900; margin:0 0 5px 0;">CICLO ENCERRADO</h2>
+        <p style="font-weight:600; font-size:0.95rem; margin:0;">O NQSP encerrou o período de novas auditorias. Não é possível iniciar novos preenchimentos.</p>
+        <p style="font-weight:500; font-size:0.85rem; margin-top:5px;">Você ainda pode editar as auditorias já concluídas através da tabela "Seu Histórico Recente".</p>
+      </div>
+    <% } %>
+
+    <!-- Banner de Boas-Vindas & Dupla Vinculada pelo NQSP -->
+    <div class="chk-dupla-welcome-banner" style="background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #059669 100%); color: #ffffff; border-radius: 20px; padding: 20px 24px; margin-bottom: 1.5rem; box-shadow: 0 10px 25px rgba(5, 150, 105, 0.25); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="width: 56px; height: 56px; border-radius: 16px; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); border: 1.5px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center; font-size: 1.7rem; flex-shrink: 0;">
+          <i class="fas fa-users-viewfinder"></i>
+        </div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="background: #fef08a; color: #854d0e; font-size: 0.76rem; font-weight: 900; padding: 3px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px;">
+              <i class="fas fa-shield-halved"></i> Escala NQSP Oficial
+            </span>
+            <% if (typeof duplaNome !== 'undefined' && duplaNome) { %>
+              <span style="background: rgba(255,255,255,0.25); color: #ffffff; font-size: 0.78rem; font-weight: 900; padding: 3px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3);">
+                <i class="fas fa-id-badge"></i> <%= duplaNome %>
+              </span>
+            <% } %>
+          </div>
+          <h2 style="margin: 4px 0 2px 0; font-size: 1.25rem; font-weight: 900; color: #ffffff;">
+            <%= name %> & <%= dupla %>
+          </h2>
+          <div style="font-size: 0.88rem; opacity: 0.95; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <i class="fas fa-hospital-user" style="color: #a7f3d0;"></i>
+            <span>Setores autorizados na escala:</span>
+            <% if (typeof duplaConfig !== 'undefined' && duplaConfig && duplaConfig.setores && duplaConfig.setores.length > 0) { %>
+              <strong style="color: #fef08a;"><%= duplaConfig.setores.join(' • ') %></strong>
+            <% } else { %>
+              <span style="color: #e2e8f0;">Todos os setores hospitalares autorizados</span>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 14px; background: rgba(0,0,0,0.18); padding: 12px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.2);">
+        <div style="text-align: right;">
+          <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; opacity: 0.85;">Progresso da Dupla</div>
+          <div style="font-size: 1.45rem; font-weight: 900; line-height: 1.1;">
+            <%= (typeof progress !== 'undefined' && progress) ? progress.totalDupla : 0 %> / 8
+          </div>
+          <div style="font-size: 0.76rem; font-weight: 700; color: #a7f3d0;">
+            <%= (typeof progress !== 'undefined' && progress) ? Math.min(100, Math.round((progress.totalDupla / 8) * 100)) : 0 %>% concluído
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header Info Card (Audit Team & Timestamp) -->
+    <div class="chk-info-card">
+      <div class="chk-info-item">
+        <div class="chk-info-icon" style="background: rgba(30, 132, 73, 0.1); color: #1e8449; border-color: rgba(30, 132, 73, 0.25);">
+          <i class="fas fa-id-badge"></i>
+        </div>
+        <div>
+          <div class="chk-info-label">Identificação da Dupla</div>
+          <div class="chk-info-val"><strong style="color:#1e8449;"><%= duplaNome || 'Dupla Escalada' %></strong></div>
+        </div>
+      </div>
+
+      <div class="chk-info-item">
+        <div class="chk-info-icon">
+          <i class="fas fa-user-doctor"></i>
+        </div>
+        <div>
+          <div class="chk-info-label">Auditor 1 (Logado)</div>
+          <div class="chk-info-val"><%= name %></div>
+        </div>
+      </div>
+
+      <div class="chk-info-item">
+        <div class="chk-info-icon" style="background: rgba(14, 165, 233, 0.08); color: #0284c7; border-color: rgba(14, 165, 233, 0.2);">
+          <i class="fas fa-user-group"></i>
+        </div>
+        <div>
+          <div class="chk-info-label">Auditor 2 (Sua Dupla)</div>
+          <div class="chk-info-val"><%= dupla %></div>
+        </div>
+      </div>
+
+      <div class="chk-info-item">
+        <div class="chk-info-icon" style="background: rgba(245, 158, 11, 0.08); color: #d97706; border-color: rgba(245, 158, 11, 0.2);">
+          <i class="fas fa-calendar-check"></i>
+        </div>
+        <div>
+          <div class="chk-info-label">Data e Hora Atual</div>
+          <div class="chk-info-val"><%= hoje %> às <%= horaAtual %></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1.1 Painel de Metas, Horários & Sincronização da Dupla -->
+    <div class="chk-pair-sync-card" id="chkPairSyncCard" style="margin-bottom: 1.5rem;">
+      <div class="chk-pair-sync-header">
+        <div class="chk-pair-sync-title">
+          <span class="chk-pair-live-dot pulse-online" id="pairLiveDot"></span>
+          <div>
+            <h3 id="pairSyncStatusTitle" style="margin: 0; font-size: 1.15rem; font-weight: 800; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              Auditoria em Dupla — Metas & Locais
+              <% if (typeof duplaNome !== 'undefined' && duplaNome) { %>
+                <span style="font-size:0.78rem; background:#1e8449; color:#fff; padding:2px 10px; border-radius:999px; font-weight:800; display:inline-flex; align-items:center; gap:4px;">
+                  <i class="fas fa-id-badge"></i> <%= duplaNome %>
+                </span>
+              <% } %>
+            </h3>
+            <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;">
+              Regra: 8 auditorias por dupla (cada integrante faz 4 auditorias, sendo 2 por setor em até 4 setores, podendo trocar de local caso necessário).
+              <% if (typeof duplaConfig !== 'undefined' && duplaConfig && duplaConfig.setores && duplaConfig.setores.length > 0) { %>
+                <span style="display:block; margin-top:3px; color:#1e40af; font-weight:700;"><i class="fas fa-calendar-check"></i> Escala vinculada pelo administrador: <%= duplaConfig.setores.join(' • ') %></span>
+              <% } %>
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <!-- Live Time Tracking Badge -->
+          <div class="chk-timer-badge" id="chkTimerBadge" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 999px; font-size: 0.82rem; font-weight: 800; color: #15803d;">
+            <i class="fas fa-stopwatch"></i> Início: <span id="displayHoraInicio"><%= horaAtual %></span> (<span id="displayDuracao">0 min</span>)
+          </div>
+          <div class="chk-pair-sync-badge badge-online" id="pairSyncBadge">
+            <i class="fas fa-user-check"></i> <span id="pairSyncBadgeText"><%= dupla %></span>
+          </div>
+          <!-- Auto-Save Status Badge (Top) -->
+          <div class="chk-autosave-badge saved" id="autoSaveBadgeTop" style="display: inline-flex; align-items: center; gap: 6px;" title="Salvamento automático e instantâneo na memória do navegador (celular ou computador)">
+            <i class="fas fa-circle-check"></i> <span class="chk-autosave-text">Salvo automaticamente</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Progresso Geral da Dupla (Total: 8) -->
+      <div class="chk-pair-progress-container" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 18px; margin: 1rem 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+          <div>
+            <strong style="font-size: 0.95rem; color: #0f172a;">Progresso Diário da Dupla hoje:</strong>
+            <span style="font-size: 0.85rem; color: #64748b;">(4 auditorias por auditor · 2 por setor)</span>
+          </div>
+          <div style="font-size: 0.95rem; font-weight: 900; color: var(--primary);" id="progressText">
+            <%= (typeof progress !== 'undefined' && progress) ? progress.totalDupla : 0 %> de 8 Auditorias
+          </div>
+        </div>
+
+        <% const pctVal = (typeof progress !== 'undefined' && progress) ? Math.min(100, Math.round((progress.totalDupla / 8) * 100)) : 0; %>
+        <div style="width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; position: relative;">
+          <div id="progressBarFill" style="height: 100%; width: <%= pctVal %>%; background: linear-gradient(90deg, #10b981, #059669); border-radius: 999px; transition: width 0.4s ease;"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #64748b; font-weight: 700; margin-top: 6px;">
+          <span>0</span>
+          <span style="color: #0284c7;">★ 4 Auditorias (50%)</span>
+          <span style="color: #059669;">🏆 Concluído: 8 Auditorias</span>
+        </div>
+      </div>
+
+      <!-- 3 Cards Informativos de Progresso da Dupla -->
+      <div class="chk-dupla-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 1.25rem;">
+        <!-- Card 1: Suas Auditorias -->
+        <% 
+          const myC = (typeof progress !== 'undefined' && progress) ? progress.myCount : 0;
+          const mySecs = (typeof progress !== 'undefined' && progress && progress.mySectors) ? progress.mySectors : [];
+        %>
+        <div class="chk-loc-card <%= myC >= 4 ? 'completed' : 'active' %>" style="border: 1.5px solid <%= myC >= 4 ? '#bbf7d0' : '#bae6fd' %>; background: <%= myC >= 4 ? '#f0fdf4' : '#f0f9ff' %>; border-radius: 12px; padding: 12px 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.78rem; font-weight: 800; color: #0284c7; text-transform: uppercase;">
+              <i class="fas fa-user"></i> Você (<%= name %>)
+            </span>
+            <span style="font-weight: 900; font-size: 0.88rem; color: <%= myC >= 4 ? '#15803d' : '#0369a1' %>;" id="cardMyCountBadge">
+              <%= myC %>/4
+            </span>
+          </div>
+          <div style="font-size: 0.88rem; font-weight: 800; color: #0f172a; margin: 6px 0 2px 0;" id="cardMySectorsList">
+            <% if (mySecs.length === 0) { %>
+              <span style="color:#64748b; font-weight:600;">Nenhum setor iniciado hoje</span>
+            <% } else { %>
+              <%= mySecs.map(s => s.setor + ' (' + s.count + '/2)').join(' · ') %>
+            <% } %>
+          </div>
+          <div style="font-size: 0.75rem; color: #64748b;">
+            <% if (myC >= 4) { %>
+              <i class="fas fa-check-circle" style="color:#16a34a;"></i> <strong>Suas 4 auditorias foram concluídas!</strong>
+            <% } else { %>
+              Meta individual: 4 auditorias (2 por setor).
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Card 2: Auditorias da Dupla -->
+        <% 
+          const partnerC = (typeof progress !== 'undefined' && progress) ? progress.partnerCount : 0;
+          const pSecs = (typeof progress !== 'undefined' && progress && progress.partnerSectors) ? progress.partnerSectors : [];
+        %>
+        <div class="chk-loc-card <%= partnerC >= 4 ? 'completed' : '' %>" style="border: 1.5px solid <%= partnerC >= 4 ? '#bbf7d0' : '#e2e8f0' %>; background: <%= partnerC >= 4 ? '#f0fdf4' : '#f8fafc' %>; border-radius: 12px; padding: 12px 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.78rem; font-weight: 800; color: #64748b; text-transform: uppercase;">
+              <i class="fas fa-user-group"></i> Dupla (<%= dupla %>)
+            </span>
+            <span style="font-weight: 900; font-size: 0.88rem; color: <%= partnerC >= 4 ? '#15803d' : '#475569' %>;" id="cardPartnerCountBadge">
+              <%= partnerC %>/4
+            </span>
+          </div>
+          <div style="font-size: 0.88rem; font-weight: 800; color: #0f172a; margin: 6px 0 2px 0;" id="cardPartnerSectorsList">
+            <% if (pSecs.length === 0) { %>
+              <span style="color:#64748b; font-weight:600;">Nenhum setor iniciado hoje</span>
+            <% } else { %>
+              <%= pSecs.map(s => s.setor + ' (' + s.count + '/2)').join(' · ') %>
+            <% } %>
+          </div>
+          <div style="font-size: 0.75rem; color: #64748b;">
+            <% if (partnerC >= 4) { %>
+              <i class="fas fa-check-circle" style="color:#16a34a;"></i> <strong><%= dupla %> já concluiu as 4 auditorias!</strong>
+            <% } else if (partnerC > 0) { %>
+              Em andamento (<%= partnerC %>/4 concluídas).
+            <% } else { %>
+              Pode ser realizado de manhã ou de tarde.
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Card 3: Status Geral do Ciclo da Dupla -->
+        <% const isPairDone = (typeof progress !== 'undefined' && progress) ? progress.isComplete : false; %>
+        <div class="chk-loc-card <%= isPairDone ? 'completed' : '' %>" style="border: 1.5px solid <%= isPairDone ? '#bbf7d0' : '#fef08a' %>; background: <%= isPairDone ? '#f0fdf4' : '#fefce8' %>; border-radius: 12px; padding: 12px 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.78rem; font-weight: 800; color: #854d0e; text-transform: uppercase;">
+              <i class="fas fa-flag-checkered"></i> Ciclo da Dupla
+            </span>
+            <span style="font-weight: 900; font-size: 0.88rem; color: <%= isPairDone ? '#15803d' : '#854d0e' %>;">
+              <%= (typeof progress !== 'undefined' && progress) ? progress.totalDupla : 0 %>/8
+            </span>
+          </div>
+          <div style="font-size: 0.88rem; font-weight: 800; color: #0f172a; margin: 6px 0 2px 0;">
+            <% if (isPairDone) { %>
+              <span style="color:#15803d;">🏆 Finalizado com Sucesso!</span>
+            <% } else if (myC >= 4) { %>
+              <span style="color:#0284c7;">✓ Sua parte está concluída</span>
+            <% } else if (partnerC >= 4) { %>
+              <span style="color:#d97706;">Aguardando suas auditorias</span>
+            <% } else { %>
+              <span>Auditorias em andamento</span>
+            <% } %>
+          </div>
+          <div style="font-size: 0.75rem; color: #64748b;">
+            <% if (isPairDone) { %>
+              Ambos concluíram suas 4 auditorias.
+            <% } else { %>
+              Sem problemas se um fizer de manhã e o outro de tarde.
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner de Conclusão Individual ou da Dupla -->
+      <% if (typeof progress !== 'undefined' && progress) { %>
+        <% if (progress.isComplete) { %>
+          <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 14px 18px; margin-bottom: 1rem; display: flex; align-items: center; gap: 12px;">
+            <i class="fas fa-award" style="font-size: 1.6rem; color: #16a34a;"></i>
+            <div>
+              <strong style="color: #15803d; font-size: 0.95rem; display: block;">🏆 Ciclo de Auditorias Finalizado!</strong>
+              <span style="font-size: 0.85rem; color: #166534;">Todas as 8 auditorias de Segurança do Paciente de hoje foram finalizadas com sucesso pela dupla <%= name %> & <%= dupla %>.</span>
+            </div>
+          </div>
+        <% } else if (progress.myCompleted) { %>
+          <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 14px 18px; margin-bottom: 1rem; display: flex; align-items: center; gap: 12px;">
+            <i class="fas fa-circle-check" style="font-size: 1.6rem; color: #16a34a;"></i>
+            <div>
+              <strong style="color: #15803d; font-size: 0.95rem; display: block;">🎉 Suas 4 Auditorias Foram Concluídas!</strong>
+              <span style="font-size: 0.85rem; color: #166534;">Você já completou suas 4 auditorias de hoje (2 por setor). Sua parte está salva. Aguardando <%= dupla %> realizar as auditorias dele(a) para finalizar o ciclo da dupla.</span>
+            </div>
+          </div>
+        <% } %>
+      <% } %>
+
+      <!-- Card de Retomada de Rascunho / Continuar Auditoria em Andamento -->
+      <% 
+        const hasServerDraft = typeof serverDraft !== 'undefined' && serverDraft && ((serverDraft.respostas && Object.keys(serverDraft.respostas).length > 0) || serverDraft.setor);
+        const draftSetor = hasServerDraft ? (serverDraft.setor || 'Não especificado') : '';
+        const draftCount = hasServerDraft ? (serverDraft.totalRespostas || 0) : 0;
+      %>
+      <div id="draftResumeActionCard" style="<%= hasServerDraft ? 'display:block;' : 'display:none;' %> background:linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border:2px solid #22c55e; border-radius:14px; padding:16px 20px; margin-bottom:1.25rem; box-shadow:0 4px 15px rgba(22,163,74,0.12);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div style="width:48px; height:48px; border-radius:12px; background:#16a34a; color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0;">
+              <i class="fas fa-play"></i>
+            </div>
+            <div>
+              <span style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:#15803d; letter-spacing:0.5px;">Auditoria em Andamento Detectada</span>
+              <h4 id="draftResumeTitle" style="margin:2px 0 4px 0; font-size:1.1rem; font-weight:900; color:#0f172a;">
+                Continuar preenchimento no setor <span id="draftResumeSetor" style="color:#16a34a;"><%= draftSetor %></span>
+              </h4>
+              <div id="draftResumeInfo" style="font-size:0.82rem; color:#475569; font-weight:600;">
+                <span id="draftResumeCount"><%= draftCount %></span> itens já respondidos e salvos. Você pode continuar agora mesmo.
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="btn-resume-draft" onclick="resumeDraftAudit()" style="background:linear-gradient(135deg, #15803d, #16a34a); color:white; border:none; padding:10px 20px; border-radius:10px; font-weight:800; font-size:0.92rem; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 2px 8px rgba(22,163,74,0.3);">
+              <i class="fas fa-arrow-right-to-bracket"></i> Continuar Preenchimento
+            </button>
+            <button type="button" onclick="discardDraftAudit()" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; padding:10px 14px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer;" title="Descartar rascunho e iniciar novo">
+              <i class="fas fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Histórico de Auditorias Realizadas pela Dupla -->
+      <div class="chk-card" style="margin-bottom: 1.5rem; background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:16px 20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h3 style="margin:0; font-size:1.08rem; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+              <i class="fas fa-clipboard-check" style="color:var(--primary);"></i> Histórico de Auditorias Realizadas pela Dupla <%= (typeof duplaNome !== 'undefined' && duplaNome) ? '(' + duplaNome + ')' : '' %>
+            </h3>
+            <span style="font-size:0.78rem; color:#64748b; font-weight:600;">
+              Auditorias registradas e consolidadas por você (<%= name %>) e sua dupla (<%= dupla %>).
+            </span>
+          </div>
+          <span style="font-size:0.85rem; font-weight:800; padding:4px 12px; border-radius:8px; background:#f1f5f9; color:#1e293b;">
+            Total: <%= (typeof auditoriasDuplaHoje !== 'undefined' && auditoriasDuplaHoje) ? auditoriasDuplaHoje.length : 0 %> de 8
+          </span>
+        </div>
+
+        <% if (typeof auditoriasDuplaHistorico === 'undefined' || auditoriasDuplaHistorico.length === 0) { %>
+          <div style="text-align:center; padding:1.8rem 1rem; color:var(--text-muted); background:#f8fafc; border-radius:10px; border:1px dashed #cbd5e1;">
+            <i class="fas fa-clock-rotate-left fa-2x" style="opacity:0.4; margin-bottom:8px; display:block;"></i>
+            Nenhuma auditoria realizada ainda por esta dupla. Preencha o setor abaixo para iniciar.
+          </div>
+        <% } else { %>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <% auditoriasDuplaHistorico.forEach((a, idx) => { 
+              const tx = a.estatisticas?.taxaGeral != null ? a.estatisticas.taxaGeral : 0;
+              let badgeBg = '#dcfce7'; let badgeColor = '#15803d';
+              if (tx < 75) { badgeBg = '#fee2e2'; badgeColor = '#b91c1c'; }
+              else if (tx < 90) { badgeBg = '#fef3c7'; badgeColor = '#b45309'; }
+              const isMine = a.isMe;
+              const hIni = a.hora_inicio || a.horarios_dupla?.inicio || a.hora;
+              const hFim = a.hora_fim || a.horarios_dupla?.fim || a.hora;
+            %>
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:240px;">
+                  <span style="font-weight:900; font-size:0.85rem; width:28px; height:28px; border-radius:50%; background:#e2e8f0; color:#334155; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    #<%= idx + 1 %>
+                  </span>
+                  <div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                      <strong style="color:#0f172a; font-size:0.92rem;"><%= a.setor %></strong>
+                      <% if (isMine) { %>
+                        <span style="font-size:0.7rem; font-weight:800; background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:6px;">
+                          <i class="fas fa-user"></i> Feita por você
+                        </span>
+                      <% } else { %>
+                        <span style="font-size:0.7rem; font-weight:800; background:#f1f5f9; color:#475569; padding:2px 8px; border-radius:6px;">
+                          <i class="fas fa-user-group"></i> Feita por <%= a.avaliador_nome %>
+                        </span>
+                      <% } %>
+                    </div>
+                    <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">
+                      <span><i class="fas fa-calendar-day"></i> <%= a.data_formatada || a.data %> <i class="fas fa-clock" style="margin-left:6px;"></i> <%= hIni %><% if (hFim && hFim !== hIni) { %> às <%= hFim %><% } %></span>
+                      <% if (a.paciente?.nome || a.paciente?.prontuario) { %>
+                        <span style="margin-left:8px;">• Paciente: <%= a.paciente.nome || a.paciente.prontuario %></span>
+                      <% } %>
+                      <% if (a.paciente?.leito) { %>
+                        <span>(Leito: <%= a.paciente.leito %>)</span>
+                      <% } %>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="background:<%= badgeBg %>; color:<%= badgeColor %>; font-weight:900; font-size:0.82rem; padding:4px 10px; border-radius:8px;">
+                    <%= tx %>% Conforme
+                  </span>
+                  <button type="button" class="btn-table-action" onclick="viewCompletedAudit('<%= a.id %>')" style="padding:6px 12px; font-size:0.8rem; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; cursor:pointer; font-weight:700; color:#334155; display:inline-flex; align-items:center; gap:5px;">
+                    <i class="fas fa-eye"></i> Ver Respostas
+                  </button>
+                  <button type="button" class="btn-table-action" onclick="abrirEdicaoAuditoria('<%= a.id %>')" style="padding:6px 12px; font-size:0.8rem; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; cursor:pointer; font-weight:700; color:#1d4ed8; display:inline-flex; align-items:center; gap:5px;" title="Editar paciente, setor ou respostas desta auditoria">
+                    <i class="fas fa-pen-to-square"></i> Editar
+                  </button>
+                  <button type="button" class="btn-table-action" onclick="excluirAuditoria('<%= a.id %>')" style="padding:6px 12px; font-size:0.8rem; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; cursor:pointer; font-weight:700; color:#ef4444; display:inline-flex; align-items:center; gap:5px;" title="Excluir permanentemente esta auditoria">
+                    <i class="fas fa-trash-can"></i> Excluir
+                  </button>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+
+        <!-- Orientação e Botão para Continuar Próxima Auditoria -->
+        <% if (typeof progress !== 'undefined' && progress && !progress.isComplete) { %>
+          <% const nextNum = (typeof auditoriasDuplaHoje !== 'undefined' ? auditoriasDuplaHoje.length : 0) + 1; %>
+          <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div style="font-size:0.85rem; color:#0f172a; font-weight:700;">
+              <i class="fas fa-forward" style="color:var(--primary);"></i> Próxima auditoria do ciclo: <strong><%= nextNum %>ª de 8</strong>
+            </div>
+            <button type="button" onclick="focusNextAudit()" style="background:var(--primary); color:#ffffff; border:none; padding:8px 16px; border-radius:8px; font-weight:800; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+              <i class="fas fa-pen-to-square"></i> Continuar com a Próxima Auditoria
+            </button>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Configuração do Setor a ser Auditado -->
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 18px;">
+        <label for="setorSelect" style="display:block; font-size:0.88rem; font-weight:800; color:#0f172a; margin-bottom:6px;">
+          <i class="fas fa-hospital-user" style="color:var(--primary);"></i> Setor a ser Auditado nesta Avaliação <span style="color:#e11d48;">*</span>
+          <% if (typeof duplaNome !== 'undefined' && duplaNome) { %>
+            <span style="font-size:0.75rem; font-weight:800; background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:6px; margin-left:8px; display:inline-flex; align-items:center; gap:4px;">
+              <i class="fas fa-id-badge"></i> Escala <%= duplaNome %>
+            </span>
+          <% } %>
+        </label>
+        <select id="setorSelect" class="chk-select" required style="width:100%; font-size:0.92rem; padding:10px 14px;" <%= (typeof auditoriasAbertas !== 'undefined' && !auditoriasAbertas) ? 'disabled' : '' %>>
+          <option value="">-- Selecione o setor para auditar --</option>
+          <% setores.forEach(s => { %>
+            <option value="<%= s.nome %>" 
+                    data-bloqueado="false"
+                    data-status="<%= s.status %>"
+                    data-detalhe="<%= s.detalhe || '' %>">
+              <%= s.nome %>
+              <% if (s.status === 'meu_setor_em_andamento') { %>
+                [👤 Seu Setor em Andamento (<%= s.myCount %>/2)]
+              <% } else if (s.status === 'concluido_individual_meu') { %>
+                [✓ <%= s.myCount %> realizada(s) por você]
+              <% } else if (s.status === 'setor_lotado_dupla') { %>
+                [👥 <%= s.myCount + s.partnerCount %> realizada(s) pela dupla]
+              <% } else if (s.status === 'setor_parceiro_com_vaga') { %>
+                [👥 Dupla fez <%= s.partnerCount %>/2 · Liberado]
+              <% } else if (s.status === 'auditado_outra') { %>
+                [✓ Auditado por outra dupla]
+              <% } %>
+            </option>
+          <% }) %>
+        </select>
+
+        <div id="setorAlertBox" style="display:none; margin-top:10px; padding:10px 14px; border-radius:10px; font-size:0.85rem;"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:10px;">
+          <button type="button" id="btnVerAuditoriasSetor" onclick="abrirAuditoriasDoSetor()" style="display:none; padding:8px 14px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#1d4ed8; font-weight:700; font-size:0.84rem; cursor:pointer; align-items:center; gap:6px;">
+            <i class="fas fa-list-check"></i> Ver Auditorias já Realizadas neste Setor (<span id="setorAuditoriasCount">0</span>)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Formulário de Auditoria das Metas Clínicas (Aberto diretamente) -->
+    
+    <% if (typeof auditoriasAbertas !== 'undefined' && !auditoriasAbertas) { %>
+      <!-- Ocultar Formulario de preenchimento quando encerrado -->
+      <div id="chkAuditFormSection" style="display: none;">
+    <% } else { %>
+      <div id="chkAuditFormSection" style="display: block;">
+    <% } %>
+
+      <!-- Patient Data Card (Obrigatório para PA, UI, CC, Ambulatório, SADT, UTI) -->
+      <div class="chk-card" id="patientCardContainer" style="margin-bottom: 1.25rem;">
+        <div class="chk-accordion-header" onclick="togglePatientAccordion()">
+          <h3 id="patientCardTitle" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+            <i class="fas fa-bed-pulse" style="color:var(--primary);"></i> Dados do Paciente Auditado
+            <span id="pacienteBadgeObrigatorio" style="display:none; font-size:0.75rem; background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; padding:2px 8px; border-radius:6px; font-weight:800;">
+              <i class="fas fa-asterisk"></i> Obrigatório neste setor
+            </span>
+          </h3>
+          <i id="patientAccordionIcon" class="fas fa-chevron-up" style="color:#64748b;"></i>
+        </div>
+
+        <div id="patientAccordionContent" class="chk-accordion-content" style="display: block;">
+          <div class="chk-form-row">
+            <div class="chk-group">
+              <label for="pacienteProntuario">Nº do Prontuário <span class="paciente-req-star" style="color:#dc2626; display:none; font-weight:900;">*</span></label>
+              <input type="text" id="pacienteProntuario" class="chk-input" placeholder="Ex: 123456">
+            </div>
+
+            <div class="chk-group">
+              <label for="pacienteNome">Nome do Paciente <span class="paciente-req-star" style="color:#dc2626; display:none; font-weight:900;">*</span></label>
+              <input type="text" id="pacienteNome" class="chk-input" placeholder="Nome completo do paciente">
+            </div>
+
+            <div class="chk-group">
+              <label for="pacienteNascimento">Data de Nascimento</label>
+              <input type="date" id="pacienteNascimento" class="chk-input">
+            </div>
+
+            <div class="chk-group">
+              <label for="pacienteLeito">Leito / Box / Sala <span class="paciente-req-star" style="color:#dc2626; display:none; font-weight:900;">*</span></label>
+              <input type="text" id="pacienteLeito" class="chk-input" placeholder="Ex: Leito 12 - UI A">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    <!-- Sticky Metas Navigation Tabs -->
+    <div class="chk-tabs-wrapper">
+      <div class="chk-tabs-nav">
+        <% metas.forEach((meta, idx) => { %>
+          <button type="button" 
+                  class="chk-tab-btn <%= idx === 0 ? 'active' : '' %>" 
+                  onclick="switchMetaTab('<%= meta.id %>', this)">
+            <i class="fas <%= meta.icone %>"></i>
+            <%= meta.codigo %>
+            <span class="chk-tab-badge" id="tab-badge-<%= meta.id %>"><%= meta.perguntas.length %> itens</span>
+          </button>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- Metas Sections & Questions -->
+    <div class="chk-metas-container">
+      <% metas.forEach(meta => { %>
+        <section id="sec-<%= meta.id %>" class="chk-card chk-meta-section" data-meta-id="<%= meta.id %>">
+          
+          <!-- Meta Header -->
+          <div class="chk-meta-header">
+            <div class="chk-meta-title-box">
+              <div class="chk-meta-icon-badge" style="background: <%= meta.cor %>;">
+                <i class="fas <%= meta.icone %>"></i>
+              </div>
+              <div>
+                <div class="chk-meta-code" style="color: <%= meta.cor %>;"><%= meta.codigo %></div>
+                <h2 class="chk-meta-title"><%= meta.titulo %></h2>
+              </div>
+            </div>
+
+            <div class="chk-meta-actions">
+              <button type="button" class="chk-btn-quick" onclick="setMetaAll('<%= meta.id %>', 'Conforme')">
+                <i class="fas fa-check-double" style="color:#16a34a;"></i> Todos Conforme
+              </button>
+              <button type="button" class="chk-btn-quick" onclick="setMetaAll('<%= meta.id %>', 'Não se Aplica')">
+                <i class="fas fa-rotate-left" style="color:#475569;"></i> Restaurar N/A
+              </button>
+            </div>
+          </div>
+
+          <p style="font-size:0.88rem; color:#64748b; margin-bottom:1.5rem;">
+            <%= meta.descricao %>
+          </p>
+
+          <!-- Question Cards -->
+          <div class="chk-questions-list">
+            <% meta.perguntas.forEach(q => { %>
+              <div id="card-<%= q.id %>" class="chk-question-card" data-qid="<%= q.id %>">
+                <div class="chk-question-top">
+                  <div class="chk-question-text">
+                    <span class="chk-question-number"><%= q.numero %></span>
+                    <span class="chk-question-title"><%= q.texto %></span>
+                  </div>
+
+                  <!-- 3 Choice Buttons: Conforme, Não Conforme, Não se Aplica (Neutro por padrão) -->
+                  <div class="chk-choice-group">
+                    <button type="button" 
+                            class="chk-choice-btn" 
+                            data-val="Conforme" 
+                            onclick="setQuestionChoice('<%= q.id %>', 'Conforme', this)">
+                      <i class="fas fa-check"></i> Conforme
+                    </button>
+                    <button type="button" 
+                            class="chk-choice-btn" 
+                            data-val="Não Conforme" 
+                            onclick="setQuestionChoice('<%= q.id %>', 'Não Conforme', this)">
+                      <i class="fas fa-xmark"></i> Não Conforme
+                    </button>
+                    <button type="button" 
+                            class="chk-choice-btn" 
+                            data-val="Não se Aplica" 
+                            onclick="setQuestionChoice('<%= q.id %>', 'Não se Aplica', this)">
+                      <i class="fas fa-minus"></i> Não se Aplica
+                    </button>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+
+          <div style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span style="font-size:0.82rem; color:#64748b;"><i class="fas fa-circle-info"></i> Concluiu a avaliação desta meta?</span>
+            <button type="button" class="chk-btn-quick" onclick="openSubmitModal()" style="background:#f0fdf4; border-color:#bbf7d0; color:#15803d; font-weight:700;">
+              <i class="fas fa-check-circle"></i> Finalizar Auditoria no Setor</button>
+          </div>
+
+        </section>
+      <% }) %>
+    </div>
+
+      <!-- Observações Gerais da Auditoria -->
+      <div class="chk-card" style="margin-top: 1.5rem; margin-bottom: 2.5rem; border-left: 4px solid var(--primary);">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+          <div style="width:36px; height:36px; border-radius:10px; background:rgba(30,132,73,0.1); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
+            <i class="fas fa-comment-dots"></i>
+          </div>
+          <div>
+            <h3 style="font-size:1.05rem; font-weight:800; color:#0f172a; margin:0;">Observações Gerais da Auditoria</h3>
+            <p style="font-size:0.8rem; color:#64748b; margin:0;">Anote aspectos relevantes, pontos de atenção ou elogios observados no setor.</p>
+          </div>
+        </div>
+        <textarea id="observacoesGerais" class="chk-input" rows="3" placeholder="Digite aqui as observações gerais da auditoria deste setor..." style="width:100%; border-radius:10px; padding:10px 14px; font-family:inherit; resize:vertical;"></textarea>
+      </div>
+
+    </div> <!-- /#chkAuditFormSection -->
+
+  </main>
+
+  <!-- Bottom Floating Summary & Actions Bar (Visível diretamente) -->
+  <div class="chk-bottom-bar" id="chkBottomBar" style="display: block;">
+    <div class="chk-bottom-container">
+      <div class="chk-counters-summary">
+        <span class="chk-counter-pill conf">
+          <i class="fas fa-circle-check"></i> <span id="count-conforme">0</span> Conformes
+        </span>
+        <span class="chk-counter-pill nconf">
+          <i class="fas fa-circle-xmark"></i> <span id="count-naoconforme">0</span> Não Conformes
+        </span>
+        <span class="chk-counter-pill na">
+          <i class="fas fa-circle-minus"></i> <span id="count-naoaplica">124</span> N/A
+        </span>
+        <div class="chk-taxa-pill">
+          Taxa: <span id="taxa-geral-val" style="color: var(--primary);">100.0%</span>
+        </div>
+        <!-- Auto-Save Status Badge (Bottom) -->
+        <div class="chk-autosave-badge saved" id="autoSaveBadgeBottom" style="display: inline-flex; align-items: center; gap: 6px;" title="Salvamento automático e instantâneo na memória do navegador (celular ou computador)">
+          <i class="fas fa-circle-check"></i> <span class="chk-autosave-text">Salvo automaticamente</span>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" class="chk-btn-save-draft" onclick="salvarRascunhoManualmente()" style="background:#f8fafc; border:1.5px solid #cbd5e1; color:#334155; padding:10px 14px; border-radius:12px; font-weight:800; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s;" title="Salvar agora na memória do seu navegador">
+          <i class="fas fa-floppy-disk" style="color:var(--primary);"></i> Salvar na Memória
+        </button>
+        <button type="button" id="btnOpenModal" class="chk-btn-finish" onclick="openSubmitModal()" <%= (typeof auditoriasAbertas !== 'undefined' && !auditoriasAbertas) ? 'disabled style="opacity:0.6; cursor:not-allowed;"' : '' %>>
+          <i class="fas fa-paper-plane"></i> 
+          Finalizar Auditoria no Setor
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit Confirmation Modal -->
+  <div id="submitModalBackdrop" class="chk-modal-backdrop">
+    <div class="chk-modal" style="max-width:560px;">
+      <div class="chk-modal-icon" style="background:rgba(30,132,73,0.12); color:var(--primary);">
+        <i class="fas fa-shield-heart"></i>
+      </div>
+      <h3 style="font-size:1.35rem; font-weight:900; color:#0f172a; margin-bottom:6px;">
+        Finalizar Auditoria no Setor?
+      </h3>
+      <p style="font-size:0.92rem; color:#64748b; line-height:1.45; margin-bottom:16px;">
+        Deseja realmente finalizar esta auditoria de segurança do paciente? Revise os dados antes de gravar:
+      </p>
+
+      <div class="chk-modal-stats" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:16px; margin-bottom:20px; display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="chk-modal-stat-item">
+          <span style="font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase;">Setor Auditado</span>
+          <strong id="modal-stat-setor" style="font-size:0.95rem; color:#0f172a; display:block; margin-top:2px;">-</strong>
+        </div>
+        <div class="chk-modal-stat-item">
+          <span style="font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase;">Dupla de Auditores</span>
+          <strong id="modal-stat-dupla" style="font-size:0.88rem; color:#0f172a; display:block; margin-top:2px;"><%= name %> & <%= dupla %></strong>
+        </div>
+        <div class="chk-modal-stat-item" style="border-top:1px solid #f1f5f9; padding-top:8px;">
+          <span style="font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase;">Modalidade</span>
+          <strong id="modal-stat-modalidade" style="font-size:0.88rem; color:#0f172a; display:block; margin-top:2px;">Individual</strong>
+        </div>
+        <div class="chk-modal-stat-item" style="border-top:1px solid #f1f5f9; padding-top:8px;">
+          <span style="font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase;">Horário & Duração</span>
+          <strong id="modal-stat-horario" style="font-size:0.88rem; color:var(--primary); display:block; margin-top:2px;">--</strong>
+        </div>
+        <div class="chk-modal-stat-item" style="border-top:1px solid #f1f5f9; padding-top:8px;">
+          <span style="font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase;">Taxa de Conformidade</span>
+          <strong id="modal-stat-taxa" style="color:var(--primary); font-size:1.25rem; font-weight:900; display:block;">100.0%</strong>
+        </div>
+        <div class="chk-modal-stat-item" style="border-top:1px solid #f1f5f9; padding-top:8px;">
+          <span style="font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase;">Itens Verificados</span>
+          <div style="font-size:0.85rem; font-weight:800; margin-top:4px;">
+            <span id="modal-stat-conf" style="color:#16a34a;">0 C</span> · 
+            <span id="modal-stat-nconf" style="color:#dc2626;">0 NC</span> · 
+            <span id="modal-stat-na" style="color:#64748b;">124 N/A</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:0.82rem; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 14px; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+        <i class="fas fa-shield-halved" style="font-size:1.15rem; color:#16a34a; flex-shrink:0;"></i>
+        <span><strong>Garantia anti-perda ativa:</strong> Esta auditoria é salva com segurança na memória do seu navegador antes do envio ao sistema.</span>
+      </div>
+
+      <div class="chk-modal-actions" style="display:flex; justify-content:flex-end; gap:12px;">
+        <button type="button" class="chk-modal-btn-cancel" onclick="closeSubmitModal()" style="padding:12px 18px; border-radius:10px; border:1.5px solid #cbd5e1; background:transparent; font-weight:700; color:#475569; cursor:pointer;">
+          <i class="fas fa-arrow-left"></i> Não, Continuar Preenchimento
+        </button>
+        <button type="button" id="btnConfirmSubmit" class="chk-modal-btn-confirm" onclick="submitChecklist()" style="padding:12px 22px; border-radius:10px; border:none; background:linear-gradient(135deg, #0f5c33, #1e8449); color:white; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:8px;">
+          <i class="fas fa-check-circle"></i> Sim, Finalizar e Registrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Espera: Aguardando Parceiro Concluir -->
+  <div id="waitingPartnerBackdrop" class="chk-modal-backdrop">
+    <div class="chk-modal waiting-modal-card">
+      <div class="chk-modal-icon waiting-icon">
+        <i class="fas fa-user-clock"></i>
+      </div>
+      <h3 style="font-size: 1.3rem; font-weight: 900; color: #0f172a; margin-bottom: 8px;">
+        Sua Avaliação foi Salva!
+      </h3>
+      <p style="font-size: 0.9rem; color: #64748b; line-height: 1.5; margin-bottom: 18px;">
+        Aguardando seu(sua) parceiro(a) <strong><%= dupla %></strong> concluir o preenchimento do setor para finalizar e consolidar a auditoria da dupla.
+      </p>
+
+      <div class="waiting-partner-progress-box">
+        <div class="waiting-partner-row">
+          <div class="waiting-col">
+            <span class="waiting-col-label">Você (<%= name %>)</span>
+            <div class="waiting-col-status done">
+              <i class="fas fa-circle-check"></i> Concluído
+            </div>
+          </div>
+          <div class="waiting-arrow-divider">
+            <i class="fas fa-arrow-right"></i>
+          </div>
+          <div class="waiting-col">
+            <span class="waiting-col-label">Dupla (<%= dupla %>)</span>
+            <div id="waitingPartnerStatusText" class="waiting-col-status pending">
+              <i class="fas fa-spinner fa-spin"></i> Preenchendo...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="waiting-live-indicator">
+        <span class="chk-pair-live-dot pulse-online"></span> Sincronizando com o servidor em tempo real...
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Inspeção de Auditoria Concluída (Dupla) -->
+  <div id="viewDuplaAuditModal" class="chk-modal-backdrop" style="display:none; align-items:flex-start; overflow-y:auto; padding:20px 10px; z-index:9999;">
+    <div class="chk-modal" style="max-width:840px; width:100%; margin:30px auto; text-align:left; background:#ffffff; border-radius:18px; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,0.3);">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:14px; margin-bottom:16px;">
+        <h3 style="margin:0; font-size:1.18rem; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+          <i class="fas fa-clipboard-check" style="color:var(--primary);"></i> Detalhes da Auditoria Concluída
+        </h3>
+        <button type="button" onclick="closeDuplaAuditModal()" style="background:transparent; border:none; font-size:1.4rem; color:#64748b; cursor:pointer; padding:4px 8px;">✕</button>
+      </div>
+
+      <div id="viewDuplaAuditBody">
+        <!-- Preenchido dinamicamente via JS -->
+      </div>
+
+      <div style="border-top:1px solid #e2e8f0; padding-top:14px; margin-top:16px; text-align:right;">
+        <button type="button" onclick="closeDuplaAuditModal()" style="padding:10px 22px; border-radius:10px; border:1.5px solid #cbd5e1; background:#f8fafc; font-weight:800; color:#334155; cursor:pointer;">
+          Fechar Detalhes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Auditorias Realizadas no Setor (Destaque para Dados do Paciente) -->
+  <div id="modalAuditoriasSetorBackdrop" class="chk-modal-backdrop" style="display:none; align-items:flex-start; overflow-y:auto; padding:20px 10px; z-index:9999;">
+    <div class="chk-modal" style="max-width:880px; width:100%; margin:30px auto; text-align:left; background:#ffffff; border-radius:18px; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,0.3);">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:14px; margin-bottom:16px;">
+        <div>
+          <h3 style="margin:0; font-size:1.2rem; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+            <i class="fas fa-clipboard-list" style="color:var(--primary);"></i> Auditorias Realizadas no Setor
+          </h3>
+          <div id="modalSetorNomeSub" style="font-size:0.85rem; color:#64748b; font-weight:700; margin-top:2px;"></div>
+        </div>
+        <button type="button" onclick="fecharModalAuditoriasSetor()" style="background:transparent; border:none; font-size:1.4rem; color:#64748b; cursor:pointer; padding:4px 8px;">✕</button>
+      </div>
+
+      <div id="modalAuditoriasSetorBody" style="max-height:65vh; overflow-y:auto; padding-right:6px;">
+        <div style="text-align:center; padding:30px; color:#64748b;">
+          <i class="fas fa-spinner fa-spin fa-2x"></i>
+          <p style="margin-top:10px;">Carregando auditorias do setor...</p>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid #e2e8f0; padding-top:14px; margin-top:16px; text-align:right;">
+        <button type="button" onclick="fecharModalAuditoriasSetor()" style="padding:10px 22px; border-radius:10px; border:1.5px solid #cbd5e1; background:#f8fafc; font-weight:800; color:#334155; cursor:pointer;">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Edição de Auditoria (Auditor e Admin) -->
+  <div id="modalEditAuditBackdrop" class="chk-modal-backdrop" style="display:none; align-items:flex-start; overflow-y:auto; padding:20px 10px; z-index:9999;">
+    <div class="chk-modal" style="max-width:920px; width:100%; margin:30px auto; text-align:left; background:#ffffff; border-radius:18px; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,0.3);">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:14px; margin-bottom:16px;">
+        <div>
+          <h3 style="margin:0; font-size:1.22rem; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+            <i class="fas fa-pen-to-square" style="color:var(--primary);"></i> Editar Auditoria Registrada
+          </h3>
+          <div id="modalEditSubtitle" style="font-size:0.82rem; color:#64748b; font-weight:600; margin-top:2px;"></div>
+        </div>
+        <button type="button" onclick="fecharModalEdicaoAuditoria()" style="background:transparent; border:none; font-size:1.4rem; color:#64748b; cursor:pointer; padding:4px 8px;">✕</button>
+      </div>
+
+      <form id="formEditAuditoria" onsubmit="salvarEdicaoAuditoria(event)">
+        <input type="hidden" id="editAuditId">
+
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:16px;">
+          <h4 style="margin:0 0 10px 0; font-size:0.95rem; font-weight:800; color:#0f172a;"><i class="fas fa-hospital-user"></i> Setor & Dados do Paciente</h4>
+          
+          <div class="chk-form-row" style="margin-bottom:12px;">
+            <div class="chk-group" style="flex:1;">
+              <label for="editSetor">Setor Auditado</label>
+              <select id="editSetor" class="chk-select" required>
+                <% (typeof availableHospitalSetores !== 'undefined' ? availableHospitalSetores : hospitalSetores).forEach(sec => { %>
+                  <option value="<%= sec %>"><%= sec %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="chk-group" style="flex:1;">
+              <label for="editPacienteProntuario">Nº do Prontuário</label>
+              <input type="text" id="editPacienteProntuario" class="chk-input" placeholder="Ex: 123456">
+            </div>
+          </div>
+
+          <div class="chk-form-row">
+            <div class="chk-group" style="flex:2;">
+              <label for="editPacienteNome">Nome Completo do Paciente</label>
+              <input type="text" id="editPacienteNome" class="chk-input" placeholder="Nome do paciente">
+            </div>
+            <div class="chk-group" style="flex:1;">
+              <label for="editPacienteNascimento">Data de Nascimento</label>
+              <input type="date" id="editPacienteNascimento" class="chk-input">
+            </div>
+            <div class="chk-group" style="flex:1;">
+              <label for="editPacienteLeito">Leito / Acomodação</label>
+              <input type="text" id="editPacienteLeito" class="chk-input" placeholder="Ex: Leito 12">
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label for="editObservacoesGerais" style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">
+            <i class="fas fa-comment-dots"></i> Observações Gerais da Auditoria
+          </label>
+          <textarea id="editObservacoesGerais" class="chk-input" rows="2" placeholder="Observações gerais registradas nesta avaliação..." style="width:100%; border-radius:10px; padding:8px 12px; font-family:inherit;"></textarea>
+        </div>
+
+        <div style="border-top:1px solid #e2e8f0; padding-top:14px; margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h4 style="margin:0; font-size:0.95rem; font-weight:800; color:#0f172a;"><i class="fas fa-list-check"></i> Respostas dos Itens Clínicos</h4>
+            <span style="font-size:0.8rem; color:#64748b;">Altere itens conforme necessário</span>
+          </div>
+          <div id="modalEditQuestionsList" style="max-height:42vh; overflow-y:auto; padding-right:6px;">
+            <!-- Preenchido dinamicamente via JS -->
+          </div>
+        </div>
+
+        <div style="border-top:1px solid #e2e8f0; padding-top:14px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" onclick="fecharModalEdicaoAuditoria()" style="padding:10px 18px; border-radius:10px; border:1.5px solid #cbd5e1; background:transparent; font-weight:700; color:#475569; cursor:pointer;">
+            Cancelar
+          </button>
+          <button type="submit" id="btnSalvarEdicaoAudit" style="padding:10px 22px; border-radius:10px; border:none; background:linear-gradient(135deg, #0284c7, #0369a1); color:white; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+            <i class="fas fa-floppy-disk"></i> Salvar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    window.__CHECKLIST_BASE_URL__ = "<%= _base %>";
+  </script>
+  <script src="/js/checklist.js"></script>
+</body>
+</html>

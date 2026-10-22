@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title><%= typeof adminMode !== 'undefined' && adminMode ? 'Acesso Administrativo KPIs — NQSP / TI' : 'Login — Checklist de Segurança do Paciente' %> | HRMJ</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --primary:       #1e8449;
+      --primary-dark:  #0f5c33;
+      --primary-light: #2ecc71;
+      --primary-glow:  rgba(30, 132, 73, 0.22);
+      --wine:          #166534;
+      --bg:            #09180e;
+      --card-bg:       #ffffff;
+      --text-main:     #0f172a;
+      --text-muted:    #64748b;
+      --border-color:  #e2e8f0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', 'DM Sans', sans-serif;
+      background: var(--bg);
+      position: relative;
+      overflow-x: hidden;
+      padding: 16px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 65% 50% at 15% 20%, rgba(30, 132, 73, 0.28) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 45% at 85% 85%, rgba(15, 92, 51, 0.25) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      overflow: visible;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      padding: 2.2rem 1.8rem 1.8rem;
+      text-align: center;
+      color: #fff;
+      position: relative;
+      border-radius: 24px 24px 0 0;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 16px;
+      margin-bottom: 0.9rem;
+    }
+
+    .logo-badge img {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    }
+
+    .card-header h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+
+    .card-header p {
+      font-size: 0.84rem;
+      opacity: 0.9;
+      margin-top: 6px;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .admin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      background: #f59e0b;
+      color: #78350f;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 4px 12px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card-body {
+      padding: 2rem 1.8rem;
+    }
+
+    .alert {
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: #dc2626;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .alert i {
+      font-size: 1.05rem;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group label .required {
+      color: #e11d48;
+      margin-left: 2px;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-wrapper > i {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 1rem;
+      transition: color 0.2s ease;
+      pointer-events: none;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.85rem 1rem 0.85rem 2.8rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: #f8fafc;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px var(--primary-glow);
+    }
+
+    .form-control:focus + i {
+      color: var(--primary);
+    }
+
+    .form-hint {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 0.95rem;
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      margin-top: 0.5rem;
+      box-shadow: 0 6px 20px rgba(30, 132, 73, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(30, 132, 73, 0.4);
+    }
+
+    .divider-or {
+      display: flex;
+      align-items: center;
+      margin: 1.25rem 0 0.85rem;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .divider-or::before,
+    .divider-or::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e2e8f0;
+    }
+
+    .divider-or span {
+      padding: 0 10px;
+    }
+
+    .btn-admin-access {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background: #f0fdf4;
+      color: #166534;
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .btn-admin-access:hover {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #0f5c33;
+      transform: translateY(-1px);
+    }
+
+    .btn-auditor-access {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background: #f8fafc;
+      color: #334155;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .btn-auditor-access:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #0f172a;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 0.75rem;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.2s ease;
+      margin-top: 0.75rem;
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .card-footer {
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      border-top: 1px solid #f1f5f9;
+      background: #f8fafc;
+      border-radius: 0 0 24px 24px;
+    }
+
+    .footer-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .footer-text strong {
+      color: var(--primary-dark);
+    }
+  </style>
+</head>
+<% const _base = typeof baseUrl !== 'undefined' ? baseUrl : '/checklist'; %>
+<% const _isHomolog = typeof isHomologacao !== 'undefined' && isHomologacao; %>
+<body>
+  <div class="page-wrap">
+    <div class="card" style="<%= _isHomolog ? 'border: 2px solid #f59e0b; box-shadow: 0 25px 60px rgba(245, 158, 11, 0.25);' : '' %>">
+      <div class="card-header" style="<%= _isHomolog ? 'background: linear-gradient(180deg, rgba(245, 158, 11, 0.12) 0%, transparent 100%);' : '' %>">
+        <div class="logo-badge">
+          <img src="/images/hrmj.png" alt="Logo HRMJ" onerror="this.src='/images/logo_escala_hrmj.png';">
+        </div>
+        <h1>Checklist de Segurança do Paciente</h1>
+        <p>Hospital Regional Menino Jesus - Oriximiná — NQSP</p>
+
+        <% if (_isHomolog) { %>
+          <div style="background:#fef3c7; color:#b45309; border:1px solid #fde68a; padding:6px 14px; border-radius:20px; font-size:0.8rem; font-weight:800; display:inline-flex; align-items:center; gap:6px; margin: 8px 0;">
+            <i class="fas fa-vial-circle-check"></i> AMBIENTE DE HOMOLOGAÇÃO / TESTES
+          </div>
+        <% } %>
+
+        <% if (typeof adminMode !== 'undefined' && adminMode) { %>
+          <div class="admin-pill" style="<%= _isHomolog ? 'background:rgba(217, 119, 6, 0.15); color:#d97706; border-color:rgba(217, 119, 6, 0.3);' : '' %>">
+            <i class="fas fa-lock"></i> <%= _isHomolog ? 'Painel Admin de Testes (NQSP & TI)' : 'Painel Restrito NQSP & TI' %>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card-body">
+        <% if (_isHomolog) { %>
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; padding:10px 12px; border-radius:12px; margin-bottom:14px; font-size:0.82rem; line-height:1.4;">
+            <i class="fas fa-circle-info" style="color:#2563eb;"></i>
+            <strong>Modo de Testes Ativo:</strong> Você pode usar suas credenciais de rede AD ou a senha de teste universal <code>teste</code>.
+          </div>
+        <% } %>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert">
+            <i class="fas fa-circle-exclamation"></i>
+            <div><%= error %></div>
+          </div>
+        <% } %>
+
+        <form action="<%= _base %>/login" method="POST">
+          <input type="hidden" name="adminMode" value="<%= typeof adminMode !== 'undefined' && adminMode ? 'true' : 'false' %>">
+
+          <div class="form-group">
+            <label for="username">
+              <%= typeof adminMode !== 'undefined' && adminMode ? 'Usuário AD (NQSP ou TI)' : 'Usuário AD' %>
+              <span class="required">*</span>
+            </label>
+            <div class="input-wrapper">
+              <input type="text" id="username" name="username" class="form-control" placeholder="usuario.exemplo" required autofocus autocomplete="username" value="<%= typeof username !== 'undefined' && username ? username : (typeof lastUsername !== 'undefined' && lastUsername ? lastUsername : '') %>">
+              <i class="fas fa-user-doctor"></i>
+            </div>
+            <span class="form-hint">Seu login institucional de rede</span>
+          </div>
+
+          <div class="form-group">
+            <label for="password">
+              Senha de Rede AD
+              <span class="required">*</span>
+            </label>
+            <div class="input-wrapper">
+              <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+              <i class="fas fa-lock"></i>
+            </div>
+            <span class="form-hint"><%= _isHomolog ? 'Sua senha do AD ou senha de teste "teste"' : 'Sua senha do Windows/Computador' %></span>
+          </div>
+
+          <button type="submit" class="btn-submit" style="<%= _isHomolog ? 'background:linear-gradient(135deg, #d97706, #b45309);' : '' %>">
+            <% if (typeof adminMode !== 'undefined' && adminMode) { %>
+              Acessar Painel <%= _isHomolog ? 'Testes' : 'KPIs' %> <i class="fas fa-chart-line"></i>
+            <% } else { %>
+              Entrar no Checklist <%= _isHomolog ? 'de Testes' : '' %> <i class="fas fa-arrow-right"></i>
+            <% } %>
+          </button>
+
+          <% if (_isHomolog && typeof duplasConfig !== 'undefined' && Array.isArray(duplasConfig) && duplasConfig.length > 0 && (!adminMode)) { %>
+            <div style="margin-top:16px; padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px;">
+              <span style="font-size:0.75rem; font-weight:800; color:#475569; text-transform:uppercase; display:block; margin-bottom:8px;">
+                <i class="fas fa-bolt" style="color:#d97706;"></i> Preenchimento Rápido para Teste:
+              </span>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <% duplasConfig.forEach(d => { %>
+                  <% if (d.ativo !== false) { %>
+                    <button type="button" onclick="document.getElementById('username').value='<%= d.membro1?.username || '' %>'; document.getElementById('password').value='teste';" style="font-size:0.72rem; padding:4px 8px; border-radius:6px; background:#ffffff; border:1px solid #cbd5e1; color:#0f172a; cursor:pointer; font-weight:700;" title="Login rápido como <%= d.membro1?.name %>">
+                      👤 <%= d.nome || 'Dupla' %> (<%= d.membro1?.username %>)
+                    </button>
+                  <% } %>
+                <% }); %>
+              </div>
+            </div>
+          <% } %>
+
+          <div class="divider-or">
+            <span>ou</span>
+          </div>
+
+          <% if (typeof adminMode !== 'undefined' && adminMode) { %>
+            <a href="<%= _base %>/login" class="btn-auditor-access">
+              <i class="fas fa-clipboard-check"></i> Login de Auditor (Checklist)
+            </a>
+          <% } else { %>
+            <a href="<%= _base %>/login?admin=1" class="btn-admin-access">
+              <i class="fas fa-shield-halved"></i> Acesso Administrativo (<%= _isHomolog ? 'Homologação' : 'NQSP / TI' %>)
+            </a>
+          <% } %>
+
+          <a href="/" class="btn-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar ao Portal HRMJ
+          </a>
+        </form>
+      </div>
+
+      <div class="card-footer">
+        <p class="footer-text">
+          <i class="fas fa-shield-halved"></i> <%= _isHomolog ? 'Ambiente Seguro de Homologação (NQSP) — Dados Isolados' : 'Autenticação integrada ao Active Directory HRMJ' %>
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

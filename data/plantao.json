@@ -1,0 +1,181 @@
+{
+  "active": {
+    "notes": "",
+    "alerts": "",
+    "systems": [
+      {
+        "name": "Internet",
+        "status": "ok"
+      },
+      {
+        "name": "Servidores",
+        "status": "ok"
+      },
+      {
+        "name": "GLPI",
+        "status": "ok"
+      },
+      {
+        "name": "Zabbix",
+        "status": "ok"
+      },
+      {
+        "name": "Telefonia",
+        "status": "ok"
+      },
+      {
+        "name": "PACS/DICOM",
+        "status": "ok"
+      }
+    ]
+  },
+  "history": [
+    {
+      "id": "1775685417780",
+      "user": "felipe.picanco",
+      "passed_to": "marcos.printes",
+      "time": "2026-04-08 18:56:57",
+      "notes": "Realizar a formatação e instalação de 01 desktop - setor AMBULATORIO\nRealizar a configuração inicial e adição no domínio HRMJ.PA.ORG de 02 Laptops\nRemover Impressora Z320 do desktop AMB5\nCompartilhar drive impressora z220 do desktop AMB4 para o AMB5 via rede\nVerificar Tarefas disponíveis via Teams \nRealizar Organização do Rack de Telecom da sala do servidor após finalizar outras demandas - Tratar como prioridade ",
+      "alerts": "",
+      "systems": [
+        {
+          "name": "Internet",
+          "status": "ok"
+        },
+        {
+          "name": "Servidores",
+          "status": "ok"
+        },
+        {
+          "name": "GLPI",
+          "status": "ok"
+        },
+        {
+          "name": "Zabbix",
+          "status": "ok"
+        },
+        {
+          "name": "Telefonia",
+          "status": "ok"
+        },
+        {
+          "name": "PACS/DICOM",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "1775685160167",
+      "user": "felipe.picanco",
+      "time": "2026-04-08 18:52:40",
+      "notes": "Realizar a formatação e instalação de 01 desktop - setor AMBULATORIO\nRealizar a configuração inicial e adição no domínio HRMJ.PA.ORG de 02 Laptops\nRemover Impressora Z320 do desktop AMB5\nCompartilhar drive impressora z220 do desktop AMB4 para o AMB5 via rede\nVerificar Tarefas disponíveis via Teams \nRealizar Organização do Rack de Telecom da sala do servidor após finalizar outras demandas - Tratar como prioridade ",
+      "alerts": "",
+      "systems": [
+        {
+          "name": "Internet",
+          "status": "ok"
+        },
+        {
+          "name": "Servidores",
+          "status": "ok"
+        },
+        {
+          "name": "GLPI",
+          "status": "ok"
+        },
+        {
+          "name": "Zabbix",
+          "status": "ok"
+        },
+        {
+          "name": "Telefonia",
+          "status": "ok"
+        },
+        {
+          "name": "PACS/DICOM",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "test_id",
+      "user": "test_tech",
+      "time": "2026-04-08 18:50:21",
+      "notes": "Teste de notas",
+      "alerts": "Teste de alertas",
+      "systems": [
+        {
+          "name": "Internet",
+          "status": "ok"
+        },
+        {
+          "name": "Servidores",
+          "status": "ok"
+        },
+        {
+          "name": "GLPI",
+          "status": "ok"
+        },
+        {
+          "name": "Zabbix",
+          "status": "ok"
+        },
+        {
+          "name": "Telefonia",
+          "status": "ok"
+        },
+        {
+          "name": "PACS/DICOM",
+          "status": "ok"
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "1775684499277",
+      "title": "Formatação Computador Ambulatorio",
+      "description": "",
+      "assigned_to": "marcos.printes",
+      "created_by": "felipe.picanco",
+      "created_at": "2026-04-08 18:41:39",
+      "status": "completed",
+      "completed_at": "2026-04-08 18:41:43"
+    },
+    {
+      "id": "1775684542050",
+      "title": "Formatação Computador Ambulatório ",
+      "description": "",
+      "assigned_to": "marcos.printes",
+      "created_by": "felipe.picanco",
+      "created_at": "2026-04-08 18:42:22",
+      "status": "completed",
+      "completed_at": "2026-04-10 00:39:08"
+    },
+    {
+      "id": "1775684571736",
+      "title": "Instalar Impressora Zebra computadores AMB",
+      "description": "",
+      "assigned_to": "marcos.printes",
+      "created_by": "felipe.picanco",
+      "created_at": "2026-04-08 18:42:51",
+      "status": "completed",
+      "completed_at": "2026-04-10 00:39:13"
+    },
+    {
+      "id": "1775792370086",
+      "title": "deixar o notebook ligado ao fim do plantão",
+      "description": "",
+      "assigned_to": "felipe.picanco",
+      "created_by": "marcos.printes",
+      "created_at": "2026-04-10 00:39:30",
+      "status": "pending",
+      "completed_at": null
+    }
+  ],
+  "last_handover": {
+    "user": "felipe.picanco",
+    "passed_to": "marcos.printes",
+    "time": "2026-04-08 18:56:57"
+  }
+}

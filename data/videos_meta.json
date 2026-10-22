@@ -1,0 +1,304 @@
+{
+  "categories": [
+    "Treinamento Tasy",
+    "Metas de Segurança",
+    "Interact",
+    "Capacitação & Equipamentos"
+  ],
+  "videos": [
+    {
+      "id": "1790865811751766",
+      "filename": "1790865811221-ISMS_HRMJ - InventÃ¡rio_Processo.mp4",
+      "titulo": "ISMS_HRMJ - InventÃ¡rio_Processo",
+      "descricao": "ISMS_HRMJ - InventÃ¡rio_Processo",
+      "category": "Treinamento Tasy",
+      "dataUpload": "2026-10-01T14:43:31.751Z"
+    },
+    {
+      "id": "1790865641904319",
+      "filename": "1790865641394-ISMS_HRMJ - InventÃ¡rio_Definir Itens.mp4",
+      "titulo": "ISMS_HRMJ - InventÃ¡rio_Definir Itens",
+      "descricao": "ISMS_HRMJ - InventÃ¡rio_Definir Itens",
+      "category": "Treinamento Tasy",
+      "dataUpload": "2026-10-01T14:40:41.904Z"
+    },
+    {
+      "id": "1788290939001691",
+      "filename": "1788290930725-APLICAÃÃO.mp4",
+      "titulo": "APLICAÃÃO",
+      "descricao": "APLICAÃÃO",
+      "category": "Treinamento Tasy",
+      "dataUpload": "2026-09-01T19:28:59.001Z"
+    },
+    {
+      "id": "1787152341452509",
+      "filename": "1787152329726-WhatsApp Video 2026-08-19 at 11.53.48.mp4",
+      "titulo": "INSTRUÇÃO PARA ANEXO DE EVIDÊNCIAS E ALIMENTAÇÃO DOGMAIS",
+      "descricao": "Instrução para anexo de evidências no Interact.",
+      "category": "Interact",
+      "dataUpload": "2026-08-19T15:12:21.452Z"
+    },
+    {
+      "id": "1785353422375511",
+      "filename": "1785352693027-COMO INSERIR A SIPOC NO INTERACT.mp4",
+      "titulo": "COMO INSERIR A SIPOC NO INTERACT",
+      "descricao": "COMO INSERIR A SIPOC NO INTERACT",
+      "category": "Interact",
+      "dataUpload": "2026-07-29T19:30:22.375Z"
+    },
+    {
+      "id": "1785353419638213",
+      "filename": "1785348306087-COMO NOTIFICAR NO CONFORMIDADE VIA SISTEMA INTERACT.mp4",
+      "titulo": "COMO NOTIFICAR NO CONFORMIDADE VIA SISTEMA INTERACT",
+      "descricao": "COMO NOTIFICAR NO CONFORMIDADE VIA SISTEMA INTERACT",
+      "category": "Interact",
+      "dataUpload": "2026-07-29T19:30:19.638Z"
+    },
+    {
+      "id": "1785353417204241",
+      "filename": "1785348289778-COMO INSERIR A SIPOC NO INTERACT.mp4",
+      "titulo": "COMO INSERIR A SIPOC NO INTERACT",
+      "descricao": "COMO INSERIR A SIPOC NO INTERACT",
+      "category": "Interact",
+      "dataUpload": "2026-07-29T19:30:17.204Z"
+    },
+    {
+      "id": "1785353414488499",
+      "filename": "1785348179500-COMO ALIMENTAR INDICADOR NO INTERACT.mp4",
+      "titulo": "COMO ALIMENTAR INDICADOR NO INTERACT",
+      "descricao": "COMO ALIMENTAR INDICADOR NO INTERACT",
+      "category": "Interact",
+      "dataUpload": "2026-07-29T19:30:14.488Z"
+    },
+    {
+      "id": "1785353411265794",
+      "filename": "1785348158746-APRESENTAO DO PLANEJAMENTO ESTRATGICO - GOVERNANCE MANAGER.mp4",
+      "titulo": "APRESENTAO DO PLANEJAMENTO ESTRATGICO - GOVERNANCE MANAGER",
+      "descricao": "APRESENTAO DO PLANEJAMENTO ESTRATGICO - GOVERNANCE MANAGER",
+      "category": "Interact",
+      "dataUpload": "2026-07-29T19:30:11.265Z"
+    },
+    {
+      "filename": "HRMJ_Solicitacao_Compra_-_Areas.mp4",
+      "titulo": "HRMJ - Solicitação de compra - Áreas",
+      "descricao": "Treinamento Tasy",
+      "category": "Treinamento Tasy"
+    },
+    {
+      "filename": "HRMJ_-_Devolucao_Material_Paciente_-_Farmacia.mp4",
+      "titulo": "HRMJ - Devolução Material Paciente - Farmácia",
+      "descricao": "Treinamento Tasy",
+      "category": "Treinamento Tasy"
+    },
+    {
+      "filename": "HRMJ_Enfermagem_Prescricao_-_Tecnico.mp4",
+      "titulo": "HRMJ - Prescrição de Enfermagem - Técnico",
+      "descricao": "Treinamento Tasy",
+      "category": "Treinamento Tasy"
+    },
+    {
+      "filename": "HRMJ_Fisioterapia_Prescricao_de_Materiais.mp4",
+      "titulo": "HRMJ - Prescrição de Materiais - Fisioterapia",
+      "descricao": "Treinamento Tasy",
+      "category": "Treinamento Tasy"
+    },
+    {
+      "filename": "HRMJ_-_Gestao_dos_Lotes_de_Dispensacao_-_Enfermagem.mp4",
+      "titulo": "HRMJ - Gestão da Dispensação dos Lotes - Enfermagem",
+      "descricao": "Treinamento Tasy",
+      "category": "Treinamento Tasy"
+    },
+    {
+      "filename": "HRMJ_Enfermagem_Prescricao_-_Enfermeiro.mp4",
+      "titulo": "HRMJ - Prescrição de Enfermagem - Enfermeiro",
+      "descricao": "Treinamento Tasy",
+      "category": "Treinamento Tasy"
+    },
+    {
+      "filename": "HRMJ_Aprovacao_de_Solicitacoes_-_Gestor.mp4",
+      "titulo": "HRMJ - Aprovação das Solicitações - Gestor",
+      "descricao": "Treinamento Tasy",
+      "category": "Treinamento Tasy"
+    },
+    {
+      "filename": "HRMJ_-_Devolucao_Material_Paciente_-_Enfermagem.mp4",
+      "titulo": "HRMJ - Devolução Material Paciente - Enfermagem",
+      "descricao": "Treinamento Tasy",
+      "category": "Treinamento Tasy"
+    },
+    {
+      "filename": "HRMJ_-_Gestao_dos_Lotes_de_Dispensacao_-_Farmacia.mp4",
+      "titulo": "HRMJ - Gestão da Dispensação dos Lotes - Farmácia",
+      "descricao": "Treinamento Tasy",
+      "category": "Treinamento Tasy"
+    },
+    {
+      "filename": "HRMJ_-_Gestao_de_Fornecimento_-_Suprimentos.mp4",
+      "titulo": "HRMJ - Gestão de Fornecimento - Suprimentos",
+      "descricao": "Treinamento Tasy",
+      "category": "Treinamento Tasy"
+    },
+    {
+      "filename": "HRMJ_-_Inspecao_Recebimento_-_Suprimentos.mp4",
+      "titulo": "HRMJ - Inspeção de Recebimento - Suprimentos",
+      "descricao": "Treinamento Tasy",
+      "category": "Treinamento Tasy"
+    },
+    {
+      "filename": "Meta_3_-_Seguranca_na_Medicacao.mp4",
+      "titulo": "Meta 3 - Segurança na Medicação",
+      "descricao": "Equipe Meta 3 - Guardiã Elen Juliane",
+      "category": "Metas de Segurança"
+    },
+    {
+      "filename": "WhatsApp_Video_2026-04-20_at_11.44.22.mp4",
+      "titulo": "Meta 5 - Higienização das mãos",
+      "descricao": "Funk da Segurança",
+      "category": "Metas de Segurança"
+    },
+    {
+      "filename": "WhatsApp_Video_2026-04-20_at_17.56.19.mp4",
+      "titulo": "Meta 1 - Identificação correta do paciente",
+      "descricao": "Carimbó das Metas",
+      "category": "Metas de Segurança"
+    },
+    {
+      "filename": "IMG_0281.MOV",
+      "titulo": "Meta 6A e 6B - Prevenção de quedas e lesões por pressão",
+      "descricao": "Segurança é bom demais.",
+      "category": "Metas de Segurança"
+    },
+    {
+      "filename": "72265.mp4",
+      "titulo": "Meta 4 - Cirurgia Segura",
+      "descricao": "Segurança eu sou",
+      "category": "Metas de Segurança"
+    },
+    {
+      "filename": "APRESENTACAO_DA_ESTRUTURA_DO_MODULO_DE_DOCUMENTOS_INTERACT.mp4",
+      "titulo": "INTERACT - APRESENTAÇÃO DA ESTRUTURA DO MODULO DE DOCUMENTOS",
+      "descricao": "APRESENTAÇÃO DA ESTRUTURA DO MODULO DE DOCUMENTOS",
+      "category": "Interact"
+    },
+    {
+      "filename": "COMO_ELABORAR_DOCUMENTO_-_INTERACT.mp4",
+      "titulo": "INTERACT - COMO ELABORAR DOCUMENTO",
+      "descricao": "COMO ELABORAR DOCUMENTO NO INTERACT",
+      "category": "Interact"
+    },
+    {
+      "filename": "KANBAN.mp4",
+      "titulo": "INTERACT - MÉTODO KANBAN",
+      "descricao": "Gerenciamento Kanban",
+      "category": "Interact"
+    },
+    {
+      "filename": "COMO_NOTIFICAR_EVENTO_ADVERSO__DANO_AO_PACIENTE_.mp4",
+      "titulo": "Notificar Evento Adverso - Dano ao Paciente",
+      "descricao": "Interact - HRMJ",
+      "category": "Interact"
+    },
+    {
+      "filename": "WhatsApp_Video_2026-06-11_at_13.58.16.mp4",
+      "titulo": "Atualização de Competência BPA",
+      "descricao": "Treinamento setor Faturamento",
+      "category": "Capacitação & Equipamentos"
+    },
+    {
+      "filename": "Testagem_do_desfibrilador_COMEN_S8.mp4",
+      "titulo": "Testagem do desfibrilador COMEN S8",
+      "descricao": "Instrução de uso",
+      "category": "Capacitação & Equipamentos"
+    },
+    {
+      "id": "1785353139235",
+      "filename": "1785353129624-COMO INSERIR A SIPOC NO INTERACT.mp4",
+      "originalName": "COMO INSERIR A SIPOC NO INTERACT.mp4",
+      "titulo": "COMO INSERIR A SIPOC NO INTERACT",
+      "descricao": "",
+      "category": "Interact",
+      "dataUpload": "2026-07-29T19:25:39.235Z",
+      "tamanho": 126186905
+    },
+    {
+      "id": "1785353189046",
+      "filename": "1785353177110-APRESENTAO DO PLANEJAMENTO ESTRATGICO - GOVERNANCE MANAGER.mp4",
+      "originalName": "APRESENTAO DO PLANEJAMENTO ESTRATGICO - GOVERNANCE MANAGER.mp4",
+      "titulo": "APRESENTAO DO PLANEJAMENTO ESTRATGICO - GOVERNANCE MANAGER",
+      "descricao": "",
+      "category": "Interact",
+      "dataUpload": "2026-07-29T19:26:29.046Z",
+      "tamanho": 149631820
+    },
+    {
+      "id": "1785353240366",
+      "filename": "1785353228920-COMO ALIMENTAR INDICADOR NO INTERACT.mp4",
+      "originalName": "COMO ALIMENTAR INDICADOR NO INTERACT.mp4",
+      "titulo": "COMO ALIMENTAR INDICADOR NO INTERACT",
+      "descricao": "",
+      "category": "Interact",
+      "dataUpload": "2026-07-29T19:27:20.366Z",
+      "tamanho": 149667079
+    },
+    {
+      "id": "1785353274488",
+      "filename": "1785353263103-COMO INSERIR A SIPOC NO INTERACT.mp4",
+      "originalName": "COMO INSERIR A SIPOC NO INTERACT.mp4",
+      "titulo": "COMO INSERIR A SIPOC NO INTERACT",
+      "descricao": "",
+      "category": "Interact",
+      "dataUpload": "2026-07-29T19:27:54.488Z",
+      "tamanho": 126187008
+    },
+    {
+      "id": "1785353288027",
+      "filename": "1785353280758-COMO NOTIFICAR NO CONFORMIDADE VIA SISTEMA INTERACT.mp4",
+      "originalName": "COMO NOTIFICAR NO CONFORMIDADE VIA SISTEMA INTERACT.mp4",
+      "titulo": "COMO NOTIFICAR NO CONFORMIDADE VIA SISTEMA INTERACT",
+      "descricao": "",
+      "category": "Interact",
+      "dataUpload": "2026-07-29T19:28:08.027Z",
+      "tamanho": 107525649
+    },
+    {
+      "id": "1787152341478",
+      "filename": "1787152329726-WhatsApp Video 2026-08-19 at 11.53.48.mp4",
+      "originalName": "WhatsApp Video 2026-08-19 at 11.53.48.mp4",
+      "titulo": "INSTRUÇÃO PARA ANEXO DE EVIDÊNCIAS E ALIMENTAÇÃO DOGMAIS",
+      "descricao": "Instrução para anexo de evidências no Interact ",
+      "category": "Interact",
+      "dataUpload": "2026-08-19T15:12:21.478Z",
+      "tamanho": 163136634
+    },
+    {
+      "id": "1788290939008",
+      "filename": "1788290930725-APLICAÃÃO.mp4",
+      "originalName": "APLICAÃÃO.mp4",
+      "titulo": "Como Preencher o Checklist de Segurança do Paciente  ",
+      "descricao": "",
+      "category": "Capacitação & Equipamentos",
+      "dataUpload": "2026-09-01T19:28:59.008Z",
+      "tamanho": 147175291
+    },
+    {
+      "id": "1790865641904",
+      "filename": "1790865641394-ISMS_HRMJ - InventÃ¡rio_Definir Itens.mp4",
+      "originalName": "ISMS_HRMJ - InventÃ¡rio_Definir Itens.mp4",
+      "titulo": "Modulo de Inventário: Definir Itens ",
+      "descricao": "",
+      "category": "Treinamento Tasy",
+      "dataUpload": "2026-10-01T14:40:41.904Z",
+      "tamanho": 161951099
+    },
+    {
+      "id": "1790865811752",
+      "filename": "1790865811221-ISMS_HRMJ - InventÃ¡rio_Processo.mp4",
+      "originalName": "ISMS_HRMJ - InventÃ¡rio_Processo.mp4",
+      "titulo": "Modulo de Inventário: Inventário Processo ",
+      "descricao": "",
+      "category": "Treinamento Tasy",
+      "dataUpload": "2026-10-01T14:43:31.752Z",
+      "tamanho": 198880060
+    }
+  ]
+}

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e8449" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Registrar Presença — SAFETY HUDDLE | HRMJ</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/huddle.css">
+  <style>
+    .page-wrapper { max-width: 1440px !important; margin: 0 auto; padding: 1.5rem 1rem !important; display: flex; flex-direction: column; align-items: center; }
+    .card { width: 100%; max-width: 1440px !important; }
+    .read-pauta-card { width: 100%; max-width: 1440px !important; margin-top: 1.75rem; background: white; border-radius: 20px; border: 1px solid rgba(22,101,52,0.15); box-shadow: 0 6px 24px rgba(0,0,0,0.06); padding: 2rem; }
+    
+    /* Navigation Tabs */
+    .read-tabs-nav { display: flex; gap: 8px; border-bottom: 2px solid rgba(22,101,52,0.12); margin-bottom: 1.5rem; padding-bottom: 4px; }
+    .read-tab-btn { background: #f8faf9; border: 1px solid rgba(22,101,52,0.15); padding: 10px 20px; border-radius: 10px 10px 0 0; font-family: 'Outfit', sans-serif; font-size: 0.92rem; font-weight: 800; color: #475569; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px; }
+    .read-tab-btn.active { background: #166534; color: white; border-color: #166534; box-shadow: 0 4px 12px rgba(22,101,52,0.25); }
+
+    .read-table-view { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.9rem; text-align: left; }
+    .read-table-view th { background: #f8faf9; color: #475569; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 16px; border-bottom: 2px solid rgba(22,101,52,0.12); }
+    .read-table-view td { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; color: #0f172a; }
+    .read-table-view tr:last-child td { border-bottom: none; }
+    .read-table-view tr:hover td { background: rgba(22,101,52,0.015); }
+    
+    .status-badge-lg { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 99px; font-size: 0.8rem; font-weight: 800; }
+    .kpi-row-demandas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .kpi-card-box { background: #fafcfb; border: 1.5px solid rgba(22,101,52,0.15); border-radius: 14px; padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; }
+
+    @media (max-width: 768px) {
+      .page-wrapper { padding: 1rem 0.5rem !important; width: 100% !important; max-width: 100% !important; }
+      .read-pauta-card { padding: 1rem 0.75rem !important; border-radius: 14px !important; margin-top: 1rem !important; width: 100% !important; box-sizing: border-box !important; }
+      .read-tabs-nav { overflow-x: auto !important; flex-wrap: nowrap !important; padding-bottom: 8px !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .read-tabs-nav::-webkit-scrollbar { display: none; }
+      .read-tab-btn { white-space: nowrap !important; flex-shrink: 0 !important; font-size: 0.78rem !important; padding: 8px 12px !important; }
+      .kpi-row-demandas { grid-template-columns: 1fr !important; gap: 0.75rem !important; }
+      .read-table-view th, .read-table-view td { padding: 8px 10px !important; font-size: 0.8rem !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-circle bg-circle-1"></div>
+  <div class="bg-circle bg-circle-2"></div>
+  <div class="bg-circle bg-circle-3"></div>
+
+  <div class="page-wrapper">
+    <div class="brand-bar">
+      <span class="brand-dot"></span>
+      SAFETY HUDDLE
+    </div>
+
+    <!-- Check-in Card -->
+    <div class="card">
+      <div class="card-top">
+        <div class="user-avatar">
+          <i class="fas fa-user-check"></i>
+        </div>
+        <h1>Olá, <%= name %>!</h1>
+        <p>Registrar sua presença no Huddle de hoje</p>
+      </div>
+
+      <div class="card-body">
+        <% if (isAdmin) { %>
+        <a href="/huddle/admin" class="btn-admin-huddle" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 16px; padding: 14px 18px; background: linear-gradient(135deg, #15803d 0%, #166534 100%); color: white; border-radius: 12px; font-weight: 800; text-decoration: none; box-shadow: 0 4px 14px rgba(22,101,52,0.3); font-size: 0.95rem;">
+          <i class="fas fa-chart-line"></i> Acessar Painel Huddle Admin
+        </a>
+        <% } %>
+
+        <% if (activeSession) { %>
+          <div class="session-indicator">
+            <span class="indicator-dot"></span>
+            Sessão Aberta
+          </div>
+
+          <div id="registration-form" <% if (votoHoje) { %>style="display:none;"<% } %>
+               data-expires="<%= activeSession.expires_at || '' %>">
+            <div class="timer-card">
+              <div class="timer-icon">
+                <i class="fas fa-clock"></i>
+              </div>
+              <div class="timer-info">
+                <span class="timer-label">Tempo Restante</span>
+                <div id="timer" class="timer-value">--:--</div>
+              </div>
+            </div>
+
+            <button class="btn-confirm" onclick="confirmarPresenca()">
+              <i class="fas fa-check-circle"></i>
+              Confirmar Presença
+            </button>
+          </div>
+        <% } else { %>
+          <div class="session-indicator closed">
+            <span class="indicator-dot"></span>
+            Sessão Fechada
+          </div>
+
+          <div class="info-card">
+            <div class="info-icon">
+              <i class="fas fa-lock"></i>
+            </div>
+            <div class="info-text">
+              <strong>Indisponível</strong>
+              <p>O registro de presença ainda não foi aberto pela administração ou o tempo expirou.</p>
+            </div>
+          </div>
+
+          <button class="btn-confirm" disabled>
+            <i class="fas fa-hourglass-half"></i>
+            Aguardando Abertura
+          </button>
+        <% } %>
+
+        <div id="success-message" <% if (votoHoje) { %>style="display:flex;"<% } else { %>style="display:none;"<% } %> class="success-container">
+          <div class="success-icon">
+            <i class="fas fa-check"></i>
+          </div>
+          <h2 class="success-title">Presença Registrada!</h2>
+          <p class="success-sub">Obrigado por participar do Safety Huddle hoje.</p>
+          <div class="success-time">
+            <i class="fas fa-clock"></i>
+            Registrado em: <span id="reg-time"><%= votoHoje ? (votoHoje.timestamp ? votoHoje.timestamp.split('T')[1].substring(0,5) : (votoHoje.dataHora ? votoHoje.dataHora.split('T')[1].substring(0,5) : '')) : '' %></span>
+          </div>
+        </div>
+
+        <a href="/huddle/logout" class="btn-logout" style="margin-top: 14px;">
+          <i class="fas fa-sign-out-alt"></i> Sair da Sessão
+        </a>
+      </div>
+    </div>
+
+    <!-- ═══ PAINEL SEPARADO DE PAUTA DIÁRIA E DEMANDAS MAPEADAS ═══ -->
+    <div class="read-pauta-card">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2 style="font-size: 1.4rem; font-weight: 900; color: #166534; margin: 0; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-hospital-user"></i> Painel Geral de Acompanhamento — Huddle
+          </h2>
+          <p style="font-size: 0.88rem; color: #64748b; margin: 4px 0 0 0;">
+            Visualização das informações assistenciais e matriz de problemas mapeados hoje (<%= hoje.split('-').reverse().join('/') %>)
+          </p>
+        </div>
+        <span style="font-size: 0.82rem; font-weight: 800; background: rgba(22,163,74,0.12); color: #16a34a; padding: 7px 16px; border-radius: 99px; border: 1.5px solid rgba(22,163,74,0.3); display: inline-flex; align-items: center; gap: 6px;">
+          <i class="fas fa-eye"></i> Somente Leitura
+        </span>
+      </div>
+
+      <!-- Tab Navigation -->
+      <div class="read-tabs-nav">
+        <button class="read-tab-btn active" onclick="switchReadTab('tab-read-pauta', this)">
+          <i class="fas fa-clipboard-list"></i> 1. Pauta Diária (Checklist por Setor)
+        </button>
+        <% if (typeof permissions !== 'undefined' && permissions && permissions.canViewPendencias) { %>
+        <button class="read-tab-btn" onclick="switchReadTab('tab-read-demandas', this)">
+          <i class="fas fa-triangle-exclamation"></i> 2. Central de Demandas & Pendências Mapeadas
+        </button>
+        <% } %>
+      </div>
+
+      <!-- Quick Search Bar -->
+      <div style="margin-bottom: 1.5rem;">
+        <div style="position: relative; width: 100%;">
+          <i class="fas fa-search" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 1rem;"></i>
+          <input type="text" id="readPautaSearch" placeholder="Buscar por setor, pergunta, demanda mapeada ou responsável..." style="width: 100%; padding: 0.85rem 1rem 0.85rem 2.8rem; border: 1.5px solid rgba(22,101,52,0.25); border-radius: 99px; font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 600; outline: none; background: #fafcfb;">
+        </div>
+      </div>
+
+      <% 
+        var areasMap = (pautaDia && pautaDia.areas) || pautaDia || {};
+        var listaDemandasMapeadas = [];
+
+        (estrutura || []).forEach(grupo => {
+          (grupo.areas || []).forEach(area => {
+            var areaDados = areasMap[area.nome] || {};
+            var perguntasSalvas = areaDados.perguntas || [];
+            (area.perguntas || []).forEach((qObj, qIdx) => {
+              var salva = perguntasSalvas[qIdx] || {};
+              var texto = typeof qObj === 'string' ? qObj : (qObj.texto || '');
+              var demandaText = (salva.demanda || '').trim();
+              if (demandaText && demandaText !== '-') {
+                listaDemandasMapeadas.push({
+                  setor: area.nome,
+                  pergunta: texto,
+                  demanda: demandaText,
+                  responsavel: salva.responsavel || area.responsavel_padrao || 'Não definido',
+                  status: salva.status || 'Pendente',
+                  prazo: salva.prazo || '-',
+                  retorno: salva.retorno || salva.feedback || '-'
+                });
+              }
+            });
+          });
+        });
+
+        var totalDemandas = listaDemandasMapeadas.length;
+        var resolvidas = listaDemandasMapeadas.filter(d => d.status === 'Resolvido').length;
+        var emAndamento = listaDemandasMapeadas.filter(d => d.status === 'Em Andamento').length;
+        var pendentes = listaDemandasMapeadas.filter(d => d.status === 'Pendente').length;
+      %>
+
+      <!-- ═══ ABA 1: PAUTA DIÁRIA POR SETOR (SOMENTE PERGUNTAS E RESPOSTAS) ═══ -->
+      <div id="tab-read-pauta" class="read-tab-content">
+        <% (estrutura || []).forEach(grupo => { %>
+          <div class="read-grupo-block" style="margin-bottom: 2rem;">
+            <div style="background: linear-gradient(135deg, #166534 0%, #15803d 100%); color: white; padding: 12px 18px; border-radius: 12px 12px 0 0; font-weight: 800; font-size: 0.92rem; letter-spacing: 0.06em; text-transform: uppercase;">
+              <%= grupo.tipo %>
+            </div>
+
+            <% (grupo.areas || []).forEach(area => { 
+                var areaDados = areasMap[area.nome] || {};
+                var perguntasSalvas = areaDados.perguntas || [];
+            %>
+              <div class="read-area-box" style="border: 1.5px solid rgba(22,101,52,0.18); border-top: none; background: white; margin-bottom: 16px; border-radius: 0 0 12px 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+                <div style="background: rgba(22,101,52,0.05); padding: 12px 18px; font-weight: 800; font-size: 1rem; color: #166534; border-bottom: 1px solid rgba(22,101,52,0.15); border-left: 5px solid #16a34a;">
+                  <%= area.nome %>
+                </div>
+
+                <div style="overflow-x: auto;">
+                  <table class="read-table-view">
+                    <thead>
+                      <tr>
+                        <th style="width: 60%;">Item / Pergunta Assistencial</th>
+                        <th style="width: 40%;">Situação / Confirmação</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% (area.perguntas || []).forEach((qObj, qIdx) => { 
+                          var salva = perguntasSalvas[qIdx] || {};
+                          var texto = typeof qObj === 'string' ? qObj : (qObj.texto || '');
+                          var conf = salva.confirmacao || salva.resposta || 'OK';
+                          if (salva.quantidade) conf += ' (Qtd: ' + salva.quantidade + ')';
+                      %>
+                      <tr class="read-row-item">
+                        <td style="font-weight: 700; color: #0f172a; line-height: 1.35;"><%= texto %></td>
+                        <td style="font-weight: 800; color: #166534;"><%= conf %></td>
+                      </tr>
+                      <% }) %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% }) %>
+      </div>
+
+      <!-- ═══ ABA 2: CENTRAL DE DEMANDAS & PENDÊNCIAS MAPEADAS (SEPARADA) ═══ -->
+      <% if (typeof permissions !== 'undefined' && permissions && permissions.canViewPendencias) { %>
+      <div id="tab-read-demandas" class="read-tab-content" style="display: none;">
+        <!-- KPI Cards para Demandas -->
+        <div class="kpi-row-demandas">
+          <div class="kpi-card-box">
+            <div>
+              <span style="font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase;">Total Demandas</span>
+              <strong style="display: block; font-size: 1.6rem; font-weight: 900; color: #0f172a;"><%= totalDemandas %></strong>
+            </div>
+            <i class="fas fa-list-check" style="font-size: 1.8rem; color: #64748b; opacity: 0.5;"></i>
+          </div>
+          <div class="kpi-card-box" style="border-color: rgba(22,163,74,0.3); background: #f0fdf4;">
+            <div>
+              <span style="font-size: 0.75rem; font-weight: 800; color: #15803d; text-transform: uppercase;">Resolvidas</span>
+              <strong style="display: block; font-size: 1.6rem; font-weight: 900; color: #15803d;"><%= resolvidas %></strong>
+            </div>
+            <i class="fas fa-circle-check" style="font-size: 1.8rem; color: #16a34a;"></i>
+          </div>
+          <div class="kpi-card-box" style="border-color: rgba(217,119,6,0.3); background: #fffbeb;">
+            <div>
+              <span style="font-size: 0.75rem; font-weight: 800; color: #b45309; text-transform: uppercase;">Em Andamento</span>
+              <strong style="display: block; font-size: 1.6rem; font-weight: 900; color: #b45309;"><%= emAndamento %></strong>
+            </div>
+            <i class="fas fa-hourglass-half" style="font-size: 1.8rem; color: #d97706;"></i>
+          </div>
+          <div class="kpi-card-box" style="border-color: rgba(220,38,38,0.3); background: #fef2f2;">
+            <div>
+              <span style="font-size: 0.75rem; font-weight: 800; color: #b91c1c; text-transform: uppercase;">Pendentes</span>
+              <strong style="display: block; font-size: 1.6rem; font-weight: 900; color: #b91c1c;"><%= pendentes %></strong>
+            </div>
+            <i class="fas fa-triangle-exclamation" style="font-size: 1.8rem; color: #dc2626;"></i>
+          </div>
+        </div>
+
+        <% if (listaDemandasMapeadas.length === 0) { %>
+          <div style="text-align: center; padding: 40px; background: #fafcfb; border: 1.5px dashed rgba(22,101,52,0.2); border-radius: 16px; color: #16a34a; font-weight: 700;">
+            <i class="fas fa-circle-check" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+            Nenhuma demanda pendente mapeada no Huddle de hoje!
+          </div>
+        <% } else { %>
+          <div style="overflow-x: auto; border: 1.5px solid rgba(22,101,52,0.18); border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+            <table class="read-table-view">
+              <thead>
+                <tr>
+                  <th style="width: 18%;">Setor / Área</th>
+                  <th style="width: 28%;">Demanda Mapeada</th>
+                  <th style="width: 16%;">Responsável</th>
+                  <th style="width: 12%;">Status</th>
+                  <th style="width: 11%;">Prazo</th>
+                  <th style="width: 15%;">Retorno / Feedback</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% listaDemandasMapeadas.forEach(d => { 
+                    var statusBg = '#fee2e2'; var statusFg = '#b91c1c';
+                    if (d.status === 'Resolvido') { statusBg = '#dcfce7'; statusFg = '#15803d'; }
+                    else if (d.status === 'Em Andamento') { statusBg = '#fef3c7'; statusFg = '#b45309'; }
+                %>
+                <tr class="read-row-item">
+                  <td style="font-weight: 800; color: #166534;"><%= d.setor %></td>
+                  <td style="font-weight: 700; color: #0f172a; line-height: 1.4;"><%= d.demanda %></td>
+                  <td style="font-weight: 700; color: #334155;"><%= d.responsavel %></td>
+                  <td>
+                    <span class="status-badge-lg" style="background: <%= statusBg %>; color: <%= statusFg %>;">
+                      <%= d.status %>
+                    </span>
+                  </td>
+                  <td style="font-weight: 600; color: #64748b;"><%= d.prazo %></td>
+                  <td style="font-size: 0.85rem; color: #475569;"><%= d.retorno %></td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+      <% } %>
+    </div>
+
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="/js/huddle.js"></script>
+  <script>
+    function switchReadTab(tabId, btn) {
+      document.querySelectorAll('.read-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.read-tab-content').forEach(c => c.style.display = 'none');
+      if (btn) btn.classList.add('active');
+      const target = document.getElementById(tabId);
+      if (target) target.style.display = 'block';
+    }
+
+    document.getElementById('readPautaSearch')?.addEventListener('input', function() {
+      var q = this.value.toLowerCase().trim();
+      document.querySelectorAll('.read-row-item').forEach(function(row) {
+        var txt = row.innerText.toLowerCase();
+        row.style.display = (q === '' || txt.indexOf(q) > -1) ? '' : 'none';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <title>Sala de Reuniões | HRMJ</title>
+    <meta http-equiv="refresh" content="300">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/diretoria.css">
+    <style>
+        :root {
+            --vinho: #9c384f;
+            --vinho-deep: #6b1d29;
+            --vinho-light: #a85062;
+            --vinho-glow: rgba(156, 56, 79, 0.15);
+            --vinho-faint: rgba(156, 56, 79, 0.06);
+            --bg: #f5f3f5;
+            --bg-card: #ffffff;
+            --text: #1a1a1a;
+            --text-muted: #5a4a50;
+            --text-light: #a89098;
+            --border: rgba(156, 56, 79, 0.12);
+            --border-strong: rgba(156, 56, 79, 0.28);
+            --shadow: 0 2px 12px rgba(107,29,41,0.08);
+            --shadow-lg: 0 8px 32px rgba(107,29,41,0.12);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --ease: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+        .top-strip {
+            background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho) 65%, var(--vinho-light) 100%);
+            height: 4px; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        }
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 4px; z-index: 50;
+            box-shadow: var(--shadow);
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .header-logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--vinho-deep), var(--vinho));
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.1rem;
+        }
+        .header-title { font-weight: 700; font-size: 1.1rem; color: var(--text); }
+        .header-sub { font-size: 0.75rem; color: var(--text-muted); }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .user-info { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-muted); }
+        .user-info i { color: var(--vinho); }
+        .btn-outline {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 0.4rem 1rem; border-radius: 99px;
+            font-family: 'Outfit', sans-serif; font-size: 0.78rem; font-weight: 600;
+            color: var(--vinho); background: var(--vinho-faint);
+            border: 1px solid var(--border); text-decoration: none;
+            transition: all 0.28s var(--ease); cursor: pointer;
+        }
+        .btn-outline:hover { background: var(--vinho); color: white; border-color: var(--vinho); }
+        .btn-outline.danger:hover { background: #dc2626; border-color: #dc2626; color: white; }
+        .main {
+            flex: 1; padding: 1.5rem 2rem; max-width: 1200px;
+            margin: 0 auto; width: 100%;
+        }
+        .page-header { margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+        .page-title { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+        .page-sub { font-size: 0.85rem; color: var(--text-muted); }
+        .header-actions { display: flex; gap: 8px; }
+        .flash-wrap { margin-bottom: 1rem; display: flex; flex-direction: column; gap: 8px; }
+        .flash-msg {
+            border-radius: var(--radius-sm); padding: 0.65rem 1rem;
+            font-size: 0.85rem; display: flex; align-items: center; gap: 8px;
+            animation: fadeSlideUp 0.3s var(--ease) both;
+        }
+        .flash-success { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); color: #166534; }
+        .flash-error { background: rgba(138,27,61,0.07); border: 1px solid var(--border-strong); color: var(--vinho); }
+        .content-grid {
+            display: grid; grid-template-columns: 420px 1fr; gap: 1.5rem;
+        }
+        @media (max-width: 1024px) { .content-grid { grid-template-columns: 1fr; } }
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .card-header i { color: var(--vinho); font-size: 1.1rem; }
+        .card-header-text { font-weight: 600; font-size: 0.9rem; color: var(--text); }
+        .card-body { padding: 1.25rem; }
+        .field-wrap { margin-bottom: 1rem; }
+        .field-label {
+            font-size: 0.68rem; font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+            display: block; margin-bottom: 0.4rem;
+        }
+        .field-input, .field-select, .field-textarea {
+            width: 100%; padding: 0.6rem 0.85rem;
+            border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+            font-family: 'Outfit', sans-serif; font-size: 0.85rem;
+            color: var(--text); background: var(--bg);
+            transition: all 0.28s var(--ease); outline: none;
+        }
+        .field-textarea { min-height: 60px; resize: vertical; }
+        .field-input:focus, .field-select:focus, .field-textarea:focus {
+            border-color: var(--vinho); background: white;
+            box-shadow: 0 0 0 4px var(--vinho-glow);
+        }
+        .field-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a89098' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 2rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+        .recurrence-wrapper { display: flex; gap: 8px; }
+        .recurrence-wrapper .field-select { flex: 1; }
+        .recurrence-count { max-width: 80px; text-align: center; }
+        .form-hint { font-size: 0.72rem; color: var(--text-light); margin-top: 4px; }
+        .btn-submit {
+            width: 100%; margin-top: 0.5rem; padding: 0.72rem;
+            background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho) 100%);
+            border: none; border-radius: var(--radius-sm); color: white;
+            font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.85rem;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: all 0.28s var(--ease); box-shadow: 0 4px 12px var(--vinho-glow);
+        }
+        .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(107,29,41,0.2); filter: brightness(1.06); }
+        .view-toggle { display: flex; gap: 4px; background: var(--bg); border-radius: var(--radius-sm); padding: 3px; }
+        .toggle-btn {
+            padding: 5px 14px; border-radius: 6px; border: none;
+            font-family: 'Outfit', sans-serif; font-size: 0.75rem; font-weight: 600;
+            background: transparent; color: var(--text-muted); cursor: pointer;
+            transition: all 0.2s var(--ease); display: flex; align-items: center; gap: 5px;
+        }
+        .toggle-btn.active { background: white; color: var(--vinho); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+        .toggle-btn:hover:not(.active) { color: var(--text); }
+        .search-box { position: relative; }
+        .search-box i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-light); }
+        .search-input {
+            padding: 0.45rem 0.8rem 0.45rem 2rem;
+            border: 1.5px solid var(--border); border-radius: 99px;
+            font-family: 'Outfit', sans-serif; font-size: 0.78rem;
+            outline: none; transition: all 0.28s var(--ease); background: var(--bg); width: 100%;
+        }
+        .search-input:focus { border-color: var(--vinho); box-shadow: 0 0 0 3px var(--vinho-glow); }
+        .table-scroll { overflow-x: auto; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+        .data-table th {
+            text-align: left; padding: 0.65rem 0.85rem;
+            font-weight: 600; font-size: 0.7rem; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--text-muted);
+            border-bottom: 2px solid var(--border); background: var(--bg);
+        }
+        .data-table td { padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .data-table tr:hover td { background: var(--vinho-faint); }
+        .date-cell { display: flex; flex-direction: column; gap: 4px; }
+        .date-primary { font-weight: 600; color: var(--text); font-size: 0.85rem; }
+        .badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 8px; border-radius: 99px;
+            font-size: 0.62rem; font-weight: 600; width: fit-content;
+        }
+        .badge-today { background: rgba(156,56,79,0.12); color: var(--vinho); }
+        .badge-scheduled { background: var(--vinho-faint); color: var(--text-muted); }
+        .badge-active { background: rgba(34,197,94,0.1); color: #166534; }
+        .pulse { width: 5px; height: 5px; border-radius: 50%; background: #22c55e; display: inline-block; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .info-cell { display: flex; flex-direction: column; }
+        .info-title { font-weight: 500; color: var(--text); }
+        .info-subtitle { font-size: 0.75rem; color: var(--text-muted); }
+        .time-cell { display: inline-flex; align-items: center; gap: 4px; font-size: 0.82rem; color: var(--text-muted); }
+        .time-cell i { color: var(--vinho-light); }
+        .actions-cell { display: flex; gap: 5px; }
+        .action-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 30px; height: 30px; border-radius: 50%;
+            color: white; text-decoration: none; font-size: 0.78rem;
+            transition: all 0.2s var(--ease); border: none; cursor: pointer;
+        }
+        .action-btn.edit { background: var(--vinho); }
+        .action-btn.edit:hover { background: var(--vinho-deep); transform: scale(1.1); }
+        .action-btn.delete { background: #dc2626; }
+        .action-btn.delete:hover { background: #b91c1c; transform: scale(1.1); }
+        .action-btn.locked { background: var(--border); color: var(--text-light); cursor: not-allowed; }
+        .empty-state { text-align: center; padding: 2rem 1rem; color: var(--text-muted); }
+        .empty-state i { font-size: 2rem; color: var(--text-light); margin-bottom: 0.5rem; display: block; }
+        .calendar-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; }
+        .cal-nav-btn {
+            width: 32px; height: 32px; border-radius: 50%;
+            border: 1px solid var(--border); background: var(--bg-card);
+            font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s var(--ease);
+        }
+        .cal-nav-btn:hover { background: var(--vinho-faint); border-color: var(--vinho); color: var(--vinho); }
+        .cal-month-year { font-weight: 600; font-size: 0.95rem; color: var(--text); flex: 1; text-align: center; }
+        .cal-today-btn {
+            padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border);
+            background: var(--bg-card); font-family: 'Outfit', sans-serif; font-size: 0.72rem;
+            font-weight: 600; cursor: pointer; transition: all 0.2s var(--ease);
+        }
+        .cal-today-btn:hover { background: var(--vinho); color: white; border-color: var(--vinho); }
+        .calendar-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px;
+            background: var(--border); border-radius: var(--radius-sm); overflow: hidden;
+        }
+        .cal-day-name {
+            background: var(--bg); padding: 6px; text-align: center;
+            font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+            color: var(--text-muted); letter-spacing: 0.05em;
+        }
+        .cal-day {
+            background: var(--bg-card); min-height: 70px; padding: 4px;
+            cursor: pointer; transition: background 0.2s; position: relative;
+        }
+        .cal-day:hover { background: var(--vinho-faint); }
+        .cal-day.other-month { opacity: 0.35; }
+        .cal-day.today { background: var(--vinho-faint); }
+        .cal-day.has-reservas { background: rgba(156,56,79,0.06); }
+        .cal-day-num { font-size: 0.75rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .cal-day.today .cal-day-num {
+            background: var(--vinho); color: white; width: 22px; height: 22px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        }
+        .cal-day-event {
+            font-size: 0.55rem; padding: 1px 3px; border-radius: 3px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            margin-bottom: 1px; color: white; background: var(--vinho);
+        }
+        .calendar-legend { display: flex; gap: 16px; margin-top: 10px; font-size: 0.72rem; color: var(--text-muted); }
+        .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+        .dot-reserved { background: var(--vinho); }
+        .dot-today { background: var(--vinho); }
+        .dot-passed { background: var(--border); }
+        .cal-day-detail {
+            margin-top: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+            background: var(--bg-card); overflow: hidden; animation: fadeSlideUp 0.2s var(--ease);
+        }
+        .cal-day-detail-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 8px 12px; background: var(--vinho-faint); border-bottom: 1px solid var(--border);
+        }
+        .cal-day-detail-title { font-weight: 600; font-size: 0.85rem; color: var(--text); }
+        .cal-day-close { border: none; background: none; font-size: 0.85rem; cursor: pointer; color: var(--text-muted); }
+        .cal-day-detail-body { padding: 8px 12px; font-size: 0.8rem; }
+        .cal-detail-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--border); }
+        .cal-detail-item:last-child { border-bottom: none; }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 768px) {
+            .header { padding: 0.75rem 1rem; flex-wrap: wrap; gap: 8px; }
+            .main { padding: 1rem; }
+            .page-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .header-actions { width: 100%; }
+            .header-actions .btn-outline { flex: 1; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-strip"></div>
+
+    <header class="header">
+        <div class="header-left">
+            <div class="header-logo"><i class="bi bi-calendar-week"></i></div>
+            <div>
+                <div class="header-title">Sala de Reuniões</div>
+                <div class="header-sub">Instituto Mais Saúde · HRMJ</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="user-info">
+                <i class="bi bi-person-circle"></i>
+                <span><%= user_atual %></span>
+            </div>
+            <a href="/diretoria/historico" class="btn-outline"><i class="bi bi-clock-history"></i> Histórico</a>
+            <a href="/diretoria/logout" class="btn-outline danger"><i class="bi bi-box-arrow-right"></i> Sair</a>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <div class="page-title">Reserva de Sala de Reuniões</div>
+                <div class="page-sub">Agende a sala da Diretoria</div>
+            </div>
+            <div class="header-actions">
+                <a href="/diretoria/exportar?formato=xlsx" class="btn-outline"><i class="bi bi-file-earmark-excel"></i> XLSX</a>
+                <a href="/diretoria/exportar?formato=csv" class="btn-outline"><i class="bi bi-file-earmark-spreadsheet"></i> CSV</a>
+            </div>
+        </div>
+
+        <% if (success) { %>
+            <div class="flash-wrap"><div class="flash-msg flash-success"><i class="bi bi-check-circle-fill"></i> <%- success %></div></div>
+        <% } %>
+        <% if (error) { %>
+            <div class="flash-wrap"><div class="flash-msg flash-error"><i class="bi bi-exclamation-circle-fill"></i> <%- error %></div></div>
+        <% } %>
+
+        <div class="content-grid">
+            <!-- Form -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-calendar-plus"></i>
+                        <span class="card-header-text">Nova Reserva</span>
+                    </div>
+                    <div class="card-body">
+                        <form action="/diretoria/reservar" method="POST" id="formReserva">
+                            <div class="field-wrap">
+                                <label class="field-label">Pauta / Assunto</label>
+                                <textarea name="pauta" class="field-textarea" placeholder="Descreva o assunto da reunião..." required></textarea>
+                            </div>
+
+                            <div class="field-wrap">
+                                <label class="field-label">Setor / Centro de Custo</label>
+                                <select name="responsavel" class="field-select" required>
+                                    <option value="" disabled selected>Selecione...</option>
+                                    <% var setores = [
+                                        "Agência Transfusional - HRMJ", "Almoxarifado - HRMJ", "Auditoria de Prontuários - HRMJ",
+                                        "CAF - Central de Abastecimento Farmacêutico - HRMJ", "CCIH - Serviço de Controle de Infecção Hospitalar - HRMJ",
+                                        "Centro Cirúrgico - HRMJ", "CME - Central de Materiais Esterilizados - HRMJ",
+                                        "Diretoria Geral - HRMJ", "Diretoria Técnica - HRMJ",
+                                        "Farmácia Centro Cirúrgico - HRMJ", "Farmácia Satélite UI - HRMJ", "Farmácia UTI - HRMJ",
+                                        "Faturamento - HRMJ", "Fisioterapia - HRMJ",
+                                        "Gente e Gestão RH - HRMJ", "Gente e Gestão - NEP - HRMJ",
+                                        "Gestão Administrativa / Financeiro - HRMJ", "Gestão Assistencial - HRMJ",
+                                        "NIR - Núcleo Interno de Regulação - HRMJ", "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+                                        "Núcleo Técnico Farmacêutico - HRMJ", "Nutrição Clínica - HRMJ", "Operações - HRMJ",
+                                        "Pronto Atendimento - HRMJ", "Psicologia - HRMJ",
+                                        "Recepção Ambulatório - HRMJ", "Recepção Pronto Atendimento - HRMJ", "Recepção Unidade de Internação - HRMJ",
+                                        "SADT - HRMJ", "SAME - Serviço de Arquivo Médico e Estatística - HRMJ",
+                                        "SAU - Serviço de Atendimento ao Usuário - HRMJ", "Serviço Social - HRMJ",
+                                        "TI - Tecnologia da Informação - HRMJ", "Unidade de Internação - HRMJ", "UTI Adulto - HRMJ"
+                                    ]; %>
+                                    <% setores.forEach(function(s) { %>
+                                        <option value="<%= s %>"><%= s %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+
+                            <div class="field-wrap">
+                                <label class="field-label">Data</label>
+                                <input type="date" name="data" id="dt" class="field-input" required>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="field-wrap">
+                                    <label class="field-label">Início</label>
+                                    <input type="time" name="horario_inicial" id="h_ini" class="field-input" required>
+                                </div>
+                                <div class="field-wrap">
+                                    <label class="field-label">Fim</label>
+                                    <input type="time" name="horario_final" id="h_fim" class="field-input" required>
+                                </div>
+                            </div>
+
+                            <div class="field-wrap">
+                                <label class="field-label">Repetir reserva</label>
+                                <div class="recurrence-wrapper">
+                                    <select name="recorrencia" id="recorrencia" class="field-select">
+                                        <option value="none">Não repetir</option>
+                                        <option value="daily">Diariamente</option>
+                                        <option value="weekly">Semanalmente</option>
+                                        <option value="monthly">Mensalmente</option>
+                                    </select>
+                                    <input type="number" name="qtd_recorrencias" id="qtd_recorrencias" class="field-input recurrence-count" min="1" max="52" value="1" disabled>
+                                </div>
+                                <p class="form-hint" id="recorrencia_help"></p>
+                            </div>
+
+                            <button type="submit" class="btn-submit"><i class="bi bi-calendar-check"></i> Confirmar Reserva</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div>
+                <div class="card">
+                    <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+                        <i class="bi bi-calendar-event"></i>
+                        <span class="card-header-text">Reservas Agendadas</span>
+                        <span style="margin-left:auto;font-size:0.75rem;color:var(--text-muted);"><%= reservas.length %> registro(s)</span>
+                    </div>
+                    <div class="card-body" style="padding-bottom:0.5rem;">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:0.75rem;">
+                            <div class="view-toggle">
+                                <button class="toggle-btn active" data-view="table" onclick="switchView('table')"><i class="bi bi-table"></i> Tabela</button>
+                                <button class="toggle-btn" data-view="calendar" onclick="switchView('calendar')"><i class="bi bi-calendar3"></i> Calendário</button>
+                            </div>
+                            <div class="search-box" style="flex:1;min-width:180px;">
+                                <i class="bi bi-search"></i>
+                                <input type="text" id="searchInput" class="search-input" placeholder="Buscar por pauta ou setor...">
+                            </div>
+                        </div>
+
+                        <div id="tableView">
+                            <div class="table-scroll">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Data</th>
+                                            <th>Informações</th>
+                                            <th>Horário</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tableBody">
+                                        <% reservas.forEach(function(r) { %>
+                                        <tr data-search="<%= (r.pauta + ' ' + r.responsavel).toLowerCase() %>">
+                                            <td>
+                                                <div class="date-cell">
+                                                    <span class="date-primary"><%= r.data_exibicao %></span>
+                                                    <% if (r.e_hoje) { %>
+                                                        <% if (agora >= r.horario_inicial && agora <= r.horario_final) { %>
+                                                            <span class="badge badge-active"><span class="pulse"></span> Em curso</span>
+                                                        <% } else { %>
+                                                            <span class="badge badge-today">Hoje</span>
+                                                        <% } %>
+                                                    <% } else { %>
+                                                        <span class="badge badge-scheduled">Agendada</span>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="info-cell">
+                                                    <span class="info-title"><%= r.pauta %></span>
+                                                    <span class="info-subtitle"><%= r.responsavel %></span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="time-cell"><i class="bi bi-clock"></i> <%= r.horario_inicial %> — <%= r.horario_final %></span>
+                                            </td>
+                                            <td>
+                                                <div class="actions-cell">
+                                                <% if (r.usuario.toLowerCase() === user_atual.toLowerCase()) { %>
+                                                    <a href="/diretoria/editar/<%= r.id %>" class="action-btn edit" title="Editar"><i class="bi bi-pencil"></i></a>
+                                                    <a href="/diretoria/desreservar/<%= r.id %>" class="action-btn delete" title="Excluir" onclick="return confirm('Deseja excluir esta reserva?');"><i class="bi bi-trash"></i></a>
+                                                <% } else { %>
+                                                    <span class="action-btn locked" title="Sem permissão"><i class="bi bi-lock-fill"></i></span>
+                                                <% } %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <% }); %>
+                                        <% if (reservas.length === 0) { %>
+                                        <tr><td colspan="4">
+                                            <div class="empty-state">
+                                                <i class="bi bi-calendar-x"></i>
+                                                <p>Nenhuma reserva encontrada</p>
+                                                <span>Use o formulário ao lado para criar um agendamento</span>
+                                            </div>
+                                        </td></tr>
+                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div id="calendarView" style="display:none;">
+                            <div class="calendar-nav">
+                                <button class="cal-nav-btn" onclick="prevMonth()"><i class="bi bi-chevron-left"></i></button>
+                                <span class="cal-month-year" id="calMonthYear"></span>
+                                <button class="cal-nav-btn" onclick="nextMonth()"><i class="bi bi-chevron-right"></i></button>
+                                <button class="cal-today-btn" onclick="goToToday()">Hoje</button>
+                            </div>
+                            <div class="calendar-grid" id="calendarGrid"></div>
+                            <div class="calendar-legend">
+                                <span><span class="legend-dot dot-reserved"></span> Com reserva</span>
+                                <span><span class="legend-dot dot-today"></span> Hoje</span>
+                                <span><span class="legend-dot dot-passed"></span> Passado</span>
+                            </div>
+                            <div id="calendarDayDetail" class="cal-day-detail" style="display:none;">
+                                <div class="cal-day-detail-header">
+                                    <span class="cal-day-detail-title" id="calDayTitle"></span>
+                                    <button class="cal-day-close" onclick="closeDayDetail()"><i class="bi bi-x-lg"></i></button>
+                                </div>
+                                <div class="cal-day-detail-body" id="calDayBody"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        var RESERVAS_DATA = <%- JSON.stringify(reservas.map(function(r) { return { id: r.id, pauta: r.pauta, responsavel: r.responsavel, data: r.data, horario_inicial: r.horario_inicial, horario_final: r.horario_final, usuario: r.usuario }; })) %>;
+        var CURRENT_USER = '<%= user_atual %>';
+
+        // Recurrence toggle
+        document.getElementById('recorrencia').addEventListener('change', function() {
+            var qtd = document.getElementById('qtd_recorrencias');
+            var help = document.getElementById('recorrencia_help');
+            if (this.value === 'none') {
+                qtd.disabled = true;
+                qtd.value = 1;
+                help.textContent = '';
+            } else {
+                qtd.disabled = false;
+                var label = { daily: 'dia(s)', weekly: 'semana(s)', monthly: 'mês(es)' };
+                help.textContent = 'Repetir por ' + qtd.value + ' ' + (label[this.value] || '');
+            }
+        });
+        document.getElementById('qtd_recorrencias').addEventListener('input', function() {
+            var sel = document.getElementById('recorrencia');
+            var label = { daily: 'dia(s)', weekly: 'semana(s)', monthly: 'mês(es)' };
+            document.getElementById('recorrencia_help').textContent = 'Repetir por ' + this.value + ' ' + (label[sel.value] || '');
+        });
+
+        // Time validation
+        document.getElementById('formReserva').addEventListener('submit', function(e) {
+            if (document.getElementById('h_fim').value <= document.getElementById('h_ini').value) {
+                e.preventDefault();
+                alert('O horário de término deve ser posterior ao início.');
+            }
+        });
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', function() {
+            var q = this.value.toLowerCase();
+            document.querySelectorAll('#tableBody tr').forEach(function(row) {
+                row.style.display = (row.getAttribute('data-search') || '').indexOf(q) >= 0 ? '' : 'none';
+            });
+        });
+
+        // View toggle
+        function switchView(view) {
+            document.querySelectorAll('.toggle-btn').forEach(function(b) { b.classList.remove('active'); });
+            document.querySelector('.toggle-btn[data-view="' + view + '"]').classList.add('active');
+            document.getElementById('tableView').style.display = view === 'table' ? '' : 'none';
+            document.getElementById('calendarView').style.display = view === 'calendar' ? '' : 'none';
+            if (view === 'calendar') renderCalendar();
+        }
+
+        // Calendar
+        var calDate = new Date();
+        function renderCalendar() {
+            var grid = document.getElementById('calendarGrid');
+            var year = calDate.getFullYear();
+            var month = calDate.getMonth();
+            document.getElementById('calMonthYear').textContent = new Date(year, month).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+            var firstDay = new Date(year, month, 1).getDay();
+            var daysInMonth = new Date(year, month + 1, 0).getDate();
+            var today = new Date();
+            today.setHours(0,0,0,0);
+
+            var html = '';
+            var dayNames = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+            dayNames.forEach(function(d) { html += '<div class="cal-day-name">' + d + '</div>'; });
+
+            var prevMonthDays = new Date(year, month, 0).getDate();
+            for (var i = firstDay - 1; i >= 0; i--) {
+                html += '<div class="cal-day other-month"><div class="cal-day-num">' + (prevMonthDays - i) + '</div></div>';
+            }
+
+            for (var d = 1; d <= daysInMonth; d++) {
+                var dateStr = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+                var dt = new Date(year, month, d);
+                var isToday = dt.getTime() === today.getTime();
+                var hasReservas = RESERVAS_DATA.some(function(r) { return r.data === dateStr; });
+                var cls = 'cal-day';
+                if (isToday) cls += ' today';
+                if (hasReservas) cls += ' has-reservas';
+                html += '<div class="' + cls + '" data-date="' + dateStr + '" onclick="showDayDetail(\'' + dateStr + '\')">';
+                html += '<div class="cal-day-num">' + d + '</div>';
+                RESERVAS_DATA.forEach(function(r) {
+                    if (r.data === dateStr) {
+                        html += '<div class="cal-day-event" title="' + r.pauta + '">' + r.horario_inicial + ' ' + r.pauta.substring(0, 15) + '</div>';
+                    }
+                });
+                html += '</div>';
+            }
+
+            var remaining = 42 - (firstDay + daysInMonth);
+            for (var i = 1; i <= remaining; i++) {
+                html += '<div class="cal-day other-month"><div class="cal-day-num">' + i + '</div></div>';
+            }
+
+            grid.innerHTML = html;
+        }
+
+        function prevMonth() { calDate.setMonth(calDate.getMonth() - 1); renderCalendar(); }
+        function nextMonth() { calDate.setMonth(calDate.getMonth() + 1); renderCalendar(); }
+        function goToToday() { calDate = new Date(); renderCalendar(); }
+
+        function showDayDetail(dateStr) {
+            var res = RESERVAS_DATA.filter(function(r) { return r.data === dateStr; });
+            var dt = new Date(dateStr + 'T00:00:00');
+            var title = dt.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+            document.getElementById('calDayTitle').textContent = title;
+            var body = document.getElementById('calDayBody');
+            if (res.length === 0) {
+                body.innerHTML = '<div style="color:var(--text-muted);padding:8px 0;">Nenhuma reserva neste dia.</div>';
+            } else {
+                var html = '';
+                res.forEach(function(r) {
+                    html += '<div class="cal-detail-item"><span><strong>' + r.pauta + '</strong> — ' + r.responsavel + '</span><span>' + r.horario_inicial + ' às ' + r.horario_final + '</span></div>';
+                });
+                body.innerHTML = html;
+            }
+            document.getElementById('calendarDayDetail').style.display = 'block';
+        }
+
+        function closeDayDetail() { document.getElementById('calendarDayDetail').style.display = 'none'; }
+    </script>
+</body>
+</html>

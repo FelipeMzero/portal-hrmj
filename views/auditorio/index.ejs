@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <title>Reservas | Auditório - HRMJ</title>
+    <meta http-equiv="refresh" content="300">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/auditorio.css">
+    <style>
+        :root {
+            --vinho: #9c384f;
+            --vinho-deep: #6b1d29;
+            --vinho-light: #a85062;
+            --vinho-glow: rgba(156, 56, 79, 0.15);
+            --vinho-faint: rgba(156, 56, 79, 0.06);
+            --bg: #f5f3f5;
+            --bg-card: #ffffff;
+            --text: #1a1a1a;
+            --text-muted: #5a4a50;
+            --text-light: #a89098;
+            --border: rgba(156, 56, 79, 0.12);
+            --border-strong: rgba(156, 56, 79, 0.28);
+            --shadow: 0 2px 12px rgba(107,29,41,0.08);
+            --shadow-lg: 0 8px 32px rgba(107,29,41,0.12);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --ease: cubic-bezier(0.4, 0, 0.2, 1);
+            --amber: #d97706;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+        .top-strip {
+            background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho) 65%, var(--vinho-light) 100%);
+            height: 4px; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        }
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 4px; z-index: 50;
+            box-shadow: var(--shadow);
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .header-logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--vinho-deep), var(--vinho));
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.1rem;
+        }
+        .header-title { font-weight: 700; font-size: 1.1rem; color: var(--text); }
+        .header-sub { font-size: 0.75rem; color: var(--text-muted); }
+        .header-right { display: flex; align-items: center; gap: 16px; }
+        .user-info { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-muted); }
+        .user-info i { color: var(--vinho); }
+        .btn-logout {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 0.4rem 1rem; border-radius: 99px;
+            font-family: 'Outfit', sans-serif; font-size: 0.78rem; font-weight: 600;
+            color: var(--vinho); background: var(--vinho-faint);
+            border: 1px solid var(--border); text-decoration: none;
+            transition: all 0.28s var(--ease); cursor: pointer;
+        }
+        .btn-logout:hover { background: var(--vinho); color: white; border-color: var(--vinho); }
+        .main {
+            flex: 1; padding: 1.5rem 2rem; max-width: 1400px;
+            margin: 0 auto; width: 100%;
+        }
+        .page-header {
+            margin-bottom: 1.5rem;
+        }
+        .page-title { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+        .page-sub { font-size: 0.85rem; color: var(--text-muted); }
+        .flash-wrap { margin-bottom: 1rem; display: flex; flex-direction: column; gap: 8px; }
+        .flash-msg {
+            border-radius: var(--radius-sm); padding: 0.65rem 1rem;
+            font-size: 0.85rem; display: flex; align-items: center; gap: 8px;
+            animation: fadeSlideUp 0.3s var(--ease) both;
+        }
+        .flash-success { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); color: #166534; }
+        .flash-error { background: rgba(138,27,61,0.07); border: 1px solid var(--border-strong); color: var(--vinho); }
+        .content-grid {
+            display: grid; grid-template-columns: 420px 1fr; gap: 1.5rem;
+        }
+        @media (max-width: 1024px) { .content-grid { grid-template-columns: 1fr; } }
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .card-header i { color: var(--vinho); font-size: 1.1rem; }
+        .card-header-text { font-weight: 600; font-size: 0.9rem; color: var(--text); }
+        .card-body { padding: 1.25rem; }
+        .field-wrap { margin-bottom: 1rem; }
+        .field-label {
+            font-size: 0.68rem; font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+            display: block; margin-bottom: 0.4rem;
+        }
+        .field-input, .field-select, .field-textarea {
+            width: 100%; padding: 0.6rem 0.85rem;
+            border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+            font-family: 'Outfit', sans-serif; font-size: 0.85rem;
+            color: var(--text); background: var(--bg);
+            transition: all 0.28s var(--ease); outline: none;
+        }
+        .field-textarea { min-height: 60px; resize: vertical; }
+        .field-input:focus, .field-select:focus, .field-textarea:focus {
+            border-color: var(--vinho); background: white;
+            box-shadow: 0 0 0 4px var(--vinho-glow);
+        }
+        .field-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a89098' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 2rem; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .local-selector { display: flex; flex-direction: column; gap: 6px; }
+        .local-opt { display: flex; align-items: center; gap: 8px; }
+        .local-opt input[type="radio"] { accent-color: var(--vinho); width: 16px; height: 16px; cursor: pointer; }
+        .local-opt label { font-size: 0.85rem; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .local-opt label i { color: var(--vinho-light); font-size: 0.9rem; }
+        .btn-submit {
+            width: 100%; margin-top: 0.5rem; padding: 0.72rem;
+            background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho) 100%);
+            border: none; border-radius: var(--radius-sm); color: white;
+            font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.85rem;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: all 0.28s var(--ease); box-shadow: 0 4px 12px var(--vinho-glow);
+        }
+        .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(107,29,41,0.2); filter: brightness(1.06); }
+        .table-scroll { overflow-x: auto; }
+        .reserva-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+        .reserva-table th {
+            text-align: left; padding: 0.65rem 0.85rem;
+            font-weight: 600; font-size: 0.7rem; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--text-muted);
+            border-bottom: 2px solid var(--border); background: var(--bg);
+        }
+        .reserva-table td { padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .reserva-table tr:hover td { background: var(--vinho-faint); }
+        .local-tag {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 8px; border-radius: 99px;
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 0.03em;
+        }
+        .local-tag.auditorio { background: rgba(156,56,79,0.1); color: #9c384f; }
+        .local-tag.recepcao { background: rgba(168,80,98,0.1); color: #a85062; }
+        .local-tag.in-loco { background: rgba(217,119,6,0.1); color: #d97706; }
+        .date-text { font-weight: 600; color: var(--text); font-size: 0.85rem; }
+        .badge-pill {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 8px; border-radius: 99px;
+            font-size: 0.65rem; font-weight: 600;
+        }
+        .badge-hoje { background: rgba(156,56,79,0.12); color: var(--vinho); }
+        .badge-agendada { background: var(--vinho-faint); color: var(--text-muted); }
+        .badge-em-curso { background: rgba(34,197,94,0.1); color: #166534; }
+        .pulse-dot { width: 5px; height: 5px; border-radius: 50%; background: #22c55e; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .pauta-text { font-weight: 500; color: var(--text); margin-bottom: 2px; }
+        .setor-text { font-size: 0.75rem; color: var(--text-muted); }
+        .time-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.82rem; color: var(--text-muted); }
+        .time-chip i { color: var(--vinho-light); }
+        .action-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 30px; height: 30px; border-radius: 50%;
+            color: white; text-decoration: none; font-size: 0.78rem;
+            transition: all 0.2s var(--ease); border: none; cursor: pointer;
+        }
+        .action-btn.edit { background: var(--vinho); }
+        .action-btn.edit:hover { background: var(--vinho-deep); transform: scale(1.1); }
+        .action-btn.delete { background: #dc2626; }
+        .action-btn.delete:hover { background: #b91c1c; transform: scale(1.1); }
+        .action-btn.locked { background: var(--border); color: var(--text-light); cursor: not-allowed; }
+        .empty-state {
+            text-align: center; padding: 2rem 1rem; color: var(--text-muted);
+        }
+        .empty-state i { font-size: 2rem; color: var(--text-light); margin-bottom: 0.5rem; display: block; }
+        .filter-bar {
+            display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.75rem;
+        }
+        .filter-bar button {
+            padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border);
+            background: transparent; font-family: 'Outfit', sans-serif; font-size: 0.72rem;
+            font-weight: 600; color: var(--text-muted); cursor: pointer;
+            transition: all 0.2s var(--ease); display: flex; align-items: center; gap: 4px;
+        }
+        .filter-bar button.active { background: var(--vinho); color: white; border-color: var(--vinho); }
+        .filter-bar button:hover:not(.active) { background: var(--vinho-faint); }
+        .search-wrap { position: relative; margin-bottom: 0.75rem; }
+        .search-wrap .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-light); }
+        .search-wrap .search-input {
+            width: 100%; padding: 0.5rem 0.85rem 0.5rem 2rem;
+            border: 1.5px solid var(--border); border-radius: 99px;
+            font-family: 'Outfit', sans-serif; font-size: 0.78rem;
+            outline: none; transition: all 0.28s var(--ease); background: var(--bg);
+        }
+        .search-wrap .search-input:focus { border-color: var(--vinho); box-shadow: 0 0 0 3px var(--vinho-glow); }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 768px) {
+            .header { padding: 0.75rem 1rem; flex-wrap: wrap; gap: 8px; }
+            .header-right { margin-left: auto; }
+            .main { padding: 1rem; }
+            .row-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-strip"></div>
+
+    <header class="header">
+        <div class="header-left">
+            <div class="header-logo"><i class="bi bi-building-fill-check"></i></div>
+            <div>
+                <div class="header-title">Auditório & Espaços</div>
+                <div class="header-sub">Instituto Mais Saúde · HRMJ</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="user-info">
+                <i class="bi bi-person-circle"></i>
+                <span><%= user_atual %></span>
+            </div>
+            <a href="/auditorio/historico" class="btn-logout"><i class="bi bi-clock-history"></i> Histórico</a>
+            <a href="/auditorio/logout" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Sair</a>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="page-header">
+            <div class="page-title">Reserva de Espaços</div>
+            <div class="page-sub">Agende o Auditório, Recepção P.A. ou um local in loco</div>
+        </div>
+
+        <% if (success) { %>
+            <div class="flash-wrap"><div class="flash-msg flash-success"><i class="bi bi-check-circle-fill"></i> <%- success %></div></div>
+        <% } %>
+        <% if (error) { %>
+            <div class="flash-wrap"><div class="flash-msg flash-error"><i class="bi bi-exclamation-circle-fill"></i> <%- error %></div></div>
+        <% } %>
+
+        <div class="content-grid">
+            <!-- Form -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-plus-circle-fill"></i>
+                        <span class="card-header-text">Nova Reserva</span>
+                    </div>
+                    <div class="card-body">
+                        <form action="/auditorio/reservar" method="POST" id="formReserva">
+                            <div class="field-wrap">
+                                <label class="field-label">Local</label>
+                                <div class="local-selector">
+                                    <% var locais = locais || ['Auditório', 'Recepção P.A.', 'In Loco']; %>
+                                    <% locais.forEach(function(l) { %>
+                                        <div class="local-opt">
+                                            <input type="radio" name="local" id="local_<%= l.replace(/\s/g,'').replace(/\./g,'') %>" value="<%= l %>" <%= l === 'Auditório' ? 'checked' : '' %> required>
+                                            <label for="local_<%= l.replace(/\s/g,'').replace(/\./g,'') %>">
+                                                <i class="bi <%= l === 'Auditório' ? 'bi-camera-video' : (l === 'Recepção P.A.' ? 'bi-reception-4' : 'bi-geo-alt') %>"></i>
+                                                <%= l %>
+                                            </label>
+                                        </div>
+                                    <% }); %>
+                                </div>
+                            </div>
+
+                            <div class="field-wrap" id="wrap_local_especifico" style="display:none;">
+                                <label class="field-label" style="color:var(--amber);">Local específico</label>
+                                <input type="text" name="local_especifico" id="local_especifico" class="field-input" placeholder="Ex: Sala de Reunião, Corredor..." style="border-color:var(--amber);">
+                            </div>
+
+                            <div class="field-wrap">
+                                <label class="field-label">Pauta / Assunto</label>
+                                <textarea name="pauta" class="field-textarea" placeholder="Descreva o assunto..." required></textarea>
+                            </div>
+
+                            <div class="field-wrap">
+                                <label class="field-label">Responsável / Setor</label>
+                                <select name="responsavel" class="field-select" required>
+                                    <option value="" disabled selected>Selecione o setor...</option>
+                                    <option value="Agência Transfusional - HRMJ">Agência Transfusional - HRMJ</option>
+                                    <option value="Almoxarifado - HRMJ">Almoxarifado - HRMJ</option>
+                                    <option value="Auditoria de Prontuários - HRMJ">Auditoria de Prontuários - HRMJ</option>
+                                    <option value="CAF - Central de Abastecimento Farmacêutico - HRMJ">CAF - HRMJ</option>
+                                    <option value="CCIH - Serviço de Controle de Infecção Hospitalar - HRMJ">CCIH - HRMJ</option>
+                                    <option value="Centro Cirúrgico - HRMJ">Centro Cirúrgico - HRMJ</option>
+                                    <option value="CME - Central de Materiais Esterilizados - HRMJ">CME - HRMJ</option>
+                                    <option value="Diretoria Geral - HRMJ">Diretoria Geral - HRMJ</option>
+                                    <option value="Diretoria Técnica - HRMJ">Diretoria Técnica - HRMJ</option>
+                                    <option value="Farmácia Centro Cirúrgico - HRMJ">Farmácia Centro Cirúrgico - HRMJ</option>
+                                    <option value="Farmácia Satélite UI - HRMJ">Farmácia Satélite UI - HRMJ</option>
+                                    <option value="Farmácia UTI - HRMJ">Farmácia UTI - HRMJ</option>
+                                    <option value="Faturamento - HRMJ">Faturamento - HRMJ</option>
+                                    <option value="Fisioterapia - HRMJ">Fisioterapia - HRMJ</option>
+                                    <option value="Gente e Gestão RH - HRMJ">Gente e Gestão RH - HRMJ</option>
+                                    <option value="Gente e Gestão - NEP - HRMJ">Gente e Gestão - NEP - HRMJ</option>
+                                    <option value="Gestão Administrativa / Financeiro - HRMJ">Gestão Adm / Fin - HRMJ</option>
+                                    <option value="Gestão Assistencial - HRMJ">Gestão Assistencial - HRMJ</option>
+                                    <option value="NIR - Núcleo Interno de Regulação - HRMJ">NIR - HRMJ</option>
+                                    <option value="NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ">NQSP - HRMJ</option>
+                                    <option value="Núcleo Técnico Farmacêutico - HRMJ">Núcleo Técnico Farm. - HRMJ</option>
+                                    <option value="Nutrição Clínica - HRMJ">Nutrição Clínica - HRMJ</option>
+                                    <option value="Operações - HRMJ">Operações - HRMJ</option>
+                                    <option value="Pronto Atendimento - HRMJ">Pronto Atendimento - HRMJ</option>
+                                    <option value="Psicologia - HRMJ">Psicologia - HRMJ</option>
+                                    <option value="Recepção Ambulatório - HRMJ">Recepção Ambulatório - HRMJ</option>
+                                    <option value="Recepção Pronto Atendimento - HRMJ">Recepção PA - HRMJ</option>
+                                    <option value="Recepção Unidade de Internação - HRMJ">Recepção Internação - HRMJ</option>
+                                    <option value="SADT - HRMJ">SADT - HRMJ</option>
+                                    <option value="SAME - Serviço de Arquivo Médico e Estatística - HRMJ">SAME - HRMJ</option>
+                                    <option value="SAU - Serviço de Atendimento ao Usuário - HRMJ">SAU - HRMJ</option>
+                                    <option value="Serviço Social - HRMJ">Serviço Social - HRMJ</option>
+                                    <option value="TI - Tecnologia da Informação - HRMJ">TI - HRMJ</option>
+                                    <option value="Unidade de Internação - HRMJ">Unidade de Internação - HRMJ</option>
+                                    <option value="UTI Adulto - HRMJ">UTI Adulto - HRMJ</option>
+                                </select>
+                            </div>
+
+                            <div class="field-wrap">
+                                <label class="field-label">Data</label>
+                                <input type="date" name="data" id="dt" class="field-input" required>
+                            </div>
+
+                            <div class="row-2">
+                                <div class="field-wrap">
+                                    <label class="field-label">Início</label>
+                                    <input type="time" name="horario_inicial" id="h_ini" class="field-input" required>
+                                </div>
+                                <div class="field-wrap">
+                                    <label class="field-label">Fim</label>
+                                    <input type="time" name="horario_final" id="h_fim" class="field-input" required>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-submit"><i class="bi bi-check2-circle"></i> Confirmar Reserva</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-calendar-range-fill"></i>
+                        <span class="card-header-text">Agendamentos</span>
+                        <span style="margin-left:auto;font-size:0.75rem;color:var(--text-muted);"><%= reservas.length %> registro(s)</span>
+                    </div>
+                    <div class="card-body" style="padding-bottom:0.5rem;">
+                        <div class="filter-bar" id="filterBar">
+                            <button class="active" data-local="todos" onclick="filterLocal('todos', this)">Todos</button>
+                            <button data-local="Auditório" onclick="filterLocal('Auditório', this)"><span style="width:6px;height:6px;border-radius:50%;background:#9c384f;display:inline-block;"></span> Auditório</button>
+                            <button data-local="Recepção P.A." onclick="filterLocal('Recepção P.A.', this)"><span style="width:6px;height:6px;border-radius:50%;background:#a85062;display:inline-block;"></span> Recepção P.A.</button>
+                            <button data-local="In Loco" onclick="filterLocal('In Loco', this)"><span style="width:6px;height:6px;border-radius:50%;background:#d97706;display:inline-block;"></span> In Loco</button>
+                        </div>
+                        <div class="search-wrap">
+                            <i class="bi bi-search search-icon"></i>
+                            <input type="text" class="search-input" id="searchInput" placeholder="Filtrar por pauta, setor ou usuário...">
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="reserva-table">
+                            <thead>
+                                <tr>
+                                    <th>Local / Data</th>
+                                    <th>Informações</th>
+                                    <th>Período</th>
+                                    <th style="text-align:center;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <% reservas.forEach(function(r) { %>
+                                <tr data-search="<%= (r.pauta + ' ' + r.responsavel + ' ' + r.usuario).toLowerCase() %>" data-local="<%= r.local %>">
+                                    <td>
+                                        <div style="margin-bottom:4px;">
+                                            <span class="local-tag <%= r.local === 'Auditório' ? 'auditorio' : (r.local && r.local.startsWith('Recepção') ? 'recepcao' : 'in-loco') %>">
+                                                <i class="bi <%= r.local === 'Auditório' ? 'bi-camera-video' : (r.local && r.local.startsWith('Recepção') ? 'bi-reception-4' : 'bi-geo-alt') %>"></i>
+                                                <%= r.local %>
+                                            </span>
+                                        </div>
+                                        <div class="date-text"><%= r.data_exibicao %></div>
+                                        <% if (r.e_hoje) { %>
+                                            <% if (agora >= r.horario_inicial && agora <= r.horario_final) { %>
+                                                <span class="badge-pill badge-em-curso"><span class="pulse-dot"></span> Em Curso</span>
+                                            <% } else { %>
+                                                <span class="badge-pill badge-hoje">Hoje</span>
+                                            <% } %>
+                                        <% } else { %>
+                                            <span class="badge-pill badge-agendada">Agendada</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <div class="pauta-text"><%= r.pauta %></div>
+                                        <div class="setor-text"><%= r.responsavel %></div>
+                                    </td>
+                                    <td>
+                                        <div class="time-chip"><i class="bi bi-clock"></i> <%= r.horario_inicial %> - <%= r.horario_final %></div>
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <div style="display:flex;gap:5px;justify-content:center;">
+                                        <% if ((typeof is_admin_ti !== 'undefined' && is_admin_ti) || r.usuario.toLowerCase() === user_atual.toLowerCase()) { %>
+                                            <a href="/auditorio/editar/<%= r.id %>" class="action-btn edit" title="Editar"><i class="bi bi-pencil"></i></a>
+                                            <a href="/auditorio/desreservar/<%= r.id %>" class="action-btn delete" title="Excluir" onclick="return confirm('Excluir esta reserva?')"><i class="bi bi-trash3"></i></a>
+                                        <% } else { %>
+                                            <span class="action-btn locked" title="Sem permissão"><i class="bi bi-lock-fill"></i></span>
+                                        <% } %>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                                <% if (reservas.length === 0) { %>
+                                <tr><td colspan="4">
+                                    <div class="empty-state">
+                                        <i class="bi bi-calendar-x"></i>
+                                        <div style="font-weight:600;color:var(--text-muted);">Nenhuma reserva encontrada</div>
+                                        <div style="font-size:0.78rem;margin-top:4px;">Use o formulário ao lado para criar um agendamento.</div>
+                                    </div>
+                                </td></tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.querySelectorAll('input[name="local"]').forEach(function(rad) {
+            rad.addEventListener('change', function() {
+                var wrap = document.getElementById('wrap_local_especifico');
+                var input = document.getElementById('local_especifico');
+                if (this.value === 'In Loco') {
+                    wrap.style.display = 'block';
+                    input.required = true;
+                    input.focus();
+                } else {
+                    wrap.style.display = 'none';
+                    input.required = false;
+                }
+            });
+        });
+
+        document.getElementById('formReserva').addEventListener('submit', function(e) {
+            var hIni = document.getElementById('h_ini');
+            var hFim = document.getElementById('h_fim');
+            if (hFim.value <= hIni.value) {
+                e.preventDefault();
+                alert('O horário de término deve ser posterior ao início.');
+            }
+        });
+
+        function filterLocal(local, btn) {
+            document.querySelectorAll('#filterBar button').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            var rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach(function(row) {
+                if (local === 'todos') { row.style.display = ''; }
+                else { row.style.display = row.getAttribute('data-local') && row.getAttribute('data-local').startsWith(local) ? '' : 'none'; }
+            });
+        }
+
+        document.getElementById('searchInput').addEventListener('input', function() {
+            var q = this.value.toLowerCase();
+            var rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach(function(row) {
+                var search = row.getAttribute('data-search') || '';
+                row.style.display = search.indexOf(q) >= 0 ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

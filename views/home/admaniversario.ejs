@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Aniversariantes — Portal IMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; background: #f4f2f8; margin: 0; }
+        .adm-header { background: linear-gradient(135deg, #8b5fa5 0%, #6a3d8a 100%); color: #fff; padding: 28px 32px 24px; display: flex; align-items: center; gap: 18px; box-shadow: 0 4px 20px rgba(107,61,138,0.18); }
+        .adm-header .adm-icon { width: 52px; height: 52px; background: rgba(255,255,255,0.15); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .adm-header h1 { font-size: 1.3rem; font-weight: 700; margin: 0; }
+        .adm-header p { font-size: 0.82rem; opacity: 0.80; margin: 3px 0 0; }
+        .adm-header .header-back { margin-left: auto; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 6px; transition: background 0.2s; }
+        .adm-header .header-back:hover { background: rgba(255,255,255,0.25); }
+        .adm-container { max-width: 860px; margin: 36px auto; padding: 0 20px; display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
+        @media (max-width: 720px) { .adm-container { grid-template-columns: 1fr; } }
+        .form-card { background: #fff; border-radius: 16px; box-shadow: 0 2px 18px rgba(139,95,165,0.10); padding: 28px 24px; position: sticky; top: 24px; }
+        .form-card h2 { font-size: 1rem; font-weight: 700; color: #6a3d8a; margin: 0 0 20px; display: flex; align-items: center; gap: 8px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 0.78rem; font-weight: 600; color: #555; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 13px; border: 1.5px solid #e0d6ec; border-radius: 9px; font-family: inherit; font-size: 0.92rem; color: #333; background: #faf8fd; outline: none; transition: border 0.18s, box-shadow 0.18s; box-sizing: border-box; }
+        .form-group input:focus, .form-group select:focus { border-color: #8b5fa5; box-shadow: 0 0 0 3px rgba(139,95,165,0.12); background: #fff; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .btn-adicionar { width: 100%; padding: 11px; background: linear-gradient(135deg, #8b5fa5, #6a3d8a); color: #fff; border: none; border-radius: 10px; font-family: 'Outfit', sans-serif; font-size: 0.93rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.2s, transform 0.1s; margin-top: 4px; }
+        .btn-adicionar:hover { opacity: 0.92; transform: translateY(-1px); }
+        .list-card { background: #fff; border-radius: 16px; box-shadow: 0 2px 18px rgba(139,95,165,0.10); overflow: hidden; }
+        .list-header { padding: 20px 24px 16px; border-bottom: 1px solid #f0eaf8; display: flex; align-items: center; gap: 10px; }
+        .list-header h2 { font-size: 1rem; font-weight: 700; color: #6a3d8a; margin: 0; flex: 1; display: flex; align-items: center; gap: 8px; }
+        .list-count { background: #f0eaf8; color: #8b5fa5; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
+        .search-adm { padding: 14px 20px 0; }
+        .search-adm input { width: 100%; padding: 9px 13px; border: 1.5px solid #e0d6ec; border-radius: 9px; font-family: inherit; font-size: 0.88rem; color: #333; background: #faf8fd; outline: none; box-sizing: border-box; transition: border 0.18s; }
+        .search-adm input:focus { border-color: #8b5fa5; box-shadow: 0 0 0 3px rgba(139,95,165,0.10); }
+        .adm-table-wrap { overflow-x: auto; margin-top: 12px; }
+        .adm-table { width: 100%; border-collapse: collapse; }
+        .adm-table thead th { padding: 10px 16px; font-size: 0.70rem; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase; color: #8b5fa5; background: #faf8fd; border-bottom: 2px solid #f0eaf8; text-align: left; }
+        .adm-table tbody tr { border-bottom: 1px solid #f5f0fc; transition: background 0.16s; }
+        .adm-table tbody tr:hover { background: #faf8fd; }
+        .adm-table td { padding: 11px 16px; font-size: 0.88rem; color: #333; vertical-align: middle; }
+        .adm-table td .nome-cell { font-weight: 600; color: #2d1a44; }
+        .adm-table td .data-cell { font-weight: 700; color: #8b5fa5; font-size: 0.93rem; }
+        .btn-acao { padding: 5px 10px; border: none; border-radius: 7px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: opacity 0.18s; display: inline-flex; align-items: center; gap: 4px; }
+        .btn-editar { background: #eee8f8; color: #6a3d8a; }
+        .btn-remover { background: #fce8ec; color: #c0334d; margin-left: 6px; text-decoration: none; }
+        .btn-acao:hover { opacity: 0.80; }
+        .empty-state { text-align: center; padding: 40px 24px; color: #bbb; }
+        .empty-state i { font-size: 2.5rem; display: block; margin-bottom: 12px; opacity: 0.4; }
+        .flash-area { max-width: 860px; margin: 24px auto 0; padding: 0 20px; }
+        .flash { padding: 12px 18px; border-radius: 10px; font-size: 0.88rem; font-weight: 500; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .flash.success { background: #e8f8ee; color: #1e7e44; border-left: 4px solid #28a745; }
+        .flash.danger { background: #fce8ec; color: #c0334d; border-left: 4px solid #dc3545; }
+    </style>
+</head>
+<body>
+<div class="adm-header">
+    <div class="adm-icon"><i class="fas fa-birthday-cake"></i></div>
+    <div>
+        <h1>Aniversariantes</h1>
+        <p>Gerencie os aniversariantes exibidos no portal</p>
+    </div>
+    <a href="/adm" class="header-back"><i class="fas fa-arrow-left"></i> Voltar ao Painel</a>
+</div>
+
+<div class="flash-area">
+    <% if (typeof success !== 'undefined' && success) { %><div class="flash success"><i class="fas fa-check-circle"></i> <%= success %></div><% } %>
+    <% if (typeof error !== 'undefined' && error) { %><div class="flash danger"><i class="fas fa-times-circle"></i> <%= error %></div><% } %>
+</div>
+
+<div class="adm-container">
+    <div class="form-card">
+        <h2><i class="fas fa-user-plus"></i> Adicionar Aniversariante</h2>
+        <form action="/admaniversario/adicionar" method="POST" autocomplete="off">
+            <div class="form-group">
+                <label for="nome">Nome Completo</label>
+                <input type="text" id="nome" name="nome" placeholder="Ex: Maria da Silva" required maxlength="100">
+            </div>
+            <div class="form-group">
+                <label for="data">Data de Nascimento</label>
+                <input type="date" id="data" name="data" required>
+            </div>
+            <div class="form-group">
+                <label for="setor">Setor</label>
+                <input type="text" id="setor" name="setor" placeholder="Ex: Enfermagem" maxlength="80">
+            </div>
+            <button type="submit" class="btn-adicionar"><i class="fas fa-plus"></i> Adicionar</button>
+        </form>
+    </div>
+
+    <div class="list-card">
+        <div class="list-header">
+            <h2><i class="fas fa-list-ul"></i> Lista de Aniversariantes</h2>
+            <span class="list-count"><%= aniversariantes.length %></span>
+        </div>
+        <div class="search-adm">
+            <input type="text" id="filtroBusca" placeholder="Filtrar por nome..." oninput="filtrarTabela(this.value)">
+        </div>
+        <div class="adm-table-wrap">
+            <% if (aniversariantes.length > 0) { %>
+            <table class="adm-table" id="tabelaAniv">
+                <thead><tr><th>Nome</th><th>Data</th><th>Setor</th><th style="text-align:right;">Ações</th></tr></thead>
+                <tbody id="corpoAniv">
+                    <% aniversariantes.forEach(p => { %>
+                    <% var dataParts = p.data ? p.data.split('-') : [] %>
+                    <% var dataFormatada = dataParts.length === 3 ? dataParts[2] + '/' + dataParts[1] + '/' + dataParts[0] : p.data %>
+                    <tr class="aniv-data-row" data-nome="<%= (p.nome || '').toLowerCase() %>">
+                        <td><span class="nome-cell"><%= p.nome %></span></td>
+                        <td><span class="data-cell"><%= dataFormatada %></span></td>
+                        <td><%= p.setor || '—' %></td>
+                        <td style="text-align:right;white-space:nowrap;">
+                            <a href="/admaniversario/remover/<%= p.id %>" class="btn-acao btn-remover" onclick="return confirm('Remover <%= p.nome %>?')"><i class="fas fa-trash"></i> Remover</a>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+            <% } else { %>
+            <div class="empty-state"><i class="fas fa-birthday-cake"></i>Nenhum aniversariante cadastrado ainda.</div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<script>
+function filtrarTabela(termo) {
+    var t = termo.toLowerCase();
+    document.querySelectorAll('.aniv-data-row').forEach(function(tr) {
+        var nome = tr.getAttribute('data-nome') || '';
+        tr.style.display = nome.includes(t) ? '' : 'none';
+    });
+}
+</script>
+</body>
+</html>
+

@@ -1,0 +1,362 @@
+const express = require('express');
+const router = express.Router();
+const path = require('path');
+const fs = require('fs');
+const { parse } = require('csv-parse/sync');
+const { stringify } = require('csv-stringify/sync');
+const adClient = require('../utils/adClient');
+const { DateTime } = require('luxon');
+const { registrarAcao, lerHistorico } = require('./historico');
+
+const CSV_FILE = path.join(__dirname, '..', 'data', 'reservas_espacos.csv');
+const CAMPOS_CSV = ['usuario', 'local', 'pauta', 'responsavel', 'data', 'horario_inicial', 'horario_final'];
+const LOCAIS = ['Auditório', 'Recepção P.A.', 'In Loco'];
+
+function parseDate(s) {
+  if (!s) return new Date(0);
+  const d = new Date(s + 'T00:00:00');
+  return isNaN(d.getTime()) ? new Date(0) : d;
+}
+
+function lerReservas() {
+  if (!fs.existsSync(CSV_FILE)) return [];
+  const raw = fs.readFileSync(CSV_FILE, 'utf-8').trim();
+  if (!raw) return [];
+  return parse(raw, { columns: true, skip_empty_lines: true, relax_column_count: true });
+}
+
+function escreverReservas(reservas) {
+  const data = stringify(reservas, { header: true, columns: CAMPOS_CSV });
+  fs.writeFileSync(CSV_FILE, data, 'utf-8');
+}
+
+function limparReservasAntigas() {
+  const reservas = lerReservas();
+  const limite = new Date();
+  limite.setDate(limite.getDate() - 30);
+  limite.setHours(0, 0, 0, 0);
+  const mantidas = reservas.filter(r => parseDate(r.data) >= limite);
+  if (mantidas.length !== reservas.length) {
+    escreverReservas(mantidas);
+  }
+}
+
+function verificarConflito(nova, reservas, excluirId) {
+  for (let i = 0; i < reservas.length; i++) {
+    if (excluirId !== undefined && excluirId !== null && i === excluirId) continue;
+    const r = reservas[i];
+    if (r.data === nova.data && r.local === nova.local) {
+      if (nova.horario_inicial < r.horario_final && r.horario_inicial < nova.horario_final) {
+        return r;
+      }
+    }
+  }
+  return null;
+}
+
+async function autenticarLdap(user, password) {
+  const cleanU = adClient.cleanUsername(user);
+  return await adClient.simpleAuth(cleanU, password);
+}
+
+function getSessionUsername(req) {
+  const u = req.session.user;
+  if (!u) return '';
+  if (typeof u === 'string') return u;
+  return u.username || u.sAMAccountName || '';
+}
+
+function getSessionDisplayName(req) {
+  const u = req.session.user;
+  if (!u) return '';
+  if (typeof u === 'string') return u;
+  return u.displayName || u.username || '';
+}
+
+function requireAuth(req, res, next) {
+  if (!getSessionUsername(req)) {
+    return res.redirect('/auditorio/login');
+  }
+  next();
+}
+
+function isUserTI(req) {
+  const u = req.session.user;
+  if (!u || typeof u === 'string') return false;
+  const dn = (u.dn || '').toUpperCase();
+  const dept = (u.department || '').toUpperCase();
+  const members = (u.memberOf || []).map(m => m.toUpperCase()).join(' | ');
+  
+  const fullStr = `${dn} | ${dept} | ${members}`;
+  return fullStr.includes('OU=TI') || fullStr.includes('CN=TI') || dept.includes('TI') || dept.includes('TECNOLOGIA') || dept.includes('INFORMATICA');
+}
+
+function isAuthenticated(req, res, next) {
+  const curUser = getSessionUsername(req);
+  res.locals.user = req.session.user || null;
+  res.locals.user_atual = curUser;
+  res.locals.isAuthenticated = !!curUser;
+  res.locals.is_admin_ti = req.session.is_admin || isUserTI(req);
+  next();
+}
+
+router.use(isAuthenticated);
+
+router.get('/', requireAuth, (req, res) => {
+  limparReservasAntigas();
+  const reservasBrutas = lerReservas();
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const agoraStr = new Date().toTimeString().slice(0, 5);
+
+  const exibicao = [];
+  for (let i = 0; i < reservasBrutas.length; i++) {
+    const r = reservasBrutas[i];
+    const dt = parseDate(r.data);
+    if (dt >= hoje) {
+      r.id = i;
+      r.data_exibicao = dt.toISOString().slice(0, 10).split('-').reverse().join('/');
+      r.e_hoje = dt.getTime() === hoje.getTime();
+      exibicao.push(r);
+    }
+  }
+
+  exibicao.sort((a, b) => {
+    if (a.data !== b.data) return a.data.localeCompare(b.data);
+    if (a.local !== b.local) return a.local.localeCompare(b.local);
+    return a.horario_inicial.localeCompare(b.horario_inicial);
+  });
+
+  res.render('auditorio/index', {
+    reservas: exibicao,
+    user_atual: getSessionUsername(req),
+    agora: agoraStr,
+    locais: LOCAIS
+  });
+});
+
+router.get('/login', (req, res) => {
+  if (getSessionUsername(req)) return res.redirect('/auditorio');
+  res.render('auditorio/login');
+});
+
+router.post('/login', async (req, res) => {
+  const rawU = (req.body.username || '').trim();
+  const uClean = adClient.cleanUsername(rawU).toLowerCase();
+  const p = req.body.password || '';
+  if (!uClean || !p) {
+    req.session.error = 'Informe usuário e senha.';
+    return res.redirect('/auditorio/login');
+  }
+  try {
+    const authResult = await adClient.authenticate(uClean, p);
+    const uObj = authResult.user || authResult;
+    req.session.user = {
+      username: uClean,
+      displayName: uObj.displayName || uClean,
+      dn: uObj.dn || '',
+      department: uObj.department || '',
+      memberOf: uObj.memberOf || []
+    };
+    req.session.isAuthenticated = true;
+    return res.redirect('/auditorio');
+  } catch (err) {
+    req.session.error = err.message || 'Usuário ou senha incorretos no Active Directory.';
+    res.redirect('/auditorio/login');
+  }
+});
+
+router.get('/logout', (req, res) => {
+  req.session.destroy();
+  res.redirect('/auditorio/login');
+});
+
+router.post('/reservar', requireAuth, (req, res) => {
+  const f = req.body;
+  const curUser = getSessionUsername(req);
+  try {
+    let local = f.local;
+    if (local === 'In Loco' && f.local_especifico) {
+      local = `In Loco (${f.local_especifico})`;
+    }
+    const nova = {
+      usuario: curUser,
+      local: local,
+      pauta: f.pauta,
+      responsavel: f.responsavel,
+      data: f.data,
+      horario_inicial: f.horario_inicial,
+      horario_final: f.horario_final
+    };
+
+    const reservas = lerReservas();
+    const conflito = verificarConflito(nova, reservas);
+    if (conflito) {
+      req.session.error = `⚠️ Conflito! <strong>${nova.local}</strong> já está reservado por <strong>${conflito.responsavel}</strong> das ${conflito.horario_inicial} às ${conflito.horario_final}.`;
+      return res.redirect('/auditorio');
+    }
+
+    reservas.push(nova);
+    escreverReservas(reservas);
+    registrarAcao('auditorio', 'create', curUser, nova);
+    req.session.success = `✅ Reserva do <strong>${nova.local}</strong> confirmada!`;
+  } catch (e) {
+    req.session.error = `Erro ao realizar reserva: ${e.message}`;
+  }
+  res.redirect('/auditorio');
+});
+
+router.get('/editar/:id', requireAuth, (req, res) => {
+  const idReserva = parseInt(req.params.id, 10);
+  const reservas = lerReservas();
+
+  if (isNaN(idReserva) || idReserva < 0 || idReserva >= reservas.length) {
+    req.session.error = 'Reserva não encontrada.';
+    return res.redirect('/auditorio');
+  }
+
+  const reserva = reservas[idReserva];
+  const curUser = getSessionUsername(req).toLowerCase();
+  const isAdmin = res.locals.is_admin_ti;
+  if (!isAdmin && (reserva.usuario || '').toLowerCase() !== curUser) {
+    req.session.error = 'Você não tem permissão para editar esta reserva.';
+    return res.redirect('/auditorio');
+  }
+
+  res.render('auditorio/editar', { reserva, id_reserva: idReserva, user_atual: getSessionUsername(req), locais: LOCAIS });
+});
+
+router.post('/editar/:id', requireAuth, (req, res) => {
+  const idReserva = parseInt(req.params.id, 10);
+  const reservas = lerReservas();
+
+  if (isNaN(idReserva) || idReserva < 0 || idReserva >= reservas.length) {
+    req.session.error = 'Reserva não encontrada.';
+    return res.redirect('/auditorio');
+  }
+
+  const curUser = getSessionUsername(req).toLowerCase();
+  const isAdmin = res.locals.is_admin_ti;
+  if (!isAdmin && (reservas[idReserva].usuario || '').toLowerCase() !== curUser) {
+    req.session.error = 'Você não tem permissão para editar esta reserva.';
+    return res.redirect('/auditorio');
+  }
+
+  const f = req.body;
+  const antes = { ...reservas[idReserva] };
+  try {
+    let local = f.local;
+    if (local === 'In Loco' && f.local_especifico) {
+      local = `In Loco (${f.local_especifico})`;
+    }
+    const nova = {
+      usuario: reservas[idReserva].usuario || getSessionUsername(req),
+      local: local,
+      pauta: f.pauta,
+      responsavel: f.responsavel,
+      data: f.data,
+      horario_inicial: f.horario_inicial,
+      horario_final: f.horario_final
+    };
+
+    const conflito = verificarConflito(nova, reservas, idReserva);
+    if (conflito) {
+      req.session.error = `⚠️ Conflito! <strong>${nova.local}</strong> já está reservado por <strong>${conflito.responsavel}</strong> das ${conflito.horario_inicial} às ${conflito.horario_final}.`;
+      return res.redirect('/auditorio');
+    }
+
+    reservas[idReserva] = nova;
+    escreverReservas(reservas);
+    registrarAcao('auditorio', 'edit', getSessionUsername(req), { antes, depois: nova });
+    req.session.success = '✅ Reserva atualizada com sucesso!';
+  } catch (e) {
+    req.session.error = `Erro ao editar reserva: ${e.message}`;
+  }
+  res.redirect('/auditorio');
+});
+
+router.get('/desreservar/:id', requireAuth, (req, res) => {
+  const idReserva = parseInt(req.params.id, 10);
+  const reservas = lerReservas();
+  const curUser = getSessionUsername(req).toLowerCase();
+  const isAdmin = res.locals.is_admin_ti;
+
+  if (!isNaN(idReserva) && idReserva >= 0 && idReserva < reservas.length &&
+      (isAdmin || (reservas[idReserva].usuario || '').toLowerCase() === curUser)) {
+    const removida = { ...reservas[idReserva] };
+    reservas.splice(idReserva, 1);
+    escreverReservas(reservas);
+    registrarAcao('auditorio', 'delete', getSessionUsername(req), removida);
+    req.session.success = '🗑️ Reserva removida com sucesso.';
+  } else {
+    req.session.error = 'Ação não permitida.';
+  }
+  res.redirect('/auditorio');
+});
+
+router.get('/api/reservas', requireAuth, (req, res) => {
+  const reservas = lerReservas();
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const cores = { 'Auditório': '#8a1b3d', 'Recepção P.A.': '#b8254f', 'In Loco': '#d97706' };
+  const eventos = [];
+  const curUser = getSessionUsername(req).toLowerCase();
+
+  for (let i = 0; i < reservas.length; i++) {
+    const r = reservas[i];
+    const dt = parseDate(r.data);
+    if (dt >= hoje) {
+      eventos.push({
+        id: i,
+        title: `[${r.local}] ${r.pauta}`,
+        start: `${r.data}T${r.horario_inicial}`,
+        end: `${r.data}T${r.horario_final}`,
+        color: cores[r.local] || '#8a1b3d',
+        extendedProps: {
+          local: r.local,
+          responsavel: r.responsavel,
+          usuario: r.usuario,
+          owner: (r.usuario || '').toLowerCase() === curUser
+        }
+      });
+    }
+  }
+
+  res.json(eventos);
+});
+
+router.get('/historico', requireAuth, (req, res) => {
+  const registros = lerHistorico('auditorio');
+  res.render('auditorio/historico', {
+    registros: registros.reverse(),
+    user_atual: getSessionUsername(req)
+  });
+});
+
+router.get('/historico/exportar', requireAuth, (req, res) => {
+  const registros = lerHistorico('auditorio');
+  const formato = req.query.formato || 'csv';
+
+  if (formato === 'csv') {
+    const header = 'timestamp,acao,usuario,local,responsavel,pauta,data,horario_inicial,horario_final\n';
+    let csv = header;
+    for (const r of registros) {
+      const d = r.detalhes;
+      const local = d.local || (d.depois && d.depois.local) || (d.antes && d.antes.local) || '';
+      const responsavel = d.responsavel || (d.depois && d.depois.responsavel) || (d.antes && d.antes.responsavel) || '';
+      const pauta = d.pauta || (d.depois && d.depois.pauta) || (d.antes && d.antes.pauta) || '';
+      const data = d.data || (d.depois && d.depois.data) || (d.antes && d.antes.data) || '';
+      const hIni = d.horario_inicial || (d.depois && d.depois.horario_inicial) || (d.antes && d.antes.horario_inicial) || '';
+      const hFim = d.horario_final || (d.depois && d.depois.horario_final) || (d.antes && d.antes.horario_final) || '';
+      csv += `${r.timestamp},${r.action},${r.user},${local},${responsavel},${pauta},${data},${hIni},${hFim}\n`;
+    }
+    res.setHeader('Content-Disposition', 'attachment; filename=historico_auditorio.csv');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    return res.send(csv);
+  }
+
+  req.session.error = 'Formato não suportado.';
+  res.redirect('/auditorio');
+});
+
+module.exports = router;

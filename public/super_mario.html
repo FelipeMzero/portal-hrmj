@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Super Mario Bros — HRMJ Jogos</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap");
+:root{--vinho:#8a1b3d;--vinho-deep:#5c1028;--vinho-light:#b8254f;--bg:#f0eff4;--card:#fff;--text:#1c1018;--muted:#7a6875;--border:rgba(138,27,61,0.12);--ease:cubic-bezier(.4,0,.2,1);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+header{background:linear-gradient(135deg,var(--vinho-deep),var(--vinho),var(--vinho-light));box-shadow:0 4px 28px rgba(92,16,40,.30);position:sticky;top:0;z-index:900;}
+.hflex{display:flex;justify-content:space-between;align-items:center;width:92%;max-width:1280px;margin:0 auto;height:68px;}
+.logo{height:40px;filter:brightness(0) invert(1);}
+.back-btn{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.85);text-decoration:none;font-family:"Outfit",sans-serif;font-weight:600;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;padding:9px 20px;border:1.5px solid rgba(255,255,255,.32);border-radius:99px;transition:all .28s;}
+.back-btn:hover{background:white;color:var(--vinho);}
+.wrap{display:flex;gap:28px;max-width:1200px;margin:32px auto;padding:0 20px;flex-wrap:wrap;align-items:flex-start;}
+#gameCanvas{background:#5c94fc;border:6px solid var(--vinho);border-radius:14px;box-shadow:0 16px 48px rgba(92,16,40,.22);display:block;max-width:100%;image-rendering:pixelated;}
+.game-col{flex:1;min-width:320px;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.hud{display:flex;justify-content:space-between;align-items:center;background:white;padding:10px 24px;border-radius:99px;width:100%;max-width:800px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(92,16,40,.07);}
+.hud-item{font-family:"Outfit",sans-serif;font-weight:800;font-size:1rem;color:var(--vinho);}
+.hud-item span{color:var(--muted);font-size:.68rem;text-transform:uppercase;margin-right:6px;font-weight:600;}
+.side-panel{width:270px;background:white;border-radius:20px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(92,16,40,.07);padding:20px;flex-shrink:0;}
+.side-title{font-family:"Outfit",sans-serif;font-weight:800;font-size:.95rem;color:var(--vinho);display:flex;align-items:center;gap:8px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(0,0,0,.06);}
+.rank-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.04);font-size:.88rem;}
+.rank-pos{font-weight:800;color:var(--vinho);width:22px;flex-shrink:0;}
+.rank-name{font-weight:600;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rank-score{font-weight:800;color:var(--vinho);flex-shrink:0;}
+.controls-hint{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:.8rem;color:var(--muted);background:rgba(255,255,255,.7);padding:7px 16px;border-radius:99px;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(6px);}
+.obox{background:white;padding:40px;border-radius:28px;text-align:center;max-width:440px;width:90%;box-shadow:0 25px 60px rgba(0,0,0,.4);animation:si .3s ease;}
+@keyframes si{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.obox h2{font-family:"Outfit",sans-serif;font-weight:900;font-size:1.75rem;color:var(--vinho);margin-bottom:8px;}
+.obox p{color:var(--muted);margin-bottom:18px;font-size:.93rem;line-height:1.5;}
+.ni{width:100%;padding:13px;border-radius:12px;border:2px solid var(--border);font-family:inherit;font-size:1rem;text-align:center;margin-bottom:14px;outline:none;transition:border-color .2s;}
+.ni:focus{border-color:var(--vinho);}
+.bp{background:linear-gradient(135deg,var(--vinho-deep),var(--vinho-light));color:white;border:none;padding:13px 36px;border-radius:99px;font-family:"Outfit",sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;transition:all .2s;box-shadow:0 6px 20px rgba(138,27,61,.35);width:100%;margin-bottom:8px;}
+.bp:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(138,27,61,.45);}
+.bp2{background:white;color:var(--vinho);border:2px solid var(--vinho);padding:10px 28px;border-radius:99px;font-family:"Outfit",sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;transition:all .2s;width:100%;margin-bottom:8px;}
+.bp2:hover{background:var(--vinho);color:white;}
+a.blink{display:block;margin-top:8px;color:var(--muted);font-size:.8rem;text-decoration:none;}
+</style>
+</head>
+<body>
+<header>
+  <div class="hflex">
+    <img src="https://www.institutomaissaude.org.br/wp-content/uploads/2024/04/cropped-IMS_logo_horizontal_principal_RGB-1-300x107.png" class="logo" alt="IMS">
+    <a href="/games" class="back-btn"><i class="fas fa-arrow-left"></i> Jogos</a>
+  </div>
+</header>
+
+<div id="nameOverlay" class="overlay">
+  <div class="obox">
+    <div style="font-size:4rem;margin-bottom:10px">🍄</div>
+    <h2>Super Mario Bros</h2>
+    <p>Digite seu nome para começar! Sua pontuação será salva no ranking global.</p>
+    <input class="ni" id="playerName" placeholder="Seu nome aqui..." maxlength="30" autocomplete="off">
+    <button class="bp" onclick="startGame()"><i class="fas fa-play"></i> &nbsp;Começar!</button>
+    <a href="/games" class="blink"><i class="fas fa-arrow-left"></i> Voltar aos Jogos</a>
+  </div>
+</div>
+
+<div id="gameOverOverlay" class="overlay" style="display:none">
+  <div class="obox">
+    <div style="font-size:3.5rem;margin-bottom:10px" id="goEmoji">💀</div>
+    <h2 id="goTitle">Game Over</h2>
+    <p id="goMsg">Pontuação: <strong id="goScore">0</strong></p>
+    <button class="bp" onclick="resetGame()"><i class="fas fa-redo"></i> &nbsp;Jogar Novamente</button>
+    <button class="bp2" onclick="window.location='/games'"><i class="fas fa-home"></i> &nbsp;Jogos</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="game-col">
+    <div class="hud">
+      <div class="hud-item"><span>Pontos</span><span id="hudScore">0</span></div>
+      <div class="hud-item"><span>Mundo</span><span id="hudWorld">1-1</span></div>
+      <div class="hud-item"><span>Vidas</span><span id="hudLives">❤️❤️❤️</span></div>
+      <div class="hud-item"><span>Tempo</span><span id="hudTime">400</span></div>
+    </div>
+    <canvas id="gameCanvas" width="800" height="450"></canvas>
+    <div class="controls-hint">
+      <span><i class="fas fa-keyboard"></i> Setas / WASD</span>
+      <span><i class="fas fa-arrow-up"></i> Cima / W = Pular</span>
+      <span><i class="fas fa-running"></i> Z = Correr</span>
+    </div>
+  </div>
+  <div class="side-panel">
+    <div class="side-title"><i class="fas fa-trophy" style="color:#f1c40f"></i> Ranking Global</div>
+    <div id="rankingList"><p style="color:var(--muted);font-size:.85rem;text-align:center;margin-top:12px">Carregando...</p></div>
+    <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(0,0,0,.06);">
+      <div class="side-title" style="margin-bottom:10px"><i class="fas fa-map" style="color:var(--vinho)"></i> Mundos</div>
+      <div id="worldList" style="font-size:.82rem;color:var(--muted);line-height:2"></div>
+    </div>
+  </div>
+</div>

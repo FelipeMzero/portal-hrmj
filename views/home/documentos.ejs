@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentos Institucionais — Instituto Mais Saúde</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #1a2a6c; --navy-deep: #0f1a44; --navy-light: #2c3e8f; --navy-glow: rgba(26,42,108,0.16); --navy-faint: rgba(26,42,108,0.05);
+            --bg: #f0f1f8; --card: #ffffff; --text: #1a1e2e; --text-muted: #6b7098; --text-light: #a8afc8;
+            --border: rgba(26,42,108,0.10); --border-s: rgba(26,42,108,0.22);
+            --shadow-sm: 0 2px 8px rgba(15,26,68,0.08); --shadow-md: 0 6px 24px rgba(15,26,68,0.12);
+            --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px;
+            --ease: cubic-bezier(0.4,0,0.2,1); --t: all 0.28s cubic-bezier(0.4,0,0.2,1);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Outfit', 'Segoe UI', sans-serif;
+            background: var(--bg); color: var(--text); min-height: 100vh;
+            background-image: radial-gradient(ellipse 800px 500px at 100% 0%, rgba(26,42,108,0.07) 0%, transparent 60%), radial-gradient(ellipse 600px 400px at 0% 100%, rgba(26,42,108,0.04) 0%, transparent 60%);
+            background-attachment: fixed;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 99px; }
+        .main-header {
+            background: linear-gradient(135deg, var(--navy-deep), var(--navy), var(--navy-light));
+            padding: 0; box-shadow: 0 4px 28px rgba(15,26,68,0.30);
+            position: sticky; top: 0; z-index: 900;
+        }
+        .header-inner {
+            display: flex; justify-content: space-between; align-items: center;
+            width: 92%; max-width: 1280px; margin: 0 auto; height: 68px;
+        }
+        .logo-img { height: 40px; filter: brightness(0) invert(1); transition: var(--t); }
+        .logo-img:hover { opacity: 0.85; }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .back-btn {
+            display: flex; align-items: center; gap: 7px;
+            color: rgba(255,255,255,0.75); text-decoration: none;
+            font-family: 'Outfit', sans-serif; font-weight: 600;
+            font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;
+            padding: 7px 14px; border-radius: 99px;
+            border: 1.5px solid rgba(255,255,255,0.18);
+            transition: var(--t);
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.1); color: white; border-color: rgba(255,255,255,0.35); }
+        .page-hero {
+            background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 60%, var(--navy-light) 100%);
+            padding: 52px 0 48px; position: relative; overflow: hidden;
+        }
+        .page-hero::before {
+            content: ''; position: absolute; inset: 0;
+            background-image: radial-gradient(ellipse 600px 300px at 80% 50%, rgba(255,255,255,0.04) 0%, transparent 70%);
+        }
+        .hero-inner { width: 92%; max-width: 1280px; margin: 0 auto; position: relative; z-index: 1; }
+        .hero-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18);
+            padding: 5px 14px; border-radius: 99px; margin-bottom: 18px;
+            font-family: 'Outfit', sans-serif; font-weight: 600;
+            font-size: 0.68rem; letter-spacing: 0.10em; text-transform: uppercase;
+            color: rgba(255,255,255,0.8);
+        }
+        .page-hero h1 {
+            font-family: 'Outfit', sans-serif; font-weight: 800;
+            font-size: clamp(1.6rem, 3vw, 2.2rem); color: white;
+            margin-bottom: 10px; letter-spacing: -0.02em;
+        }
+        .page-hero p { color: rgba(255,255,255,0.65); font-size: 0.92rem; max-width: 460px; }
+        .container { width: 92%; max-width: 1280px; margin: 0 auto; padding: 44px 0 64px; }
+        .search-bar {
+            display: flex; align-items: center; gap: 12px;
+            background: var(--card); border-radius: var(--radius-md);
+            padding: 14px 20px; box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border); margin-bottom: 32px;
+            animation: fadeSlideUp 0.4s var(--ease) both;
+        }
+        .search-bar i { color: var(--navy-light); font-size: 0.95rem; flex-shrink: 0; }
+        .search-bar input {
+            flex: 1; border: none; background: none; outline: none;
+            font-family: 'Outfit', sans-serif; font-size: 0.9rem; color: var(--text);
+        }
+        .search-bar input::placeholder { color: var(--text-light); }
+        .search-count {
+            font-family: 'Outfit', sans-serif; font-weight: 700;
+            font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; letter-spacing: 0.04em;
+        }
+        .docs-grid { display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: start; }
+        @media (max-width: 860px) { .docs-grid { grid-template-columns: 1fr; } }
+        .filter-sidebar {
+            background: var(--card); border-radius: var(--radius-lg);
+            padding: 22px; box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+            position: sticky; top: 88px;
+            animation: fadeSlideUp 0.45s 0.05s var(--ease) both;
+        }
+        .filter-sidebar h3 {
+            font-family: 'Outfit', sans-serif; font-weight: 700;
+            font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
+            color: var(--text-muted); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+        }
+        .filter-list { display: flex; flex-direction: column; gap: 4px; }
+        .filter-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 9px 12px; border-radius: var(--radius-sm);
+            cursor: pointer; transition: var(--t); gap: 8px;
+            font-size: 0.84rem; color: var(--text-muted);
+        }
+        .filter-item:hover { background: var(--navy-faint); color: var(--navy); }
+        .filter-item.active { background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: white; font-weight: 600; }
+        .filter-item-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .filter-item-left i { font-size: 0.75rem; opacity: 0.65; flex-shrink: 0; }
+        .filter-item.active .filter-item-left i { opacity: 0.8; }
+        .filter-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .filter-count {
+            padding: 1px 7px; border-radius: 99px; background: rgba(0,0,0,0.06);
+            font-family: 'Outfit', sans-serif; font-size: 0.67rem; font-weight: 700; flex-shrink: 0;
+        }
+        .filter-item.active .filter-count { background: rgba(255,255,255,0.2); color: white; }
+        .docs-area { animation: fadeSlideUp 0.5s 0.1s var(--ease) both; }
+        .category-group { margin-bottom: 40px; }
+        .category-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .category-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--navy-deep), var(--navy));
+            border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.85rem; flex-shrink: 0;
+        }
+        .category-title { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1rem; color: var(--text); }
+        .category-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 1px; }
+        .category-divider { flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+        .doc-cards { display: flex; flex-direction: column; gap: 10px; }
+        .doc-card {
+            display: grid; grid-template-columns: 48px 1fr auto; gap: 16px; align-items: center;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--radius-md); padding: 16px 20px;
+            box-shadow: var(--shadow-sm); transition: var(--t); position: relative; overflow: hidden;
+        }
+        .doc-card::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+            background: linear-gradient(180deg, var(--navy), var(--navy-light));
+            transform: scaleY(0); transform-origin: bottom;
+            transition: transform 0.3s var(--ease);
+        }
+        .doc-card:hover { border-color: var(--border-s); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+        .doc-card:hover::before { transform: scaleY(1); }
+        .doc-type-icon {
+            width: 48px; height: 48px; border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; flex-shrink: 0;
+        }
+        .doc-type-icon.pdf { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; }
+        .doc-type-icon.docx, .doc-type-icon.doc { background: linear-gradient(135deg, #2980b9, #1a5276); color: white; }
+        .doc-type-icon.other { background: linear-gradient(135deg, #7f8c8d, #596063); color: white; }
+        .doc-details { min-width: 0; }
+        .doc-title {
+            font-family: 'Outfit', sans-serif; font-weight: 600;
+            font-size: 0.92rem; color: var(--text); margin-bottom: 4px;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .doc-meta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.72rem; color: var(--text-muted); }
+        .doc-meta-row i { font-size: 0.67rem; }
+        .doc-actions-col { display: flex; gap: 8px; flex-shrink: 0; }
+        .btn-doc-action {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 9px 16px; border-radius: var(--radius-sm);
+            font-family: 'Outfit', sans-serif; font-weight: 700;
+            font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase;
+            text-decoration: none; cursor: pointer; transition: var(--t);
+            border: 1.5px solid; white-space: nowrap;
+        }
+        .btn-doc-action.view { color: #1a7a40; border-color: rgba(39,174,96,0.3); background: #f0fff4; }
+        .btn-doc-action.view:hover { background: #e0ffe8; border-color: #27ae60; box-shadow: 0 4px 12px rgba(39,174,96,0.18); }
+        .btn-doc-action.download { color: var(--navy); border-color: var(--border-s); background: white; }
+        .btn-doc-action.download:hover { background: var(--navy-faint); border-color: var(--navy); box-shadow: 0 4px 12px var(--navy-glow); }
+        .empty-state { text-align: center; padding: 80px 20px; color: var(--text-light); }
+        .empty-state i { font-size: 3.2rem; opacity: 0.18; margin-bottom: 18px; display: block; }
+        .empty-state h3 { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1rem; color: var(--text-muted); margin-bottom: 6px; }
+        .empty-state p { font-size: 0.84rem; }
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        footer { text-align: center; padding: 36px 0 40px; color: var(--text-light); font-size: 0.77rem; }
+        .doc-card.hidden { display: none; }
+        .category-group.empty-group { display: none; }
+        @media (max-width: 600px) {
+            .doc-card { grid-template-columns: 44px 1fr; }
+            .doc-actions-col { grid-column: 2; }
+            .btn-doc-action span { display: none; }
+            .btn-doc-action { padding: 9px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+<header class="main-header">
+  <div class="header-inner">
+      <a href="/"><img src="https://www.institutomaissaude.org.br/wp-content/uploads/2024/04/cropped-IMS_logo_horizontal_principal_RGB-1-300x107.png" height="40" class="logo-img" alt="IMS"></a>
+      <div class="header-right">
+          <a href="/" class="back-btn"><i class="fas fa-arrow-left"></i> Portal</a>
+      </div>
+  </div>
+</header>
+<section class="page-hero">
+    <div class="hero-inner">
+        <div class="hero-tag"><i class="fas fa-folder-open"></i> Documentos Institucionais</div>
+        <h1>Central de Documentos</h1>
+        <p>Acesse formulários, protocolos e documentos organizados por categoria.</p>
+    </div>
+</section>
+<main class="container">
+    <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Buscar documento..." autocomplete="off">
+        <span class="search-count" id="searchCount"></span>
+    </div>
+
+    <% if (documentos && documentos.length > 0) { %>
+    <div class="docs-grid">
+        <aside class="filter-sidebar">
+            <h3><i class="fas fa-filter"></i> Categorias</h3>
+            <div class="filter-list" id="filterList">
+                <div class="filter-item active" onclick="filterCategory('all', this)">
+                    <div class="filter-item-left"><i class="fas fa-layer-group"></i><span class="filter-label">Todos</span></div>
+                    <span class="filter-count"><%= documentos.length %></span>
+                </div>
+                <% categorias.forEach(cat => { %>
+                <% const docsCount = documentos.filter(d => d.categoria === cat.nome).length %>
+                <% if (docsCount > 0) { %>
+                <div class="filter-item" onclick="filterCategory('<%= cat.nome %>', this)">
+                    <div class="filter-item-left"><i class="fas fa-folder"></i><span class="filter-label"><%= cat.nome %></span></div>
+                    <span class="filter-count"><%= docsCount %></span>
+                </div>
+                <% } %>
+                <% }) %>
+            </div>
+        </aside>
+        <div class="docs-area" id="docsArea">
+            <% categorias.forEach(cat => { %>
+            <% const docsCat = documentos.filter(d => d.categoria === cat.nome) %>
+            <% if (docsCat.length > 0) { %>
+            <div class="category-group" data-category="<%= cat.nome %>">
+                <div class="category-header">
+                    <div class="category-icon"><i class="fas fa-folder-open"></i></div>
+                    <div>
+                        <div class="category-title"><%= cat.nome %></div>
+                        <div class="category-sub"><%= docsCat.length %> documento<%= docsCat.length !== 1 ? 's' : '' %></div>
+                    </div>
+                    <div class="category-divider"></div>
+                </div>
+                <div class="doc-cards">
+                    <% docsCat.forEach(doc => { %>
+                    <% const ext = (doc.filename || '').split('.').pop().toLowerCase() %>
+                    <div class="doc-card" data-name="<%= (doc.originalName || doc.filename).toLowerCase() %>" data-category="<%= cat.nome %>">
+                        <div class="doc-type-icon <%= ext %>">
+                            <i class="fas fa-<%= ext === 'pdf' ? 'file-pdf' : ['doc','docx'].includes(ext) ? 'file-word' : 'file' %>"></i>
+                        </div>
+                        <div class="doc-details">
+                            <div class="doc-title" title="<%= doc.originalName || doc.filename %>"><%= doc.originalName || doc.filename %></div>
+                            <div class="doc-meta-row">
+                                <span><i class="fas fa-calendar-alt"></i> <%= doc.dataUpload ? doc.dataUpload.slice(0,10) : '' %></span>
+                                <span><i class="fas fa-database"></i> <%= doc.tamanho ? (doc.tamanho / 1024).toFixed(0) + ' KB' : '' %></span>
+                                <span><i class="fas fa-file-alt"></i> .<%= ext.toUpperCase() %></span>
+                            </div>
+                        </div>
+                        <div class="doc-actions-col">
+                            <% if (ext === 'pdf') { %>
+                            <a href="/documentos/view/<%= doc.id %>" target="_blank" class="btn-doc-action view" title="Visualizar PDF">
+                                <i class="fas fa-eye"></i><span>Visualizar</span>
+                            </a>
+                            <% } %>
+                            <a href="/documentos/download/<%= doc.id %>" class="btn-doc-action download" title="Baixar arquivo">
+                                <i class="fas fa-download"></i><span>Download</span>
+                            </a>
+                        </div>
+                    </div>
+                    <% }) %>
+                </div>
+            </div>
+            <% } %>
+            <% }) %>
+        </div>
+    </div>
+    <% } else { %>
+    <div class="empty-state">
+        <i class="fas fa-folder-open"></i>
+        <h3>Nenhum documento disponível</h3>
+        <p>Os documentos institucionais serão exibidos aqui quando cadastrados.</p>
+    </div>
+    <% } %>
+</main>
+<footer>© 2026 Instituto Mais Saúde — HRMJ · Tecnologia da Informação</footer>
+
+<script>
+    let currentCategory = 'all';
+    function filterCategory(cat, el) {
+        currentCategory = cat;
+        document.querySelectorAll('.filter-item').forEach(f => f.classList.remove('active'));
+        el.classList.add('active');
+        document.querySelectorAll('.category-group').forEach(group => {
+            group.style.display = (cat === 'all' || group.dataset.category === cat) ? '' : 'none';
+        });
+        applySearch();
+    }
+    function applySearch() {
+        const q = document.getElementById('searchInput').value.toLowerCase().trim();
+        let visible = 0;
+        document.querySelectorAll('.category-group').forEach(group => {
+            const catMatch = currentCategory === 'all' || group.dataset.category === currentCategory;
+            if (!catMatch) return;
+            let gv = 0;
+            group.querySelectorAll('.doc-card').forEach(card => {
+                const name = card.dataset.name || '';
+                const match = !q || name.includes(q);
+                card.classList.toggle('hidden', !match);
+                if (match) gv++;
+            });
+            if (q && gv === 0) group.style.display = 'none';
+            else if (catMatch) group.style.display = '';
+            visible += gv;
+        });
+        const c = document.getElementById('searchCount');
+        c.textContent = q ? visible + ' resultado' + (visible !== 1 ? 's' : '') : '';
+    }
+    document.getElementById('searchInput').addEventListener('input', applySearch);
+</script>
+</body>
+</html>
+

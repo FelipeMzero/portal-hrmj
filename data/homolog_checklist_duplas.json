@@ -1,0 +1,241 @@
+{
+  "duplas": [
+    {
+      "id": "dupla_1",
+      "numero": 1,
+      "nome": "Dupla 1",
+      "membro1": {
+        "username": "anniele.gato",
+        "name": "Anniele Gato"
+      },
+      "membro2": {
+        "username": "luciana.silva",
+        "name": "Luciana da Silva Gomes"
+      },
+      "setores": [
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "Unidade de Internação (UI)",
+        "UTI Adulto"
+      ],
+      "ativo": true,
+      "created_at": "2026-09-23T16:42:34.775Z",
+      "updated_at": "2026-09-24T16:05:27.198Z"
+    },
+    {
+      "id": "dupla_2",
+      "numero": 2,
+      "nome": "Dupla 2",
+      "membro1": {
+        "username": "dyana.printes",
+        "name": "Dyana Souza Printes"
+      },
+      "membro2": {
+        "username": "angelica.printes",
+        "name": "Angelica Printes Barreto"
+      },
+      "setores": [
+        "Ambulatório",
+        "Centro Cirúrgico (CC)",
+        "Unidade de Internação (UI)",
+        "UTI Adulto"
+      ],
+      "ativo": true,
+      "created_at": "2026-09-23T16:42:34.776Z",
+      "updated_at": "2026-09-25T15:02:47.962Z"
+    },
+    {
+      "id": "dupla_3",
+      "numero": 3,
+      "nome": "Dupla 3",
+      "membro1": {
+        "username": "samily.karine",
+        "name": "Sâmily Karine"
+      },
+      "membro2": {
+        "username": "emily.silva",
+        "name": "Emily da Silva"
+      },
+      "setores": [
+        "Ambulatório",
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "Unidade de Internação (UI)"
+      ],
+      "ativo": true,
+      "created_at": "2026-09-23T16:42:34.776Z",
+      "updated_at": "2026-09-24T17:48:31.027Z"
+    },
+    {
+      "id": "dupla_4",
+      "numero": 4,
+      "nome": "Dupla 4",
+      "membro1": {
+        "username": "barbara.souza",
+        "name": "Bárbara Printes"
+      },
+      "membro2": {
+        "username": "bruna.sousa",
+        "name": "Bruna Costa"
+      },
+      "setores": [
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "SADT / Exames",
+        "Unidade de Internação (UI)"
+      ],
+      "ativo": true,
+      "created_at": "2026-09-23T16:42:34.776Z",
+      "updated_at": "2026-09-28T14:38:30.115Z"
+    },
+    {
+      "id": "dupla_5",
+      "numero": 5,
+      "nome": "Dupla 5",
+      "membro1": {
+        "username": "karine.andrade",
+        "name": "Karine Andrade"
+      },
+      "membro2": {
+        "username": "sharla.cardoso",
+        "name": "Sharla Nara Cardoso Neves"
+      },
+      "setores": [
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "SADT / Exames",
+        "Unidade de Internação (UI)"
+      ],
+      "ativo": true,
+      "created_at": "2026-09-23T16:42:34.776Z",
+      "updated_at": "2026-09-24T16:39:51.881Z"
+    },
+    {
+      "id": "dupla_1790200317183_oedx",
+      "numero": 6,
+      "nome": "Dupla 6",
+      "membro1": {
+        "username": "louise.souza",
+        "name": "Louise Monteiro"
+      },
+      "membro2": {
+        "username": "maria.gemaque",
+        "name": "Maria Gemaque"
+      },
+      "setores": [
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "SADT / Exames",
+        "Unidade de Internação (UI)"
+      ],
+      "ativo": true,
+      "created_at": "2026-09-23T21:51:57.183Z"
+    },
+    {
+      "id": "dupla_1790200382958_tlwc",
+      "numero": 7,
+      "nome": "Dupla 7",
+      "membro1": {
+        "username": "marcus.ferreira",
+        "name": "Marcus Ferreira"
+      },
+      "membro2": {
+        "username": "ila.silva",
+        "name": "Ila Farias"
+      },
+      "setores": [
+        "Ambulatório",
+        "Pronto Atendimento (PA)",
+        "Unidade de Internação (UI)",
+        "UTI Adulto"
+      ],
+      "ativo": true,
+      "created_at": "2026-09-23T21:53:02.958Z"
+    },
+    {
+      "id": "dupla_1790200484816_p5ev",
+      "numero": 10,
+      "nome": "Dupla 10",
+      "membro1": {
+        "username": "emilza.barbosa",
+        "name": "Emilza Barbosa"
+      },
+      "membro2": {
+        "username": "kesley.lima",
+        "name": "Kesley Lima"
+      },
+      "setores": [
+        "Ambulatório",
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "Unidade de Internação (UI)"
+      ],
+      "ativo": true,
+      "created_at": "2026-09-23T21:54:44.816Z"
+    },
+    {
+      "id": "dupla_1790254149321_6qxa",
+      "numero": 11,
+      "nome": "Dupla 11",
+      "membro1": {
+        "username": "thiago.gemaque",
+        "name": "Thiago Gemaque"
+      },
+      "membro2": {
+        "username": "leandra.pereira",
+        "name": "Leandra Lopes"
+      },
+      "setores": [
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "Unidade de Internação (UI)",
+        "UTI Adulto"
+      ],
+      "ativo": true,
+      "created_at": "2026-09-24T12:49:09.321Z"
+    },
+    {
+      "id": "dupla_1790255539588_ledm",
+      "numero": 12,
+      "nome": "Dupla 12",
+      "membro1": {
+        "username": "leo.barbosa",
+        "name": "Leonardo Lima"
+      },
+      "membro2": {
+        "username": "iamille.seixas",
+        "name": "Iamille Seixas"
+      },
+      "setores": [
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "SADT / Exames",
+        "Unidade de Internação (UI)"
+      ],
+      "ativo": true,
+      "created_at": "2026-09-24T13:12:19.588Z"
+    },
+    {
+      "id": "dupla_1790266001193_orzc",
+      "numero": 13,
+      "nome": "Dupla 13",
+      "membro1": {
+        "username": "douglas.silva",
+        "name": "Douglas Silva"
+      },
+      "membro2": {
+        "username": "alvaro.barros",
+        "name": "Alvaro Barros"
+      },
+      "setores": [
+        "Ambulatório",
+        "Centro Cirúrgico (CC)",
+        "Pronto Atendimento (PA)",
+        "Unidade de Internação (UI)"
+      ],
+      "ativo": true,
+      "created_at": "2026-09-24T16:06:41.193Z"
+    }
+  ],
+  "updated_at": "2026-09-28T18:56:41.439Z"
+}

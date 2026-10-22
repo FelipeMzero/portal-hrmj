@@ -1,0 +1,1232 @@
+{
+  "status": "closed",
+  "votes": [
+    {
+      "user": "fernanda.lima",
+      "team": "meta3",
+      "timestamp": "2026-04-17T16:45:41.845659"
+    },
+    {
+      "user": "daniele.viana",
+      "team": "meta3",
+      "timestamp": "2026-04-17T16:45:48.987247"
+    },
+    {
+      "user": "elen.silva",
+      "team": "meta3",
+      "timestamp": "2026-04-17T16:53:51.237566"
+    },
+    {
+      "user": "alessandro.pereira",
+      "team": "meta3",
+      "timestamp": "2026-04-17T17:08:27.425190"
+    },
+    {
+      "user": "fernando.apinage",
+      "team": "meta3",
+      "timestamp": "2026-04-17T19:14:52.098064"
+    },
+    {
+      "user": "celina.guerreiro",
+      "team": "meta3",
+      "timestamp": "2026-04-17T19:14:57.844904"
+    },
+    {
+      "user": "taylon.mello",
+      "team": "meta3",
+      "timestamp": "2026-04-18T07:38:23.103373"
+    },
+    {
+      "user": "mayara.melo",
+      "team": "meta3",
+      "timestamp": "2026-04-18T10:06:01.204517"
+    },
+    {
+      "user": "thaina.hipolito",
+      "team": "meta3",
+      "timestamp": "2026-04-18T11:19:16.587072"
+    },
+    {
+      "user": "kailane.santos",
+      "team": "meta3",
+      "timestamp": "2026-04-18T14:05:27.056963"
+    },
+    {
+      "user": "regimar.souza",
+      "team": "meta3",
+      "timestamp": "2026-04-18T14:14:42.253149"
+    },
+    {
+      "user": "ingra.paiva",
+      "team": "meta3",
+      "timestamp": "2026-04-18T14:25:20.238510"
+    },
+    {
+      "user": "queila.santos",
+      "team": "meta3",
+      "timestamp": "2026-04-19T07:16:03.526460"
+    },
+    {
+      "user": "vanessa.soares",
+      "team": "meta3",
+      "timestamp": "2026-04-20T08:10:04.305331"
+    },
+    {
+      "user": "mariane.vasconcelos",
+      "team": "meta3",
+      "timestamp": "2026-04-20T12:58:19.302349"
+    },
+    {
+      "user": "iandra.joice",
+      "team": "meta3",
+      "timestamp": "2026-04-20T13:13:11.415901"
+    },
+    {
+      "user": "janaina.tavares",
+      "team": "meta1",
+      "timestamp": "2026-04-20T18:18:38.655281"
+    },
+    {
+      "user": "leo.barbosa",
+      "team": "meta1",
+      "timestamp": "2026-04-20T18:29:22.217473"
+    },
+    {
+      "user": "nielson.santos",
+      "team": "meta1",
+      "timestamp": "2026-04-20T18:43:36.515358"
+    },
+    {
+      "user": "leandra.pereira",
+      "team": "meta1",
+      "timestamp": "2026-04-20T19:05:23.443186"
+    },
+    {
+      "user": "ingrid.souza",
+      "team": "meta1",
+      "timestamp": "2026-04-20T19:13:43.586384"
+    },
+    {
+      "user": "camilly.borges",
+      "team": "meta3",
+      "timestamp": "2026-04-20T20:59:18.530410"
+    },
+    {
+      "user": "samily.karine",
+      "team": "meta6",
+      "timestamp": "2026-04-21T09:49:28.418554"
+    },
+    {
+      "user": "késley.lima",
+      "team": "meta6",
+      "timestamp": "2026-04-21T09:52:14.727914"
+    },
+    {
+      "user": "ianka.costa",
+      "team": "meta6",
+      "timestamp": "2026-04-21T10:11:24.272170"
+    },
+    {
+      "user": "joao.neto",
+      "team": "meta2",
+      "timestamp": "2026-04-21T10:16:56.180431"
+    },
+    {
+      "user": "jean.cardoso",
+      "team": "meta6",
+      "timestamp": "2026-04-21T10:34:02.139250"
+    },
+    {
+      "user": "willian.castro",
+      "team": "meta6",
+      "timestamp": "2026-04-21T12:37:04.411036"
+    },
+    {
+      "user": "deli.santos",
+      "team": "meta6",
+      "timestamp": "2026-04-21T14:12:37.035214"
+    },
+    {
+      "user": "eliane.goncalves",
+      "team": "meta6",
+      "timestamp": "2026-04-21T14:13:07.049827"
+    },
+    {
+      "user": "amanda.sidenia",
+      "team": "meta6",
+      "timestamp": "2026-04-21T14:28:31.070763"
+    },
+    {
+      "user": "rebeca.silva",
+      "team": "meta6",
+      "timestamp": "2026-04-21T14:39:33.516921"
+    },
+    {
+      "user": "stella.correa",
+      "team": "meta6",
+      "timestamp": "2026-04-21T17:39:24.138069"
+    },
+    {
+      "user": "jucimara.lage",
+      "team": "meta6",
+      "timestamp": "2026-04-21T19:09:05.422934"
+    },
+    {
+      "user": "luiz.mota",
+      "team": "meta6",
+      "timestamp": "2026-04-21T20:21:03.234404"
+    },
+    {
+      "user": "daiane.silva",
+      "team": "meta6",
+      "timestamp": "2026-04-21T20:21:35.238567"
+    },
+    {
+      "user": "emily.pinheiro",
+      "team": "meta6",
+      "timestamp": "2026-04-21T20:22:01.162197"
+    },
+    {
+      "user": "marcelo.conceicao",
+      "team": "meta6",
+      "timestamp": "2026-04-21T20:23:38.348221"
+    },
+    {
+      "user": "gabriele.printes",
+      "team": "meta6",
+      "timestamp": "2026-04-21T20:42:56.898205"
+    },
+    {
+      "user": "thaislane.azevedo",
+      "team": "meta6",
+      "timestamp": "2026-04-21T22:32:40.614068"
+    },
+    {
+      "user": "angelica.santos",
+      "team": "meta6",
+      "timestamp": "2026-04-22T05:05:42.090991"
+    },
+    {
+      "user": "nilda.souza",
+      "team": "meta6",
+      "timestamp": "2026-04-22T05:08:50.938792"
+    },
+    {
+      "user": "rayra.maia",
+      "team": "meta6",
+      "timestamp": "2026-04-22T08:35:47.259788"
+    },
+    {
+      "user": "alisson.siqueira",
+      "team": "meta3",
+      "timestamp": "2026-04-22T08:54:39.060241"
+    },
+    {
+      "user": "thamires.gemaque",
+      "team": "meta1",
+      "timestamp": "2026-04-22T09:02:20.825249"
+    },
+    {
+      "user": "carlos.oliveira",
+      "team": "meta3",
+      "timestamp": "2026-04-22T09:35:48.925850"
+    },
+    {
+      "user": "jacimara.cruz",
+      "team": "meta4",
+      "timestamp": "2026-04-22T09:38:22.932184"
+    },
+    {
+      "user": "gilcelia.marques",
+      "team": "meta3",
+      "timestamp": "2026-04-22T09:39:32.177950"
+    },
+    {
+      "user": "sharla.cardoso",
+      "team": "meta4",
+      "timestamp": "2026-04-22T09:40:42.045051"
+    },
+    {
+      "user": "claudio.almeida",
+      "team": "meta5",
+      "timestamp": "2026-04-22T09:41:11.785781"
+    },
+    {
+      "user": "dmyttri.lobato",
+      "team": "meta6",
+      "timestamp": "2026-04-22T09:42:02.304042"
+    },
+    {
+      "user": "deborah.paternostro",
+      "team": "meta3",
+      "timestamp": "2026-04-22T09:47:30.925026"
+    },
+    {
+      "user": "vitoria.souza",
+      "team": "meta5",
+      "timestamp": "2026-04-22T09:47:48.923996"
+    },
+    {
+      "user": "luene.pereira",
+      "team": "meta3",
+      "timestamp": "2026-04-22T09:48:53.346768"
+    },
+    {
+      "user": "ueliton.martins",
+      "team": "meta1",
+      "timestamp": "2026-04-22T09:50:42.267322"
+    },
+    {
+      "user": "iarley.albuquerque",
+      "team": "meta3",
+      "timestamp": "2026-04-22T09:54:18.798588"
+    },
+    {
+      "user": "emily.silva",
+      "team": "meta1",
+      "timestamp": "2026-04-22T10:10:34.070401"
+    },
+    {
+      "user": "ana.bentes",
+      "team": "meta4",
+      "timestamp": "2026-04-22T10:13:07.388013"
+    },
+    {
+      "user": "jaciane.valerio",
+      "team": "meta6",
+      "timestamp": "2026-04-22T10:23:24.879865"
+    },
+    {
+      "user": "naira.salgado",
+      "team": "meta4",
+      "timestamp": "2026-04-22T10:24:00.209209"
+    },
+    {
+      "user": "kamila.tavares",
+      "team": "meta6",
+      "timestamp": "2026-04-22T10:26:51.414209"
+    },
+    {
+      "user": "juliane.viana",
+      "team": "meta5",
+      "timestamp": "2026-04-22T10:35:34.602442"
+    },
+    {
+      "user": "mayara.reis",
+      "team": "meta4",
+      "timestamp": "2026-04-22T10:47:21.877827"
+    },
+    {
+      "user": "nakay.oliveira",
+      "team": "meta5",
+      "timestamp": "2026-04-22T11:05:14.263542"
+    },
+    {
+      "user": "jodiciane.venancio",
+      "team": "meta6",
+      "timestamp": "2026-04-22T11:09:48.638638"
+    },
+    {
+      "user": "bruna.sousa",
+      "team": "meta3",
+      "timestamp": "2026-04-22T11:27:28.017551"
+    },
+    {
+      "user": "marcus.barbosa",
+      "team": "meta3",
+      "timestamp": "2026-04-22T11:35:04.342665"
+    },
+    {
+      "user": "greici.feijao",
+      "team": "meta3",
+      "timestamp": "2026-04-22T11:35:45.480193"
+    },
+    {
+      "user": "miriam.figueira",
+      "team": "meta1",
+      "timestamp": "2026-04-22T11:37:03.482433"
+    },
+    {
+      "user": "wanda.matos",
+      "team": "meta3",
+      "timestamp": "2026-04-22T11:37:06.394268"
+    },
+    {
+      "user": "barbara.souza",
+      "team": "meta1",
+      "timestamp": "2026-04-22T11:39:30.444564"
+    },
+    {
+      "user": "enno.barbosa",
+      "team": "meta3",
+      "timestamp": "2026-04-22T11:39:33.618795"
+    },
+    {
+      "user": "lidiane.teixeira",
+      "team": "meta3",
+      "timestamp": "2026-04-22T11:39:37.404395"
+    },
+    {
+      "user": "gracilene.oliveira",
+      "team": "meta3",
+      "timestamp": "2026-04-22T11:39:57.853090"
+    },
+    {
+      "user": "juciana.soares",
+      "team": "meta3",
+      "timestamp": "2026-04-22T11:45:38.121383"
+    },
+    {
+      "user": "joab.bezerra",
+      "team": "meta3",
+      "timestamp": "2026-04-22T11:52:44.030590"
+    },
+    {
+      "user": "fabio.lopes",
+      "team": "meta1",
+      "timestamp": "2026-04-22T11:53:40.412997"
+    },
+    {
+      "user": "glenda.printes",
+      "team": "meta4",
+      "timestamp": "2026-04-22T11:55:51.687871"
+    },
+    {
+      "user": "clesiane.santos",
+      "team": "meta4",
+      "timestamp": "2026-04-22T11:57:48.913024"
+    },
+    {
+      "user": "marcos.pinheiro",
+      "team": "meta4",
+      "timestamp": "2026-04-22T12:02:34.176430"
+    },
+    {
+      "user": "presley.souza",
+      "team": "meta6",
+      "timestamp": "2026-04-22T12:06:56.608087"
+    },
+    {
+      "user": "ana.carvalho",
+      "team": "meta1",
+      "timestamp": "2026-04-22T12:47:42.147882"
+    },
+    {
+      "user": "mateus.silva",
+      "team": "meta1",
+      "timestamp": "2026-04-22T12:47:49.763207"
+    },
+    {
+      "user": "maria.mota",
+      "team": "meta1",
+      "timestamp": "2026-04-22T12:55:24.207939"
+    },
+    {
+      "user": "antonio.ferreira",
+      "team": "meta6",
+      "timestamp": "2026-04-22T13:02:10.824798"
+    },
+    {
+      "user": "joelen.melo",
+      "team": "meta4",
+      "timestamp": "2026-04-22T13:07:47.595897"
+    },
+    {
+      "user": "felipe.santos",
+      "team": "meta3",
+      "timestamp": "2026-04-22T18:40:25.377941"
+    },
+    {
+      "user": "elivana.cruz",
+      "team": "meta1",
+      "timestamp": "2026-04-22T20:45:10.967771"
+    },
+    {
+      "user": "carina.ribeiro",
+      "team": "meta6",
+      "timestamp": "2026-04-22T20:52:58.146445"
+    },
+    {
+      "user": "ianara.martins",
+      "team": "meta6",
+      "timestamp": "2026-04-22T21:24:37.436149"
+    },
+    {
+      "user": "cipriano.santos",
+      "team": "meta6",
+      "timestamp": "2026-04-22T22:09:35.357075"
+    },
+    {
+      "user": "glenda.sena",
+      "team": "meta6",
+      "timestamp": "2026-04-22T22:21:08.122620"
+    },
+    {
+      "user": "elisangela.bo",
+      "team": "meta6",
+      "timestamp": "2026-04-22T22:26:24.701597"
+    },
+    {
+      "user": "natalia.silva",
+      "team": "meta4",
+      "timestamp": "2026-04-23T01:24:48.453534"
+    },
+    {
+      "user": "fernanda.simoes",
+      "team": "meta6",
+      "timestamp": "2026-04-23T02:20:37.972121"
+    },
+    {
+      "user": "denildo.alves",
+      "team": "meta4",
+      "timestamp": "2026-04-23T07:12:47.679186"
+    },
+    {
+      "user": "thiago.lopes",
+      "team": "meta4",
+      "timestamp": "2026-04-23T07:16:59.599111"
+    },
+    {
+      "user": "andresa.teixeira",
+      "team": "meta4",
+      "timestamp": "2026-04-23T07:19:21.425848"
+    },
+    {
+      "user": "maricilda.franco",
+      "team": "meta4",
+      "timestamp": "2026-04-23T07:22:20.981030"
+    },
+    {
+      "user": "milena.almeida",
+      "team": "meta6",
+      "timestamp": "2026-04-23T08:15:22.011934"
+    },
+    {
+      "user": "clarissa.valente",
+      "team": "meta6",
+      "timestamp": "2026-04-23T08:16:27.797255"
+    },
+    {
+      "user": "edneida.mendes",
+      "team": "meta6",
+      "timestamp": "2026-04-23T08:18:27.931685"
+    },
+    {
+      "user": "orlan.souza",
+      "team": "meta6",
+      "timestamp": "2026-04-23T08:19:54.577543"
+    },
+    {
+      "user": "ronise.zilmara",
+      "team": "meta6",
+      "timestamp": "2026-04-23T08:20:36.083603"
+    },
+    {
+      "user": "maria.gemaque",
+      "team": "meta5",
+      "timestamp": "2026-04-23T08:27:11.331672"
+    },
+    {
+      "user": "sidilene.silva",
+      "team": "meta6",
+      "timestamp": "2026-04-23T08:29:17.698354"
+    },
+    {
+      "user": "marcelo.almeida",
+      "team": "meta3",
+      "timestamp": "2026-04-23T08:33:48.938296"
+    },
+    {
+      "user": "edilene.pereira",
+      "team": "meta6",
+      "timestamp": "2026-04-23T08:34:11.752621"
+    },
+    {
+      "user": "villiane.barros",
+      "team": "meta6",
+      "timestamp": "2026-04-23T08:35:47.372003"
+    },
+    {
+      "user": "albanilda.roberto",
+      "team": "meta6",
+      "timestamp": "2026-04-23T08:37:47.936754"
+    },
+    {
+      "user": "orleane.oliveira",
+      "team": "meta6",
+      "timestamp": "2026-04-23T08:38:50.692366"
+    },
+    {
+      "user": "gabrielle.oliveira",
+      "team": "meta6",
+      "timestamp": "2026-04-23T08:40:34.427337"
+    },
+    {
+      "user": "sttephany.pereira",
+      "team": "meta6",
+      "timestamp": "2026-04-23T08:41:21.595744"
+    },
+    {
+      "user": "fernanda.gabriele",
+      "team": "meta3",
+      "timestamp": "2026-04-23T08:47:04.070521"
+    },
+    {
+      "user": "sandra.barreto",
+      "team": "meta3",
+      "timestamp": "2026-04-23T10:08:12.786551"
+    },
+    {
+      "user": "jose.ajurimar",
+      "team": "meta4",
+      "timestamp": "2026-04-23T10:33:06.732198"
+    },
+    {
+      "user": "matheus.diniz",
+      "team": "meta5",
+      "timestamp": "2026-04-23T10:56:54.252079"
+    },
+    {
+      "user": "jander.valino",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:03:42.152020"
+    },
+    {
+      "user": "dione.gato",
+      "team": "meta5",
+      "timestamp": "2026-04-23T11:05:35.297399"
+    },
+    {
+      "user": "maylon.batista",
+      "team": "meta5",
+      "timestamp": "2026-04-23T11:07:02.444897"
+    },
+    {
+      "user": "alexandre.oliveira",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:11:06.678914"
+    },
+    {
+      "user": "grecia.santos",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:18:03.633141"
+    },
+    {
+      "user": "tiago.teixeira",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:18:43.260319"
+    },
+    {
+      "user": "josiele.laurindo",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:19:03.503300"
+    },
+    {
+      "user": "andrea.santos",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:21:04.170513"
+    },
+    {
+      "user": "taylon.tavares",
+      "team": "meta3",
+      "timestamp": "2026-04-23T11:21:56.190795"
+    },
+    {
+      "user": "kamile.araujo",
+      "team": "meta3",
+      "timestamp": "2026-04-23T11:22:27.392374"
+    },
+    {
+      "user": "matheus.maia",
+      "team": "meta3",
+      "timestamp": "2026-04-23T11:23:44.252940"
+    },
+    {
+      "user": "claudiane.cruz",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:26:18.900775"
+    },
+    {
+      "user": "paulo.silva",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:31:33.819329"
+    },
+    {
+      "user": "alrizeth.monteiro",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:33:46.829535"
+    },
+    {
+      "user": "ana.batista",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:36:34.523326"
+    },
+    {
+      "user": "elineuda.ferreira",
+      "team": "meta5",
+      "timestamp": "2026-04-23T11:38:54.215503"
+    },
+    {
+      "user": "jessica.goncalves",
+      "team": "meta3",
+      "timestamp": "2026-04-23T11:41:04.625090"
+    },
+    {
+      "user": "daiana.madeira",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:44:23.475596"
+    },
+    {
+      "user": "anazilda.batista",
+      "team": "meta5",
+      "timestamp": "2026-04-23T11:45:21.676684"
+    },
+    {
+      "user": "suelen.viana",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:45:56.084559"
+    },
+    {
+      "user": "luciana.silva",
+      "team": "meta1",
+      "timestamp": "2026-04-23T11:47:14.095938"
+    },
+    {
+      "user": "maria.souza",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:47:30.196963"
+    },
+    {
+      "user": "csmed",
+      "team": "meta4",
+      "timestamp": "2026-04-23T11:49:27.641995"
+    },
+    {
+      "user": "anderley.venancio",
+      "team": "meta3",
+      "timestamp": "2026-04-23T11:56:07.699245"
+    },
+    {
+      "user": "silvana.printes",
+      "team": "meta4",
+      "timestamp": "2026-04-23T12:02:02.119868"
+    },
+    {
+      "user": "naomy.moura",
+      "team": "meta5",
+      "timestamp": "2026-04-23T12:02:13.885108"
+    },
+    {
+      "user": "eriane.silva",
+      "team": "meta4",
+      "timestamp": "2026-04-23T12:03:36.413844"
+    },
+    {
+      "user": "alda.lima",
+      "team": "meta4",
+      "timestamp": "2026-04-23T12:14:36.965717"
+    },
+    {
+      "user": "marcio.reis",
+      "team": "meta3",
+      "timestamp": "2026-04-23T13:05:03.818487"
+    },
+    {
+      "user": "gustavo.viana",
+      "team": "meta4",
+      "timestamp": "2026-04-23T13:14:48.824153"
+    },
+    {
+      "user": "franciola.sales",
+      "team": "meta6",
+      "timestamp": "2026-04-23T13:24:38.010355"
+    },
+    {
+      "user": "abraao.azevedo",
+      "team": "meta5",
+      "timestamp": "2026-04-23T13:59:34.525166"
+    },
+    {
+      "user": "pedro.guimaraes",
+      "team": "meta3",
+      "timestamp": "2026-04-23T14:34:11.401512"
+    },
+    {
+      "user": "sidnei.vieira",
+      "team": "meta3",
+      "timestamp": "2026-04-23T14:35:43.834071"
+    },
+    {
+      "user": "diego.farias",
+      "team": "meta3",
+      "timestamp": "2026-04-23T14:36:54.989328"
+    },
+    {
+      "user": "katia.batista",
+      "team": "meta5",
+      "timestamp": "2026-04-23T14:59:28.638073"
+    },
+    {
+      "user": "catia.printes",
+      "team": "meta1",
+      "timestamp": "2026-04-23T16:11:50.733523"
+    },
+    {
+      "user": "laura.mileo",
+      "team": "meta3",
+      "timestamp": "2026-04-23T16:59:04.730926"
+    },
+    {
+      "user": "erick.santos",
+      "team": "meta1",
+      "timestamp": "2026-04-23T19:19:39.412254"
+    },
+    {
+      "user": "marcos.conceicao",
+      "team": "meta6",
+      "timestamp": "2026-04-23T20:46:45.979574"
+    },
+    {
+      "user": "dilrandrison.lopes",
+      "team": "meta6",
+      "timestamp": "2026-04-23T21:15:22.344266"
+    },
+    {
+      "user": "eduarda.nayle",
+      "team": "meta6",
+      "timestamp": "2026-04-23T21:23:01.153751"
+    },
+    {
+      "user": "sabrina.batista",
+      "team": "meta6",
+      "timestamp": "2026-04-23T21:23:52.657617"
+    },
+    {
+      "user": "fabiana.garcia",
+      "team": "meta6",
+      "timestamp": "2026-04-23T21:44:59.753680"
+    },
+    {
+      "user": "marilda.correa",
+      "team": "meta6",
+      "timestamp": "2026-04-23T22:30:34.051322"
+    },
+    {
+      "user": "kaiki.picanco",
+      "team": "meta6",
+      "timestamp": "2026-04-23T22:31:07.580420"
+    },
+    {
+      "user": "laurineia.pantoja",
+      "team": "meta3",
+      "timestamp": "2026-04-23T22:44:16.952758"
+    },
+    {
+      "user": "taina.lopes",
+      "team": "meta4",
+      "timestamp": "2026-04-24T06:23:05.119608"
+    },
+    {
+      "user": "luana.mileo",
+      "team": "meta6",
+      "timestamp": "2026-04-24T07:30:22.075524"
+    },
+    {
+      "user": "iarac.alves",
+      "team": "meta6",
+      "timestamp": "2026-04-24T07:48:55.922438"
+    },
+    {
+      "user": "cleane.silva",
+      "team": "meta1",
+      "timestamp": "2026-04-24T09:20:06.581550"
+    },
+    {
+      "user": "mareson.silva",
+      "team": "meta5",
+      "timestamp": "2026-04-24T09:31:38.300010"
+    },
+    {
+      "user": "willian.pimentel",
+      "team": "meta6",
+      "timestamp": "2026-04-24T09:55:26.483867"
+    },
+    {
+      "user": "ana.santos",
+      "team": "meta6",
+      "timestamp": "2026-04-24T10:14:13.674781"
+    },
+    {
+      "user": "patricia.raabe",
+      "team": "meta6",
+      "timestamp": "2026-04-24T10:41:18.174161"
+    },
+    {
+      "user": "vanessa.costa",
+      "team": "meta1",
+      "timestamp": "2026-04-24T11:16:45.019510"
+    },
+    {
+      "user": "karine.andrade",
+      "team": "meta6",
+      "timestamp": "2026-04-24T11:25:04.006796"
+    },
+    {
+      "user": "felipe.sampaio",
+      "team": "meta4",
+      "timestamp": "2026-04-24T11:52:54.302449"
+    },
+    {
+      "user": "jonathan.viana",
+      "team": "meta6",
+      "timestamp": "2026-04-24T12:29:02.723520"
+    },
+    {
+      "user": "renata.paes",
+      "team": "meta6",
+      "timestamp": "2026-04-24T12:38:10.676044"
+    },
+    {
+      "user": "josilane.gemaque",
+      "team": "meta6",
+      "timestamp": "2026-04-24T13:43:52.638620"
+    },
+    {
+      "user": "adenilson.regis",
+      "team": "meta5",
+      "timestamp": "2026-04-24T14:13:08.251852"
+    },
+    {
+      "user": "jessica.farias",
+      "team": "meta5",
+      "timestamp": "2026-04-24T14:14:13.107941"
+    },
+    {
+      "user": "ila.silva",
+      "team": "meta6",
+      "timestamp": "2026-04-24T14:18:34.261336"
+    },
+    {
+      "user": "sandra.silveira",
+      "team": "meta5",
+      "timestamp": "2026-04-24T14:19:40.772720"
+    },
+    {
+      "user": "edna.canto",
+      "team": "meta6",
+      "timestamp": "2026-04-24T14:34:10.948393"
+    },
+    {
+      "user": "nayara.silva",
+      "team": "meta6",
+      "timestamp": "2026-04-24T14:35:22.747264"
+    },
+    {
+      "user": "julielza.costa",
+      "team": "meta6",
+      "timestamp": "2026-04-24T14:36:20.798766"
+    },
+    {
+      "user": "vanderleia.melo",
+      "team": "meta6",
+      "timestamp": "2026-04-24T14:37:06.343520"
+    },
+    {
+      "user": "nezilda.ramos",
+      "team": "meta6",
+      "timestamp": "2026-04-24T14:39:29.526661"
+    },
+    {
+      "user": "antonio.souza",
+      "team": "meta5",
+      "timestamp": "2026-04-24T14:39:50.495520"
+    },
+    {
+      "user": "adria.gisele",
+      "team": "meta5",
+      "timestamp": "2026-04-24T14:46:28.114327"
+    },
+    {
+      "user": "enilson.correa",
+      "team": "meta5",
+      "timestamp": "2026-04-24T15:16:51.862889"
+    },
+    {
+      "user": "suelen.vinente",
+      "team": "meta5",
+      "timestamp": "2026-04-24T15:24:14.479885"
+    },
+    {
+      "user": "ana.brito",
+      "team": "meta5",
+      "timestamp": "2026-04-24T15:26:21.468097"
+    },
+    {
+      "user": "leonara.silva",
+      "team": "meta6",
+      "timestamp": "2026-04-24T16:11:35.114275"
+    },
+    {
+      "user": "halana.campos",
+      "team": "meta5",
+      "timestamp": "2026-04-24T16:31:35.288955"
+    },
+    {
+      "user": "cezar.figueiredo",
+      "team": "meta5",
+      "timestamp": "2026-04-24T16:35:05.934924"
+    },
+    {
+      "user": "guilherme.fernandes",
+      "team": "meta5",
+      "timestamp": "2026-04-24T16:36:09.337086"
+    },
+    {
+      "user": "fabio.leite",
+      "team": "meta3",
+      "timestamp": "2026-04-24T17:04:00.918944"
+    },
+    {
+      "user": "thayara.tavares",
+      "team": "meta1",
+      "timestamp": "2026-04-24T17:30:22.975717"
+    },
+    {
+      "user": "ana.souza",
+      "team": "meta1",
+      "timestamp": "2026-04-24T17:31:26.028123"
+    },
+    {
+      "user": "eliandra.batista",
+      "team": "meta3",
+      "timestamp": "2026-04-24T19:00:52.082303"
+    },
+    {
+      "user": "vanessa.ribeiro",
+      "team": "meta3",
+      "timestamp": "2026-04-24T19:01:58.463570"
+    },
+    {
+      "user": "josiane.santos",
+      "team": "meta3",
+      "timestamp": "2026-04-24T19:37:29.682349"
+    },
+    {
+      "user": "ana.coelho",
+      "team": "meta6",
+      "timestamp": "2026-04-25T09:25:30.059457"
+    },
+    {
+      "user": "claudia.canto",
+      "team": "meta6",
+      "timestamp": "2026-04-25T09:28:44.300319"
+    },
+    {
+      "user": "regeane.cruz",
+      "team": "meta6",
+      "timestamp": "2026-04-27T08:42:55.694825"
+    },
+    {
+      "user": "polianna.cante",
+      "team": "meta3",
+      "timestamp": "2026-04-27T08:54:09.904144"
+    },
+    {
+      "user": "bruna.correa",
+      "team": "meta6",
+      "timestamp": "2026-04-27T09:00:26.023280"
+    },
+    {
+      "user": "nayana.lobato",
+      "team": "meta6",
+      "timestamp": "2026-04-27T09:20:32.174635"
+    },
+    {
+      "user": "iana.silva",
+      "team": "meta5",
+      "timestamp": "2026-04-27T13:37:19.916371"
+    },
+    {
+      "user": "kacia.feijao",
+      "team": "meta6",
+      "timestamp": "2026-04-27T13:42:36.068719"
+    },
+    {
+      "user": "marcus.ferreira",
+      "team": "meta3",
+      "timestamp": "2026-04-27T17:49:58.788322"
+    },
+    {
+      "user": "douglas.silva",
+      "team": "meta6",
+      "timestamp": "2026-04-28T08:41:58.047989"
+    },
+    {
+      "user": "marcione.almeida",
+      "team": "meta6",
+      "timestamp": "2026-04-28T08:56:11.418906"
+    },
+    {
+      "user": "alvaro.barros",
+      "team": "meta6",
+      "timestamp": "2026-04-28T08:59:50.924468"
+    },
+    {
+      "user": "yasmin.almeida",
+      "team": "meta6",
+      "timestamp": "2026-04-28T09:23:49.473569"
+    },
+    {
+      "user": "trindade.ferreira",
+      "team": "meta5",
+      "timestamp": "2026-04-28T09:24:00.720672"
+    },
+    {
+      "user": "anniele.gato",
+      "team": "meta1",
+      "timestamp": "2026-04-28T09:33:37.657309"
+    },
+    {
+      "user": "ana.silva",
+      "team": "meta6",
+      "timestamp": "2026-04-28T09:34:40.901527"
+    },
+    {
+      "user": "jucinei.feijao",
+      "team": "meta3",
+      "timestamp": "2026-04-28T09:37:11.151066"
+    },
+    {
+      "user": "maria.cohen",
+      "team": "meta3",
+      "timestamp": "2026-04-28T10:21:47.057538"
+    },
+    {
+      "user": "ingrid.goncalves",
+      "team": "meta5",
+      "timestamp": "2026-04-28T10:39:36.174770"
+    },
+    {
+      "user": "felipe.picanco",
+      "team": "meta6",
+      "timestamp": "2026-04-28T11:07:17.487651"
+    },
+    {
+      "user": "renielle.filizzola",
+      "team": "meta6",
+      "timestamp": "2026-04-28T11:14:03.195525"
+    },
+    {
+      "user": "kamilla.azevedo",
+      "team": "meta6",
+      "timestamp": "2026-04-28T11:42:37.595579"
+    },
+    {
+      "user": "ednilson.neves",
+      "team": "meta6",
+      "timestamp": "2026-04-28T12:52:44.701273"
+    },
+    {
+      "user": "arilson.souza",
+      "team": "meta5",
+      "timestamp": "2026-04-28T13:44:20.447447"
+    },
+    {
+      "user": "jessica.pimentel",
+      "team": "meta6",
+      "timestamp": "2026-04-28T14:17:45.738033"
+    },
+    {
+      "user": "mara.silva",
+      "team": "meta6",
+      "timestamp": "2026-04-28T14:18:31.761700"
+    },
+    {
+      "user": "waldecy.ramos",
+      "team": "meta5",
+      "timestamp": "2026-04-28T14:52:27.516810"
+    },
+    {
+      "user": "nelson.souza",
+      "team": "meta5",
+      "timestamp": "2026-04-28T15:08:15.910030"
+    },
+    {
+      "user": "luiz.ribeiro",
+      "team": "meta5",
+      "timestamp": "2026-04-28T15:08:43.811539"
+    },
+    {
+      "user": "emilza.barbosa",
+      "team": "meta6",
+      "timestamp": "2026-04-28T16:28:01.126107"
+    },
+    {
+      "user": "saulo.costa",
+      "team": "meta5",
+      "timestamp": "2026-04-28T16:30:32.921704"
+    },
+    {
+      "user": "dayane.silva",
+      "team": "meta5",
+      "timestamp": "2026-04-28T16:31:52.854007"
+    },
+    {
+      "user": "jonildo.silva",
+      "team": "meta5",
+      "timestamp": "2026-04-28T16:41:49.510814"
+    },
+    {
+      "user": "giocleidson.souza",
+      "team": "meta5",
+      "timestamp": "2026-04-28T16:42:14.934593"
+    },
+    {
+      "user": "ryan.mota",
+      "team": "meta5",
+      "timestamp": "2026-04-28T17:08:10.292476"
+    },
+    {
+      "user": "samuel.santos",
+      "team": "meta6",
+      "timestamp": "2026-04-28T17:10:49.606954"
+    },
+    {
+      "user": "felipe.conceicao",
+      "team": "meta3",
+      "timestamp": "2026-04-28T17:11:57.173049"
+    }
+  ],
+  "teams": [
+    {
+      "id": "meta1",
+      "name": "Meta 1 - Identificação correta do paciente",
+      "icon": "fa-user-check"
+    },
+    {
+      "id": "meta2",
+      "name": "Meta 2 - Comunicação efetiva",
+      "icon": "fa-comments"
+    },
+    {
+      "id": "meta3",
+      "name": "Meta 3 - Segurança na prescrição, uso e administração de medicamentos",
+      "icon": "fa-pills"
+    },
+    {
+      "id": "meta4",
+      "name": "Meta 4 - Cirurgia segura",
+      "icon": "fa-kit-medical"
+    },
+    {
+      "id": "meta5",
+      "name": "Meta 5 - Higienização das mãos",
+      "icon": "fa-hands-bubbles"
+    },
+    {
+      "id": "meta6",
+      "name": "Meta 6 - Prevenção de quedas e lesões por pressão",
+      "icon": "fa-user-shield"
+    }
+  ]
+}

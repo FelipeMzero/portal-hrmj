@@ -1,0 +1,180 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciar Documentos — TI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy: #1a6b3c; --navy-deep: #0f5c33; --navy-light: #38b870; --navy-glow: rgba(26,107,60,0.16); --navy-faint: rgba(26,107,60,0.05); --vinho: #1e8449; --bg: #fef9e7; --card: #ffffff; --text: #1a1e2e; --text-muted: #5a7a68; --text-light: #8aab98; --border: rgba(26,107,60,0.10); --border-s: rgba(26,107,60,0.22); --shadow-sm: 0 2px 8px rgba(15,92,51,0.08); --shadow-md: 0 6px 24px rgba(15,92,51,0.12); --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --ease: cubic-bezier(0.4,0,0.2,1); --t: all 0.28s var(--ease); }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; background-image: radial-gradient(ellipse 800px 500px at 100% 0%, rgba(26,107,60,0.06) 0%, transparent 60%); background-attachment: fixed; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 99px; }
+    .admin-header { background: linear-gradient(135deg, var(--navy-deep), var(--navy), var(--navy-light)); padding: 0; box-shadow: 0 4px 28px rgba(15,92,51,0.35); position: sticky; top: 0; z-index: 900; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; width: 92%; max-width: 1280px; margin: 0 auto; height: 68px; }
+    .logo-img { height: 40px; filter: brightness(0) invert(1); transition: var(--t); }
+    .logo-img:hover { opacity: 0.85; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .back-btn { display: flex; align-items: center; gap: 7px; color: rgba(255,255,255,0.8); text-decoration: none; font-weight: 600; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 16px; border-radius: 99px; border: 1.5px solid rgba(255,255,255,0.2); transition: var(--t); }
+    .back-btn:hover { background: rgba(255,255,255,0.1); color: white; border-color: rgba(255,255,255,0.35); }
+    .container { width: 92%; max-width: 1280px; margin: 0 auto; padding: 36px 0 64px; }
+    .page-title { display: flex; align-items: center; gap: 14px; margin-bottom: 32px; animation: fadeSlideUp 0.5s var(--ease) both; }
+    .page-title-icon { width: 48px; height: 48px; background: linear-gradient(135deg, var(--navy-deep), var(--navy)); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem; box-shadow: 0 4px 16px var(--navy-glow); }
+    .page-title h2 { font-weight: 800; font-size: 1.4rem; }
+    .page-title p { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+    .section-label { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 16px; }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+    .section-label i { color: var(--navy); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 20px; animation: fadeSlideUp 0.5s var(--ease) both; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .form-input, .form-select { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Outfit', sans-serif; font-size: 0.88rem; color: var(--text); background: #fafaf9; outline: none; transition: var(--t); }
+    .form-input:focus, .form-select:focus { border-color: var(--navy); box-shadow: 0 0 0 3px var(--navy-glow); background: white; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 10px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; border: none; cursor: pointer; transition: var(--t); }
+    .btn-primary { background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: white; box-shadow: 0 4px 14px var(--navy-glow); }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-danger { background: linear-gradient(135deg, #dc2626, #b91c1c); color: white; }
+    .btn-danger:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-sm { padding: 7px 14px; font-size: 0.72rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th { padding: 10px 14px; text-align: left; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); border-bottom: 2px solid var(--border); background: #fefcf5; }
+    td { padding: 10px 14px; font-size: 0.82rem; border-bottom: 1px solid #f0ede5; color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    .category-list { display: flex; flex-direction: column; gap: 6px; }
+    .category-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #f8faf5; border-radius: 10px; border: 1px solid var(--border); }
+    .category-name { font-weight: 600; font-size: 0.88rem; }
+    .category-count { font-size: 0.72rem; color: var(--text-muted); background: rgba(26,107,60,0.08); padding: 2px 10px; border-radius: 99px; }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+    .empty-state i { font-size: 2.4rem; opacity: 0.15; margin-bottom: 12px; display: block; }
+    .actions { display: flex; gap: 6px; }
+    .btn-icon { background: none; border: none; cursor: pointer; padding: 5px 8px; border-radius: 6px; color: var(--text-muted); transition: var(--t); font-size: 0.82rem; }
+    .btn-icon:hover { background: var(--navy-faint); color: var(--navy); }
+    .btn-icon.danger:hover { background: rgba(220,38,38,0.06); color: #dc2626; }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 680px) { .header-inner { height: 60px; } .logo-img { height: 32px; } .container { padding: 24px 0 48px; } .card { padding: 18px; } }
+  </style>
+</head>
+<body>
+  
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <div class="header-inner">
+      <img src="https://www.institutomaissaude.org.br/wp-content/uploads/2024/04/cropped-IMS_logo_horizontal_principal_RGB-1-300x107.png" class="logo-img" alt="IMS">
+      <div class="header-right">
+        <a href="/adm" class="back-btn"><i class="fas fa-arrow-left"></i> Painel TI</a>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <div class="page-title">
+      <div class="page-title-icon"><i class="fas fa-folder-open"></i></div>
+      <div>
+        <h2>Gerenciar Documentos</h2>
+        <p>Cadastro e gerenciamento de documentos institucionais</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-label"><i class="fas fa-tag"></i> Adicionar Categoria</div>
+        <form action="/adm/documentos/categoria" method="POST">
+          <div class="form-group">
+            <label>Nome da Categoria</label>
+            <input type="text" name="nome" class="form-input" placeholder="Ex: Protocolos, Formulários..." required>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Criar Categoria</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-label"><i class="fas fa-upload"></i> Upload de Documento</div>
+        <form action="/adm/documentos/upload" method="POST" enctype="multipart/form-data">
+          <div class="form-group">
+            <label>Arquivo</label>
+            <input type="file" name="arquivo" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label>Nome do Documento</label>
+            <input type="text" name="nome" class="form-input" placeholder="Ex: Protocolo de Enfermagem" required>
+          </div>
+          <div class="form-group">
+            <label>Categoria</label>
+            <select name="categoria" class="form-select" required>
+              <option value="">Selecionar...</option>
+              <% categorias && categorias.forEach(function(c) { %>
+              <option value="<%= c.nome %>"><%= c.nome %></option>
+              <% }) %>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i> Enviar</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label"><i class="fas fa-list"></i> Categorias</div>
+      <% if (categorias && categorias.length > 0) { %>
+      <div class="category-list">
+        <% categorias.forEach(function(c) { %>
+        <div class="category-item">
+          <span class="category-name"><i class="fas fa-folder" style="color:var(--navy);margin-right:8px;"></i><%= c.nome %></span>
+          <span class="category-count"><%= c.docCount || 0 %> documento(s)</span>
+        </div>
+        <% }) %>
+      </div>
+      <% } else { %>
+      <div class="empty-state"><i class="fas fa-folder-open"></i><p>Nenhuma categoria cadastrada.</p></div>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <div class="section-label"><i class="fas fa-file-alt"></i> Documentos</div>
+      <% if (documentos && documentos.length > 0) { %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nome</th><th>Arquivo</th><th>Tamanho</th><th>Data</th><th>Ações</th></tr></thead>
+          <tbody>
+            <% documentos.forEach(function(d) { %>
+            <tr>
+              <td><%= d.originalName || d.filename %></td>
+              <td><%= d.filename %></td>
+              <td><%= d.tamanho ? (d.tamanho / 1024).toFixed(0) + ' KB' : '-' %></td>
+              <td><%= d.dataUpload ? d.dataUpload.slice(0,10) : '-' %></td>
+              <td>
+                <div class="actions">
+                  <button class="btn-icon" onclick="editar('<%= d.id %>')" title="Editar"><i class="fas fa-edit"></i></button>
+                  <button class="btn-icon danger" onclick="remover('<%= d.id %>')" title="Remover"><i class="fas fa-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } else { %>
+      <div class="empty-state"><i class="fas fa-file"></i><p>Nenhum documento cadastrado.</p></div>
+      <% } %>
+    </div>
+  </main>
+
+  <script>
+    function editar(id) {
+      window.location.href = '/adm/documentos/editar/' + id;
+    }
+    function remover(id) {
+      if (!confirm('Remover este documento?')) return;
+      fetch('/adm/documentos/' + id, { method: 'DELETE' })
+        .then(function(r) { return r.json(); })
+        .then(function(d) { if (d.success) location.reload(); else alert(d.error || 'Erro'); })
+        .catch(function() { alert('Erro de conexão'); });
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trilha da Segurança do Paciente — HRMJ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #064e3b;
+      --primary-light: #34d399;
+      --accent-gold: #f59e0b;
+      --accent-red: #ef4444;
+      --bg: #090e17;
+      --card-bg: #1e293b;
+      --card-bg-elevated: #243044;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --border-subtle: rgba(51, 65, 85, 0.7);
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.55);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: radial-gradient(circle at 50% 15%, #1e293b 0%, #090e17 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    header {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      color: white;
+      padding: 0;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 92%;
+      max-width: 1240px;
+      margin: 0 auto;
+      height: 70px;
+    }
+    .logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: white;
+    }
+    .logo-badge i {
+      font-size: 1.9rem;
+      color: #34d399;
+      filter: drop-shadow(0 2px 8px rgba(52, 211, 153, 0.4));
+    }
+    .logo-text h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+    .logo-text span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .btn-header-home {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .btn-header-home:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+    .btn-header-ranking {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #78350f;
+      font-weight: 900;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+    .btn-header-ranking:hover {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.5);
+    }
+
+    .container {
+      width: 92%;
+      max-width: 1240px;
+      margin: 28px auto 60px;
+      flex: 1;
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #064e3b 0%, #0d281e 50%, #0f3d27 100%);
+      border: 1.5px solid rgba(52, 211, 153, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 36px 40px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    .hero-banner::after {
+      content: '';
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero-content {
+      max-width: 720px;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.25);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+    }
+    .hero-title {
+      font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+      font-weight: 900;
+      line-height: 1.18;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+    .hero-desc {
+      font-size: 1rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+      max-width: 640px;
+    }
+    .hero-visual {
+      font-size: 5.2rem;
+      color: #34d399;
+      filter: drop-shadow(0 4px 16px rgba(52, 211, 153, 0.4));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: float 3.2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(4deg); }
+    }
+    @media (max-width: 900px) {
+      .hero-banner { padding: 28px 24px; flex-direction: column; text-align: center; }
+      .hero-visual { display: none; }
+      .hero-desc { margin: 0 auto; }
+    }
+
+    /* Main Grid: 2 Colunas no Desktop / 1 Coluna no Mobile */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+      border: 1.5px solid var(--border);
+      transition: var(--transition);
+    }
+    @media (max-width: 600px) {
+      .card { padding: 20px 18px; }
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.2;
+    }
+    .card-title i {
+      color: var(--primary-light);
+    }
+
+    /* Play Box & Form */
+    .play-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 600px) {
+      .play-box { padding: 18px 14px; }
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    .form-label i {
+      color: var(--primary-light);
+      margin-right: 4px;
+    }
+    .search-filter-input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: #0f172a;
+      outline: none;
+      transition: var(--transition);
+    }
+    .search-filter-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+      background: #0b1322;
+    }
+    .search-filter-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Character Selection */
+    .character-select-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    @media (max-width: 520px) {
+      .character-select-grid { grid-template-columns: 1fr; }
+    }
+    .character-choice-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #0f172a;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+    .character-choice-card:hover {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+      transform: translateY(-2px);
+    }
+    .character-choice-card.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25);
+    }
+    .character-choice-card.tecnica.active {
+      border-color: #2dd4bf;
+      background: rgba(45, 212, 191, 0.14);
+      box-shadow: 0 4px 16px rgba(45, 212, 191, 0.25);
+    }
+    .char-preview-avatar {
+      font-size: 2.2rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+      flex-shrink: 0;
+    }
+    .char-choice-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .char-choice-info strong {
+      display: block;
+      font-size: 0.94rem;
+      color: #ffffff;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .char-choice-info span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+    .char-choice-check {
+      color: #475569;
+      font-size: 1.2rem;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .character-choice-card.active .char-choice-check {
+      color: #38bdf8;
+    }
+    .character-choice-card.tecnica.active .char-choice-check {
+      color: #2dd4bf;
+    }
+
+    /* Start Button */
+    .btn-start-game {
+      width: 100%;
+      padding: 18px 24px;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: var(--transition);
+    }
+    .btn-start-game:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.6);
+      filter: brightness(1.08);
+    }
+    .btn-start-game:active {
+      transform: translateY(0);
+    }
+
+    /* Regras de Pontuação */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 600px) {
+      .rules-grid { grid-template-columns: 1fr; }
+    }
+    .rule-card {
+      padding: 14px 16px;
+      border-radius: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border: 1px solid var(--border);
+    }
+    .rule-card.pos {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .rule-card.neg {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .rule-card.neutral {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .rule-card.special {
+      background: rgba(168, 85, 247, 0.12);
+      border-color: rgba(168, 85, 247, 0.35);
+    }
+    .rule-card.lifeline {
+      background: rgba(250, 204, 21, 0.12);
+      border-color: rgba(250, 204, 21, 0.35);
+    }
+    .rule-card.special h4 { color: #c084fc; }
+    .rule-card.lifeline h4 { color: #facc15; }
+    .rule-icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      line-height: 1;
+      margin-top: 2px;
+    }
+    .rule-text h4 {
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+    .rule-card.pos h4 { color: #34d399; }
+    .rule-card.neg h4 { color: #f87171; }
+    .rule-card.neutral h4 { color: #facc15; }
+    .rule-text p {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.38;
+    }
+
+    /* Metas Pills */
+    .metas-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 580px) {
+      .metas-pills { grid-template-columns: 1fr; }
+    }
+    .meta-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #0f172a;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+    .meta-pill:hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.2);
+    }
+    .meta-pill-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.18rem;
+      color: white;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .meta-pill-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .meta-pill-text strong {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meta-pill-text span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    /* Ranking Widget na Barra Lateral */
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ranking-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+    .ranking-item:hover {
+      transform: translateX(3px);
+      background: rgba(255, 255, 255, 0.05);
+      border-color: #475569;
+    }
+    .rank-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .rank-1 { background: rgba(245, 158, 11, 0.25); color: #facc15; border: 2px solid #f59e0b; }
+    .rank-2 { background: rgba(148, 163, 184, 0.25); color: #f1f5f9; border: 2px solid #94a3b8; }
+    .rank-3 { background: rgba(249, 115, 22, 0.25); color: #fed7aa; border: 2px solid #f97316; }
+    .rank-other { background: rgba(255, 255, 255, 0.06); color: #94a3b8; border: 1px solid var(--border); font-size: 0.85rem; }
+
+    .rank-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .rank-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rank-dept {
+      font-size: 0.72rem;
+      color: #38bdf8;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+    .rank-score {
+      text-align: right;
+    }
+    .rank-pts {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #facc15;
+      display: block;
+      line-height: 1.1;
+    }
+    .rank-games {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .btn-view-all-ranking {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1.5px solid #10b981;
+      color: #34d399;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 0.88rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+    .btn-view-all-ranking:hover {
+      background: #10b981;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+    }
+
+    .empty-ranking {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+    }
+    .empty-ranking i {
+      font-size: 2.4rem;
+      color: #475569;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    /* Painel Expansível de Testes Técnicos */
+    .team-test-details {
+      margin-top: 16px;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(168, 85, 247, 0.4);
+      background: rgba(88, 28, 135, 0.18);
+      padding: 10px 14px;
+      transition: var(--transition);
+    }
+    .team-test-details[open] {
+      background: rgba(88, 28, 135, 0.28);
+      border-color: #a855f7;
+      padding: 14px 16px;
+    }
+    .team-test-summary {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #d8b4fe;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+    .team-test-summary:hover {
+      color: #ffffff;
+    }
+    .team-test-details[open] .team-test-summary {
+      color: #e9d5ff;
+      margin-bottom: 12px;
+    }
+
+    .form-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .header-inner {
+        height: auto;
+        padding: 12px 0;
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+      }
+      .logo-badge {
+        justify-content: center;
+        text-align: center;
+      }
+      .header-actions {
+        justify-content: center;
+        width: 100%;
+      }
+      .btn-header {
+        flex: 1;
+        justify-content: center;
+        padding: 8px 12px;
+        font-size: 0.78rem;
+      }
+      .container {
+        width: 94%;
+        margin: 16px auto 40px;
+      }
+      .hero-banner {
+        padding: 22px 18px;
+        flex-direction: column;
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .hero-title {
+        font-size: 1.5rem;
+      }
+      .hero-desc {
+        font-size: 0.88rem;
+      }
+      .hero-visual {
+        display: none;
+      }
+      .form-two-col {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+      }
+      .btn-start-game {
+        font-size: 1rem;
+        padding: 16px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="logo-badge">
+        <i class="fas fa-shield-heart"></i>
+        <div class="logo-text">
+          <h1>Hospital Regional Menino Jesus — HRMJ</h1>
+          <span>Trilha da Segurança do Paciente</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="/trilha/ranking" class="btn-header btn-header-ranking">
+          <i class="fas fa-trophy"></i> Ranking do Mês
+        </a>
+        <a href="/" class="btn-header btn-header-home">
+          <i class="fas fa-arrow-left"></i> Voltar ao Portal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+      <div class="hero-content">
+        <div class="hero-tag"><i class="fas fa-gamepad"></i> Jogo Educativo Individual · 6 Metas da OMS</div>
+        <h2 class="hero-title">Trilha da Segurança do Paciente</h2>
+        <p class="hero-desc">
+          Avance pelas 6 Metas Internacionais de Segurança do Paciente, responda desafios clínicos em cada setor do hospital, ganhe pontos e dispute a liderança do ranking mensal no HRMJ!
+        </p>
+      </div>
+      <div class="hero-visual">
+        <i class="fas fa-dice"></i>
+      </div>
+    </div>
+
+    <!-- Main Content Grid (Formulário + Ranking Lateral) -->
+    <div class="grid-main">
+      <!-- Coluna Principal: Iniciar Trilha + As 6 Metas -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-shield-heart"></i> Trilha da Segurança do Paciente</h3>
+            <span style="font-size:0.75rem; color:#6ee7b7; background:rgba(16,185,129,0.18); padding:4px 12px; border-radius:99px; font-weight:800; border:1px solid rgba(52,211,153,0.4); display:inline-flex; align-items:center; gap:6px;">
+              <i class="fas fa-circle-check" style="color:#10b981;"></i> Jogo Principal Ativo
+            </span>
+          </div>
+
+          <!-- Datalist de colaboradores do AD -->
+          <datalist id="adNamesList">
+            <% 
+              const seenNames = new Set();
+              var usersMap = {};
+              if (typeof adUsers !== 'undefined' && Array.isArray(adUsers)) { 
+                adUsers.forEach(function(u) {
+                  const rawName = (u.displayName || u.name || u.cn || u.username || '').trim();
+                  if (rawName && !seenNames.has(rawName)) {
+                    seenNames.add(rawName);
+                    usersMap[rawName] = {
+                      setor: u.department || u.setor || '',
+                      username: u.username || u.sAMAccountName || ''
+                    };
+            %>
+              <option value="<%= rawName %>"></option>
+            <%    } 
+                }); 
+              } 
+            %>
+          </datalist>
+
+          <!-- Formulário Principal Ativo: Trilha da Segurança do Paciente (Metas 1 a 6B) -->
+          <form id="formTrilhaPrincipal" onsubmit="iniciarTrilhaPrincipal(event)" class="play-box" style="margin-bottom: 22px;">
+            <div class="form-two-col">
+              <div>
+                <label class="form-label" for="inputNome"><i class="fas fa-user-circle"></i> Seu Nome Completo</label>
+                <input type="text" id="inputNome" name="nome" class="search-filter-input" placeholder="Digite ou selecione seu nome..." list="adNamesList" autocomplete="off" required>
+              </div>
+              <div>
+                <label class="form-label" for="inputSetor"><i class="fas fa-hospital-user"></i> Setor / Departamento</label>
+                <input type="text" id="inputSetor" name="setor" class="search-filter-input" placeholder="Ex: Farmácia, UTI, Triagem, TI..." required>
+              </div>
+            </div>
+
+            <!-- Seleção de Personagem -->
+            <div class="form-group" style="margin-bottom: 20px;">
+              <label class="form-label"><i class="fas fa-user-nurse"></i> Escolha seu Personagem na Trilha</label>
+              <div class="character-select-grid">
+                <!-- Técnico Lucas -->
+                <div class="character-choice-card active" id="cardChoiceTecnico" onclick="selecionarPersonagem('tecnico')">
+                  <div class="char-preview-avatar">👨‍⚕️</div>
+                  <div class="char-choice-info">
+                    <strong>Técnico Lucas</strong>
+                    <span>Focado e ágil nas rotinas clínicas do HRMJ</span>
+                  </div>
+                  <div class="char-choice-check"><i class="fas fa-circle-check"></i></div>
+                </div>
+                <!-- Técnica Mariana -->
+                <div class="character-choice-card tecnica" id="cardChoiceTecnica" onclick="selecionarPersonagem('tecnica')">
+                  <div class="char-preview-avatar">👩‍⚕️</div>
+                  <div class="char-choice-info">
+                    <strong>Técnica Mariana</strong>
+                    <span>Atenta e especialista em segurança do paciente</span>
+                  </div>
+                  <div class="char-choice-check"><i class="fas fa-circle-check"></i></div>
+                </div>
+              </div>
+              <input type="hidden" id="inputPersonagem" name="personagem" value="tecnico">
+            </div>
+
+            <!-- Botão Iniciar Trilha -->
+            <button type="submit" class="btn-start-game" id="btnStartTrilha">
+              <i class="fas fa-play"></i> Iniciar Trilha da Segurança do Paciente
+            </button>
+            <div style="text-align: center; margin-top: 10px; font-size: 0.78rem; color: var(--text-muted);">
+              <i class="fas fa-shield-halved" style="color: var(--primary);"></i> Desafios clínicos das Metas 1 a 6B da OMS · Pontuação registrada no Placar do Mês!
+            </div>
+          </form>
+
+          <!-- Base de Teste e Homologação (Ativa) -->
+          <details class="team-test-details" style="margin-top:18px;">
+            <summary class="team-test-summary">
+              <i class="fas fa-flask"></i> Base de Teste — Homologação & Treinamento (Disponível)
+            </summary>
+            <div style="margin-top:12px;">
+              <p style="font-size:0.8rem; color:#cbd5e1; line-height:1.45; margin-bottom:12px;">
+                Ambiente de teste ativo: ferramentas de homologação habilitadas (dado livre 1-6, pulo de setores, casas de recuo). 
+                A pontuação das rodadas de teste <strong style="color:#fca5a5;">não é gravada no ranking oficial</strong>.
+              </p>
+              <!-- Campo de nome e setor para testes -->
+              <div class="form-two-col" style="margin-bottom:12px; gap:10px;">
+                <div>
+                  <label class="form-label" style="font-size:0.72rem;"><i class="fas fa-user-circle"></i> Nome do Testador</label>
+                  <input type="text" id="inputNomeTeste" class="search-filter-input" placeholder="Nome do testador..." list="adNamesList" autocomplete="off">
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:0.72rem;"><i class="fas fa-hospital-user"></i> Setor (Teste)</label>
+                  <input type="text" id="inputSetorTeste" class="search-filter-input" placeholder="Ex: TI, Qualidade, NEP...">
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+                <button type="button" onclick="iniciarTeste('tecnico', 'safety')" style="padding:12px 14px; border-radius:12px; background:linear-gradient(135deg,#059669,#10b981); color:white; border:none; font-weight:800; font-size:0.82rem; cursor:pointer; font-family:'Outfit',sans-serif; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 12px rgba(16,185,129,0.25);">
+                  🛡️ Testar Metas 1 a 6B (Segurança)
+                </button>
+                <button type="button" onclick="iniciarTeste('tecnico', 'math')" style="padding:12px 14px; border-radius:12px; background:linear-gradient(135deg,#0284c7,#0369a1); color:white; border:none; font-weight:800; font-size:0.82rem; cursor:pointer; font-family:'Outfit',sans-serif; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 12px rgba(2,132,199,0.25);">
+                  👨‍⚕️ Téc. Lucas (Matemática EF2)
+                </button>
+                <button type="button" onclick="iniciarTeste('tecnica', 'math')" style="padding:12px 14px; border-radius:12px; background:linear-gradient(135deg,#0d9488,#0f766e); color:white; border:none; font-weight:800; font-size:0.82rem; cursor:pointer; font-family:'Outfit',sans-serif; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 12px rgba(13,148,136,0.25);">
+                  👩‍⚕️ Téc. Mariana (Matemática EF2)
+                </button>
+              </div>
+            </div>
+          </details>
+
+
+          <!-- Regras de Pontuação, Casas Especiais e Ajudas -->
+          <div style="margin-top: 22px;">
+            <h4 style="font-size: 0.92rem; font-weight: 800; color: #ffffff; margin-bottom: 10px; display:flex; align-items:center; gap:8px;">
+              <i class="fas fa-info-circle" style="color:var(--primary);"></i> Regras, Casas Especiais e Ajudas (48 Casas + Castelo):
+            </h4>
+            <div class="rules-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+              <div class="rule-card pos">
+                <span class="rule-icon">⭐</span>
+                <div class="rule-text">
+                  <h4>Casas Positivas</h4>
+                  <p>Boas práticas clínicas garantem <strong>+3 pontos</strong>.</p>
+                </div>
+              </div>
+              <div class="rule-card neg">
+                <span class="rule-icon">⚠️</span>
+                <div class="rule-text">
+                  <h4>Casas Críticas</h4>
+                  <p>Erros descontam <strong>-3 pontos</strong> e recuam 3 casas!</p>
+                </div>
+              </div>
+              <div class="rule-card special">
+                <span class="rule-icon">↩️</span>
+                <div class="rule-text">
+                  <h4>Casas de Recuo</h4>
+                  <p>Falhas assistenciais forçam voltar <strong>2, 4 ou 5 casas</strong>!</p>
+                </div>
+              </div>
+              <div class="rule-card neg">
+                <span class="rule-icon">💥</span>
+                <div class="rule-text">
+                  <h4>Perde 100 Pontos</h4>
+                  <p>Não conformidade grave retira <strong>100 pontos</strong> da pontuação total!</p>
+                </div>
+              </div>
+              <div class="rule-card lifeline">
+                <span class="rule-icon">🃏</span>
+                <div class="rule-text">
+                  <h4>3 Ajudas (Show do Milhão)</h4>
+                  <p>Use <strong>50%</strong> (elimina 2 erradas), <strong>Passar</strong> ou <strong>Dobro (+6 / -50)</strong>!</p>
+                </div>
+              </div>
+              <div class="rule-card neutral">
+                <span class="rule-icon">🏆</span>
+                <div class="rule-text">
+                  <h4>Castelo NSP (Casa 49)</h4>
+                  <p>Bônus de <strong>+10 pts</strong> e validação de ouro no ranking!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- As 6 Metas Card -->
+        <div class="card" style="margin-top: 24px;">
+          <h3 class="card-title"><i class="fas fa-map-signs"></i> As 6 Metas de Segurança do Paciente</h3>
+          <div class="metas-pills">
+            <% metas.forEach(function(m) { %>
+            <div class="meta-pill">
+              <div class="meta-pill-icon" style="background: linear-gradient(135deg, <%= m.color %>, <%= m.dark %>);">
+                <%= m.emoji %>
+              </div>
+              <div class="meta-pill-text">
+                <strong>Meta <%= m.id %>: <%= m.short %></strong>
+                <span><%= m.name %></span>
+              </div>
+            </div>
+            <% }); %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coluna da Direita: Ranking do Mês + Dica -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title"><i class="fas fa-trophy" style="color:var(--accent-gold);"></i> Ranking do Mês</h3>
+              <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;"><%= mesAtualNome %></span>
+            </div>
+            <span style="font-size:0.75rem; background:rgba(245,158,11,0.22); color:#facc15; border:1px solid rgba(245,158,11,0.4); padding:4px 10px; border-radius:99px; font-weight:800;">
+              <%= totalJogadoresMes %> <%= totalJogadoresMes === 1 ? 'Jogador' : 'Jogadores' %>
+            </span>
+          </div>
+
+          <div class="ranking-list">
+            <% if (rankingMes && rankingMes.length > 0) { %>
+              <% rankingMes.forEach(function(r, idx) { %>
+                <div class="ranking-item">
+                  <div class="rank-badge <%= idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : 'rank-other')) %>">
+                    <% if (idx === 0) { %>🥇<% } else if (idx === 1) { %>🥈<% } else if (idx === 2) { %>🥉<% } else { %><%= idx + 1 %><% } %>
+                  </div>
+                  <div class="rank-info">
+                    <div class="rank-name"><%= r.nome %></div>
+                    <div class="rank-dept"><i class="fas fa-building" style="font-size:0.65rem;"></i> <%= r.setor || 'HRMJ' %> · <%= r.partidas || 1 %> <%= (r.partidas || 1) === 1 ? 'partida' : 'partidas' %></div>
+                  </div>
+                  <div class="rank-score">
+                    <span class="rank-pts"><%= r.pontos %> pts</span>
+                    <span class="rank-games">Recorde: <%= r.melhorPontuacao || r.pontos %></span>
+                  </div>
+                </div>
+              <% }); %>
+            <% } else { %>
+              <div class="empty-ranking">
+                <i class="fas fa-award"></i>
+                <p>Nenhuma pontuação registrada ainda neste mês.<br><strong>Seja o primeiro a jogar!</strong></p>
+              </div>
+            <% } %>
+          </div>
+
+          <a href="/trilha/ranking" class="btn-view-all-ranking">
+            <i class="fas fa-list-ol"></i> Ver Ranking Completo do Mês
+          </a>
+        </div>
+
+        <!-- Dica de Segurança HRMJ -->
+        <div class="card" style="margin-top: 24px;">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <h3 class="card-title" style="font-size: 1.05rem;">
+              <i class="fas fa-lightbulb" style="color: #f59e0b;"></i> Dica do Plantão
+            </h3>
+          </div>
+          <p style="font-size: 0.86rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 14px;">
+            Leia com calma cada desafio clínico! Responder corretamente garante <strong style="color:#34d399;">+3 pontos</strong> e mantém seu técnico avançando com segurança. Nas casas críticas, preste atenção aos protocolos do HRMJ para evitar recuos!
+          </p>
+          <div style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 10px; padding: 10px 12px; font-size: 0.78rem; color: #a7f3d0; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-shield-check" style="font-size: 1.15rem; color: #34d399; flex-shrink: 0;"></i>
+            <span>Compromisso institucional com as 6 Metas da OMS no Menino Jesus.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let personagemSelecionado = 'tecnico';
+    const adUsersMap = <%- JSON.stringify(typeof usersMap !== 'undefined' ? usersMap : {}) %>;
+
+    function selecionarPersonagem(tipo) {
+      personagemSelecionado = tipo;
+      const cardTecnico = document.getElementById('cardChoiceTecnico');
+      const cardTecnica = document.getElementById('cardChoiceTecnica');
+      const inputChar = document.getElementById('inputPersonagem');
+
+      if (inputChar) inputChar.value = tipo;
+
+      if (tipo === 'tecnico') {
+        if (cardTecnico) cardTecnico.classList.add('active');
+        if (cardTecnica) cardTecnica.classList.remove('active');
+      } else {
+        if (cardTecnica) cardTecnica.classList.add('active');
+        if (cardTecnico) cardTecnico.classList.remove('active');
+      }
+    }
+
+    // Auto-preenchimento de setor ao escolher nome do colaborador
+    document.addEventListener('DOMContentLoaded', () => {
+      const inputNome = document.getElementById('inputNome');
+      const inputSetor = document.getElementById('inputSetor');
+
+      function preencherSetor(nomeDigitado) {
+        if (!nomeDigitado) return;
+        const clean = nomeDigitado.trim();
+        if (adUsersMap && adUsersMap[clean] && adUsersMap[clean].setor) {
+          if (inputSetor && !inputSetor.value) {
+            inputSetor.value = adUsersMap[clean].setor;
+          }
+        }
+      }
+
+      if (inputNome) {
+        inputNome.addEventListener('input', (e) => preencherSetor(e.target.value));
+        inputNome.addEventListener('change', (e) => {
+          const clean = e.target.value.trim();
+          if (adUsersMap && adUsersMap[clean] && adUsersMap[clean].setor && inputSetor) {
+            inputSetor.value = adUsersMap[clean].setor;
+          }
+        });
+      }
+
+      const inputNomeTeste = document.getElementById('inputNomeTeste');
+      const inputSetorTeste = document.getElementById('inputSetorTeste');
+      if (inputNomeTeste) {
+        inputNomeTeste.addEventListener('input', (e) => {
+          const clean = e.target.value.trim();
+          if (adUsersMap && adUsersMap[clean] && adUsersMap[clean].setor && inputSetorTeste && !inputSetorTeste.value) {
+            inputSetorTeste.value = adUsersMap[clean].setor;
+          }
+        });
+      }
+    });
+
+    // Iniciar Jogo Principal Oficial (com pontuação valendo para o Ranking do Mês)
+    function iniciarTrilhaPrincipal(e) {
+      if (e) e.preventDefault();
+      const nomeInput = document.getElementById('inputNome');
+      const setorInput = document.getElementById('inputSetor');
+
+      const nomeVal = (nomeInput && nomeInput.value) ? nomeInput.value.trim() : '';
+      const setorVal = (setorInput && setorInput.value) ? setorInput.value.trim() : 'Geral';
+
+      if (!nomeVal) {
+        alert('Por favor, informe seu nome para iniciar a trilha e pontuar no ranking oficial.');
+        if (nomeInput) nomeInput.focus();
+        return false;
+      }
+
+      let usernameVal = '';
+      if (adUsersMap && adUsersMap[nomeVal] && adUsersMap[nomeVal].username) {
+        usernameVal = adUsersMap[nomeVal].username;
+      }
+
+      // Jogo principal: Metas 1 a 6B (mode=safety), sem teste=1 para gravar no placar oficial
+      const url = `/trilha/jogo?nome=${encodeURIComponent(nomeVal)}&setor=${encodeURIComponent(setorVal)}&username=${encodeURIComponent(usernameVal)}&personagem=${encodeURIComponent(personagemSelecionado)}&mode=safety`;
+      window.location.href = url;
+      return false;
+    }
+
+    // Iniciar Partida na Base de Teste
+    function iniciarTeste(personagem, mode) {
+      const inputNomeTeste = document.getElementById('inputNomeTeste');
+      const inputSetorTeste = document.getElementById('inputSetorTeste');
+
+      const nomeDefault = personagem === 'tecnica' ? 'Técnica Mariana (Teste)' : 'Técnico Lucas (Teste)';
+      const nomeVal = (inputNomeTeste && inputNomeTeste.value.trim()) ? inputNomeTeste.value.trim() : nomeDefault;
+      const setorVal = (inputSetorTeste && inputSetorTeste.value.trim()) ? inputSetorTeste.value.trim() : 'TI / Teste';
+
+      const url = `/trilha/jogo?nome=${encodeURIComponent(nomeVal)}&setor=${encodeURIComponent(setorVal)}&personagem=${encodeURIComponent(personagem || personagemSelecionado)}&teste=1&mode=${encodeURIComponent(mode || 'safety')}`;
+      window.location.href = url;
+    }
+  </script>
+</body>
+</html>
+

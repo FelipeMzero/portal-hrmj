@@ -1,0 +1,4151 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Tabuleiro — Trilha da Segurança do Paciente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --primary: #1e8449;
+      --primary-dark: #0f5c33;
+      --primary-light: #2ecc71;
+      --accent-gold: #f59e0b;
+      --accent-red: #ef4444;
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      max-height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden; /* Fixo sem rolar a página para baixo */
+      background: radial-gradient(circle at 50% 20%, #1e293b 0%, #0f172a 100%);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top HUD Fixo */
+    .hud-bar {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      height: 48px;
+      flex-shrink: 0;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      z-index: 100;
+      box-sizing: border-box;
+    }
+    .hud-inner {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .player-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .player-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      box-shadow: 0 3px 10px rgba(16,185,129,0.3);
+      flex-shrink: 0;
+    }
+    .player-meta h2 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: white;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px;
+    }
+    .player-meta span {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .hud-mode-container {
+      display: flex;
+      align-items: center;
+    }
+    .hud-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 12px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .hud-mode-pill.mode-oficial {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+    .hud-mode-pill.mode-teste {
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      color: #c7d2fe;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .stat-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-pill i { font-size: 0.85rem; }
+    .stat-pill .val {
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+    .stat-points .val { color: #facc15; }
+    .stat-streak .val { color: #4ade80; }
+    .stat-pos .val { color: #38bdf8; }
+
+    .btn-quit {
+      padding: 5px 14px;
+      border-radius: 99px;
+      background: rgba(239,68,68,0.15);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #f87171;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .btn-quit:hover {
+      background: rgba(239,68,68,0.25);
+      color: #fca5a5;
+    }
+
+    /* Game Layout - Estilo Super Mario Side-Scroller (100% da viewport, zero rolagem vertical) */
+    .game-container {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: calc(100vh - 48px);
+      max-height: calc(100vh - 48px);
+      margin: 0 auto;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── Mini-Roadmap Superior de Setores e Mundos ─────────────────────── */
+    .hospital-roadmap-wrapper {
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 16px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 10;
+      box-sizing: border-box;
+    }
+    .roadmap-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hospital-roadmap-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .hospital-roadmap-bar::-webkit-scrollbar { height: 3px; }
+    .hospital-roadmap-bar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 99px; }
+    .roadmap-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #94a3b8;
+      font-size: 0.68rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .roadmap-item:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      transform: translateY(-1px);
+    }
+    .roadmap-item.completed {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+    .roadmap-item.current {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border-color: #38bdf8;
+      color: white;
+      font-weight: 900;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+    }
+    .road-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      font-weight: 900;
+    }
+    .road-line {
+      width: 10px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.15);
+      flex-shrink: 0;
+    }
+
+    /* ── Mario Side-Scroller Stage (Cenário de Aventura) ───────────────── */
+    .mario-stage-container {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #090e17 0%, #0f1d36 35%, #15294a 65%, #0b1528 100%);
+      box-sizing: border-box;
+    }
+
+    /* Parallax Sky & Animated Clouds */
+    .mario-sky-bg {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .mario-cloud {
+      position: absolute;
+      font-size: 2.2rem;
+      opacity: 0.26;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+      animation: floatCloud linear infinite;
+    }
+    .mc-1 { top: 12px; animation-duration: 42s; }
+    .mc-2 { top: 52px; animation-duration: 32s; animation-delay: -14s; }
+    .mc-3 { top: 28px; animation-duration: 48s; animation-delay: -22s; }
+    .mc-4 { top: 90px; animation-duration: 36s; animation-delay: -8s; }
+    @keyframes floatCloud {
+      0% { transform: translateX(-160px); }
+      100% { transform: translateX(calc(100vw + 160px)); }
+    }
+
+    /* Botões Flutuantes de Navegação Lateral (◀ e ▶) */
+    .mario-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .mario-nav-btn:hover {
+      background: #0284c7;
+      border-color: #38bdf8;
+      transform: translateY(-50%) scale(1.12);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+    }
+    .nav-left { left: 14px; }
+    .nav-right { right: 14px; }
+
+    /* Viewport de Rolagem Horizontal Fluida */
+    .mario-track-viewport {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mario-track-viewport::-webkit-scrollbar {
+      height: 7px;
+    }
+    .mario-track-viewport::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.35);
+    }
+    .mario-track-viewport::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.4);
+      border-radius: 99px;
+    }
+    .mario-track-viewport::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+
+    /* Linha do Tabuleiro Linear (Flex Row Contínuo) */
+    .mario-track {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: flex-end;
+      padding: 24px 80px 42px 80px;
+      gap: 16px;
+      position: relative;
+      min-width: max-content;
+      box-sizing: border-box;
+    }
+
+    /* Linha de Chão / Plataforma Mario (Brick Platform Ground) */
+    .mario-ground-line {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: repeating-linear-gradient(
+        90deg,
+        #1e293b 0px,
+        #1e293b 30px,
+        #0f172a 30px,
+        #0f172a 32px
+      );
+      border-top: 4px solid #10b981;
+      box-shadow: 0 -4px 14px rgba(16, 185, 129, 0.35);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .mario-ground-line::before {
+      content: '';
+      position: absolute;
+      top: -9px;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: repeating-linear-gradient(
+        90deg,
+        #34d399 0px,
+        #34d399 12px,
+        transparent 12px,
+        transparent 16px
+      );
+    }
+
+    /* ── World Gateway Portal (Pórticos dos Mundos de Segurança) ───────── */
+    .mario-world-gate {
+      width: 106px;
+      height: 154px;
+      border-radius: 16px 16px 4px 4px;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-bottom: 4px solid #334155;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 8px 8px;
+      box-sizing: border-box;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .mario-world-gate:hover {
+      transform: translateY(-4px);
+      border-color: #38bdf8;
+      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.35);
+    }
+    .gate-icon {
+      font-size: 2rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 5px rgba(0,0,0,0.4));
+    }
+    .gate-title {
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #f1f5f9;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .gate-sub {
+      font-size: 0.58rem;
+      color: #94a3b8;
+      text-align: center;
+      line-height: 1.15;
+      font-weight: 600;
+      max-width: 92px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .gate-badge {
+      font-size: 0.56rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Mario Tile (Bloco 3D Estilo Super Mario) ───────────────────────── */
+    .mario-tile {
+      width: 90px;
+      height: 118px;
+      min-width: 90px;
+      border-radius: 14px;
+      padding: 6px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      z-index: 3;
+      border: 2.5px solid rgba(255, 255, 255, 0.25);
+      border-bottom: 5px solid rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.4), 0 8px 18px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
+      cursor: pointer;
+      user-select: none;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+    .mario-tile:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 10px 0 rgba(0,0,0,0.4), 0 14px 24px rgba(0,0,0,0.55);
+      z-index: 10;
+    }
+
+    /* Start Tile (Casa 0) */
+    .tile-start {
+      background: linear-gradient(145deg, #059669, #10b981) !important;
+      border-color: #6ee7b7 !important;
+      border-bottom-color: #064e3b !important;
+      box-shadow: 0 6px 0 #064e3b, 0 8px 18px rgba(16, 185, 129, 0.45) !important;
+    }
+
+    /* End Tile (Casa 49: Castelo NSP) */
+    .tile-end {
+      width: 146px !important;
+      min-width: 146px !important;
+      height: 128px !important;
+      background: linear-gradient(145deg, #b45309, #f59e0b, #fbbf24) !important;
+      border-color: #fef08a !important;
+      border-bottom-color: #78350f !important;
+      box-shadow: 0 7px 0 #78350f, 0 0 25px rgba(245, 158, 11, 0.65) !important;
+      animation: pulseGold 2s infinite;
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 7px 0 #78350f, 0 0 18px rgba(245,158,11,0.5); }
+      50% { box-shadow: 0 7px 0 #78350f, 0 0 32px rgba(245,158,11,0.95); }
+    }
+
+    /* Active Tile (Casa onde o personagem está agora) */
+    .tile-active {
+      border-color: #ffffff !important;
+      border-bottom-color: rgba(255, 255, 255, 0.85) !important;
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.95), inset 0 0 12px rgba(255, 255, 255, 0.5) !important;
+      transform: translateY(-2px);
+    }
+    .tile-active::after {
+      content: '▼';
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #facc15;
+      font-size: 1.1rem;
+      font-weight: 900;
+      animation: bounceArrow 0.8s infinite alternate;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6));
+    }
+    @keyframes bounceArrow {
+      0% { transform: translateX(-50%) translateY(0); }
+      100% { transform: translateX(-50%) translateY(-6px); }
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      line-height: 1;
+      width: 100%;
+    }
+    .tile-num {
+      font-size: 0.68rem;
+      font-weight: 900;
+      background: rgba(0,0,0,0.55);
+      padding: 2px 6px;
+      border-radius: 99px;
+      color: rgba(255,255,255,0.95);
+      letter-spacing: 0.02em;
+    }
+    .tile-badge {
+      font-size: 0.6rem;
+      font-weight: 900;
+      padding: 1.5px 5px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-pos {
+      background: #10b981;
+      color: #064e3b;
+      box-shadow: 0 2px 6px rgba(16,185,129,0.5);
+    }
+    .badge-neg {
+      background: #ef4444;
+      color: #7f1d1d;
+      box-shadow: 0 2px 6px rgba(239,68,68,0.5);
+    }
+
+    .tile-center {
+      text-align: center;
+      font-size: 1.5rem;
+      line-height: 1;
+      margin: 2px 0;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.45));
+    }
+    .tile-sub-icon {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-left: 2px;
+    }
+    .tile-bottom {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: rgba(255,255,255,0.95);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+      line-height: 1.1;
+    }
+    .tile-setor-pill {
+      font-size: 0.52rem;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.45);
+      color: rgba(255, 255, 255, 0.9);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-left: auto;
+      max-width: 55px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tile-direction-arrow {
+      position: absolute;
+      bottom: 2px;
+      right: 5px;
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.45);
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    /* ── Bottom Mario Controller Dock ────────────────────────────────── */
+    .mario-controller-bar {
+      height: 112px;
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(14px);
+      border-top: 1.5px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 100;
+      box-sizing: border-box;
+      box-shadow: 0 -8px 24px rgba(0,0,0,0.5);
+    }
+
+    /* Dock: Setor Atual à Esquerda */
+    .dock-sector-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px 12px;
+      max-width: 320px;
+      flex: 1;
+      min-width: 0;
+      box-sizing: border-box;
+      transition: all 0.25s ease;
+    }
+    .dock-sector-icon {
+      font-size: 1.8rem;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .dock-sector-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .dock-sector-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: white;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .dock-sector-meta {
+      font-size: 0.7rem;
+      color: #38bdf8;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dock-sector-desc {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Dock: Centro com Dado 3D e Botão de Lançar */
+    .dock-dice-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .dice-stage {
+      width: 60px;
+      height: 60px;
+      perspective: 500px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .dice-cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-20deg) rotateY(-30deg);
+      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .dice-cube.rolling {
+      animation: rollDiceAnim 0.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes rollDiceAnim {
+      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+      100% { transform: rotateX(720deg) rotateY(1080deg) rotateZ(360deg); }
+    }
+    .dice-face {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #ffffff, #e2e8f0);
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.1), 0 4px 10px rgba(0,0,0,0.3);
+      display: grid;
+      padding: 6px;
+      box-sizing: border-box;
+    }
+    .dice-dot {
+      width: 10px;
+      height: 10px;
+      background: #0f172a;
+      border-radius: 50%;
+      align-self: center;
+      justify-self: center;
+      box-shadow: inset 0 2px 3px rgba(0,0,0,0.6);
+    }
+    .face-1 { transform: rotateY(0deg) translateZ(30px); display: flex; align-items: center; justify-content: center; }
+    .face-1 .dice-dot { width: 15px; height: 15px; background: #dc2626; }
+    .face-2 { transform: rotateY(90deg) translateZ(30px); grid-template-columns: 1fr 1fr; }
+    .face-3 { transform: rotateY(180deg) translateZ(30px); grid-template-columns: 1fr 1fr 1fr; }
+    .face-4 { transform: rotateY(-90deg) translateZ(30px); grid-template-columns: 1fr 1fr; }
+    .face-5 { transform: rotateX(90deg) translateZ(30px); grid-template-columns: 1fr 1fr 1fr; }
+    .face-6 { transform: rotateX(-90deg) translateZ(30px); grid-template-columns: 1fr 1fr; }
+
+    .btn-roll {
+      padding: 12px 22px;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(16,185,129,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      white-space: nowrap;
+    }
+    .btn-roll:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 8px 22px rgba(16,185,129,0.6);
+      filter: brightness(1.08);
+    }
+    .btn-roll:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Dock: Resumo e Dica Clínica à Direita */
+    .dock-stats-area {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+      flex: 1;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .dock-stats-grid {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .dock-stat-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+    .dock-stat-lbl { color: var(--text-muted); font-size: 0.68rem; }
+    .dock-stat-val { font-weight: 800; color: #f1f5f9; }
+
+    .dock-tip-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 3px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      max-width: 360px;
+      transition: all 0.2s;
+    }
+    .dock-tip-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .dock-tip-icon { font-size: 1.1rem; flex-shrink: 0; }
+    .dock-tip-content {
+      font-size: 0.65rem;
+      color: #cbd5e1;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Linha Rápida de Teste / Homologação no Dock */
+    .dock-test-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(88, 28, 135, 0.25);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 8px;
+      padding: 2px 6px;
+    }
+    .dock-test-row .test-label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #d8b4fe;
+      margin-right: 2px;
+    }
+    .dock-test-row button {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      font-weight: 800;
+      font-size: 0.68rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .dock-test-row button:hover {
+      background: #7c3aed;
+      border-color: #a855f7;
+    }
+
+    /* Pulo estilo Super Mario para o Personagem */
+    @keyframes marioHop {
+      0% { transform: translate(-50%, -84%) scale(1) translateY(0); }
+      45% { transform: translate(-50%, -84%) scale(1.08) translateY(-28px); }
+      100% { transform: translate(-50%, -84%) scale(1) translateY(0); }
+    }
+    .character-pawn.is-hopping {
+      animation: marioHop 0.36s ease-in-out;
+    }
+
+    /* ── Responsividade Mobile (< 900px) ────────────────────────────── */
+    @media (max-width: 899px) {
+      .hud-bar {
+        height: 42px;
+        padding: 0 10px;
+      }
+      .hud-mode-container { display: none; }
+      .player-avatar { width: 30px; height: 30px; font-size: 1.05rem; }
+      .player-meta h2 { font-size: 0.8rem; max-width: 110px; }
+      .stat-pill { padding: 2px 7px; gap: 4px; }
+      .stat-pill i { font-size: 0.72rem; }
+      .stat-pill .val { font-size: 0.85rem; }
+      .btn-quit { padding: 4px 9px; font-size: 0.72rem; }
+
+      .hospital-roadmap-wrapper {
+        padding: 3px 8px;
+        gap: 6px;
+      }
+      .roadmap-header { font-size: 0.65rem; }
+      .roadmap-item { font-size: 0.62rem; padding: 2px 6px; }
+
+      .mario-stage-container {
+        flex: 1;
+        min-height: 0;
+      }
+      .mario-nav-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 0.9rem;
+      }
+      .nav-left { left: 6px; }
+      .nav-right { right: 6px; }
+
+      .mario-track {
+        padding: 16px 40px 32px 40px;
+        gap: 10px;
+      }
+      .mario-tile {
+        width: 76px;
+        height: 102px;
+        min-width: 76px;
+        padding: 4px;
+      }
+      .mario-tile .tile-num { font-size: 0.6rem; padding: 1px 4px; }
+      .mario-tile .tile-center { font-size: 1.25rem; }
+      .mario-tile .tile-bottom { font-size: 0.54rem; }
+      .tile-end {
+        width: 120px !important;
+        min-width: 120px !important;
+        height: 112px !important;
+      }
+      .mario-world-gate {
+        width: 86px;
+        height: 130px;
+        padding: 6px 4px;
+      }
+      .gate-icon { font-size: 1.5rem; }
+      .gate-title { font-size: 0.58rem; }
+      .gate-sub { display: none; }
+
+      .character-pawn {
+        transform: translate(-50%, -84%) scale(0.85) !important;
+      }
+
+      .mario-controller-bar {
+        height: 78px;
+        padding: 6px 10px;
+        gap: 8px;
+      }
+      .dock-sector-card {
+        padding: 4px 8px;
+        max-width: 130px;
+      }
+      .dock-sector-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 1.2rem;
+      }
+      .dock-sector-title { font-size: 0.72rem; }
+      .dock-sector-meta { font-size: 0.6rem; }
+      .dock-sector-desc { display: none; }
+
+      .dock-dice-area {
+        gap: 8px;
+      }
+      .dice-stage {
+        width: 44px;
+        height: 44px;
+      }
+      .dice-face {
+        width: 44px;
+        height: 44px;
+        border-radius: 9px;
+        padding: 4px;
+      }
+      .face-1 { transform: rotateY(0deg) translateZ(22px) !important; }
+      .face-2 { transform: rotateY(90deg) translateZ(22px) !important; }
+      .face-3 { transform: rotateY(180deg) translateZ(22px) !important; }
+      .face-4 { transform: rotateY(-90deg) translateZ(22px) !important; }
+      .face-5 { transform: rotateX(90deg) translateZ(22px) !important; }
+      .face-6 { transform: rotateX(-90deg) translateZ(22px) !important; }
+      .face-1 .dice-dot { width: 12px !important; height: 12px !important; }
+      .dice-dot { width: 7px !important; height: 7px !important; }
+
+      .btn-roll {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+      }
+      .btn-roll span { display: inline; }
+
+      .dock-stats-area {
+        display: none;
+      }
+    }
+
+
+    /* ── Personagem Técnico/Técnica Animado no Tabuleiro ───────────────────── */
+    .character-pawn {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 60px;
+      height: 78px;
+      z-index: 45;
+      pointer-events: none;
+      transform: translate(-50%, -84%);
+      transition: left 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  top  0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65));
+    }
+
+    /* Crachá flutuante com nome/papel do personagem */
+    .char-nametag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid #38bdf8;
+      border-radius: 99px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: var(--transition);
+    }
+    .char-role-badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: #f1f5f9;
+      letter-spacing: 0.02em;
+    }
+    .char-tecnica .char-nametag {
+      border-color: #2dd4bf;
+    }
+
+    /* Estrutura visual do personagem */
+    .char-figure {
+      position: relative;
+      width: 54px;
+      height: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .char-sprite-wrap {
+      width: 54px;
+      height: 68px;
+      transition: transform 0.2s ease;
+      transform-origin: center bottom;
+    }
+    .char-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Cores Temáticas de Jaleco (Técnico Lucas vs Técnica Mariana) */
+    .char-tecnico .scrub-shirt { fill: #0284c7; }
+    .char-tecnico .scrub-pants { fill: #0f172a; }
+    .char-tecnica .scrub-shirt { fill: #0d9488; }
+    .char-tecnica .scrub-pants { fill: #134e4a; }
+
+    /* Direção que o Personagem está olhando */
+    .character-pawn.face-right .char-sprite-wrap { transform: scaleX(1); }
+    .character-pawn.face-left .char-sprite-wrap { transform: scaleX(-1); }
+
+    /* Estado: Parado / Respirando (Idle) */
+    .character-pawn.is-idle .char-sprite-wrap {
+      animation: charIdleBreathe 2.4s ease-in-out infinite;
+    }
+    @keyframes charIdleBreathe {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2px) scale(1.015); }
+    }
+
+    /* Estado: Andando Passo a Passo (Walking) — animação fluida de marcha */
+    .character-pawn.is-walking .char-sprite-wrap {
+      animation: charWalkBob 0.38s ease-in-out infinite;
+    }
+    .character-pawn.is-walking .leg-left {
+      transform-origin: 24px 46px;
+      animation: legSwingFwd 0.38s ease-in-out infinite;
+    }
+    .character-pawn.is-walking .leg-right {
+      transform-origin: 35px 46px;
+      animation: legSwingBack 0.38s ease-in-out infinite;
+    }
+    .character-pawn.is-walking .arm-left {
+      transform-origin: 15px 27px;
+      animation: armSwingBack 0.38s ease-in-out infinite;
+    }
+    .character-pawn.is-walking .arm-right {
+      transform-origin: 45px 27px;
+      animation: armSwingFwd 0.38s ease-in-out infinite;
+    }
+    .character-pawn.is-walking .char-shadow-svg {
+      animation: shadowPulse 0.38s ease-in-out infinite;
+    }
+
+    /* Estado: Regredindo Casas (Walking Backwards) */
+    .character-pawn.is-regressing .char-sprite-wrap {
+      animation: charWalkBob 0.42s ease-in-out infinite;
+      filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.7));
+    }
+    .character-pawn.is-regressing .leg-left {
+      transform-origin: 24px 46px;
+      animation: legSwingBack 0.42s ease-in-out infinite;
+    }
+    .character-pawn.is-regressing .leg-right {
+      transform-origin: 35px 46px;
+      animation: legSwingFwd 0.42s ease-in-out infinite;
+    }
+    .character-pawn.is-regressing .arm-left {
+      transform-origin: 15px 27px;
+      animation: armSwingFwd 0.42s ease-in-out infinite;
+    }
+    .character-pawn.is-regressing .arm-right {
+      transform-origin: 45px 27px;
+      animation: armSwingBack 0.42s ease-in-out infinite;
+    }
+    .character-pawn.is-regressing .char-head-group {
+      animation: charShakeHead 0.5s ease-in-out infinite;
+    }
+    .character-pawn.is-regressing .char-nametag {
+      border-color: #ef4444;
+      background: rgba(127, 29, 29, 0.95);
+    }
+
+    /* Estado: Comemorando Acerto (Victory / Joy) */
+    .character-pawn.is-celebrating .char-sprite-wrap {
+      animation: charCelebrateJump 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes charCelebrateJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-16px) scale(1.15) rotate(-5deg); }
+      60% { transform: translateY(-12px) scale(1.12) rotate(5deg); }
+    }
+
+    /* Estado: Preocupado (Erro) */
+    .character-pawn.is-worried .char-head-group {
+      animation: charShakeHead 0.6s ease-in-out;
+    }
+    @keyframes charShakeHead {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px) rotate(-4deg); }
+      75% { transform: translateX(3px) rotate(4deg); }
+    }
+
+    /* Animações de Passos — Marcha natural com alternância suave */
+    @keyframes charWalkBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25%       { transform: translateY(-5px) rotate(-1deg); }
+      75%       { transform: translateY(-5px) rotate(1deg); }
+    }
+    /* Perna dianteira: começa para frente */
+    @keyframes legSwingFwd {
+      0%   { transform: rotate(-28deg); }
+      50%  { transform: rotate(28deg); }
+      100% { transform: rotate(-28deg); }
+    }
+    /* Perna traseira: começa para trás (oposta) */
+    @keyframes legSwingBack {
+      0%   { transform: rotate(28deg); }
+      50%  { transform: rotate(-28deg); }
+      100% { transform: rotate(28deg); }
+    }
+    /* Braço dianteiro (oposto à perna dianteira) */
+    @keyframes armSwingFwd {
+      0%   { transform: rotate(-22deg); }
+      50%  { transform: rotate(22deg); }
+      100% { transform: rotate(-22deg); }
+    }
+    /* Braço traseiro */
+    @keyframes armSwingBack {
+      0%   { transform: rotate(22deg); }
+      50%  { transform: rotate(-22deg); }
+      100% { transform: rotate(22deg); }
+    }
+    @keyframes shadowPulse {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(0.72); opacity: 0.28; }
+    }
+
+    /* Efeito de Onda / Ondulação no Chão a cada Passo */
+    .step-ripple {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(56, 189, 248, 0.7);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.3), transparent 70%);
+      transform: translate(-50%, -50%) scale(0.2);
+      pointer-events: none;
+      z-index: 12;
+      animation: stepRippleAnim 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    .step-ripple.step-ripple-neg {
+      border-color: rgba(239, 68, 68, 0.85);
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.4), transparent 70%);
+    }
+    @keyframes stepRippleAnim {
+      0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.7); opacity: 0; }
+    }
+
+    /* Botão de Trocar Personagem no HUD */
+    .btn-toggle-char {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 99px;
+      color: #38bdf8;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      transition: var(--transition);
+    }
+    .btn-toggle-char:hover {
+      background: rgba(56, 189, 248, 0.3);
+      color: white;
+      transform: translateY(-1px);
+    }
+
+
+    /* Barra Superior de Homologação / Teste */
+    .test-toolbar {
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 2px solid #f59e0b;
+      padding: 8px 16px;
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+    .test-toolbar-inner {
+      width: 94%;
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+    .test-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #f1f5f9;
+      font-weight: 700;
+    }
+    .test-badge {
+      background: #f59e0b;
+      color: #78350f;
+      font-weight: 900;
+      font-size: 0.7rem;
+      padding: 3px 9px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .test-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .test-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .test-lbl {
+      color: #94a3b8;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .btn-test-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: #334155;
+      border: 1px solid #475569;
+      color: #f1f5f9;
+      font-weight: 900;
+      font-size: 0.76rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      font-family: 'Outfit', sans-serif;
+    }
+    .btn-test-num:hover {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: white;
+    }
+    .btn-test-neg {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      font-weight: 800;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Outfit', sans-serif;
+    }
+    .btn-test-neg:hover {
+      background: #ef4444;
+      color: white;
+    }
+    .btn-test-char {
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #0d9488;
+      border: 1px solid #14b8a6;
+      color: white;
+      font-weight: 800;
+      font-size: 0.74rem;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      transition: var(--transition);
+    }
+    .btn-test-char:hover {
+      background: #0f766e;
+    }
+
+    /* Floating Score Popups */
+    .score-popup {
+      position: fixed;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 1.8rem;
+      pointer-events: none;
+      z-index: 9999;
+      animation: floatUpFade 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+    .score-popup-pos { color: #4ade80; }
+    .score-popup-neg { color: #f87171; }
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translateY(0) scale(0.6); }
+      20% { opacity: 1; transform: translateY(-15px) scale(1.2); }
+      80% { opacity: 1; transform: translateY(-40px) scale(1); }
+      100% { opacity: 0; transform: translateY(-60px) scale(0.9); }
+    }
+
+    /* Controls Panel (Top Action Bar) */
+    .controls-panel {
+      width: 100%;
+    }
+    .dice-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+      backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 24px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.45);
+      display: grid;
+      grid-template-columns: 86px 1fr 1.3fr;
+      align-items: center;
+      gap: 22px;
+    }
+    @media (max-width: 860px) {
+      .dice-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 14px;
+        padding: 16px;
+      }
+    }
+    .dice-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dice-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    @media (max-width: 860px) {
+      .dice-title { justify-content: center; }
+    }
+
+    /* 3D Dice Stage */
+    .dice-stage {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto;
+      perspective: 500px;
+      cursor: pointer;
+    }
+    .dice-cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-20deg) rotateY(-30deg);
+      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .dice-cube.rolling {
+      animation: rollDiceAnim 0.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes rollDiceAnim {
+      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+      100% { transform: rotateX(720deg) rotateY(1080deg) rotateZ(360deg); }
+    }
+    .dice-face {
+      position: absolute;
+      width: 76px;
+      height: 76px;
+      background: linear-gradient(135deg, #ffffff, #e2e8f0);
+      border: 2px solid #cbd5e1;
+      border-radius: 15px;
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.1), 0 6px 14px rgba(0,0,0,0.3);
+      display: grid;
+      padding: 9px;
+    }
+    .dice-dot {
+      width: 13px;
+      height: 13px;
+      background: #0f172a;
+      border-radius: 50%;
+      align-self: center;
+      justify-self: center;
+      box-shadow: inset 0 2px 3px rgba(0,0,0,0.6);
+    }
+    .face-1 { transform: rotateY(0deg) translateZ(38px); display: flex; align-items: center; justify-content: center; }
+    .face-1 .dice-dot { width: 18px; height: 18px; background: #dc2626; }
+    .face-2 { transform: rotateY(90deg) translateZ(38px); grid-template-columns: 1fr 1fr; }
+    .face-3 { transform: rotateY(180deg) translateZ(38px); grid-template-columns: 1fr 1fr 1fr; }
+    .face-4 { transform: rotateY(-90deg) translateZ(38px); grid-template-columns: 1fr 1fr; }
+    .face-5 { transform: rotateX(90deg) translateZ(38px); grid-template-columns: 1fr 1fr 1fr; }
+    .face-6 { transform: rotateX(-90deg) translateZ(38px); grid-template-columns: 1fr 1fr; }
+
+    .btn-roll {
+      width: 100%;
+      padding: 13px 18px;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(16,185,129,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-roll:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(16,185,129,0.6);
+      filter: brightness(1.08);
+    }
+    .btn-roll:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Match Info Box */
+    .match-info-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+    }
+    @media (max-width: 480px) {
+      .match-info-card { grid-template-columns: 1fr; }
+    }
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+    }
+    .info-label { color: var(--text-muted); }
+    .info-val { font-weight: 700; color: white; margin-left: 6px; }
+
+    /* Modal de Perguntas / Desafios (100% contido na tela, sem estourar altura) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(10px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      box-sizing: border-box;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #1e293b;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      max-width: 580px;
+      width: 100%;
+      max-height: min(92vh, 680px);
+      max-height: min(92dvh, 680px);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.9) translateY(15px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .modal-header-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0;
+    }
+    .tag-pos { background: #065f46; color: #6ee7b7; border: 1px solid #059669; }
+    .tag-neg { background: #7f1d1d; color: #fca5a5; border: 1px solid #dc2626; }
+
+    .modal-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .modal-close-btn:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .modal-card-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 18px;
+      -webkit-overflow-scrolling: touch;
+      box-sizing: border-box;
+    }
+    .modal-card-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .modal-card-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 99px;
+    }
+
+    .question-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: white;
+      margin-bottom: 14px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .option-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #334155;
+      border: 1.5px solid #475569;
+      color: #f1f5f9;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.3;
+    }
+    .option-btn:hover:not(:disabled) {
+      background: #475569;
+      border-color: #38bdf8;
+      transform: translateX(3px);
+    }
+    .option-btn.selected-correct {
+      background: #065f46 !important;
+      border-color: #34d399 !important;
+      color: #ecfdf5 !important;
+      font-weight: 800;
+    }
+    .option-btn.selected-wrong {
+      background: #7f1d1d !important;
+      border-color: #f87171 !important;
+      color: #fef2f2 !important;
+      font-weight: 800;
+    }
+    .option-key {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .feedback-box {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .feedback-pos { background: rgba(16,185,129,0.15); border: 1px solid #10b981; color: #a7f3d0; }
+    .feedback-neg { background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5; }
+
+    /* Footer Fixo do Modal: O botão Continuar fica SEMPRE visível */
+    .modal-card-footer {
+      padding: 12px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(8px);
+      flex-shrink: 0;
+      box-sizing: border-box;
+    }
+    .btn-continue {
+      display: none;
+      width: 100%;
+      padding: 11px 16px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+      transition: var(--transition);
+    }
+    .btn-continue:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.6);
+    }
+
+    /* Modal de Vitória / Fim */
+    .victory-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(14px);
+      z-index: 3000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      box-sizing: border-box;
+    }
+    .victory-modal.open { display: flex; }
+    .victory-card {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 2px solid #f59e0b;
+      border-radius: var(--radius-lg);
+      max-width: 520px;
+      width: 100%;
+      max-height: min(92vh, 650px);
+      max-height: min(92dvh, 650px);
+      overflow-y: auto;
+      padding: 30px 24px;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(245,158,11,0.4);
+      animation: modalPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-sizing: border-box;
+    }
+    .trophy-icon {
+      font-size: 4rem;
+      color: #f59e0b;
+      margin-bottom: 8px;
+      animation: pulseGold 2s infinite;
+      display: inline-block;
+    }
+    .victory-title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: white;
+      margin-bottom: 4px;
+    }
+    .victory-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .victory-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .v-stat-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 12px 6px;
+    }
+    .v-stat-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #38bdf8;
+      display: block;
+    }
+    .v-stat-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .victory-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-v-ranking {
+      padding: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #78350f;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 900;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+    .btn-v-ranking:hover {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+    }
+    .btn-v-retry {
+      padding: 11px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+    .btn-v-retry:hover {
+      background: rgba(255,255,255,0.05);
+      color: white;
+    }
+
+    /* Responsividade dos Modais em Telas Menores (< 899px) */
+    @media (max-width: 899px) {
+      .modal-backdrop {
+        padding: 8px;
+      }
+      .modal-card {
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+        border-radius: 14px;
+      }
+      .modal-card-header {
+        padding: 10px 14px;
+      }
+      .modal-card-body {
+        padding: 12px 14px;
+      }
+      .question-title {
+        font-size: 0.95rem;
+        margin-bottom: 10px;
+      }
+      .option-btn {
+        padding: 8px 12px;
+        font-size: 0.82rem;
+      }
+      .modal-card-footer {
+        padding: 10px 14px;
+      }
+      .btn-continue {
+        padding: 10px;
+        font-size: 0.88rem;
+      }
+      .victory-card {
+        padding: 20px 14px;
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+      }
+      .trophy-icon {
+        font-size: 3rem;
+        margin-bottom: 4px;
+      }
+      .victory-title {
+        font-size: 1.35rem;
+      }
+      .victory-sub {
+        font-size: 0.82rem;
+        margin-bottom: 14px;
+      }
+      .victory-stats-grid {
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .v-stat-card {
+        padding: 8px 4px;
+      }
+      .v-stat-val {
+        font-size: 1.15rem;
+      }
+    }
+
+    /* ── Badges e Estilos para Casas Especiais ─────────────────────── */
+    .badge-recuo {
+      background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+      color: #78350f !important;
+      font-weight: 900 !important;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
+    }
+    .badge-perde {
+      background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
+      color: #ffffff !important;
+      font-weight: 900 !important;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.6);
+      animation: pulseNeg 1.6s infinite;
+    }
+    .badge-tira {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899) !important;
+      color: #ffffff !important;
+      font-weight: 900 !important;
+      box-shadow: 0 2px 8px rgba(139, 92, 246, 0.5);
+      animation: pulseGold 2s infinite;
+    }
+    @keyframes pulseNeg {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(239,68,68,0.5)); }
+      50% { transform: scale(1.06); filter: drop-shadow(0 0 10px rgba(239,68,68,0.9)); }
+    }
+    .tile-special-recuo {
+      border-color: #f59e0b !important;
+      border-bottom-color: #b45309 !important;
+      box-shadow: 0 6px 0 #78350f, 0 0 18px rgba(245, 158, 11, 0.45) !important;
+    }
+    .tile-special-perde {
+      border-color: #ef4444 !important;
+      border-bottom-color: #991b1b !important;
+      box-shadow: 0 6px 0 #7f1d1d, 0 0 20px rgba(239, 68, 68, 0.55) !important;
+    }
+    .tile-special-tira {
+      border-color: #c084fc !important;
+      border-bottom-color: #6b21a8 !important;
+      box-shadow: 0 6px 0 #581c87, 0 0 22px rgba(192, 132, 252, 0.55) !important;
+    }
+
+    /* ── Barra de Ajudas do Show do Milhão (3 Ajudas no Jogo Todo) ─── */
+    .lifelines-container {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(250, 204, 21, 0.35);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    .lifelines-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+    }
+    .lifelines-badge {
+      color: #facc15;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .lifelines-count {
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-weight: 900;
+      color: #fde047;
+      font-size: 0.74rem;
+    }
+    .lifelines-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .btn-lifeline {
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      color: #f1f5f9;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .btn-lifeline:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #facc15;
+      box-shadow: 0 4px 14px rgba(250, 204, 21, 0.35);
+      color: white;
+    }
+    .btn-lifeline:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      filter: grayscale(0.8);
+      transform: none;
+      box-shadow: none;
+    }
+    .btn-lifeline.used {
+      background: rgba(0, 0, 0, 0.35);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #64748b;
+    }
+    .btn-lifeline.active-risk {
+      border-color: #f59e0b !important;
+      background: linear-gradient(135deg, #9a3412, #c2410c) !important;
+      color: #fef08a !important;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.7) !important;
+      animation: pulseGold 1.5s infinite;
+    }
+    .ll-icon { font-size: 1.15rem; line-height: 1; }
+    .ll-title { font-size: 0.7rem; font-weight: 800; white-space: nowrap; }
+
+    /* Alternativas eliminadas pelo 50/50 */
+    .option-btn.option-eliminated {
+      opacity: 0.22 !important;
+      pointer-events: none !important;
+      text-decoration: line-through !important;
+      background: #0f172a !important;
+      border-color: #1e293b !important;
+      filter: grayscale(1);
+    }
+    .badge-eliminated {
+      margin-left: auto;
+      font-size: 0.64rem;
+      font-weight: 900;
+      background: #7f1d1d;
+      color: #fca5a5;
+      padding: 1px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Banner de Risco do Modo Dobro */
+    .risk-double-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(220, 38, 38, 0.3));
+      border: 1.5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fef08a;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      animation: pulseGold 2s infinite;
+    }
+
+    /* ── Modais de Eventos Especiais ───────────────────────────────── */
+    .special-event-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(14px);
+      z-index: 2600;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .special-event-modal.open { display: flex; }
+    .special-event-card {
+      background: #1e293b;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      max-width: 520px;
+      width: 100%;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+      animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-sizing: border-box;
+    }
+    .special-event-icon {
+      font-size: 3.4rem;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+    .special-event-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: white;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+    .special-event-desc {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .btn-special-confirm {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-recuo-action {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #78350f;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+    }
+    .btn-recuo-action:hover {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+    }
+    .btn-perde-action {
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.45);
+    }
+    .btn-perde-action:hover {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+    }
+
+    /* Lista de Concorrentes no Duelo da Fila */
+    .duel-list-container {
+      max-height: 240px;
+      overflow-y: auto;
+      margin: 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .duel-list-container::-webkit-scrollbar { width: 5px; }
+    .duel-list-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 99px; }
+    .duel-player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+    .duel-player-row:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #c084fc;
+    }
+    .btn-duel-action {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: white;
+      border: none;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .btn-duel-action:hover {
+      filter: brightness(1.18);
+      transform: scale(1.05);
+    }
+    .btn-duel-random {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px dashed rgba(255, 255, 255, 0.25);
+      color: #f1f5f9;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.2s;
+    }
+    .btn-duel-random:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: #facc15;
+      color: #fde047;
+    }
+    </style>
+</head>
+<body>
+  <!-- Top HUD Fixo -->
+  <div class="hud-bar">
+    <div class="hud-inner">
+      <div class="player-profile">
+        <div class="player-avatar" id="hudPlayerAvatar" onclick="alternarPersonagem()" style="cursor:pointer;" title="Clique para alternar o personagem">👨‍⚕️</div>
+        <div class="player-meta">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <h2 id="hudPlayerName">Carregando...</h2>
+            <button type="button" class="btn-toggle-char" onclick="alternarPersonagem()" title="Alternar entre Técnico e Técnica">
+              <span id="hudCharBadgeLabel">👨‍⚕️ Téc. Lucas</span>
+              <i class="fas fa-arrows-rotate" style="font-size:0.65rem;"></i>
+            </button>
+          </div>
+          <span id="hudPlayerDept">Hospital Regional Menino Jesus</span>
+        </div>
+      </div>
+
+      <% if (typeof isTeste !== 'undefined' && isTeste) { %>
+        <div class="hud-mode-container">
+          <span class="hud-mode-pill mode-teste" title="Ambiente de Teste / Homologação">
+            <i class="fas fa-flask"></i> Modo Teste Ativo
+          </span>
+        </div>
+      <% } else { %>
+        <div class="hud-mode-container">
+          <span class="hud-mode-pill mode-oficial" title="Partida Oficial valendo pontos no Ranking">
+            <i class="fas fa-shield-heart"></i> Trilha Oficial (Ranking)
+          </span>
+        </div>
+      <% } %>
+
+      <div class="stats-group">
+        <div class="stat-pill stat-points" title="Pontuação Total">
+          <i class="fas fa-star" style="color:#facc15;"></i>
+          <span class="val" id="statScore">0</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">pts</span>
+        </div>
+        <div class="stat-pill stat-pos" title="Casa Atual no Tabuleiro">
+          <i class="fas fa-location-dot" style="color:#38bdf8;"></i>
+          <span class="val" id="statPosition">0</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">/ 48</span>
+        </div>
+        <div class="stat-pill stat-streak" title="Acertos Consecutivos">
+          <i class="fas fa-fire" style="color:#4ade80;"></i>
+          <span class="val" id="statStreak">0</span>
+        </div>
+        <div class="stat-pill stat-lifelines" title="Ajudas Disponíveis (Show do Milhão)" style="border-color: rgba(250, 204, 21, 0.45);">
+          <i class="fas fa-hand-holding-heart" style="color:#facc15;"></i>
+          <span class="val" id="statLifelines" style="color:#fde047;">3/3</span>
+        </div>
+      </div>
+
+      <a href="/trilha" class="btn-quit" onclick="return confirm('Deseja realmente sair da partida atual?')">
+        <i class="fas fa-right-from-bracket"></i> Sair
+      </a>
+    </div>
+  </div>
+
+  <!-- Game Main View: Super Mario Adventure Side-Scroller Screen -->
+  <div class="game-container">
+    <!-- 1. Guia / Mini-Roadmap Superior de Setores e Mundos -->
+    <div class="hospital-roadmap-wrapper">
+      <div class="roadmap-header">
+        <i class="fas fa-map-location-dot" style="color:#38bdf8;"></i>
+        <span id="roadmapActiveLabel">📍 Térreo: Recepção & Triagem</span>
+      </div>
+      <div class="hospital-roadmap-bar" id="hospitalRoadmap">
+        <div class="roadmap-item current" id="roadSec1" onclick="navegarParaMundo(1)" title="Mundo 1: Recepção & Triagem (Meta 1, Casas 1-8)">
+          <div class="road-dot">1</div>
+          <span>🏥 Recepção</span>
+        </div>
+        <div class="road-line"></div>
+        <div class="roadmap-item" id="roadSec2" onclick="navegarParaMundo(2)" title="Mundo 2: Posto de Enfermagem (Meta 2, Casas 9-16)">
+          <div class="road-dot">2</div>
+          <span>📋 Enfermagem</span>
+        </div>
+        <div class="road-line"></div>
+        <div class="roadmap-item" id="roadSec3" onclick="navegarParaMundo(3)" title="Mundo 3: Farmácia Hospitalar (Meta 3, Casas 17-24)">
+          <div class="road-dot">3</div>
+          <span>💊 Farmácia</span>
+        </div>
+        <div class="road-line"></div>
+        <div class="roadmap-item" id="roadSec4" onclick="navegarParaMundo(4)" title="Mundo 4: Centro Cirúrgico (Meta 4, Casas 25-32)">
+          <div class="road-dot">4</div>
+          <span>🩺 C. Cirúrgico</span>
+        </div>
+        <div class="road-line"></div>
+        <div class="roadmap-item" id="roadSec5" onclick="navegarParaMundo(5)" title="Mundo 5: CME, Lavatórios & CCIH (Meta 5, Casas 33-40)">
+          <div class="road-dot">5</div>
+          <span>🧼 CME/CCIH</span>
+        </div>
+        <div class="road-line"></div>
+        <div class="roadmap-item" id="roadSec6" onclick="navegarParaMundo(6)" title="Mundo 6: Internação & UTI (Metas 6A e 6B, Casas 41-48)">
+          <div class="road-dot">6</div>
+          <span>🛏️ Internação & UTI</span>
+        </div>
+        <div class="road-line"></div>
+        <div class="roadmap-item" id="roadSecFinish" onclick="navegarParaMundo(7)" title="Chegada: Diretoria & Núcleo NSP (Casa 49)">
+          <div class="road-dot">🏆</div>
+          <span>👑 Castelo NSP</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Mario Side-Scroller Stage (Cenário Horizontal Super Mario) -->
+    <div class="mario-stage-container">
+      <!-- Nuvens e Céu Parallax -->
+      <div class="mario-sky-bg">
+        <div class="mario-cloud mc-1">☁️</div>
+        <div class="mario-cloud mc-2">☁️</div>
+        <div class="mario-cloud mc-3">☁️</div>
+        <div class="mario-cloud mc-4">☁️</div>
+      </div>
+
+      <!-- Botões de Navegação Manual Rápida -->
+      <button type="button" class="mario-nav-btn nav-left" onclick="scrollMarioTrack(-360)" title="Rolar para a esquerda">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <button type="button" class="mario-nav-btn nav-right" onclick="scrollMarioTrack(360)" title="Rolar para a direita">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+
+      <!-- Viewport com Rolagem Horizontal Suave -->
+      <div class="mario-track-viewport" id="marioTrackViewport">
+        <div class="mario-track" id="boardGrid">
+          <!-- Casas 0 a 49 e Portais gerados via JS -->
+          <div class="mario-ground-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Mario Controller Dock (Barra Inferior de Comandos, Dado e Setores) -->
+    <div class="mario-controller-bar">
+      <!-- Setor Atual -->
+      <div class="dock-sector-card" id="sidebarSectorCard">
+        <div class="dock-sector-icon" id="sidebarSecIcon">🏥</div>
+        <div class="dock-sector-text">
+          <div class="dock-sector-title" id="sidebarSecName">Recepção & Triagem</div>
+          <div class="dock-sector-meta" id="sidebarSecMeta">Meta 1: Identificação</div>
+          <div class="dock-sector-desc" id="sidebarSecDesc">Conferência de pulseira com nome e nascimento.</div>
+        </div>
+      </div>
+
+      <!-- Dado 3D e Botão de Lançar -->
+      <div class="dock-dice-area">
+        <div class="dice-stage" id="diceStage" onclick="rollDice()" title="Clique para rolar o dado">
+          <div class="dice-cube" id="diceCube">
+            <div class="dice-face face-1"><div class="dice-dot"></div></div>
+            <div class="dice-face face-2"><div class="dice-dot"></div><div class="dice-dot"></div></div>
+            <div class="dice-face face-3"><div class="dice-dot"></div><div class="dice-dot"></div><div class="dice-dot"></div></div>
+            <div class="dice-face face-4"><div class="dice-dot"></div><div class="dice-dot"></div><div class="dice-dot"></div><div class="dice-dot"></div></div>
+            <div class="dice-face face-5"><div class="dice-dot"></div><div class="dice-dot"></div><div class="dice-dot"></div><div class="dice-dot"></div><div class="dice-dot"></div></div>
+            <div class="dice-face face-6"><div class="dice-dot"></div><div class="dice-dot"></div><div class="dice-dot"></div><div class="dice-dot"></div><div class="dice-dot"></div><div class="dice-dot"></div></div>
+          </div>
+        </div>
+
+        <button class="btn-roll" id="btnRoll" onclick="rollDice()">
+          <i class="fas fa-dice"></i> <span>Lançar Dado (Espaço)</span>
+        </button>
+      </div>
+
+      <!-- Resumo da Partida e Dica Clínica -->
+      <div class="dock-stats-area">
+        <div class="dock-stats-grid">
+          <div class="dock-stat-item" title="Ajudas do Show do Milhão Disponíveis">
+            <span class="dock-stat-lbl">🃏 Ajudas:</span>
+            <span class="dock-stat-val" id="dockLifelinesVal" style="color:#fde047;">3/3</span>
+          </div>
+          <div class="dock-stat-item" title="Número de Jogadas">
+            <span class="dock-stat-lbl">🎲 Jogadas:</span>
+            <span class="dock-stat-val" id="infoRollCount">0</span>
+          </div>
+          <div class="dock-stat-item" title="Acertos em Desafios (+3)">
+            <span class="dock-stat-lbl">✅ Acertos:</span>
+            <span class="dock-stat-val" id="infoCorrect" style="color:#4ade80;">0</span>
+          </div>
+          <div class="dock-stat-item" title="Erros em Desafios (-3)">
+            <span class="dock-stat-lbl">❌ Erros:</span>
+            <span class="dock-stat-val" id="infoErrors" style="color:#f87171;">0</span>
+          </div>
+          <div class="dock-stat-item" title="Meta Ativa">
+            <span class="dock-stat-lbl">📍 Foco:</span>
+            <span class="dock-stat-val" id="infoMetaName">Identificação</span>
+          </div>
+        </div>
+
+        <!-- Botão de Dica Clínica / Dr. Menino Jesus -->
+        <div class="dock-tip-card" id="sidebarSpeechCard" onclick="proximaDicaClinica()" title="Clique para ver outra dica clínica">
+          <span id="hubSpeechIcon" class="dock-tip-icon">👨‍⚕️</span>
+          <div class="dock-tip-content">
+            <strong id="hubSpeechAuthor" style="color:#fde047;">Dr. HRMJ:</strong>
+            <span id="hubSpeechText">Sempre confira a identificação antes de qualquer procedimento!</span>
+          </div>
+        </div>
+
+        <!-- Ferramentas Rápidas de Teste (Apenas em Modo Teste) -->
+        <% if (typeof isTeste !== 'undefined' && isTeste) { %>
+        <div class="dock-test-row" id="sidebarTestTools">
+          <span class="test-label"><i class="fas fa-flask"></i> Teste:</span>
+          <button type="button" onclick="testForcarDado(1)">1</button>
+          <button type="button" onclick="testForcarDado(2)">2</button>
+          <button type="button" onclick="testForcarDado(3)">3</button>
+          <button type="button" onclick="testForcarDado(4)">4</button>
+          <button type="button" onclick="testForcarDado(5)">5</button>
+          <button type="button" onclick="testForcarDado(6)">6</button>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Desafio / Pergunta -->
+  <div class="modal-backdrop" id="questionModal">
+    <div class="modal-card">
+      <div class="modal-card-header">
+        <div id="modalTag" class="modal-header-tag tag-pos">
+          <i class="fas fa-star"></i> Desafio Positivo (+3 Pontos)
+        </div>
+        <button type="button" class="modal-close-btn" onclick="fecharModalDesafio()" title="Fechar desafio">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-card-body" id="modalCardBody">
+        <!-- Barra de Ajudas Estilo Show do Milhão (3 ajudas disponíveis por partida) -->
+        <div class="lifelines-container" id="lifelinesBar">
+          <div class="lifelines-header">
+            <span class="lifelines-badge"><i class="fas fa-hand-holding-hand"></i> Ajudas (Show do Milhão):</span>
+            <span class="lifelines-count" id="lifelinesCounter">3/3 disponíveis</span>
+          </div>
+          <div class="lifelines-grid">
+            <button type="button" class="btn-lifeline" id="btnLifeline50" onclick="usarAjuda5050()" title="Elimina 2 alternativas incorretas">
+              <span class="ll-icon">✂️</span>
+              <span class="ll-title">50% (Eliminar 2)</span>
+            </button>
+            <button type="button" class="btn-lifeline" id="btnLifelinePass" onclick="usarAjudaPular()" title="Pula a pergunta sem penalidade nem perda de pontos">
+              <span class="ll-icon">⏭️</span>
+              <span class="ll-title">Passar / Pular</span>
+            </button>
+            <button type="button" class="btn-lifeline" id="btnLifelineDouble" onclick="usarAjudaDobrar()" title="Dobra os pontos se acertar, perde 50 pontos se errar">
+              <span class="ll-icon">⚡</span>
+              <span class="ll-title">Dobro ou -50</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="question-title" id="modalQuestionText">Carregando pergunta...</div>
+
+        <div class="options-list" id="modalOptionsList">
+          <!-- Botões de Opção -->
+        </div>
+
+        <div class="feedback-box" id="modalFeedback"></div>
+      </div>
+
+      <div class="modal-card-footer" id="modalCardFooter">
+        <button class="btn-continue" id="btnContinue" onclick="fecharModalDesafio()">
+          Continuar na Trilha <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Modais de Casas Especiais ───────────────────────────────────── -->
+  <!-- 1. Modal de Recuo (Volte 2, 4 ou 5 casas) -->
+  <div class="special-event-modal" id="specialRecuoModal">
+    <div class="special-event-card" style="border-color:#f59e0b;">
+      <div class="special-event-icon" id="recuoModalIcon">↩️</div>
+      <h3 class="special-event-title" id="recuoModalTitle" style="color:#fde047;">Casa de Recuo!</h3>
+      <p class="special-event-desc" id="recuoModalDesc">Você caiu em uma casa de penalidade de segurança e precisará recuar casas no tabuleiro.</p>
+      <button type="button" class="btn-special-confirm btn-recuo-action" id="btnExecutarRecuo">
+        Recuar Agora
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Modal de Perda de 100 Pontos na Pontuação Total -->
+  <div class="special-event-modal" id="specialPerde100Modal">
+    <div class="special-event-card" style="border-color:#ef4444;">
+      <div class="special-event-icon">💥</div>
+      <h3 class="special-event-title" id="perde100Title" style="color:#fca5a5;">Não Conformidade Grave!</h3>
+      <p class="special-event-desc" id="perde100Desc">Você perdeu 100 pontos na sua pontuação total devido a uma quebra severa de barreira de segurança.</p>
+      <button type="button" class="btn-special-confirm btn-perde-action" id="btnConfirmarPerde100">
+        Entendido, Manter Alerta!
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal de Vitória -->
+  <div class="victory-modal" id="victoryModal">
+    <div class="victory-card">
+      <div class="trophy-icon">🏆</div>
+      <h2 class="victory-title">Parabéns, Campeão(ã)!</h2>
+      <p class="victory-sub">Você completou a Trilha da Segurança do Paciente no HRMJ!</p>
+
+      <div class="victory-stats-grid">
+        <div class="v-stat-card">
+          <span class="v-stat-val" id="vStatScore">0</span>
+          <span class="v-stat-lbl">Pontos Totais</span>
+        </div>
+        <div class="v-stat-card">
+          <span class="v-stat-val" id="vStatAccuracy">100%</span>
+          <span class="v-stat-lbl">Precisão</span>
+        </div>
+        <div class="v-stat-card">
+          <span class="v-stat-val" id="vStatRank">-</span>
+          <span class="v-stat-lbl">Classificação</span>
+        </div>
+      </div>
+
+      <div id="vStatNotice" style="background: rgba(16,185,129,0.15); border: 1px solid #10b981; border-radius: 10px; padding: 10px 14px; color: #a7f3d0; font-size: 0.8rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+        <i class="fas fa-trophy" style="color: #facc15;"></i> Pontuação salva no Ranking Oficial do Mês!
+      </div>
+
+      <div class="victory-actions">
+        <a href="/trilha/ranking" class="btn-v-ranking">
+          <i class="fas fa-trophy"></i> Ver Ranking do Mês
+        </a>
+        <a href="/trilha" class="btn-v-retry">
+          <i class="fas fa-rotate-left"></i> Jogar Novamente
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Motor do Jogo em JavaScript -->
+  <script>
+    // ── Sintetizador de Áudio Nativo (Web Audio API) ─────────────────────────
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playTone(freq, type = 'sine', duration = 0.15, gainVal = 0.1) {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch(e) {}
+      },
+      diceClick() { this.playTone(320, 'square', 0.05, 0.08); },
+      stepHop() { this.playTone(520, 'sine', 0.08, 0.12); },
+      footstep() { this.playTone(380, 'sine', 0.05, 0.09); },
+      regressStep() {
+        this.playTone(280, 'sawtooth', 0.1, 0.12);
+        setTimeout(() => this.playTone(220, 'sawtooth', 0.1, 0.1), 70);
+      },
+      celebrate() {
+        [523, 659, 784].forEach((f, i) => setTimeout(() => this.playTone(f, 'sine', 0.12, 0.15), i * 80));
+      },
+      correct() {
+        this.playTone(587, 'triangle', 0.12, 0.15);
+        setTimeout(() => this.playTone(880, 'triangle', 0.25, 0.2), 100);
+      },
+      wrong() {
+        this.playTone(220, 'sawtooth', 0.2, 0.15);
+        setTimeout(() => this.playTone(180, 'sawtooth', 0.3, 0.2), 150);
+      },
+      fanfare() {
+        [523, 659, 784, 1046].forEach((f, idx) => {
+          setTimeout(() => this.playTone(f, 'triangle', 0.3, 0.2), idx * 120);
+        });
+      }
+    };
+
+    // Desbloquear Web Audio API no primeiro toque/clique no mobile
+    ['touchstart', 'click'].forEach(evt => {
+      document.addEventListener(evt, () => AudioEngine.init(), { once: true, passive: true });
+    });
+
+    // ── Estado do Jogo ───────────────────────────────────────────────────────
+    const urlParams = new URLSearchParams(window.location.search);
+    const playerNome = urlParams.get('nome') || 'Colaborador';
+    const playerSetor = urlParams.get('setor') || 'HRMJ';
+    const playerUsername = urlParams.get('username') || '';
+
+    let gameState = {
+      score: 0,
+      position: 0, // 0 = Início, 1 a 48 = Casas, 49 = Fim
+      streak: 0,
+      rollCount: 0,
+      correctCount: 0,
+      errorCount: 0,
+      isRolling: false,
+      isAnswering: false,
+      isFinished: false,
+      isSaving: false,
+      pendingRegression: 0,
+      currentQuestion: null,
+      usedQuestionIds: [],
+      board: [],
+      lifelines: {
+        fiftyFifty: false,
+        pass: false,
+        double: false
+      },
+      isDoubleActive: false
+    };
+
+    // ── Gerador Criptográfico de Alta Aleatoriedade para o Dado ───────────────
+    let diceCumulativeTurnsX = 0;
+    let diceCumulativeTurnsY = 0;
+
+    function getSecureRandomDiceRoll() {
+      // 1. Usa a Web Cryptography API nativa com amostragem sem viés de módulo
+      if (window.crypto && window.crypto.getRandomValues) {
+        const uint32 = new Uint32Array(1);
+        const maxUnbiased = Math.floor(0xFFFFFFFF / 6) * 6;
+        let rand;
+        do {
+          window.crypto.getRandomValues(uint32);
+          rand = uint32[0];
+        } while (rand >= maxUnbiased);
+        return (rand % 6) + 1;
+      }
+      // 2. Entropia combinada com alta resolução de microsegundos caso crypto não disponível
+      const timeEntropy = ((Date.now() ^ Math.floor((performance.now() || 0) * 1000000)) >>> 0);
+      return (Math.floor((Math.random() + ((timeEntropy % 1009) / 1009)) * 3) % 6) + 1;
+    }
+
+    const baseFaceRotations = {
+      1: { x: 0, y: 0 },
+      2: { x: 0, y: -90 },
+      3: { x: 0, y: -180 },
+      4: { x: 0, y: 90 },
+      5: { x: -90, y: 0 },
+      6: { x: 90, y: 0 }
+    };
+
+    // ── Inicialização ─────────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('hudPlayerName').textContent = playerNome;
+      document.getElementById('hudPlayerDept').textContent = playerSetor;
+
+      await carregarDadosTabuleiro();
+      renderizarTabuleiro();
+      atualizarHUD();
+
+      // Garante ativação das ferramentas de teste se modo teste estiver ativo
+      if (urlParams.get('teste') === '1' || urlParams.get('teste') === 'true' || (typeof isTeste !== 'undefined' && isTeste)) {
+        const sideTools = document.getElementById('sidebarTestTools');
+        if (sideTools) sideTools.style.display = 'flex';
+      }
+
+      // Rolagem Horizontal Suave com o Scroll do Mouse no Cenário Mario
+      const trackViewport = document.getElementById('marioTrackViewport');
+      if (trackViewport) {
+        trackViewport.addEventListener('wheel', (e) => {
+          if (e.deltaY !== 0) {
+            e.preventDefault();
+            trackViewport.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+      }
+
+      // Redimensionamento de tela reposiciona o personagem de forma precisa
+      window.addEventListener('resize', () => {
+        posicionarPersonagemInstantaneo(gameState.position);
+      });
+
+      // Atalhos de Teclado (Barra de Espaço, Enter ou Escape)
+      window.addEventListener('keydown', (e) => {
+        const qModal = document.getElementById('questionModal');
+        const isModalOpen = qModal && qModal.classList.contains('open');
+
+        // Tecla Escape para fechar modal
+        if (e.code === 'Escape' && isModalOpen) {
+          e.preventDefault();
+          fecharModalDesafio();
+          return;
+        }
+
+        if (e.code === 'Space' || e.code === 'Enter') {
+          // Se o modal de perguntas estiver aberto e o botão continuar estiver visível, avança
+          if (isModalOpen) {
+            const btnCont = document.getElementById('btnContinue');
+            if (btnCont && btnCont.style.display !== 'none') {
+              e.preventDefault();
+              fecharModalDesafio();
+            }
+            return;
+          }
+
+          if (!gameState.isRolling && !gameState.isAnswering && !gameState.isFinished && gameState.position < 49) {
+            const btn = document.getElementById('btnRoll');
+            if (btn && !btn.disabled && !document.getElementById('victoryModal')?.classList.contains('open')) {
+              e.preventDefault();
+              rollDice();
+            }
+          }
+        }
+      });
+    });
+
+    async function carregarDadosTabuleiro() {
+      try {
+        const res = await fetch('/trilha/api/board-data');
+        const data = await res.json();
+        if (data.success) {
+          gameState.board = data.board;
+        }
+      } catch (err) {
+        console.error('Erro ao carregar dados do tabuleiro:', err);
+      }
+    }
+
+    // ── Frases Educativas e Reações dos Personagens ─────────────────────────
+    const characterSpeeches = [
+      { author: 'Dr. Menino Jesus', role: 'Médico Clínico', msg: 'Sempre confira o nome completo e a data de nascimento na pulseira do paciente antes de qualquer procedimento!', avatar: '👨‍⚕️' },
+      { author: 'Enfermeira Clara', role: 'Supervisora do Cuidado', msg: 'A comunicação clara e a técnica SBAR na passagem de plantão garantem a segurança assistencial contínua!', avatar: '👩‍⚕️' },
+      { author: 'Farmacêutico Lucas', role: 'Farmácia Clínica', msg: 'Medicamentos de alta vigilância exigem atenção aos 9 Certos e dupla checagem rigorosa!', avatar: '💊' },
+      { author: 'Dra. Sofia Cirurgiã', role: 'Centro Cirúrgico', msg: 'O checklist cirúrgico completo e o Time-Out antes da incisão salvam vidas no bloco cirúrgico!', avatar: '🩺' },
+      { author: 'Mascote Sabonito', role: 'Higiene & Proteção', msg: 'Higienize as mãos com água e sabão ou álcool em gel nos 5 momentos recomendados pela OMS!', avatar: '🧼' },
+      { author: 'Guardião Tiago', role: 'Segurança do Paciente', msg: 'Grades do leito sempre elevadas e auxílio na locomoção previnem quedas e lesões por pressão!', avatar: '🛡️' }
+    ];
+
+    function falarPersonagem(index) {
+      const speech = characterSpeeches[index % characterSpeeches.length];
+      const authorEl = document.getElementById('hubSpeechAuthor');
+      const textEl = document.getElementById('hubSpeechText');
+      const iconEl = document.getElementById('hubSpeechIcon');
+      if (authorEl && textEl) {
+        authorEl.textContent = speech.author + ':';
+        textEl.textContent = ` "${speech.msg}"`;
+        if (iconEl) iconEl.textContent = speech.avatar;
+      }
+      AudioEngine.playTone(520, 'sine', 0.12, 0.15);
+    }
+
+    let currentSpeechIdx = 0;
+    function proximaDicaClinica() {
+      currentSpeechIdx = (currentSpeechIdx + 1) % characterSpeeches.length;
+      falarPersonagem(currentSpeechIdx);
+    }
+
+    // Metadados dos Setores Hospitalares do HRMJ por Meta
+    const sectorMetadata = {
+      1: {
+        id: 1,
+        ala: 'ALA 01 · TÉRREO',
+        nome: 'Recepção Central & Triagem',
+        meta: 'Meta 1: Identificação do Paciente',
+        desc: 'Identificação segura com pulseira padronizada, conferência ativa de nome completo e data de nascimento.',
+        icon: '🏥',
+        color: '#10b981'
+      },
+      2: {
+        id: 2,
+        ala: 'ALA 02 · 1º ANDAR',
+        nome: 'Posto de Enfermagem & Prescrição',
+        meta: 'Meta 2: Comunicação Efetiva',
+        desc: 'Comunicação estruturada SBAR, checagem de prescrições e passagem de plantão assistencial segura.',
+        icon: '📋',
+        color: '#0284c7'
+      },
+      3: {
+        id: 3,
+        ala: 'ALA 03 · FARMÁCIA',
+        nome: 'Central Farmacêutica HRMJ',
+        meta: 'Meta 3: Segurança nos Medicamentos',
+        desc: 'Dupla checagem dos 9 Certos e manejo rigoroso de medicamentos de alta vigilância (MAV).',
+        icon: '💊',
+        color: '#d97706'
+      },
+      4: {
+        id: 4,
+        ala: 'ALA 04 · CIRÚRGICO',
+        nome: 'Centro Cirúrgico & RPA',
+        meta: 'Meta 4: Cirurgia Segura',
+        desc: 'Checklist cirúrgico OMS (Sign In, Time-Out antes da incisão e Sign Out) e lateralidade correta.',
+        icon: '🩺',
+        color: '#dc2626'
+      },
+      5: {
+        id: 5,
+        ala: 'ALA 05 · BIOSSEGURANÇA',
+        nome: 'CME, Lavatórios & CCIH',
+        meta: 'Meta 5: Higienização das Mãos',
+        desc: '5 momentos da OMS para higienização das mãos, esterilização segura e prevenção de infecções.',
+        icon: '🧼',
+        color: '#9333ea'
+      },
+      6: {
+        id: 6,
+        ala: 'ALA 06 · INTERNAÇÃO',
+        nome: 'Enfermaria & UTI Especializada',
+        meta: 'Metas 6A e 6B: Prevenção Quedas & LPP',
+        desc: 'Escalas de Morse e Braden, grades do leito elevadas e mudança de decúbito a cada 2 horas.',
+        icon: '🛏️',
+        color: '#0d9488'
+      },
+      7: {
+        id: 7,
+        ala: 'DIRETORIA & NSP',
+        nome: 'Núcleo de Segurança NSP',
+        meta: 'Pódio de Ouro da Trilha',
+        desc: 'Excelência técnica alcançada com reconhecimento institucional pelo cuidado seguro ao paciente.',
+        icon: '🏆',
+        color: '#f59e0b'
+      }
+    };
+
+    // ── Renderização do Tabuleiro Estilo Super Mario (Linear Horizontal) ───────
+    function renderizarTabuleiro() {
+      const grid = document.getElementById('boardGrid');
+      grid.innerHTML = '';
+
+      // Micro-ícones de contexto clínico por casa (0 a 49)
+      const tileSubIcons = {
+        0: '🏁', 1: '🏷️', 2: '🪪', 3: '📋', 4: '🔍', 5: '🏷️',
+        6: '↩️', 7: '🪪', 8: '📋', 9: '🗣️', 10: '📞', 11: '📝',
+        12: '🎯', 13: '📢', 14: '⏪', 15: '📻', 16: '🤝', 17: '💊',
+        18: '💉', 19: '⏱️', 20: '💥', 21: '🧪', 22: '📦', 23: '🧮',
+        24: '⏪', 25: '🩺', 26: '✂️', 27: '⏱️', 28: '⏪', 29: '😷',
+        30: '🎯', 31: '🩹', 32: '🧽', 33: '🧼', 34: '🧴', 35: '🖐️',
+        36: '↩️', 37: '🫧', 38: '💥', 39: '🧤', 40: '🧻', 41: '🛏️',
+        42: '⏪', 43: '🧦', 44: '🪑', 45: '🔄', 46: '🎯', 47: '🌟',
+        48: '🛡️', 49: '🏆'
+      };
+
+      // Mapa de Casas do Tabuleiro por Número (0 = Start, 1..48 = Casas, 49 = Fim)
+      const tileMap = {};
+
+      // Casa 0: Partida / Start
+      tileMap[0] = {
+        num: 0,
+        isStart: true,
+        title: 'Partida',
+        metaShort: 'LARGADA',
+        emoji: '🏁',
+        color: '#059669',
+        darkColor: '#047857',
+        arrow: '→'
+      };
+
+      // Casas 1 a 48
+      gameState.board.forEach(t => {
+        tileMap[t.num] = { ...t, arrow: '→', subIcon: tileSubIcons[t.num] || '' };
+      });
+
+      // Casa 49: Chegada Gloriosa (Castelo NSP)
+      tileMap[49] = {
+        num: 49,
+        isEnd: true,
+        title: 'Castelo NSP',
+        metaShort: 'PÓDIO OURO',
+        emoji: '🏆',
+        color: '#b45309',
+        darkColor: '#f59e0b',
+        arrow: '👑',
+        subIcon: '👑'
+      };
+
+      // Metadados dos Pórticos / Portais de Entrada dos Mundos
+      const worldGates = {
+        0:  { sec: 1, icon: '🏁', title: 'LARGADA', sub: 'Hospital HRMJ', badge: 'INÍCIO' },
+        1:  { sec: 1, icon: '🏥', title: 'MUNDO 1', sub: 'Recepção & Triagem', badge: 'META 1' },
+        9:  { sec: 2, icon: '📋', title: 'MUNDO 2', sub: 'Posto Enfermagem', badge: 'META 2' },
+        17: { sec: 3, icon: '💊', title: 'MUNDO 3', sub: 'Farmácia Hospitalar', badge: 'META 3' },
+        25: { sec: 4, icon: '🩺', title: 'MUNDO 4', sub: 'Centro Cirúrgico', badge: 'META 4' },
+        33: { sec: 5, icon: '🧼', title: 'MUNDO 5', sub: 'CME & Lavatórios', badge: 'META 5' },
+        41: { sec: 6, icon: '🛏️', title: 'MUNDO 6', sub: 'Internação & UTI', badge: 'META 6' },
+        49: { sec: 7, icon: '🏰', title: 'CASTELO', sub: 'Diretoria & NSP', badge: 'FINAL' }
+      };
+
+      // Renderiza na ordem linear contínua (0 a 49) estilo Super Mario
+      for (let num = 0; num <= 49; num++) {
+        // Se houver pórtico de mundo nesta posição, renderiza o portal
+        if (worldGates[num]) {
+          const gateData = worldGates[num];
+          const gateEl = document.createElement('div');
+          gateEl.className = 'mario-world-gate';
+          gateEl.id = `gate-sec-${gateData.sec}`;
+          gateEl.onclick = () => centralizarCameraNaCasa(num, true);
+          gateEl.title = `${gateData.title}: ${gateData.sub}`;
+          gateEl.innerHTML = `
+            <div class="gate-icon">${gateData.icon}</div>
+            <div class="gate-title">${gateData.title}</div>
+            <div class="gate-sub">${gateData.sub}</div>
+            <div class="gate-badge">${gateData.badge}</div>
+          `;
+          grid.appendChild(gateEl);
+        }
+
+        const t = tileMap[num];
+        if (!t) continue;
+
+        const tile = document.createElement('div');
+        const isActive = gameState.position === num || (num === 49 && gameState.position >= 49);
+
+        if (t.isStart) {
+          tile.className = `mario-tile tile-start ${isActive ? 'tile-active' : ''}`;
+          tile.id = 'tile-0';
+          tile.onclick = () => centralizarCameraNaCasa(0, true);
+          tile.innerHTML = `
+            <div class="tile-top">
+              <span class="tile-num">START</span>
+              <span class="tile-setor-pill">Largada</span>
+            </div>
+            <div class="tile-center">${t.emoji}</div>
+            <div class="tile-bottom">Partida HRMJ</div>
+            <span class="tile-direction-arrow">${t.arrow}</span>
+          `;
+        } else if (t.isEnd) {
+          tile.className = `mario-tile tile-end ${isActive ? 'tile-active' : ''}`;
+          tile.id = 'tile-49';
+          tile.onclick = () => centralizarCameraNaCasa(49, true);
+          tile.innerHTML = `
+            <div class="tile-top">
+              <span class="tile-num" style="background:#78350f; color:#fef08a;">CASTELO NSP</span>
+              <span class="tile-badge" style="background:#fef08a; color:#78350f; font-weight:900;">🏆 VENCEDOR</span>
+            </div>
+            <div class="tile-center" style="font-size:1.65rem;">🏆 👑 🌟</div>
+            <div class="tile-bottom" style="font-size:0.65rem; font-weight:900;">Diretoria & Segurança!</div>
+          `;
+        } else {
+          let extraClass = '';
+          let badgeHtml = '';
+
+          if (t.type === 'positive') {
+            badgeHtml = `<span class="tile-badge badge-pos">+3</span>`;
+          } else if (t.type === 'negative') {
+            badgeHtml = `<span class="tile-badge badge-neg">-3</span>`;
+          } else if (t.type === 'recuo_2') {
+            extraClass = 'tile-special-recuo';
+            badgeHtml = `<span class="tile-badge badge-recuo">-2 Casas</span>`;
+          } else if (t.type === 'recuo_4') {
+            extraClass = 'tile-special-recuo';
+            badgeHtml = `<span class="tile-badge badge-recuo">-4 Casas</span>`;
+          } else if (t.type === 'recuo_5') {
+            extraClass = 'tile-special-recuo';
+            badgeHtml = `<span class="tile-badge badge-recuo">-5 Casas</span>`;
+          } else if (t.type === 'perde_100') {
+            extraClass = 'tile-special-perde';
+            badgeHtml = `<span class="tile-badge badge-perde">-100 Pts</span>`;
+          }
+
+          tile.className = `mario-tile ${extraClass} ${isActive ? 'tile-active' : ''}`.trim();
+          tile.id = `tile-${t.num}`;
+          tile.onclick = () => centralizarCameraNaCasa(t.num, true);
+          tile.style.background = `linear-gradient(145deg, ${t.color}, ${t.darkColor})`;
+
+          const setorShort = t.setorName ? t.setorName.split(' ')[0] : '';
+
+          tile.innerHTML = `
+            <div class="tile-top">
+              <span class="tile-num">${t.num}</span>
+              ${badgeHtml}
+              <span class="tile-setor-pill" title="${t.setorName || ''}">${setorShort}</span>
+            </div>
+            <div class="tile-center">
+              ${t.emoji} <span class="tile-sub-icon">${t.subIcon || ''}</span>
+            </div>
+            <div class="tile-bottom" title="${t.setorName || t.metaShort}">${t.setorName || t.metaShort}</div>
+            <span class="tile-direction-arrow">${t.arrow}</span>
+          `;
+        }
+
+        grid.appendChild(tile);
+      }
+
+      // Adiciona a linha de chão estilizada (Ground Platform)
+      const groundLine = document.createElement('div');
+      groundLine.className = 'mario-ground-line';
+      grid.appendChild(groundLine);
+
+      // Renderiza ou reinicializa o Peão do Personagem Técnico/Técnica no Tabuleiro
+      let pawnEl = document.getElementById('characterPawn');
+      if (!pawnEl) {
+        pawnEl = document.createElement('div');
+        pawnEl.id = 'characterPawn';
+        pawnEl.className = `character-pawn char-${currentPersonagem} face-right is-idle`;
+        pawnEl.innerHTML = `
+          <div class="char-nametag" id="charPawnNameTag">
+            <span class="char-role-badge" id="charRoleBadge">👨‍⚕️ Téc. Lucas</span>
+          </div>
+          <div class="char-figure">
+            <div class="char-sprite-wrap" id="charSpriteWrap">
+              <svg class="char-svg" viewBox="0 0 60 76" width="54" height="68">
+                <ellipse class="char-shadow-svg" cx="30" cy="72" rx="16" ry="3.5" fill="rgba(0,0,0,0.4)" />
+                <g class="char-legs">
+                  <g class="leg-left">
+                    <rect x="21" y="46" width="7" height="18" rx="3.5" class="scrub-pants" />
+                    <rect x="19" y="62" width="10" height="7" rx="3.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+                  </g>
+                  <g class="leg-right">
+                    <rect x="32" y="46" width="7" height="18" rx="3.5" class="scrub-pants" />
+                    <rect x="31" y="62" width="10" height="7" rx="3.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+                  </g>
+                </g>
+                <g class="char-torso-group">
+                  <path d="M18 26 L42 26 L45 48 L15 48 Z" class="scrub-shirt" />
+                  <polygon points="26,26 34,26 30,33" fill="#ffffff" />
+                  <rect x="20" y="32" width="7" height="9" rx="1.5" fill="#ffffff" stroke="#16a34a" stroke-width="0.8" />
+                  <rect x="21.5" y="33.5" width="4" height="3" fill="#38bdf8" />
+                  <line x1="21.5" y1="38" x2="25.5" y2="38" stroke="#64748b" stroke-width="0.8" />
+                  <path d="M24 26 C24 35, 36 35, 36 26" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" />
+                  <circle cx="34" cy="36" r="2.2" fill="#cbd5e1" stroke="#475569" stroke-width="0.8" />
+                </g>
+                <g class="char-arms">
+                  <g class="arm-left">
+                    <rect x="13" y="27" width="5" height="16" rx="2.5" class="scrub-shirt" />
+                    <circle cx="15.5" cy="44" r="3" fill="#fcd34d" />
+                  </g>
+                  <g class="arm-right">
+                    <rect x="42" y="27" width="5" height="16" rx="2.5" class="scrub-shirt" />
+                    <circle cx="44.5" cy="44" r="3" fill="#fcd34d" />
+                    <rect x="43" y="38" width="8" height="11" rx="1" fill="#f59e0b" stroke="#78350f" stroke-width="0.6" />
+                    <rect x="44.5" y="40" width="5" height="7" fill="#ffffff" />
+                  </g>
+                </g>
+                <g class="char-head-group">
+                  <circle cx="30" cy="17" r="10.5" fill="#fcd34d" />
+                  <ellipse cx="27" cy="16.5" rx="1.2" ry="1.5" fill="#1e293b" />
+                  <ellipse cx="33" cy="16.5" rx="1.2" ry="1.5" fill="#1e293b" />
+                  <path d="M28 20 Q30 22.5 32 20" fill="none" stroke="#b45309" stroke-width="1" stroke-linecap="round" />
+                  <circle cx="25" cy="19" r="1.5" fill="#fca5a5" opacity="0.6" />
+                  <circle cx="35" cy="19" r="1.5" fill="#fca5a5" opacity="0.6" />
+                  <g class="char-hair-tecnico">
+                    <path d="M19.5 16 C19.5 8, 40.5 8, 40.5 16 C40.5 16, 37 11, 30 11 C23 11, 19.5 16, 19.5 16 Z" fill="#1e293b" />
+                    <path d="M19 14 Q24 9 32 10 Q39 10 41 15 C39 12 33 11 28 12 C23 13 20 15 19 14 Z" fill="#334155" />
+                  </g>
+                  <g class="char-hair-tecnica" style="display:none;">
+                    <path d="M19 17 C19 7, 41 7, 41 17 C38 12, 32 10, 30 10 C28 10, 22 12, 19 17 Z" fill="#78350f" />
+                    <ellipse cx="40" cy="9" rx="5.5" ry="5.5" fill="#78350f" />
+                    <ellipse cx="38" cy="10" rx="2" ry="3" fill="#0d9488" />
+                    <path d="M19.5 15 Q24 11 30 11 Q36 11 40.5 15 C38 13 32 12 28 12.5 C24 13 20.5 15 19.5 15 Z" fill="#92400e" />
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+        `;
+        grid.appendChild(pawnEl);
+      } else {
+        grid.appendChild(pawnEl);
+      }
+
+      setPersonagem(currentPersonagem);
+      setTimeout(() => {
+        posicionarPersonagemInstantaneo(gameState.position);
+      }, 60);
+    }
+
+    // ── Localização das Coordenadas Centrais das Casas no Tabuleiro Mario ──────
+    function getTileCenter(tileNum) {
+      const safeNum = Math.min(49, Math.max(0, tileNum));
+      const tileEl = document.getElementById(`tile-${safeNum}`);
+      const gridEl = document.getElementById('boardGrid');
+      if (!tileEl || !gridEl) return { x: 0, y: 0 };
+      return {
+        x: tileEl.offsetLeft + (tileEl.offsetWidth / 2),
+        y: tileEl.offsetTop + 10
+      };
+    }
+
+    // Posicionamento Instantâneo sem Animação (Início ou Redimensionamento)
+    function posicionarPersonagemInstantaneo(targetPos) {
+      const pawn = document.getElementById('characterPawn');
+      if (!pawn) return;
+      const coords = getTileCenter(targetPos);
+      pawn.style.transition = 'none';
+      pawn.style.left = `${coords.x}px`;
+      pawn.style.top = `${coords.y}px`;
+      pawn.offsetHeight; // Força repaint
+      pawn.style.transition = 'left 0.35s cubic-bezier(0.4, 0, 0.2, 1), top 0.35s cubic-bezier(0.4, 0, 0.2, 1)';
+      atualizarClassesCasas(targetPos);
+      centralizarCameraNaCasa(targetPos, false);
+    }
+
+    function atualizarClassesCasas(pos) {
+      document.querySelectorAll('.mario-tile').forEach(t => t.classList.remove('tile-active'));
+      const safePos = Math.min(49, Math.max(0, pos));
+      const tEl = document.getElementById(`tile-${safePos}`);
+      if (tEl) {
+        tEl.classList.add('tile-active');
+      }
+
+      atualizarSetoresHospital(safePos);
+    }
+
+    // ── Navegação e Centralização de Câmera Estilo Super Mario ───────────────
+    function scrollMarioTrack(offset) {
+      const viewport = document.getElementById('marioTrackViewport');
+      if (viewport) {
+        viewport.scrollBy({ left: offset, behavior: 'smooth' });
+      }
+    }
+
+    function centralizarCameraNaCasa(tileNum, smooth = true) {
+      const safeNum = Math.min(49, Math.max(0, tileNum));
+      const tileEl = document.getElementById(`tile-${safeNum}`);
+      const viewport = document.getElementById('marioTrackViewport');
+      if (!tileEl || !viewport) return;
+
+      const targetScrollLeft = tileEl.offsetLeft - (viewport.clientWidth / 2) + (tileEl.offsetWidth / 2);
+      if (smooth) {
+        viewport.scrollTo({ left: Math.max(0, targetScrollLeft), behavior: 'smooth' });
+      } else {
+        viewport.scrollLeft = Math.max(0, targetScrollLeft);
+      }
+    }
+
+    function navegarParaMundo(mundoId) {
+      const firstTileMap = { 1: 1, 2: 9, 3: 17, 4: 25, 5: 33, 6: 41, 7: 49 };
+      const target = firstTileMap[mundoId] ?? 0;
+      centralizarCameraNaCasa(target, true);
+      if (isModoTeste) {
+        testIrParaCasa(target);
+      }
+    }
+
+
+    // ── Atualização Dinâmica dos Setores Hospitalares e Guia Floor Roadmap ───
+    function atualizarSetoresHospital(pos) {
+      let activeSectorId = 1;
+
+      if (pos === 0 || (pos >= 1 && pos <= 8)) {
+        activeSectorId = 1;
+      } else if (pos >= 9 && pos <= 16) {
+        activeSectorId = 2;
+      } else if (pos >= 17 && pos <= 24) {
+        activeSectorId = 3;
+      } else if (pos >= 25 && pos <= 32) {
+        activeSectorId = 4;
+      } else if (pos >= 33 && pos <= 40) {
+        activeSectorId = 5;
+      } else if (pos >= 41 && pos <= 48) {
+        activeSectorId = 6;
+      } else if (pos >= 49) {
+        activeSectorId = 7;
+      }
+
+      const s = sectorMetadata[activeSectorId];
+
+      // 1. Atualiza Texto do Roteiro Hospitalar Superior
+      const lbl = document.getElementById('roadmapActiveLabel');
+      if (lbl && s) lbl.innerHTML = `📍 <span style="color:${s.color}; font-weight:900;">${s.ala}</span>: ${s.nome}`;
+
+      // 2. Atualiza Card do Setor na Barra Lateral
+      const secIcon = document.getElementById('sidebarSecIcon');
+      const secName = document.getElementById('sidebarSecName');
+      const secMeta = document.getElementById('sidebarSecMeta');
+      const secDesc = document.getElementById('sidebarSecDesc');
+      const secCard = document.getElementById('sidebarSectorCard');
+      if (s) {
+        if (secIcon) {
+          secIcon.textContent = s.icon;
+          secIcon.style.borderColor = s.color;
+        }
+        if (secName) secName.textContent = s.nome;
+        if (secMeta) {
+          secMeta.textContent = s.meta;
+          secMeta.style.color = s.color;
+        }
+        if (secDesc) secDesc.textContent = s.desc;
+        if (secCard) secCard.style.borderColor = s.color;
+      }
+
+      // 3. Atualiza Meta no Resumo da Partida
+      const infoMeta = document.getElementById('infoMetaName');
+      if (infoMeta && s) {
+        infoMeta.textContent = s.meta.split(':')[0].trim();
+        infoMeta.style.color = s.color;
+      }
+
+      // 4. Atualiza os Marcadores do Roteiro Interativo
+      const roadMapIds = ['roadSec1', 'roadSec2', 'roadSec3', 'roadSec4', 'roadSec5', 'roadSec6', 'roadSecFinish'];
+      roadMapIds.forEach((id, idx) => {
+        const secNum = idx + 1;
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('current', 'completed');
+        if (secNum < activeSectorId) {
+          el.classList.add('completed');
+        } else if (secNum === activeSectorId) {
+          el.classList.add('current');
+        }
+      });
+    }
+
+    // ── Sistema de Seleção e Troca de Personagem (Técnico / Técnica) ─────────
+    let currentPersonagem = (urlParams.get('personagem') || '<%= (typeof personagem !== "undefined" && personagem) ? personagem : "tecnico" %>').toLowerCase();
+
+    function setPersonagem(tipo) {
+      currentPersonagem = tipo === 'tecnica' ? 'tecnica' : 'tecnico';
+      const pawn = document.getElementById('characterPawn');
+      const hudAvatar = document.getElementById('hudPlayerAvatar');
+      const hudLabel = document.getElementById('hudCharBadgeLabel');
+      const pawnRole = document.getElementById('charRoleBadge');
+
+      if (currentPersonagem === 'tecnica') {
+        if (pawn) {
+          pawn.classList.remove('char-tecnico');
+          pawn.classList.add('char-tecnica');
+          const hairM = pawn.querySelector('.char-hair-tecnico');
+          const hairF = pawn.querySelector('.char-hair-tecnica');
+          if (hairM) hairM.style.display = 'none';
+          if (hairF) hairF.style.display = 'block';
+        }
+        if (hudAvatar) hudAvatar.textContent = '👩‍⚕️';
+        if (hudLabel) hudLabel.textContent = '👩‍⚕️ Téc. Mariana';
+        if (pawnRole) pawnRole.textContent = '👩‍⚕️ Téc. Mariana';
+      } else {
+        if (pawn) {
+          pawn.classList.remove('char-tecnica');
+          pawn.classList.add('char-tecnico');
+          const hairM = pawn.querySelector('.char-hair-tecnico');
+          const hairF = pawn.querySelector('.char-hair-tecnica');
+          if (hairM) hairM.style.display = 'block';
+          if (hairF) hairF.style.display = 'none';
+        }
+        if (hudAvatar) hudAvatar.textContent = '👨‍⚕️';
+        if (hudLabel) hudLabel.textContent = '👨‍⚕️ Téc. Lucas';
+        if (pawnRole) pawnRole.textContent = '👨‍⚕️ Téc. Lucas';
+      }
+    }
+
+    function alternarPersonagem() {
+      const novo = (currentPersonagem === 'tecnico') ? 'tecnica' : 'tecnico';
+      setPersonagem(novo);
+      AudioEngine.playTone(600, 'sine', 0.1, 0.15);
+      mostrarPopupFlutuante(novo === 'tecnica' ? '👩‍⚕️ Técnica Mariana Ativa' : '👨‍⚕️ Técnico Lucas Ativo', 'pos');
+    }
+
+    // ── Rolar o Dado ──────────────────────────────────────────────────────────
+    async function rollDice() {
+      if (gameState.isRolling || gameState.isAnswering || gameState.isFinished || gameState.isSaving || gameState.position >= 49) return;
+      gameState.isRolling = true;
+      const btn = document.getElementById('btnRoll');
+      if (btn) btn.disabled = true;
+
+      const cube = document.getElementById('diceCube');
+      cube.classList.add('rolling');
+
+      // Cliques sonoros ritmados durante a rolagem física do dado
+      let clicks = 0;
+      const interval = setInterval(() => {
+        AudioEngine.diceClick();
+        clicks++;
+        if (clicks > 7) clearInterval(interval);
+      }, 95);
+
+      // Sorteio verdadeiramente aleatório e seguro (1 a 6)
+      const rollValue = getSecureRandomDiceRoll();
+
+      // Giro 3D cumulativo dinâmico (2 a 4 voltas completas = 720° a 1440°)
+      const extraLoopsX = (Math.floor(Math.random() * 3) + 2) * 360;
+      const extraLoopsY = (Math.floor(Math.random() * 3) + 2) * 360;
+      diceCumulativeTurnsX += extraLoopsX;
+      diceCumulativeTurnsY += extraLoopsY;
+
+      const targetX = diceCumulativeTurnsX + baseFaceRotations[rollValue].x;
+      const targetY = diceCumulativeTurnsY + baseFaceRotations[rollValue].y;
+
+      setTimeout(async () => {
+        clearInterval(interval);
+        cube.classList.remove('rolling');
+        cube.style.transform = `rotateX(${targetX}deg) rotateY(${targetY}deg)`;
+        AudioEngine.playTone(440, 'sine', 0.15, 0.2);
+
+        gameState.rollCount++;
+        await moverPersonagemPassoAPasso(rollValue);
+
+        gameState.isRolling = false;
+        const btnAfter = document.getElementById('btnRoll');
+        if (btnAfter) {
+          if (!gameState.isFinished && gameState.position < 49) {
+            btnAfter.disabled = false;
+          } else {
+            btnAfter.disabled = true;
+          }
+        }
+      }, 750);
+    }
+
+    // ── Movimentação Fluida: O Personagem Pula e Corre estilo Mario ─────────
+    async function moverPersonagemPassoAPasso(steps) {
+      if (gameState.isFinished) return;
+      const pawn = document.getElementById('characterPawn');
+      const startPos = gameState.position;
+      const targetPos = Math.min(49, startPos + steps);
+
+      if (pawn) {
+        pawn.classList.remove('is-idle', 'is-regressing', 'is-celebrating', 'is-worried');
+        pawn.classList.add('is-walking');
+      }
+
+      for (let p = startPos + 1; p <= targetPos; p++) {
+        const fromCoords = getTileCenter(p - 1);
+        const toCoords = getTileCenter(p);
+
+        if (pawn) {
+          if (toCoords.x > fromCoords.x + 3) {
+            pawn.classList.remove('face-left');
+            pawn.classList.add('face-right');
+          } else if (toCoords.x < fromCoords.x - 3) {
+            pawn.classList.remove('face-right');
+            pawn.classList.add('face-left');
+          }
+
+          // Pulo estilo Mario a cada salto de bloco
+          pawn.classList.remove('is-hopping');
+          void pawn.offsetWidth;
+          pawn.classList.add('is-hopping');
+
+          pawn.style.left = `${toCoords.x}px`;
+          pawn.style.top = `${toCoords.y}px`;
+        }
+
+        AudioEngine.footstep();
+        criarEfeitoPasso(toCoords.x, toCoords.y);
+
+        gameState.position = p;
+        atualizarClassesCasas(p);
+        atualizarHUD();
+        centralizarCameraNaCasa(p, true);
+
+        await new Promise(resolve => setTimeout(resolve, 380));
+      }
+
+      if (pawn) {
+        pawn.classList.remove('is-walking', 'is-hopping');
+        pawn.classList.add('is-idle');
+      }
+
+      // Chegou na casa destino: processa efeito da casa
+      await processarCasaDestino(gameState.position);
+    }
+
+    // ── Regressão de Casas: O Personagem Recua no Tabuleiro ─────────────────
+    async function regredirPersonagemPassoAPasso(casas) {
+      const pawn = document.getElementById('characterPawn');
+      const startPos = gameState.position;
+      const targetPos = Math.max(0, startPos - casas);
+
+      if (startPos === targetPos) return;
+
+      if (pawn) {
+        pawn.classList.remove('is-idle', 'is-walking', 'is-celebrating');
+        pawn.classList.add('is-regressing');
+      }
+
+      mostrarPopupFlutuante(`⚠️ Recuando ${casas} casas!`, 'neg');
+
+      for (let p = startPos - 1; p >= targetPos; p--) {
+        const fromCoords = getTileCenter(p + 1);
+        const toCoords = getTileCenter(p);
+
+        if (pawn) {
+          if (toCoords.x > fromCoords.x + 3) {
+            pawn.classList.remove('face-left');
+            pawn.classList.add('face-right');
+          } else if (toCoords.x < fromCoords.x - 3) {
+            pawn.classList.remove('face-right');
+            pawn.classList.add('face-left');
+          }
+
+          pawn.classList.remove('is-hopping');
+          void pawn.offsetWidth;
+          pawn.classList.add('is-hopping');
+
+          pawn.style.left = `${toCoords.x}px`;
+          pawn.style.top = `${toCoords.y}px`;
+        }
+
+        AudioEngine.regressStep();
+        criarEfeitoRecuo(toCoords.x, toCoords.y);
+        mostrarPopupFlutuante('-1 Casa', 'neg');
+
+        gameState.position = p;
+        atualizarClassesCasas(p);
+        atualizarHUD();
+        centralizarCameraNaCasa(p, true);
+
+        await new Promise(resolve => setTimeout(resolve, 420));
+      }
+
+      if (pawn) {
+        pawn.classList.remove('is-regressing', 'is-hopping');
+        pawn.classList.add('is-idle');
+      }
+
+      const finalTile = gameState.board.find(t => t.num === targetPos) || { metaShort: 'Partida' };
+      mostrarPopupFlutuante(`Casa ${targetPos} (${finalTile.metaShort})`, 'neg');
+    }
+
+    // Efeitos Visuais de Passos e Recuo
+    function criarEfeitoPasso(x, y) {
+      const grid = document.getElementById('boardGrid');
+      if (!grid) return;
+      const ripple = document.createElement('div');
+      ripple.className = 'step-ripple';
+      ripple.style.left = `${x}px`;
+      ripple.style.top = `${y}px`;
+      grid.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    }
+
+    function criarEfeitoRecuo(x, y) {
+      const grid = document.getElementById('boardGrid');
+      if (!grid) return;
+      const ripple = document.createElement('div');
+      ripple.className = 'step-ripple step-ripple-neg';
+      ripple.style.left = `${x}px`;
+      ripple.style.top = `${y}px`;
+      grid.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 700);
+    }
+
+    function animarComemoracaoPersonagem() {
+      const pawn = document.getElementById('characterPawn');
+      if (!pawn) return;
+      pawn.classList.remove('is-idle', 'is-walking', 'is-regressing', 'is-worried');
+      pawn.classList.add('is-celebrating');
+      AudioEngine.celebrate();
+      setTimeout(() => {
+        pawn.classList.remove('is-celebrating');
+        pawn.classList.add('is-idle');
+      }, 900);
+    }
+
+    function animarPreocupacaoPersonagem() {
+      const pawn = document.getElementById('characterPawn');
+      if (!pawn) return;
+      pawn.classList.remove('is-idle', 'is-walking', 'is-regressing', 'is-celebrating');
+      pawn.classList.add('is-worried');
+      setTimeout(() => {
+        pawn.classList.remove('is-worried');
+        pawn.classList.add('is-idle');
+      }, 800);
+    }
+
+    // ── Processar Efeito da Casa Destino ──────────────────────────────────────
+    async function processarCasaDestino(pos) {
+      if (pos >= 49) {
+        await finalizarPartidaVitoria();
+        return;
+      }
+
+      const tileData = gameState.board.find(t => t.num === pos);
+      if (!tileData) return;
+
+      // 1. Casa Positiva (+3) ou Casa Negativa (-3) -> Dispara Desafio Clínico
+      if (tileData.type === 'positive' || tileData.type === 'negative') {
+        await abrirDesafioClinico(tileData);
+      }
+      // 2. Casas de Recuo (-2, -4 ou -5 casas)
+      else if (tileData.type === 'recuo_2') {
+        await acionarCasaRecuo(tileData, 2);
+      } else if (tileData.type === 'recuo_4') {
+        await acionarCasaRecuo(tileData, 4);
+      } else if (tileData.type === 'recuo_5') {
+        await acionarCasaRecuo(tileData, 5);
+      }
+      // 3. Casa Perde 100 Pontos na Pontuação Total
+      else if (tileData.type === 'perde_100') {
+        await acionarCasaPerde100(tileData);
+      }
+    }
+
+    // ── Sistema de Ajudas Estilo Show do Milhão (3 Ajudas no Jogo Todo) ───────
+    function getLifelinesAvailableCount() {
+      let count = 0;
+      if (!gameState.lifelines.fiftyFifty) count++;
+      if (!gameState.lifelines.pass) count++;
+      if (!gameState.lifelines.double) count++;
+      return count;
+    }
+
+    function atualizarBotoesAjudas() {
+      const availCount = getLifelinesAvailableCount();
+      const countEl = document.getElementById('lifelinesCounter');
+      if (countEl) countEl.textContent = `${availCount}/3 disponíveis`;
+
+      const statLL = document.getElementById('statLifelines');
+      if (statLL) statLL.textContent = `${availCount}/3`;
+
+      const dockLL = document.getElementById('dockLifelinesVal');
+      if (dockLL) dockLL.textContent = `${availCount}/3`;
+
+      const btn50 = document.getElementById('btnLifeline50');
+      if (btn50) {
+        btn50.disabled = gameState.lifelines.fiftyFifty || !gameState.isAnswering;
+        if (gameState.lifelines.fiftyFifty) btn50.classList.add('used');
+      }
+
+      const btnPass = document.getElementById('btnLifelinePass');
+      if (btnPass) {
+        btnPass.disabled = gameState.lifelines.pass || !gameState.isAnswering;
+        if (gameState.lifelines.pass) btnPass.classList.add('used');
+      }
+
+      const btnDouble = document.getElementById('btnLifelineDouble');
+      if (btnDouble) {
+        btnDouble.disabled = gameState.lifelines.double || !gameState.isAnswering || gameState.isDoubleActive;
+        if (gameState.lifelines.double) btnDouble.classList.add('used');
+      }
+    }
+
+    function usarAjuda5050() {
+      if (gameState.lifelines.fiftyFifty || !gameState.currentQuestion || !gameState.isAnswering) return;
+      const btnCont = document.getElementById('btnContinue');
+      if (btnCont && btnCont.style.display !== 'none') return;
+
+      gameState.lifelines.fiftyFifty = true;
+      const q = gameState.currentQuestion;
+      const buttons = Array.from(document.querySelectorAll('.option-btn'));
+      const wrongIndices = [];
+      buttons.forEach((b, idx) => {
+        if (idx !== q.a && !b.disabled) wrongIndices.push(idx);
+      });
+
+      // Sorteia 2 opções incorretas para eliminar dentre as erradas
+      while (wrongIndices.length > 2) {
+        wrongIndices.splice(Math.floor(Math.random() * wrongIndices.length), 1);
+      }
+
+      wrongIndices.forEach(idx => {
+        if (buttons[idx]) {
+          buttons[idx].disabled = true;
+          buttons[idx].classList.add('option-eliminated');
+        }
+      });
+
+      AudioEngine.playTone(620, 'triangle', 0.2, 0.15);
+      mostrarPopupFlutuante('✂️ 50% Eliminado!', 'pos');
+      atualizarBotoesAjudas();
+    }
+
+    function usarAjudaPular() {
+      if (gameState.lifelines.pass || !gameState.currentQuestion || !gameState.isAnswering) return;
+      const btnCont = document.getElementById('btnContinue');
+      if (btnCont && btnCont.style.display !== 'none') return;
+
+      gameState.lifelines.pass = true;
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      // Desarma qualquer penalidade pendente
+      gameState.pendingRegression = 0;
+
+      const feedback = document.getElementById('modalFeedback');
+      feedback.style.display = 'block';
+      feedback.className = 'feedback-box feedback-pos';
+      feedback.innerHTML = `
+        <strong><i class="fas fa-forward"></i> Ajuda Utilizada: Pergunta Pulada!</strong>
+        <div style="margin-top:6px; font-size:0.86rem; color:#a7f3d0;">
+          Você utilizou a ajuda Show do Milhão para pular este desafio clínico sem penalidade de recuo e sem perda de pontos.
+        </div>
+      `;
+
+      AudioEngine.playTone(550, 'sine', 0.2, 0.15);
+      mostrarPopupFlutuante('⏭️ Pergunta Pulada!', 'pos');
+      if (btnCont) btnCont.style.display = 'block';
+      atualizarBotoesAjudas();
+    }
+
+    function usarAjudaDobrar() {
+      if (gameState.lifelines.double || !gameState.currentQuestion || !gameState.isAnswering || gameState.isDoubleActive) return;
+      const btnCont = document.getElementById('btnContinue');
+      if (btnCont && btnCont.style.display !== 'none') return;
+
+      gameState.lifelines.double = true;
+      gameState.isDoubleActive = true;
+
+      AudioEngine.playTone(720, 'triangle', 0.25, 0.2);
+      mostrarPopupFlutuante('⚡ Dobro ou -50 Ativo!', 'pos');
+
+      const qTitle = document.getElementById('modalQuestionText');
+      if (qTitle && !document.querySelector('.risk-double-banner')) {
+        const banner = document.createElement('div');
+        banner.className = 'risk-double-banner';
+        banner.innerHTML = `<i class="fas fa-bolt"></i> <strong>Modo Risco Ativado:</strong> Se acertar = <strong>+6 Pontos</strong>. Se errar = <strong>-50 Pontos na pontuação!</strong>`;
+        qTitle.insertBefore(banner, qTitle.firstChild);
+      }
+
+      atualizarBotoesAjudas();
+    }
+
+    // ── Modo de Perguntas: 'safety' (Metas 1 a 6B OMS) ou 'math' (Ensino Fundamental 2) ─
+    const isModoTeste = (urlParams.get('teste') === '1' || urlParams.get('teste') === 'true' || (typeof isTeste !== 'undefined' && isTeste));
+    let questionMode = urlParams.get('mode') || (isModoTeste ? 'math' : 'safety');
+
+    // ── Desafio Clínico ou Matemático com Ordem Sempre Aleatória das Alternativas ─
+    async function abrirDesafioClinico(tileData) {
+      gameState.isAnswering = true;
+      gameState.isDoubleActive = false;
+      document.getElementById('btnRoll').disabled = true;
+
+      try {
+        const usedQuery = encodeURIComponent((gameState.usedQuestionIds || []).join(','));
+        const subMetaQuery = tileData.subMeta ? `&subMeta=${encodeURIComponent(tileData.subMeta)}` : '';
+        // Adiciona timestamp e mode para garantir busca imediata sem cache
+        const res = await fetch(`/trilha/api/question?metaId=${tileData.metaId}&type=${tileData.type}&mode=${questionMode}${subMetaQuery}&used=${usedQuery}&_t=${Date.now()}`);
+        const data = await res.json();
+        if (!data.success || !data.question) return;
+
+        const q = data.question;
+        if (!gameState.usedQuestionIds) gameState.usedQuestionIds = [];
+        if (q.id && !gameState.usedQuestionIds.includes(q.id)) {
+          gameState.usedQuestionIds.push(q.id);
+        }
+
+        gameState.currentQuestion = {
+          ...q,
+          tileType: tileData.type,
+          ptsEffect: tileData.ptsEffect,
+          setorName: tileData.setorName || tileData.metaShort
+        };
+
+        // Preenche Modal
+        const modal = document.getElementById('questionModal');
+        const modalTag = document.getElementById('modalTag');
+        const qTitle = document.getElementById('modalQuestionText');
+        const optionsList = document.getElementById('modalOptionsList');
+        const feedback = document.getElementById('modalFeedback');
+        const btnCont = document.getElementById('btnContinue');
+
+        feedback.style.display = 'none';
+        btnCont.style.display = 'none';
+        const modalBody = document.getElementById('modalCardBody');
+        if (modalBody) modalBody.scrollTop = 0;
+
+        // Remove qualquer banner de dobro anterior
+        document.querySelectorAll('.risk-double-banner').forEach(b => b.remove());
+
+        // Atualiza botões de ajudas
+        atualizarBotoesAjudas();
+
+        if (questionMode === 'math') {
+          if (tileData.type === 'positive') {
+            modalTag.className = 'modal-header-tag tag-pos';
+            modalTag.innerHTML = `<i class="fas fa-calculator"></i> Desafio Matemático EF2 (+3 Pontos)`;
+          } else {
+            modalTag.className = 'modal-header-tag tag-neg';
+            modalTag.innerHTML = `<i class="fas fa-triangle-exclamation"></i> Desafio Matemático Crítico (-3 Pontos)`;
+          }
+        } else {
+          if (tileData.type === 'positive') {
+            modalTag.className = 'modal-header-tag tag-pos';
+            modalTag.innerHTML = `<i class="fas fa-star"></i> Casa Positiva: Boa Prática (+3 Pontos)`;
+          } else {
+            modalTag.className = 'modal-header-tag tag-neg';
+            modalTag.innerHTML = `<i class="fas fa-triangle-exclamation"></i> Casa Crítica: Alerta de Segurança (-3 Pontos)`;
+          }
+        }
+
+        let avisoRegressaoHtml = '';
+        if (tileData.type === 'negative') {
+          avisoRegressaoHtml = `
+            <div style="background:rgba(239,68,68,0.18); border:1.5px solid #ef4444; border-radius:10px; padding:8px 12px; margin-bottom:14px; font-size:0.84rem; color:#fca5a5; font-weight:800; display:flex; align-items:center; gap:8px;">
+              <i class="fas fa-person-walking-arrow-loop-left" style="font-size:1.1rem; color:#ef4444;"></i>
+              <span>Atenção: Responda corretamente para não regredir 3 casas no tabuleiro!</span>
+            </div>
+          `;
+        }
+
+        const setorBadgeHtml = `
+          <div class="modal-sector-indicator">
+            <i class="fas fa-hospital" style="color:#38bdf8;"></i>
+            <span>Setor: <strong>${tileData.setorName || tileData.metaShort}</strong></span>
+            ${tileData.subMeta ? `<span style="background:rgba(255,255,255,0.15); padding:1px 6px; border-radius:4px; font-size:0.7rem; font-weight:800;">${tileData.subMeta}</span>` : ''}
+            ${questionMode === 'math' ? '<span style="background:#0284c7; color:white; padding:1px 7px; border-radius:4px; font-size:0.7rem; font-weight:800;">📐 Matemática EF2</span>' : '<span style="background:#16a34a; color:white; padding:1px 7px; border-radius:4px; font-size:0.7rem; font-weight:800;">🏥 Segurança</span>'}
+          </div>
+        `;
+
+        qTitle.innerHTML = setorBadgeHtml + avisoRegressaoHtml + `<div style="margin-top:6px; font-weight:800; line-height:1.4;">${q.q}</div>`;
+        optionsList.innerHTML = '';
+
+        const keys = ['A', 'B', 'C', 'D'];
+        q.opts.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.innerHTML = `<span class="option-key">${keys[idx]}</span> <span>${optText}</span>`;
+          btn.onclick = () => responderPergunta(idx);
+          optionsList.appendChild(btn);
+        });
+
+        modal.classList.add('open');
+      } catch (err) {
+        console.error('Erro ao abrir desafio:', err);
+        gameState.isAnswering = false;
+        document.getElementById('btnRoll').disabled = false;
+      }
+    }
+
+    function responderPergunta(selectedIdx) {
+      const q = gameState.currentQuestion;
+      if (!q) return;
+
+      const isCorrect = (selectedIdx === q.a);
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      // Desabilita botões de ajudas ao responder
+      const btn50 = document.getElementById('btnLifeline50');
+      const btnPass = document.getElementById('btnLifelinePass');
+      const btnDouble = document.getElementById('btnLifelineDouble');
+      if (btn50) btn50.disabled = true;
+      if (btnPass) btnPass.disabled = true;
+      if (btnDouble) btnDouble.disabled = true;
+
+      // Destaque visual das opções
+      buttons[selectedIdx].classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+      if (!isCorrect && buttons[q.a]) {
+        buttons[q.a].classList.add('selected-correct');
+      }
+
+      const feedback = document.getElementById('modalFeedback');
+      feedback.style.display = 'block';
+
+      if (isCorrect) {
+        AudioEngine.correct();
+        const ptsGanhos = gameState.isDoubleActive ? 6 : 3;
+        gameState.score += ptsGanhos;
+        gameState.streak++;
+        gameState.correctCount++;
+        gameState.pendingRegression = 0;
+        mostrarPopupFlutuante(gameState.isDoubleActive ? '+6 PONTOS (DOBRO)!' : '+3 PONTOS', 'pos');
+
+        feedback.className = 'feedback-box feedback-pos';
+        const expHeader = (questionMode === 'math') ? '📐 <strong>Resolução Matemática Passo a Passo:</strong>' : '🏥 <strong>Justificativa da Segurança do Paciente:</strong>';
+        feedback.innerHTML = `
+          <strong><i class="fas fa-circle-check"></i> Resposta Correta! (+${ptsGanhos} Pontos${gameState.isDoubleActive ? ' - Bônus Dobro' : ''})</strong>
+          <div style="margin-top:8px; padding:10px 14px; background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); border-radius:10px; font-size:0.86rem; line-height:1.45;">
+            ${expHeader}<br>${q.exp || 'Excelente! Você acertou em cheio o desafio.'}
+          </div>
+        `;
+
+        if (q.tileType === 'negative') {
+          feedback.innerHTML += `<div style="margin-top:8px; color:#34d399; font-weight:800; font-size:0.84rem;"><i class="fas fa-shield-check"></i> Desafio superado! Você evitou a penalidade e manteve sua posição no tabuleiro!</div>`;
+        }
+
+        animarComemoracaoPersonagem();
+
+        // Reação positiva do personagem no centro do tabuleiro
+        const speechAuthor = document.getElementById('hubSpeechAuthor');
+        const speechText = document.getElementById('hubSpeechText');
+        const speechIcon = document.getElementById('hubSpeechIcon');
+        if (speechAuthor && speechText) {
+          speechAuthor.textContent = 'Enfª Clara:';
+          speechText.textContent = (questionMode === 'math') ? ' "Parabéns! Raciocínio matemático exato!"' : ' "Parabéns! Resposta correta e conduta assistencial segura!"';
+          if (speechIcon) speechIcon.textContent = '👩‍⚕️';
+        }
+      } else {
+        AudioEngine.wrong();
+
+        if (gameState.isDoubleActive) {
+          // Penalidade severa da ajuda Dobro ou -50
+          gameState.score = Math.max(0, gameState.score - 50);
+          gameState.streak = 0;
+          gameState.errorCount++;
+          mostrarPopupFlutuante('-50 PONTOS (RISCO DOBRO)!', 'neg');
+
+          // Desconta da pontuação total no ranking
+          try {
+            fetch('/trilha/api/penalidade-total', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                nome: playerNome,
+                pontos: 50,
+                isTeste: isModoTeste
+              })
+            });
+          } catch(err) {
+            console.error('Erro ao registrar penalidade de risco:', err);
+          }
+        } else {
+          gameState.score = Math.max(0, gameState.score - 3);
+          gameState.streak = 0;
+          gameState.errorCount++;
+          mostrarPopupFlutuante('-3 PONTOS', 'neg');
+        }
+
+        animarPreocupacaoPersonagem();
+
+        feedback.className = 'feedback-box feedback-neg';
+        const expHeader = (questionMode === 'math') ? '📐 <strong>Gabarito e Resolução Correta:</strong>' : '🏥 <strong>Protocolo Institucional Recomendado:</strong>';
+
+        let riskBannerHtml = '';
+        if (gameState.isDoubleActive) {
+          riskBannerHtml = `
+            <div style="margin-top:10px; padding:10px 14px; background:rgba(239,68,68,0.25); border:1.5px solid #ef4444; border-radius:10px; color:#fee2e2; font-weight:800; display:flex; align-items:center; gap:8px;">
+              <i class="fas fa-bolt" style="font-size:1.2rem; color:#fca5a5;"></i>
+              <span>PENALIDADE DE RISCO: 50 pontos debitados da sua pontuação pelo erro na ajuda Dobro ou -50!</span>
+            </div>
+          `;
+        }
+
+        if (q.tileType === 'negative') {
+          gameState.pendingRegression = 3;
+          feedback.innerHTML = `
+            <strong><i class="fas fa-circle-xmark"></i> Resposta Incorreta ${gameState.isDoubleActive ? '(-50 Pontos)' : '(-3 Pontos)'}</strong>
+            <div style="margin-top:8px; padding:10px 14px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); border-radius:10px; font-size:0.86rem; line-height:1.45;">
+              ${expHeader}<br>${q.exp || 'Atenção ao cálculo e aos protocolos.'}
+            </div>
+            ${riskBannerHtml}
+            <div style="margin-top:10px; padding:10px 14px; background:rgba(239,68,68,0.25); border:1.5px solid #ef4444; border-radius:10px; color:#fee2e2; font-weight:800; display:flex; align-items:center; gap:8px;">
+              <i class="fas fa-person-walking-arrow-loop-left" style="font-size:1.2rem; color:#fca5a5;"></i>
+              <span>PENALIDADE DE RECUO: O personagem regredirá 3 casas no tabuleiro!</span>
+            </div>
+          `;
+        } else {
+          gameState.pendingRegression = 0;
+          feedback.innerHTML = `
+            <strong><i class="fas fa-circle-xmark"></i> Resposta Incorreta ${gameState.isDoubleActive ? '(-50 Pontos)' : '(-3 Pontos)'}</strong>
+            <div style="margin-top:8px; padding:10px 14px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); border-radius:10px; font-size:0.86rem; line-height:1.45;">
+              ${expHeader}<br>${q.exp || 'Atenção ao cálculo e aos protocolos.'}
+            </div>
+            ${riskBannerHtml}
+          `;
+        }
+
+        // Reação de alerta do personagem no centro do tabuleiro
+        const speechAuthor = document.getElementById('hubSpeechAuthor');
+        const speechText = document.getElementById('hubSpeechText');
+        const speechIcon = document.getElementById('hubSpeechIcon');
+        if (speechAuthor && speechText) {
+          speechAuthor.textContent = 'Dr. HRMJ:';
+          speechText.textContent = ' "Atenção redobrada ao protocolo! Pratique sempre as 6 Metas da OMS para garantir um cuidado seguro."';
+          if (speechIcon) speechIcon.textContent = '👨‍⚕️';
+        }
+      }
+
+      atualizarHUD();
+      document.getElementById('btnContinue').style.display = 'block';
+
+      // Auto-scroll suave do corpo do modal para garantir visibilidade da explicação
+      const modalBody = document.getElementById('modalCardBody');
+      if (modalBody) {
+        setTimeout(() => {
+          modalBody.scrollTo({ top: modalBody.scrollHeight, behavior: 'smooth' });
+        }, 80);
+      }
+    }
+
+    async function fecharModalDesafio() {
+      document.getElementById('questionModal').classList.remove('open');
+      gameState.isAnswering = false;
+
+      // Se errou pergunta em Casa Negativa, executa a regressão passo a passo
+      if (gameState.pendingRegression && gameState.pendingRegression > 0) {
+        const casasARegredir = gameState.pendingRegression;
+        gameState.pendingRegression = 0;
+        document.getElementById('btnRoll').disabled = true;
+        await new Promise(resolve => setTimeout(resolve, 300));
+        await regredirPersonagemPassoAPasso(casasARegredir);
+      }
+
+      const btnRoll = document.getElementById('btnRoll');
+      if (btnRoll && !gameState.isFinished && gameState.position < 49) {
+        btnRoll.disabled = false;
+      }
+    }
+
+    // ── Handlers das Casas Especiais ─────────────────────────────────────────
+    // 1. Casa de Recuo (-2, -4 ou -5 casas)
+    async function acionarCasaRecuo(tileData, casas) {
+      AudioEngine.playTone(240, 'sawtooth', 0.25, 0.2);
+      const modal = document.getElementById('specialRecuoModal');
+      const icon = document.getElementById('recuoModalIcon');
+      const title = document.getElementById('recuoModalTitle');
+      const desc = document.getElementById('recuoModalDesc');
+      const btn = document.getElementById('btnExecutarRecuo');
+
+      if (icon) icon.textContent = casas === 5 ? '⏪' : (casas === 4 ? '⏪' : '↩️');
+      if (title) title.textContent = `⚠️ Casa ${tileData.num}: Volte ${casas} Casas!`;
+      if (desc) {
+        desc.innerHTML = `
+          <strong>${tileData.title || 'Penalidade de Segurança'}</strong><br>
+          ${tileData.subtitle || 'Identificada oportunidade de melhoria no fluxo assistencial.'}<br>
+          <span style="color:#fde047; font-weight:800;">O personagem recuará ${casas} casas no tabuleiro!</span>
+        `;
+      }
+
+      btn.onclick = async () => {
+        modal.classList.remove('open');
+        await new Promise(resolve => setTimeout(resolve, 250));
+        await regredirPersonagemPassoAPasso(casas);
+        const btnRoll = document.getElementById('btnRoll');
+        if (btnRoll && !gameState.isFinished && gameState.position < 49) {
+          btnRoll.disabled = false;
+        }
+      };
+
+      modal.classList.add('open');
+    }
+
+    // 2. Casa Perde 100 Pontos na Pontuação Total
+    async function acionarCasaPerde100(tileData) {
+      AudioEngine.wrong();
+      gameState.score = Math.max(0, gameState.score - 100);
+      mostrarPopupFlutuante('-100 PONTOS NA PONTUAÇÃO TOTAL!', 'neg');
+      atualizarHUD();
+
+      // Aplica penalidade no backend (placar total e histórico)
+      try {
+        fetch('/trilha/api/penalidade-total', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nome: playerNome,
+            pontos: 100,
+            isTeste: isModoTeste
+          })
+        });
+      } catch (err) {
+        console.error('Erro ao enviar penalidade:', err);
+      }
+
+      const modal = document.getElementById('specialPerde100Modal');
+      const title = document.getElementById('perde100Title');
+      const desc = document.getElementById('perde100Desc');
+      const btn = document.getElementById('btnConfirmarPerde100');
+
+      if (title) title.textContent = `💥 Casa ${tileData.num}: Perdeu 100 Pontos!`;
+      if (desc) {
+        desc.innerHTML = `
+          <strong style="color:#fca5a5;">${tileData.title || 'Não Conformidade Severa'}</strong><br>
+          ${tileData.subtitle || 'Quebra crítica de barreira de segurança identificada no setor.'}<br>
+          <div style="margin-top:10px; background:rgba(239,68,68,0.2); border:1px solid #ef4444; border-radius:8px; padding:8px 12px; color:#fee2e2; font-weight:800;">
+            -100 Pontos debitados da sua pontuação total!
+          </div>
+        `;
+      }
+
+      btn.onclick = () => {
+        modal.classList.remove('open');
+        const btnRoll = document.getElementById('btnRoll');
+        if (btnRoll && !gameState.isFinished && gameState.position < 49) {
+          btnRoll.disabled = false;
+        }
+      };
+
+      modal.classList.add('open');
+    }
+
+    // ── Atalhos de Teste e Homologação da Equipe ──────────────────────────────
+    async function testForcarDado(valor) {
+      if (gameState.isRolling || gameState.isAnswering) return;
+      gameState.isRolling = true;
+      document.getElementById('btnRoll').disabled = true;
+
+      const cube = document.getElementById('diceCube');
+      cube.classList.add('rolling');
+      AudioEngine.diceClick();
+
+      const targetX = baseFaceRotations[valor].x + 720;
+      const targetY = baseFaceRotations[valor].y + 720;
+
+      setTimeout(async () => {
+        cube.classList.remove('rolling');
+        cube.style.transform = `rotateX(${targetX}deg) rotateY(${targetY}deg)`;
+        AudioEngine.playTone(440, 'sine', 0.15, 0.2);
+
+        gameState.rollCount++;
+        await moverPersonagemPassoAPasso(valor);
+
+        gameState.isRolling = false;
+        document.getElementById('btnRoll').disabled = false;
+      }, 450);
+    }
+
+    async function testIrParaCasa(numeroCasa) {
+      if (gameState.isRolling || gameState.isAnswering) return;
+      const target = Math.min(49, Math.max(0, numeroCasa));
+      const diff = target - gameState.position;
+      if (diff > 0) {
+        gameState.isRolling = true;
+        document.getElementById('btnRoll').disabled = true;
+        await moverPersonagemPassoAPasso(diff);
+        gameState.isRolling = false;
+        document.getElementById('btnRoll').disabled = false;
+      } else if (diff < 0) {
+        await regredirPersonagemPassoAPasso(Math.abs(diff));
+      } else {
+        await processarCasaDestino(target);
+      }
+    }
+
+    // ── Efeito de Popup Flutuante de Pontuação ─────────────────────────────────
+    function mostrarPopupFlutuante(texto, tipo = 'pos') {
+      const popup = document.createElement('div');
+      popup.className = `score-popup ${tipo === 'pos' ? 'score-popup-pos' : 'score-popup-neg'}`;
+      popup.textContent = texto;
+      popup.style.left = '50%';
+      popup.style.top = '45%';
+      popup.style.transform = 'translate(-50%, -50%)';
+      document.body.appendChild(popup);
+      setTimeout(() => popup.remove(), 1500);
+    }
+
+    // ── Vitória & Fim de Partida ──────────────────────────────────────────────
+    async function finalizarPartidaVitoria() {
+      if (gameState.isFinished || gameState.isSaving) return;
+      gameState.isFinished = true;
+      gameState.isSaving = true;
+
+      // Desabilita de imediato os controles do dado para evitar cliques extras
+      const btn = document.getElementById('btnRoll');
+      if (btn) {
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+        btn.style.pointerEvents = 'none';
+      }
+      const stage = document.getElementById('diceStage');
+      if (stage) {
+        stage.onclick = null;
+        stage.style.pointerEvents = 'none';
+      }
+
+      AudioEngine.fanfare();
+
+      // Dispara Confetes
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+        setTimeout(() => confetti({ particleCount: 80, angle: 60, spread: 55, origin: { x: 0 } }), 300);
+        setTimeout(() => confetti({ particleCount: 80, angle: 120, spread: 55, origin: { x: 1 } }), 600);
+      }
+
+      // Bônus de Conclusão da Trilha (+10 pts)
+      gameState.score += 10;
+      atualizarHUD();
+
+      const totalPerguntas = gameState.correctCount + gameState.errorCount;
+      const precisao = totalPerguntas > 0 ? Math.round((gameState.correctCount / totalPerguntas) * 100) : 100;
+
+      document.getElementById('vStatScore').textContent = gameState.score;
+      document.getElementById('vStatAccuracy').textContent = `${precisao}%`;
+
+      // Salva partida no backend e obtém colocação
+      try {
+        const res = await fetch('/trilha/api/salvar-partida', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nome: playerNome,
+            setor: playerSetor,
+            username: playerUsername,
+            pontos: gameState.score,
+            acertos: gameState.correctCount,
+            erros: gameState.errorCount,
+            completou: true,
+            isTeste: isModoTeste
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          const noticeEl = document.getElementById('vStatNotice');
+          if (data.isTeste) {
+            document.getElementById('vStatRank').textContent = 'Teste';
+            if (noticeEl) {
+              noticeEl.style.background = 'rgba(99, 102, 241, 0.15)';
+              noticeEl.style.borderColor = '#818cf8';
+              noticeEl.style.color = '#c7d2fe';
+              noticeEl.innerHTML = '<i class="fas fa-flask"></i> Modo de Teste: rodada de homologação, pontuação não gravada no ranking oficial.';
+            }
+          } else if (data.maintenance) {
+            document.getElementById('vStatRank').textContent = 'Avaliação';
+            if (noticeEl) {
+              noticeEl.style.background = 'rgba(239, 68, 68, 0.15)';
+              noticeEl.style.borderColor = '#ef4444';
+              noticeEl.style.color = '#fca5a5';
+              noticeEl.innerHTML = '<i class="fas fa-info-circle"></i> Trilha em manutenção: rodada avaliativa, pontuação pausada no ranking oficial.';
+            }
+          } else if (data.ranking && data.ranking.rank && data.ranking.rank !== '-') {
+            document.getElementById('vStatRank').textContent = `${data.ranking.rank}º`;
+            if (noticeEl) {
+              noticeEl.style.background = 'rgba(16, 185, 129, 0.15)';
+              noticeEl.style.borderColor = '#10b981';
+              noticeEl.style.color = '#a7f3d0';
+              noticeEl.innerHTML = `<i class="fas fa-trophy" style="color: #facc15;"></i> Parabéns! Sua pontuação foi salva no ranking oficial do mês (<strong>${data.ranking.rank}º lugar</strong>)!`;
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Erro ao salvar partida:', err);
+      }
+
+      document.getElementById('victoryModal').classList.add('open');
+    }
+
+    // ── Atualização do HUD ────────────────────────────────────────────────────
+    function atualizarHUD() {
+      document.getElementById('statScore').textContent = gameState.score;
+      document.getElementById('statPosition').textContent = Math.min(48, gameState.position);
+      document.getElementById('statStreak').textContent = gameState.streak;
+
+      const availLL = getLifelinesAvailableCount();
+      const statLL = document.getElementById('statLifelines');
+      if (statLL) statLL.textContent = `${availLL}/3`;
+
+      const dockLL = document.getElementById('dockLifelinesVal');
+      if (dockLL) dockLL.textContent = `${availLL}/3`;
+
+      document.getElementById('infoRollCount').textContent = gameState.rollCount;
+      document.getElementById('infoCorrect').textContent = gameState.correctCount;
+      document.getElementById('infoErrors').textContent = gameState.errorCount;
+
+      const currentTile = gameState.board.find(t => t.num === gameState.position);
+      if (currentTile) {
+        document.getElementById('infoMetaName').textContent = `${currentTile.setorIcon || '🏥'} ${currentTile.setorName || currentTile.metaShort}`;
+      } else if (gameState.position === 0) {
+        document.getElementById('infoMetaName').textContent = '🏁 Térreo: Recepção & Triagem';
+      } else {
+        document.getElementById('infoMetaName').textContent = '🏆 Diretoria Geral & Núcleo NSP';
+      }
+
+      atualizarSetoresHospital(gameState.position);
+    }
+  </script>
+</body>
+</html>

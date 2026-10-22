@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatório Oficial de Pautas — Safety Huddle | HRMJ</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm 14mm 14mm 14mm;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      padding: 20px;
+      font-size: 9pt;
+      line-height: 1.35;
+    }
+    .no-print-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #166534;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(22,101,52,0.25);
+    }
+    .no-print-bar h4 { font-size: 1rem; font-weight: 800; }
+    .no-print-btn-group { display: flex; gap: 10px; }
+    .btn-print-action {
+      background: white;
+      color: #166534;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-print-action:hover { background: #f0fdf4; }
+    .btn-close-action {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.4);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .report-container { width: 100%; max-width: 900px; margin: 0 auto; }
+    .report-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border-bottom: 2.5px solid #166534;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .report-logo { height: 56px; width: auto; object-fit: contain; }
+    .report-header-titles h1 { font-size: 1.25rem; font-weight: 900; color: #166534; letter-spacing: -0.01em; }
+    .report-header-titles p { font-size: 0.82rem; color: #475569; font-weight: 600; }
+    .report-meta { font-size: 0.76rem; color: #64748b; margin-top: 3px; font-weight: 600; }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #166534;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 16px 0 8px 0;
+      border-left: 4px solid #166534;
+      padding-left: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      background: #f8fafc;
+    }
+    .kpi-card span { font-size: 0.68rem; text-transform: uppercase; font-weight: 700; color: #64748b; }
+    .kpi-card strong { font-size: 1.35rem; font-weight: 900; color: #166534; display: block; margin-top: 2px; }
+
+    table.report-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 8pt;
+    }
+    table.report-table th {
+      background: #166534;
+      color: white;
+      font-weight: 800;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid #14532d;
+      text-transform: uppercase;
+      font-size: 7.5pt;
+    }
+    table.report-table td {
+      padding: 5px 8px;
+      border: 1px solid #e2e8f0;
+      vertical-align: top;
+      color: #1e293b;
+    }
+    table.report-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 7pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge-resolvido { background: #dcfce7; color: #166534; }
+    .badge-pendente { background: #fee2e2; color: #991b1b; }
+    .badge-andamento { background: #fef9c3; color: #854d0e; }
+
+    .signatures-row {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 40px;
+      padding-top: 10px;
+      page-break-inside: avoid;
+    }
+    .sig-box {
+      text-align: center;
+      width: 220px;
+    }
+    .sig-line {
+      border-top: 1px solid #475569;
+      margin-bottom: 4px;
+    }
+    .sig-box span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    @media print {
+      .no-print-bar { display: none !important; }
+      body { padding: 0 !important; }
+      table.report-table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+      thead { display: table-header-group; }
+      tfoot { display: table-footer-group; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="no-print-bar">
+    <div>
+      <h4>Relatório Oficial de Safety Huddle — Visualização para Impressão / PDF</h4>
+      <p style="font-size:0.8rem;opacity:0.9;">Clique em "Imprimir / Salvar PDF" para gerar seu arquivo oficial no padrão A4.</p>
+    </div>
+    <div class="no-print-btn-group">
+      <button class="btn-print-action" onclick="window.print()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir / Salvar PDF
+      </button>
+      <a href="/huddle/admin" class="btn-close-action">Voltar ao Painel</a>
+    </div>
+  </div>
+
+  <div class="report-container">
+    <div class="report-header">
+      <img src="/images/hrmj.png" alt="HRMJ" class="report-logo" onerror="this.style.display='none'">
+      <div class="report-header-titles">
+        <h1>HOSPITAL REGIONAL MENINO JESUS — HRMJ</h1>
+        <p>Relatório Consolidado de Safety Huddle — Instituto Mais Saúde</p>
+        <div class="report-meta">
+          <strong>Período:</strong> <%= periodoStr %> &nbsp;|&nbsp; 
+          <strong>Status:</strong> <%= statusStr %> &nbsp;|&nbsp; 
+          <strong>Gerado em:</strong> <%= geradoEm %>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. RESUMO DE INDICADORES -->
+    <div class="section-title">1. Resumo Executivo de Resolutividade</div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span>Total Demandas</span>
+        <strong><%= totalGeral %></strong>
+      </div>
+      <div class="kpi-card">
+        <span>Resolvidas</span>
+        <strong style="color:#16a34a;"><%= totalResolvidas %></strong>
+      </div>
+      <div class="kpi-card">
+        <span>Pendentes</span>
+        <strong style="color:#dc2626;"><%= totalPendentes %></strong>
+      </div>
+      <div class="kpi-card">
+        <span>Taxa de Resolução</span>
+        <strong><%= taxaResolucao %>%</strong>
+      </div>
+    </div>
+
+    <!-- 2. RESUMO POR SETOR -->
+    <% if (setores && setores.length > 0) { %>
+    <div class="section-title">2. Resolutividade por Setor Hospitalar</div>
+    <table class="report-table">
+      <thead>
+        <tr>
+          <th style="width:40%;">Setor / Unidade</th>
+          <th style="width:15%;text-align:center;">Total</th>
+          <th style="width:15%;text-align:center;">Resolvidas</th>
+          <th style="width:15%;text-align:center;">Pendentes</th>
+          <th style="width:15%;text-align:center;">Resolutividade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% setores.forEach(s => { %>
+        <tr>
+          <td><strong><%= s.setor %></strong></td>
+          <td style="text-align:center;"><%= s.total %></td>
+          <td style="text-align:center;color:#16a34a;font-weight:700;"><%= s.resolvidas %></td>
+          <td style="text-align:center;color:#dc2626;font-weight:700;"><%= s.pendentes %></td>
+          <td style="text-align:center;font-weight:800;"><%= s.pct_resolucao %>%</td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+
+    <!-- 3. MATRIZ DETALHADA DE DEMANDAS & PRAZOS -->
+    <div class="section-title">3. Detalhamento de Demandas, Prazos e Feedbacks</div>
+    <table class="report-table">
+      <thead>
+        <tr>
+          <th style="width:11%;">Data</th>
+          <th style="width:16%;">Setor</th>
+          <th style="width:15%;">Responsável</th>
+          <th style="width:26%;">Demanda / Problema</th>
+          <th style="width:10%;">Prazo</th>
+          <th style="width:10%;">Status</th>
+          <th style="width:12%;">Retorno / Resolução</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (demandas && demandas.length > 0) { %>
+          <% demandas.forEach(d => { 
+               var badgeClass = 'badge-andamento';
+               if (d.status === 'Resolvido') badgeClass = 'badge-resolvido';
+               else if (d.status === 'Pendente') badgeClass = 'badge-pendente';
+               var dataFmt = d.data && d.data.includes('-') ? d.data.split('-').reverse().join('/') : (d.data || '-');
+          %>
+          <tr>
+            <td><strong><%= dataFmt %></strong></td>
+            <td><%= d.area %></td>
+            <td><strong><%= d.responsavel || '-' %></strong></td>
+            <td><%= d.demanda %></td>
+            <td><%= d.prazo || '-' %></td>
+            <td><span class="badge-status <%= badgeClass %>"><%= d.status || 'Pendente' %></span></td>
+            <td><%= d.retorno || (d.data_resolucao ? ('Resolvido em ' + d.data_resolucao) : '-') %></td>
+          </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="7" style="text-align:center;padding:12px;color:#64748b;">
+              Nenhuma demanda registrada no período selecionado.
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+
+    <div class="signatures-row">
+      <div class="sig-box">
+        <div class="sig-line"></div>
+        <span>Gerência Assistencial</span>
+      </div>
+      <div class="sig-box">
+        <div class="sig-line"></div>
+        <span>Diretoria Técnica / Administrativa</span>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

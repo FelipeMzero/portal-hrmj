@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Safety Huddle Admin — Painel Executivo | HRMJ</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  
+  <!-- Typography & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/huddle_admin.css">
+
+  <!-- Chart.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══ ENTERPRISE HEADER BAR ═══ -->
+<header class="app-header">
+  <div class="header-container">
+    <div class="brand-group">
+      <a href="/" class="brand-logo-link" title="Voltar ao Portal">
+        <img src="/images/hrmj.png" alt="Hospital Regional Menino Jesus - HRMJ" class="brand-logo-img" style="height:44px;width:auto;object-fit:contain;">
+      </a>
+      <div class="brand-divider"></div>
+      <div class="brand-titles">
+        <h1 class="brand-app-title">Safety Huddle Admin</h1>
+        <span class="brand-app-sub">Hospital Regional Menino Jesus · HRMJ</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <% if (typeof permissions !== 'undefined' && permissions && permissions.roleLabel) { %>
+        <span class="user-role-badge" style="font-size: 0.76rem; font-weight: 700; color: #cbd5e1; background: rgba(255,255,255,0.08); padding: 5px 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.12);">
+          <%= permissions.roleLabel %>
+        </span>
+      <% } %>
+
+      <!-- Session Status Widget -->
+      <div class="session-status-badge <%= sessionActive ? 'active' : 'closed' %>">
+        <span class="pulse-status-dot"></span>
+        <span class="status-status-text"><%= sessionActive ? 'Sessão Aberta' : 'Sessão Fechada' %></span>
+      </div>
+
+      <% if (typeof permissions !== 'undefined' && permissions && permissions.canManageSessions) { %>
+        <% if (sessionActive) { %>
+          <button class="btn-ctrl btn-ctrl-danger" onclick="closeSession()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+            Fechar Sessão
+          </button>
+        <% } else { %>
+          <div class="session-open-group" style="display: flex; align-items: center; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 4px;">
+              <input type="number" id="session-time-input" value="30" min="1" max="480" class="form-control-sm" style="width: 68px; text-align: center; font-weight: 800;" placeholder="30">
+              <span style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);">min</span>
+            </div>
+            <button class="btn-ctrl btn-ctrl-success" onclick="openSession()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+              Abrir Sessão
+            </button>
+          </div>
+        <% } %>
+      <% } %>
+
+      <a href="/huddle/logout" class="btn-ctrl btn-ctrl-outline" title="Sair do Huddle">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sair
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ ENTERPRISE NAVIGATION TABS ═══ -->
+<nav class="nav-tabs-bar">
+  <div class="tabs-container">
+    <% if (typeof permissions !== 'undefined' && permissions && permissions.canViewPendencias) { %>
+    <button class="tab-link active" data-tab="tab-dashboard" onclick="huddleAdmin.switchTab('tab-dashboard')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      Dashboard Executivo
+    </button>
+    <% } %>
+
+    <button class="tab-link <%= (typeof permissions === 'undefined' || !permissions || !permissions.canViewPendencias) ? 'active' : '' %>" data-tab="tab-pauta" onclick="huddleAdmin.switchTab('tab-pauta')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Pauta Diária
+    </button>
+
+    <% if (typeof permissions !== 'undefined' && permissions && permissions.canViewPendencias) { %>
+    <button class="tab-link" data-tab="tab-prazos" onclick="huddleAdmin.switchTab('tab-prazos')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Matriz de Prazos <span id="prazos-counter" class="tab-badge"></span>
+    </button>
+    <% } %>
+
+    <% if (typeof permissions !== 'undefined' && permissions && permissions.canViewPresencas) { %>
+    <button class="tab-link" data-tab="tab-presencas" onclick="huddleAdmin.switchTab('tab-presencas')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Registro de Presenças
+    </button>
+    <% } %>
+
+    <% if (typeof permissions !== 'undefined' && permissions && permissions.canExport) { %>
+    <button class="tab-link" data-tab="tab-export" onclick="huddleAdmin.switchTab('tab-export')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/><path d="M12 3v12"/><path d="M5 20h14"/></svg>
+      Relatório Oficial & Exportação
+    </button>
+    <% } %>
+  </div>
+</nav>
+
+<!-- ═══ MAIN CONTENT CONTAINER ═══ -->
+<main class="app-main">
+
+  <!-- ─── TAB 1: DASHBOARD EXECUTIVO ─── -->
+  <% if (typeof permissions !== 'undefined' && permissions && permissions.canViewPendencias) { %>
+  <section id="tab-dashboard" class="tab-pane active">
+    
+    <!-- Filtros de Período do Dashboard -->
+    <div class="dash-toolbar">
+      <div class="toolbar-title-wrap">
+        <h2>Indicadores Chave de Desempenho (KPIs)</h2>
+        <p>Visão gerencial consolidada de demandas e resolutividade por setor</p>
+      </div>
+
+      <div class="dash-filter-group">
+        <div class="input-date-wrap">
+          <label>Início</label>
+          <input type="date" id="dash-date-start" class="form-control-sm">
+        </div>
+        <div class="input-date-wrap">
+          <label>Fim</label>
+          <input type="date" id="dash-date-end" class="form-control-sm">
+        </div>
+        <button class="btn-ctrl btn-ctrl-primary" onclick="DashCarregar()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Atualizar Dados
+        </button>
+      </div>
+    </div>
+
+    <!-- Metric Cards Grid -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-card-total">
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">Total de Demandas</span>
+          <span id="dash-total-geral" class="kpi-value">0</span>
+          <span class="kpi-sub">Demandas cadastradas no período</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card-success">
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">Demandas Resolvidas</span>
+          <span id="dash-total-resolvidas" class="kpi-value">0</span>
+          <span class="kpi-sub">Ações concluídas com sucesso</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card-danger">
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">Demandas Pendentes</span>
+          <span id="dash-total-pendentes" class="kpi-value">0</span>
+          <span class="kpi-sub">Ações aguardando solução</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-card-rate">
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">Taxa de Resolutividade</span>
+          <span id="dash-taxa-resolucao" class="kpi-value">0%</span>
+          <span class="kpi-sub">Meta hospitalar: &ge; 80%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts & Ranking Row -->
+    <div class="charts-row">
+      <!-- Chart 1: Evolução Diária -->
+      <div class="chart-card card-span-2">
+        <div class="card-header-clean">
+          <div class="card-header-titles">
+            <h3>Evolução Diária de Demandas & Resolutividade</h3>
+            <p>Acompanhamento diário de problemas identificados vs resolvidos</p>
+          </div>
+        </div>
+        <div class="card-body-chart">
+          <div class="chart-wrapper">
+            <canvas id="dashChartDaily"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Ranking Card -->
+      <div class="chart-card">
+        <div class="card-header-clean">
+          <div class="card-header-titles">
+            <h3>Top Setores Mais Resolutivos</h3>
+            <p>Classificação de eficiência por unidade hospitalar</p>
+          </div>
+        </div>
+        <div class="card-body-ranking">
+          <div id="dash-ranking-container" class="ranking-list">
+            <!-- Dynamic Ranking via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Charts Row: Setores & Responsáveis -->
+    <div class="charts-row">
+      <!-- Chart 2: Distribuição por Setor -->
+      <div class="chart-card">
+        <div class="card-header-clean">
+          <div class="card-header-titles">
+            <h3>Resolutividade por Setor (Rosca)</h3>
+            <p>Proporção de resoluções por área assistencial</p>
+          </div>
+        </div>
+        <div class="card-body-chart">
+          <div class="chart-wrapper">
+            <canvas id="dashChartSector"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 3: Desempenho por Responsável -->
+      <div class="chart-card card-span-2">
+        <div class="card-header-clean">
+          <div class="card-header-titles">
+            <h3>Desempenho por Responsável</h3>
+            <p>Volume total de demandas tratadas por gestor de área</p>
+          </div>
+        </div>
+        <div class="card-body-chart">
+          <div class="chart-wrapper">
+            <canvas id="dashChartResp"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed Sector Table -->
+    <div class="panel-card">
+      <div class="card-header-clean">
+        <div class="card-header-titles">
+          <h3>Detalhamento Completo por Setor Hospitalar</h3>
+          <p>Métricas quantitativas e percentuais de resolução por unidade</p>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table id="dash-table" class="data-table">
+          <thead>
+            <tr>
+              <th>Posição</th>
+              <th>Setor / Unidade</th>
+              <th>Total Demandas</th>
+              <th>Resolvidas</th>
+              <th>Pendentes</th>
+              <th>Resolutividade (%)</th>
+            </tr>
+          </thead>
+          <tbody id="dash-table-body">
+            <!-- Dynamic Rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Responsável Table -->
+    <div class="panel-card" style="margin-top:20px;">
+      <div class="card-header-clean">
+        <div class="card-header-titles">
+          <h3>Detalhamento por Responsável</h3>
+          <p>Carga de trabalho e índice de resolução por responsável</p>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table id="dash-table-responsavel" class="data-table">
+          <thead>
+            <tr>
+              <th>Responsável</th>
+              <th>Total Demandas</th>
+              <th>Resolvidas</th>
+              <th>Pendentes</th>
+              <th>Resolutividade (%)</th>
+            </tr>
+          </thead>
+          <tbody id="dash-table-responsavel-body">
+            <!-- Dynamic Rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+  <% } %>
+
+  <!-- ─── TAB 2: PAUTA DIÁRIA PREENCHÍVEL ─── -->
+  <section id="tab-pauta" class="tab-pane <%= (typeof permissions === 'undefined' || !permissions || !permissions.canViewPendencias) ? 'active' : '' %>">
+    <div class="pauta-toolbar">
+      <div class="pauta-titles">
+        <h2>Pauta Diária — Safety Huddle</h2>
+        <p>Preenchimento e atualização de pautas assistenciais e administrativas</p>
+      </div>
+
+      <div class="pauta-date-selector">
+        <label>Data da Pauta:</label>
+        <input type="date" id="pauta-data" class="form-control-sm">
+        <button class="btn-ctrl btn-ctrl-outline" onclick="PautaCarregar()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          Carregar Pauta
+        </button>
+        <button id="btn-modo-tablet" class="btn-ctrl btn-ctrl-outline" onclick="toggleModoTablet()" title="Alternar Modo Tablet / Round Touch">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          Modo Tablet (Round)
+        </button>
+      </div>
+
+      <div class="pauta-save-status">
+        <span id="pauta-save-indicator" class="save-status-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Dados Atualizados
+        </span>
+        <button id="pauta-salvar-btn" class="btn-ctrl btn-ctrl-success" onclick="PautaSalvar()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Salvar Pauta
+        </button>
+      </div>
+    </div>
+
+    <!-- Pauta Form Containers -->
+    <div id="pauta-container" class="pauta-sections-wrapper">
+      <div class="pauta-loading" style="text-align:center;padding:40px;color:var(--text-muted);">
+        Carregando pauta diária...
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TAB 3: MATRIZ DE PRAZOS & RESOLUTIVIDADE ─── -->
+  <% if (typeof permissions !== 'undefined' && permissions && permissions.canViewPendencias) { %>
+  <section id="tab-prazos" class="tab-pane">
+    <div class="prazos-header-bar">
+      <div class="prazos-titles">
+        <h2>Matriz de Prazos & Acompanhamento de SLA</h2>
+        <p>Monitoramento de demandas em aberto, responsáveis e tempo decorrido de resolução</p>
+      </div>
+
+      <!-- Instant Filter Buttons -->
+      <div class="prazos-filters">
+        <button class="prazos-filter-btn active" data-filter="todos" onclick="FiltrarPrazos('todos')">Todas (Totais)</button>
+        <button class="prazos-filter-btn filter-resolvido" data-filter="Resolvido" onclick="FiltrarPrazos('Resolvido')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Resolvidas
+        </button>
+        <button class="prazos-filter-btn filter-andamento" data-filter="Em Andamento" onclick="FiltrarPrazos('Em Andamento')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Em Andamento
+        </button>
+        <button class="prazos-filter-btn filter-pendente" data-filter="Pendente" onclick="FiltrarPrazos('Pendente')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Pendentes
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="table-responsive">
+        <table id="dash-table-prazos" class="data-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Setor / Área</th>
+              <th>Responsável</th>
+              <th>Demanda Mapeada</th>
+              <th>Prazo Definido</th>
+              <th>Status</th>
+              <th>Data Resolução</th>
+              <th>Tempo Resolução (dias)</th>
+              <th>Retorno / Feedback</th>
+              <th style="text-align:center;">Ação (Fechar & Salvar)</th>
+            </tr>
+          </thead>
+          <tbody id="dash-table-prazos-body">
+            <!-- Dynamic Rows via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- ─── TAB 4: REGISTRO DE PRESENÇAS ─── -->
+  <% if (typeof permissions !== 'undefined' && permissions && permissions.canViewPresencas) { %>
+  <section id="tab-presencas" class="tab-pane">
+    <div class="records-header-bar">
+      <div class="records-titles">
+        <h2>Registro de Presenças (Check-ins)</h2>
+        <p>Histórico completo de presença de colaboradores no Safety Huddle</p>
+      </div>
+
+      <div class="records-export-actions">
+        <a href="/huddle/export?fmt=csv" class="btn-ctrl btn-ctrl-outline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg>
+          Exportar CSV
+        </a>
+        <a href="/huddle/export?fmt=excel" class="btn-ctrl btn-ctrl-outline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+          Exportar Excel
+        </a>
+      </div>
+    </div>
+
+    <!-- Attendance Stats Grid -->
+    <div class="attendance-stats-grid">
+      <div class="att-stat-box">
+        <span class="att-num"><%= stats ? stats.total : 0 %></span>
+        <span class="att-lbl">Total Registrado</span>
+      </div>
+      <div class="att-stat-box">
+        <span class="att-num"><%= stats ? stats.hoje : 0 %></span>
+        <span class="att-lbl">Presenças Hoje</span>
+      </div>
+      <div class="att-stat-box">
+        <span class="att-num"><%= stats ? stats.semana : 0 %></span>
+        <span class="att-lbl">Presenças na Semana</span>
+      </div>
+      <div class="att-stat-box">
+        <span class="att-num"><%= stats ? stats.mes : 0 %></span>
+        <span class="att-lbl">Presenças no Mês</span>
+      </div>
+    </div>
+
+    <!-- Toolbar Filters -->
+    <div class="records-toolbar-card">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" class="form-control" placeholder="Buscar colaborador por nome ou usuário...">
+      </div>
+
+      <form action="/huddle/admin" method="GET" class="date-filter-form">
+        <div class="date-input-item">
+          <label>De:</label>
+          <input type="date" name="start" id="att-filter-start" value="<%= query ? query.start || '' : '' %>" class="form-control-sm">
+        </div>
+        <div class="date-input-item">
+          <label>Até:</label>
+          <input type="date" name="end" id="att-filter-end" value="<%= query ? query.end || '' : '' %>" class="form-control-sm">
+        </div>
+        <button type="submit" class="btn-ctrl btn-ctrl-primary">Filtrar</button>
+        <a href="/huddle/admin" class="btn-ctrl btn-ctrl-outline">Limpar</a>
+      </form>
+
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <button type="button" class="btn-ctrl btn-ctrl-primary" onclick="ExportFreqPDF()" title="Imprimir ou Gerar PDF das Presenças">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          PDF
+        </button>
+        <button type="button" class="btn-ctrl btn-ctrl-success" onclick="ExportFreqExcel()" title="Baixar Planilha Excel Oficial (.xlsx)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          Excel
+        </button>
+        <button type="button" class="btn-ctrl btn-ctrl-outline" onclick="ExportFreqCSV()" title="Baixar Arquivo CSV">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg>
+          CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="panel-card">
+      <div class="table-responsive">
+        <table id="recordsTable" class="data-table">
+          <thead>
+            <tr id="table-head">
+              <th style="width:35%;">Nome Completo (AD)</th>
+              <th style="width:25%;">Login AD</th>
+              <th style="width:40%;">Data e Hora de Login</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <% if (records && records.length > 0) { %>
+              <% records.forEach(r => { 
+                   var name = r.nome || r.display_name || r.user || 'Sem Nome';
+                   var username = r.matricula || r.user || '';
+                   var dt = r.date || (r.dataHora ? r.dataHora.slice(0,10) : (r.timestamp ? r.timestamp.slice(0,10) : ''));
+                   var dateFormatted = dt && dt.includes('-') ? dt.split('-').reverse().join('/') : (dt || '-');
+                   var timeStr = r.hora || '';
+                   if (!timeStr) {
+                     var ts = r.dataHora || r.timestamp || '';
+                     if (ts.includes('T')) timeStr = ts.split('T')[1].substring(0,5);
+                     else if (ts.includes(' ')) timeStr = ts.split(' ')[1].substring(0,5);
+                     else timeStr = '-';
+                   }
+              %>
+              <tr class="record-row" data-date="<%= dt %>" data-name="<%= name.toLowerCase() %>" data-user="<%= username.toLowerCase() %>">
+                <td class="td-name">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;color:#16a34a;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <strong style="font-size:0.95rem;color:var(--text);"><%= name %></strong>
+                </td>
+                <td class="td-user">
+                  <span class="badge" style="background:#f1f5f9;color:#334155;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;border:1px solid #cbd5e1;">
+                    @<%= username %>
+                  </span>
+                </td>
+                <td class="td-date-time">
+                  <div style="display:flex;align-items:center;gap:6px;font-weight:700;color:var(--text);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#64748b;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span><%= dateFormatted %></span>
+                    <span style="color:var(--text-muted);font-weight:400;">às</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#64748b;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span style="color:#16a34a;"><%= timeStr %></span>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="3" class="empty-table">
+                  Nenhum registro de presença encontrado.
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+  <% } %>
+
+  <!-- ─── TAB 5: RELATÓRIO OFICIAL & EXPORTAÇÃO ─── -->
+  <% if (typeof permissions !== 'undefined' && permissions && permissions.canExport) { %>
+  <section id="tab-export" class="tab-pane">
+    <div class="export-header-bar">
+      <div class="export-titles">
+        <h2>Central de Relatórios & Exportações — Safety Huddle</h2>
+        <p>Gere e baixe relatórios consolidados das pautas e frequências em PDF, Excel (.xlsx) e CSV</p>
+      </div>
+    </div>
+
+    <!-- Painel 1: Configuração e Exportação das Pautas e Demandas -->
+    <div class="panel-card" style="padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; background: var(--bg-card); border-left: 4px solid var(--primary);">
+      <div class="card-header-clean" style="padding:0; border:none; margin-bottom:0.9rem;">
+        <div class="card-header-titles">
+          <h3 style="display:flex;align-items:center;gap:8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--primary);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Relatório de Pautas & Demandas
+          </h3>
+          <p>Consolidação de problemas mapeados, taxas de resolutividade por setor e prazos de atendimento</p>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap;">
+        <div class="input-date-wrap">
+          <label>Data Início</label>
+          <input type="date" id="export-date-start" class="form-control-sm">
+        </div>
+        <div class="input-date-wrap">
+          <label>Data Fim</label>
+          <input type="date" id="export-date-end" class="form-control-sm">
+        </div>
+        <div class="input-date-wrap">
+          <label>Status das Demandas</label>
+          <select id="export-status-select" class="form-select-sm">
+            <option value="todos">Todos os Status</option>
+            <option value="Resolvido">Somente Resolvidos</option>
+            <option value="Em Andamento">Em Andamento</option>
+            <option value="Pendente">Somente Pendentes</option>
+          </select>
+        </div>
+        <button class="btn-ctrl btn-ctrl-primary" onclick="GerarRelatorioOficial()" style="padding: 0.55rem 1rem;" title="Atualizar pré-visualização abaixo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Gerar Prévia
+        </button>
+        <button class="btn-ctrl btn-ctrl-primary" onclick="ExportPautasPDF()" style="padding: 0.55rem 1rem;" title="Imprimir ou Salvar PDF oficial de Pautas">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          PDF / Imprimir
+        </button>
+        <button class="btn-ctrl btn-ctrl-success" onclick="ExportPautasExcel()" style="padding: 0.55rem 1rem;" title="Baixar planilha Excel (.xlsx) das Pautas">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          Baixar Excel (.xlsx)
+        </button>
+        <button class="btn-ctrl btn-ctrl-outline" onclick="ExportPautasCSV()" style="padding: 0.55rem 1rem;" title="Baixar arquivo CSV das Pautas">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg>
+          Baixar CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Painel 2: Configuração e Exportação das Frequências e Presenças -->
+    <div class="panel-card" style="padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; background: var(--bg-card); border-left: 4px solid #0284c7;">
+      <div class="card-header-clean" style="padding:0; border:none; margin-bottom:0.9rem;">
+        <div class="card-header-titles">
+          <h3 style="display:flex;align-items:center;gap:8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:#0284c7;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Relatório de Frequências & Presenças
+          </h3>
+          <p>Lista oficial de presença dos colaboradores com matrícula, setor, data e horário de registro</p>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap;">
+        <div class="input-date-wrap">
+          <label>Data Início</label>
+          <input type="date" id="export-freq-date-start" class="form-control-sm">
+        </div>
+        <div class="input-date-wrap">
+          <label>Data Fim</label>
+          <input type="date" id="export-freq-date-end" class="form-control-sm">
+        </div>
+        <button class="btn-ctrl btn-ctrl-primary" onclick="ExportFreqPDF()" style="padding: 0.55rem 1rem;" title="Imprimir ou Gerar PDF da lista de presença">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          PDF / Imprimir
+        </button>
+        <button class="btn-ctrl btn-ctrl-success" onclick="ExportFreqExcel()" style="padding: 0.55rem 1rem;" title="Baixar planilha Excel (.xlsx) de presenças">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          Baixar Excel (.xlsx)
+        </button>
+        <button class="btn-ctrl btn-ctrl-outline" onclick="ExportFreqCSV()" style="padding: 0.55rem 1rem;" title="Baixar arquivo CSV de presenças">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg>
+          Baixar CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Official Printable Report Container -->
+    <div class="printable-report-card">
+      <div class="print-header">
+        <img src="/images/hrmj.png" alt="Hospital Regional Menino Jesus - HRMJ" class="print-logo" style="height:54px;width:auto;object-fit:contain;">
+        <div class="print-header-info">
+          <h3>HOSPITAL REGIONAL MENINO JESUS — HRMJ</h3>
+          <p>Relatório Consolidado de Safety Huddle — Instituto Mais Saúde</p>
+          <span id="print-date-label">Data: --/--/----</span>
+        </div>
+      </div>
+
+      <div class="print-body">
+        <div class="print-section-title">1. Resumo de Indicadores de Resolutividade</div>
+        <div class="print-stats-row">
+          <div class="print-stat-item">
+            <span>Total Demandas</span>
+            <strong id="export-total-geral">0</strong>
+          </div>
+          <div class="print-stat-item">
+            <span>Resolvidas</span>
+            <strong id="export-total-resolvidas">0</strong>
+          </div>
+          <div class="print-stat-item">
+            <span>Pendentes</span>
+            <strong id="export-total-pendentes">0</strong>
+          </div>
+          <div class="print-stat-item">
+            <span>Taxa Solução</span>
+            <strong id="export-taxa-resolucao">0%</strong>
+          </div>
+        </div>
+
+        <div class="print-section-title" style="margin-top:24px;">2. Detalhamento por Setor Hospitalar</div>
+        <table class="data-table print-table">
+          <thead>
+            <tr>
+              <th>Setor / Unidade</th>
+              <th>Total Demandas</th>
+              <th>Resolvidas</th>
+              <th>Pendentes</th>
+              <th>Resolutividade (%)</th>
+            </tr>
+          </thead>
+          <tbody id="export-table-setores">
+            <!-- Dynamic Rows -->
+          </tbody>
+        </table>
+
+        <div class="print-section-title" style="margin-top:24px;">3. Matriz de Prazos & Demandas Pendentes</div>
+        <table class="data-table print-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Setor</th>
+              <th>Responsável</th>
+              <th>Demanda</th>
+              <th>Prazo</th>
+              <th>Status</th>
+              <th>Retorno</th>
+            </tr>
+          </thead>
+          <tbody id="export-table-prazos">
+            <!-- Dynamic Rows -->
+          </tbody>
+        </table>
+
+        <div class="print-signatures">
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <span>Gerência Assistencial</span>
+          </div>
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <span>Diretoria Técnica / Administrativa</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+</main>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  window.huddlePermissions = <%- JSON.stringify(typeof permissions !== 'undefined' ? permissions : { isTi: false, isNayana: false, isPautaOnly: true, canManageSessions: false, canViewPresencas: false, canViewPendencias: false, canExport: false, canFillPauta: true }) %>;
+</script>
+<script src="/js/huddle_admin.js"></script>
+
+</body>
+</html>

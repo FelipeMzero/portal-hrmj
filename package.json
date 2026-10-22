@@ -1,0 +1,26 @@
+{
+  "name": "portal-hrmj",
+  "version": "1.0.0",
+  "description": "Portal Interno HRMJ",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.3",
+    "csv-parse": "^5.5.3",
+    "csv-stringify": "^6.4.5",
+    "ejs": "^3.1.10",
+    "exceljs": "^3.4.0",
+    "express": "^4.21.0",
+    "express-session": "^1.18.0",
+    "json2csv": "^5.0.7",
+    "ldapjs": "^2.3.3",
+    "luxon": "^3.7.2",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "sqlite3": "^6.0.1",
+    "uuid": "^14.0.2"
+  }
+}
