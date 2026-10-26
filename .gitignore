@@ -68,3 +68,4 @@ Desktop.ini
 .vscode/
 .idea/
 ~
+*.bin
