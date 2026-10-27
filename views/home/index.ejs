@@ -11,13 +11,13 @@
   let _onaSplashSub = '';
 
   if (_today.getTime() === _day0.getTime()) {
-    _onaBannerHtml = '<span class="ona-pill" style="background:rgba(250,204,21,0.25);border-color:#facc15;color:#fef08a;"><i class="fas fa-bell"></i> É amanhã!</span> <span>para a <strong>Auditoria ONA</strong> — Vamos nos preparar juntos!</span>';
-    _onaSplashTitle = 'É amanhã para a <strong>Auditoria ONA</strong>!';
+    _onaBannerHtml = '<span class="ona-pill" style="background:rgba(250,204,21,0.25);border-color:#facc15;color:#fef08a;"><i class="fas fa-bell"></i> É amanhã!</span> <span>a <strong>ONA</strong> — Vamos nos preparar juntos!</span>';
+    _onaSplashTitle = 'É amanhã a <strong>ONA</strong>!';
     _onaSplashSub = 'Vamos nos preparar juntos! — 27 e 28 de Outubro de 2026';
   } else if (_today.getTime() === _day1.getTime() || _today.getTime() === _day2.getTime()) {
-    _onaBannerHtml = '<span class="ona-pill" style="background:rgba(250,204,21,0.25);border-color:#facc15;color:#fef08a;"><i class="fas fa-star"></i> Começou!</span> <span>estamos no processo de <strong>auditoria</strong></span>';
-    _onaSplashTitle = 'Começou! estamos no processo de auditoria';
-    _onaSplashSub = 'Auditoria ONA — 27 e 28 de Outubro de 2026';
+    _onaBannerHtml = '<span class="ona-pill" style="background:rgba(250,204,21,0.25);border-color:#facc15;color:#fef08a;"><i class="fas fa-clipboard-check"></i> Auditoria ONA</span> <span><strong>Estamos em Auditoria da ONA — Vamos juntos!</strong></span>';
+    _onaSplashTitle = 'Estamos em Auditoria da <strong>ONA</strong>!';
+    _onaSplashSub = 'Vamos juntos! — 27 e 28 de Outubro de 2026';
   } else if (_today > _day2) {
     _onaBannerHtml = '<span class="ona-pill" style="background:rgba(52,211,153,0.25);border-color:#34d399;color:#a7f3d0;"><i class="fas fa-check-circle"></i> Concluída com sucesso!</span> <span><strong>Auditoria ONA (27 e 28/10/2026)</strong> — Parabéns HRMJ!</span>';
     _onaSplashTitle = 'Auditoria <strong>ONA 2026</strong> Concluída!';
@@ -445,13 +445,13 @@
       let splashSub = '';
 
       if (today.getTime() === day0.getTime()) {
-        bannerHtml = '<span class="ona-pill" style="background:rgba(250,204,21,0.25);border-color:#facc15;color:#fef08a;"><i class="fas fa-bell"></i> É amanhã!</span> <span>para a <strong>Auditoria ONA</strong> — Vamos nos preparar juntos!</span>';
-        splashTitle = 'É amanhã para a <strong>Auditoria ONA</strong>!';
+        bannerHtml = '<span class="ona-pill" style="background:rgba(250,204,21,0.25);border-color:#facc15;color:#fef08a;"><i class="fas fa-bell"></i> É amanhã!</span> <span>a <strong>ONA</strong> — Vamos nos preparar juntos!</span>';
+        splashTitle = 'É amanhã a <strong>ONA</strong>!';
         splashSub = 'Vamos nos preparar juntos! — 27 e 28 de Outubro de 2026';
       } else if (today.getTime() === day1.getTime() || today.getTime() === day2.getTime()) {
-        bannerHtml = '<span class="ona-pill" style="background:rgba(250,204,21,0.25);border-color:#facc15;color:#fef08a;"><i class="fas fa-star"></i> Começou!</span> <span>estamos no processo de <strong>auditoria</strong></span>';
-        splashTitle = 'Começou! estamos no processo de auditoria';
-        splashSub = 'Auditoria ONA — 27 e 28 de Outubro de 2026';
+        bannerHtml = '<span class="ona-pill" style="background:rgba(250,204,21,0.25);border-color:#facc15;color:#fef08a;"><i class="fas fa-clipboard-check"></i> Auditoria ONA</span> <span><strong>Estamos em Auditoria da ONA — Vamos juntos!</strong></span>';
+        splashTitle = 'Estamos em Auditoria da <strong>ONA</strong>!';
+        splashSub = 'Vamos juntos! — 27 e 28 de Outubro de 2026';
       } else if (today > day2) {
         bannerHtml = '<span class="ona-pill" style="background:rgba(52,211,153,0.25);border-color:#34d399;color:#a7f3d0;"><i class="fas fa-check-circle"></i> Concluída com sucesso!</span> <span><strong>Auditoria ONA (27 e 28/10/2026)</strong> — Parabéns HRMJ!</span>';
         splashTitle = 'Auditoria <strong>ONA 2026</strong> Concluída!';
