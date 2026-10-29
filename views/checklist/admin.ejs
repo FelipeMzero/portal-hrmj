@@ -167,39 +167,105 @@
       </div>
     </div>
 
-    <!-- Filter Toolbar -->
+    <!-- Filter Toolbar (Painel de Filtros Avançados) -->
     <div class="filter-card">
-      <div class="filter-row">
-        <div class="filter-controls">
-          <span style="font-size:0.8rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Filtrar Período:</span>
-          <button type="button" class="filter-btn-quick" onclick="setQuickPeriod('todos', this)">Todos</button>
-          <button type="button" class="filter-btn-quick" onclick="setQuickPeriod('hoje', this)">Hoje</button>
-          <button type="button" class="filter-btn-quick" onclick="setQuickPeriod('7dias', this)">Últimos 7 dias</button>
-          <button type="button" class="filter-btn-quick active" onclick="setQuickPeriod('mes', this)">Este Mês</button>
+      <div class="filter-header-bar">
+        <div class="filter-header-left">
+          <div class="filter-header-icon">
+            <i class="fas fa-sliders"></i>
+          </div>
+          <div>
+            <h3 class="filter-header-title">Filtrar Período & Escopo de Auditoria</h3>
+            <p class="filter-header-subtitle">Selecione um atalho rápido ou defina o intervalo de datas e setor para recalcular indicadores e tabelas.</p>
+          </div>
+        </div>
+      </div>
 
-          <input type="date" id="filterDataInicio" class="filter-input" title="Data Inicial" value="<%= typeof defaultDataInicio !== 'undefined' ? defaultDataInicio : '' %>">
-          <span style="color:var(--text-muted); font-size:0.85rem;">até</span>
-          <input type="date" id="filterDataFim" class="filter-input" title="Data Final" value="<%= typeof defaultDataFim !== 'undefined' ? defaultDataFim : '' %>">
-
-          <select id="filterSetor" class="filter-select">
-            <option value="todos">Todos os Setores</option>
-            <% hospitalSetores.forEach(s => { %>
-              <option value="<%= s %>"><%= s %></option>
-            <% }) %>
-          </select>
-          
-          <button type="button" class="btn-primary" style="padding: 8px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600;" onclick="loadKpis()">
-            <i class="fas fa-search"></i> Carregar Filtro
-          </button>
+      <div class="filter-grid-layout">
+        <!-- 1. Atalhos de Período Rápido -->
+        <div class="filter-field-block">
+          <label class="filter-label">
+            <i class="fas fa-clock-rotate-left"></i> Filtrar Período:
+          </label>
+          <div class="filter-quick-pills">
+            <button type="button" class="filter-btn-quick active" data-period="mes" onclick="setQuickPeriod('mes', this)" title="Auditorias do mês atual">
+              <i class="fas fa-calendar-check"></i> Este Mês
+            </button>
+            <button type="button" class="filter-btn-quick" data-period="mes_anterior" onclick="setQuickPeriod('mes_anterior', this)" title="Auditorias do mês anterior">
+              <i class="fas fa-calendar-minus"></i> Mês Anterior
+            </button>
+            <button type="button" class="filter-btn-quick" data-period="7dias" onclick="setQuickPeriod('7dias', this)" title="Últimos 7 dias">
+              <i class="fas fa-clock"></i> Últimos 7 dias
+            </button>
+            <button type="button" class="filter-btn-quick" data-period="hoje" onclick="setQuickPeriod('hoje', this)" title="Auditorias realizadas hoje">
+              <i class="fas fa-sun"></i> Hoje
+            </button>
+            <button type="button" class="filter-btn-quick" data-period="todos" onclick="setQuickPeriod('todos', this)" title="Todo o histórico de auditorias">
+              <i class="fas fa-infinity"></i> Todos
+            </button>
+          </div>
         </div>
 
-        <div class="export-btns">
-          <a href="<%= _base %>/admin/export/excel" class="btn-export btn-export-excel" title="Baixar planilha completa">
-            <i class="fas fa-file-excel"></i> Exportar Excel (.xlsx)
-          </a>
-          <a href="<%= _base %>/admin/export/csv" class="btn-export btn-export-csv" title="Baixar arquivo CSV">
-            <i class="fas fa-file-csv"></i> Exportar CSV
-          </a>
+        <!-- 2. Intervalo de Datas Personalizado -->
+        <div class="filter-field-block">
+          <label class="filter-label">
+            <i class="fas fa-calendar-days"></i> Intervalo de Datas:
+          </label>
+          <div class="filter-date-range-box">
+            <div class="filter-date-input-group">
+              <span class="filter-date-label">De:</span>
+              <input type="date" id="filterDataInicio" class="filter-input" title="Data Inicial" value="<%= typeof defaultDataInicio !== 'undefined' ? defaultDataInicio : '' %>">
+            </div>
+            <span class="filter-date-separator"><i class="fas fa-arrow-right"></i></span>
+            <div class="filter-date-input-group">
+              <span class="filter-date-label">Até:</span>
+              <input type="date" id="filterDataFim" class="filter-input" title="Data Final" value="<%= typeof defaultDataFim !== 'undefined' ? defaultDataFim : '' %>">
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Filtro por Setor -->
+        <div class="filter-field-block">
+          <label class="filter-label">
+            <i class="fas fa-hospital"></i> Setor Hospitalar:
+          </label>
+          <div class="filter-select-box">
+            <select id="filterSetor" class="filter-select">
+              <option value="todos">Todos os Setores Hospitalares</option>
+              <% hospitalSetores.forEach(s => { %>
+                <option value="<%= s %>"><%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra Inferior: Resumo Dinâmico & Ações de Exportação -->
+      <div class="filter-actions-bar">
+        <div id="activeFilterSummary" class="filter-active-summary">
+          <span class="summary-pill period"><i class="fas fa-calendar-check"></i> <%= (defaultDataInicio ? defaultDataInicio.split('-').reverse().join('/') : '') %> a <%= (defaultDataFim ? defaultDataFim.split('-').reverse().join('/') : '') %> (Este Mês)</span>
+          <span class="summary-pill sector"><i class="fas fa-hospital"></i> Todos os Setores</span>
+          <span class="summary-pill count"><i class="fas fa-clipboard-check"></i> <b><%= totalAuditorias %></b> auditorias concluídas</span>
+          <% if (typeof totalEmAndamento !== 'undefined' && totalEmAndamento > 0) { %>
+            <span class="summary-pill pending" style="background:#fefce8; color:#b45309; border:1px solid #fde68a;"><i class="fas fa-spinner fa-spin"></i> <b><%= totalEmAndamento %></b> em andamento</span>
+          <% } %>
+        </div>
+
+        <div class="filter-buttons-cluster">
+          <button type="button" class="btn-primary btn-apply-filter" onclick="loadKpis()" title="Recarregar dados com os filtros aplicados">
+            <i class="fas fa-filter"></i> Aplicar Filtros
+          </button>
+          <button type="button" class="btn-reset-filter" onclick="resetFilters()" title="Redefinir para o mês atual">
+            <i class="fas fa-rotate-left"></i> Limpar
+          </button>
+          <div class="export-btns">
+            <a href="<%= _base %>/admin/export/excel" class="btn-export btn-export-excel" title="Baixar relatório completo em Excel (.xlsx)">
+              <i class="fas fa-file-excel"></i> Exportar Excel
+            </a>
+            <a href="<%= _base %>/admin/export/csv" class="btn-export btn-export-csv" title="Baixar arquivo em formato CSV">
+              <i class="fas fa-file-csv"></i> Exportar CSV
+            </a>
+          </div>
         </div>
       </div>
     </div>

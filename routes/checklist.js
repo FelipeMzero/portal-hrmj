@@ -206,6 +206,37 @@ function getCurrentMonthRange() {
   };
 }
 
+function resolvePeriodRange(periodo, data_inicio, data_fim) {
+  if (data_inicio || data_fim) {
+    return { data_inicio: data_inicio || '', data_fim: data_fim || '' };
+  }
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const yyyy = now.getFullYear();
+  const mm = pad(now.getMonth() + 1);
+  const dd = pad(now.getDate());
+  const todayStr = `${yyyy}-${mm}-${dd}`;
+
+  if (periodo === 'todos') {
+    return { data_inicio: '', data_fim: '' };
+  } else if (periodo === 'hoje') {
+    return { data_inicio: todayStr, data_fim: todayStr };
+  } else if (periodo === '7dias') {
+    const d7 = new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000));
+    return { data_inicio: d7.toISOString().slice(0, 10), data_fim: todayStr };
+  } else if (periodo === 'mes_anterior') {
+    const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const py = prevMonth.getFullYear();
+    const pm = pad(prevMonth.getMonth() + 1);
+    const pLast = new Date(py, prevMonth.getMonth() + 1, 0).getDate();
+    return { data_inicio: `${py}-${pm}-01`, data_fim: `${py}-${pm}-${pad(pLast)}` };
+  } else {
+    // Padrão: Este Mês
+    const monthRange = getCurrentMonthRange();
+    return { data_inicio: monthRange.data_inicio, data_fim: monthRange.data_fim };
+  }
+}
+
 // ── Dupla Config Helpers ──────────────────────────────────────────────────────
 function findDuplaConfigForUser(username) {
   const duplas = getChecklistDuplasConfig();
@@ -1732,6 +1763,10 @@ router.get('/admin', requireChecklistAdmin, (req, res) => {
   const totalEmAndamento = auditoriasDoMes.filter(a => a.isDraft || a.status === 'em_andamento').length;
 
   let somaTaxas = 0, totalConformesGeral = 0, totalNaoConformesGeral = 0, totalNaoSeAplicaGeral = 0;
+  const conformidadePorMeta = {};
+  metas.forEach(m => {
+    conformidadePorMeta[m.id] = { conforme: 0, nao_conforme: 0, avaliados: 0, taxa: 100.0 };
+  });
   const setoresVistos = new Set();
 
   auditoriasAtivas.forEach(a => {
@@ -1740,9 +1775,29 @@ router.get('/admin', requireChecklistAdmin, (req, res) => {
     totalNaoConformesGeral += (a.estatisticas?.totalNaoConforme || 0);
     totalNaoSeAplicaGeral  += (a.estatisticas?.totalNaoSeAplica || 0);
     if (a.setor) setoresVistos.add(a.setor);
+
+    if (a.porMeta) {
+      Object.keys(a.porMeta).forEach(mId => {
+        if (conformidadePorMeta[mId]) {
+          conformidadePorMeta[mId].conforme     += (a.porMeta[mId].conforme     || 0);
+          conformidadePorMeta[mId].nao_conforme += (a.porMeta[mId].nao_conforme || 0);
+        }
+      });
+    }
   });
 
-  const taxaMediaGeral        = totalAuditorias > 0 ? Number((somaTaxas / totalAuditorias).toFixed(1)) : 0;
+  Object.values(conformidadePorMeta).forEach(m => {
+    m.avaliados = m.conforme + m.nao_conforme;
+    m.taxa = m.avaliados > 0 ? Number(((m.conforme / m.avaliados) * 100).toFixed(1)) : 100.0;
+  });
+
+  let somaTaxasDashboard = 0, metasValidasDashboard = 0;
+  Object.values(conformidadePorMeta).forEach(m => {
+    if (m.avaliados > 0) { somaTaxasDashboard += m.taxa; metasValidasDashboard++; }
+  });
+  const taxaMediaGeral = metasValidasDashboard > 0 
+    ? Number((somaTaxasDashboard / metasValidasDashboard).toFixed(1)) 
+    : (totalAuditorias > 0 ? Number((somaTaxas / totalAuditorias).toFixed(1)) : 0);
   const totalSetoresAuditados = setoresVistos.size;
 
   const successMsg = req.session.success || null;
@@ -1786,13 +1841,9 @@ router.get('/admin/api/duplas-status', requireChecklistAdmin, (req, res) => {
 
 router.get('/admin/api/kpis', requireChecklistAdmin, (req, res) => {
   let { data_inicio, data_fim, setor, meta_id, periodo } = req.query;
-  const monthRange = getCurrentMonthRange();
-
-  // Padrão: Sempre filtrar pelo mês atual a menos que seja explicitamente solicitado "todos"
-  if (!data_inicio && !data_fim && periodo !== 'todos') {
-    data_inicio = monthRange.data_inicio;
-    data_fim    = monthRange.data_fim;
-  }
+  const resolved = resolvePeriodRange(periodo, data_inicio, data_fim);
+  data_inicio = resolved.data_inicio;
+  data_fim    = resolved.data_fim;
 
   const metas = getChecklistMetas();
   let auditorias = getAllChecklistAuditoriasHistorical().map(a => {
@@ -1897,6 +1948,8 @@ router.get('/admin/api/kpis', requireChecklistAdmin, (req, res) => {
     totalAuditorias, totalEmAndamento, taxaGeral,
     totalConformes, totalNaoConformes, totalNaoSeAplica,
     totalSetoresAuditados,
+    data_inicio: data_inicio || '',
+    data_fim: data_fim || '',
     data_inicio_aplicada: data_inicio || '',
     data_fim_aplicada: data_fim || '',
     conformidadePorMeta: Object.values(conformidadePorMeta),
@@ -2298,10 +2351,10 @@ router.get('/admin/export/excel', requireChecklistAdmin, async (req, res) => {
     }
 
     let { data_inicio, data_fim, setor, periodo } = req.query;
-    const monthRange = getCurrentMonthRange();
-    if (!data_inicio && !data_fim && periodo !== 'todos' && !req.query.archive) {
-      data_inicio = monthRange.data_inicio;
-      data_fim    = monthRange.data_fim;
+    if (!req.query.archive) {
+      const resolved = resolvePeriodRange(periodo, data_inicio, data_fim);
+      data_inicio = resolved.data_inicio;
+      data_fim    = resolved.data_fim;
     }
 
     // Apenas auditorias concluídas e ativas
@@ -2405,10 +2458,10 @@ router.get('/admin/export/csv', requireChecklistAdmin, (req, res) => {
     }
 
     let { data_inicio, data_fim, setor, periodo } = req.query;
-    const monthRange = getCurrentMonthRange();
-    if (!data_inicio && !data_fim && periodo !== 'todos' && !req.query.archive) {
-      data_inicio = monthRange.data_inicio;
-      data_fim    = monthRange.data_fim;
+    if (!req.query.archive) {
+      const resolved = resolvePeriodRange(periodo, data_inicio, data_fim);
+      data_inicio = resolved.data_inicio;
+      data_fim    = resolved.data_fim;
     }
 
     // Apenas auditorias concluídas e ativas

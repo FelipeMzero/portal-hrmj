@@ -65,15 +65,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate();
     inputInicio.value = `${yyyy}-${mm}-01`;
     inputFim.value = `${yyyy}-${mm}-${String(lastDay).padStart(2, '0')}`;
+  }
+  updateQuickButtonsActiveState();
 
-    // Marcar botão "Este Mês" como ativo
-    document.querySelectorAll('.filter-btn-quick').forEach(b => {
-      const txt = b.textContent.trim().toLowerCase();
-      if (txt.includes('mês') || txt.includes('mes')) {
-        b.classList.add('active');
-      } else {
-        b.classList.remove('active');
+  // Escutar alterações manuais nos inputs de data para aplicação instantânea e validação
+  if (inputInicio) {
+    inputInicio.addEventListener('change', () => {
+      if (inputInicio.value && inputFim && inputFim.value && inputInicio.value > inputFim.value) {
+        inputFim.value = inputInicio.value;
       }
+      updateQuickButtonsActiveState();
+      loadKpis();
+    });
+  }
+  if (inputFim) {
+    inputFim.addEventListener('change', () => {
+      if (inputInicio && inputInicio.value && inputFim.value && inputFim.value < inputInicio.value) {
+        inputInicio.value = inputFim.value;
+      }
+      updateQuickButtonsActiveState();
+      loadKpis();
     });
   }
 
@@ -91,8 +102,53 @@ document.addEventListener('DOMContentLoaded', () => {
   initAdUserAutocomplete('cfgMembro2', 'cfgMembro2Suggestions', 'cfgMembro2Spinner');
 });
 
+function formatBRDate(dateStr) {
+  if (!dateStr) return '';
+  const parts = dateStr.split('-');
+  if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return dateStr;
+}
+
+function updateQuickButtonsActiveState() {
+  const ini = document.getElementById('filterDataInicio')?.value || '';
+  const fim = document.getElementById('filterDataFim')?.value || '';
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  const todayStr = `${yyyy}-${mm}-${dd}`;
+  const lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate();
+  const mesIni = `${yyyy}-${mm}-01`;
+  const mesFim = `${yyyy}-${mm}-${String(lastDay).padStart(2, '0')}`;
+
+  const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const py = prevMonth.getFullYear();
+  const pm = String(prevMonth.getMonth() + 1).padStart(2, '0');
+  const pLast = new Date(py, prevMonth.getMonth() + 1, 0).getDate();
+  const prevMesIni = `${py}-${pm}-01`;
+  const prevMesFim = `${py}-${pm}-${String(pLast).padStart(2, '0')}`;
+
+  const d7 = new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000)).toISOString().slice(0, 10);
+
+  let match = null;
+  if (!ini && !fim) match = 'todos';
+  else if (ini === mesIni && fim === mesFim) match = 'mes';
+  else if (ini === prevMesIni && fim === prevMesFim) match = 'mes_anterior';
+  else if (ini === d7 && fim === todayStr) match = '7dias';
+  else if (ini === todayStr && fim === todayStr) match = 'hoje';
+
+  document.querySelectorAll('.filter-btn-quick').forEach(btn => {
+    const p = btn.getAttribute('data-period');
+    if (match && p === match) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+}
+
 // Quick period button
-function setQuickPeriod(period, btn) {
+window.setQuickPeriod = function(period, btn) {
   document.querySelectorAll('.filter-btn-quick').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
 
@@ -116,13 +172,26 @@ function setQuickPeriod(period, btn) {
     const lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate();
     inputInicio.value = `${yyyy}-${mm}-01`;
     inputFim.value = `${yyyy}-${mm}-${String(lastDay).padStart(2, '0')}`;
+  } else if (period === 'mes_anterior') {
+    const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const py = prevMonth.getFullYear();
+    const pm = String(prevMonth.getMonth() + 1).padStart(2, '0');
+    const pLast = new Date(py, prevMonth.getMonth() + 1, 0).getDate();
+    inputInicio.value = `${py}-${pm}-01`;
+    inputFim.value = `${py}-${pm}-${String(pLast).padStart(2, '0')}`;
   } else if (period === 'todos') {
     inputInicio.value = '';
     inputFim.value = '';
   }
 
   loadKpis(period === 'todos' ? 'todos' : null);
-}
+};
+
+window.resetFilters = function() {
+  const filterSetor = document.getElementById('filterSetor');
+  if (filterSetor) filterSetor.value = 'todos';
+  setQuickPeriod('mes');
+};
 
 // Fetch & reload KPI data
 async function loadKpis(forcedPeriod = null) {
@@ -134,13 +203,8 @@ async function loadKpis(forcedPeriod = null) {
   if (data_inicio) params.append('data_inicio', data_inicio);
   if (data_fim) params.append('data_fim', data_fim);
   if (setor && setor !== 'todos') params.append('setor', setor);
-  if (forcedPeriod === 'todos') {
+  if (forcedPeriod === 'todos' || (!data_inicio && !data_fim)) {
     params.append('periodo', 'todos');
-  } else if (!data_inicio && !data_fim) {
-    const activeBtn = document.querySelector('.filter-btn-quick.active');
-    if (activeBtn && activeBtn.textContent.trim().toLowerCase() === 'todos') {
-      params.append('periodo', 'todos');
-    }
   }
 
   // Update Excel & CSV Export Links dynamically
@@ -176,6 +240,34 @@ async function loadKpis(forcedPeriod = null) {
     const setoresSubEl = document.getElementById('kpi-setores-auditados-sub');
     if (setoresSubEl && data.totalSetoresAuditados !== undefined) {
       setoresSubEl.innerHTML = `${data.totalSetoresAuditados} setores auditados`;
+    }
+
+    // Atualiza o resumo visual de filtros ativos
+    const summaryEl = document.getElementById('activeFilterSummary');
+    if (summaryEl) {
+      let periodDesc = '';
+      if (!data_inicio && !data_fim) {
+        periodDesc = 'Todo o histórico';
+      } else if (data_inicio && data_fim) {
+        const activeBtn = document.querySelector('.filter-btn-quick.active');
+        const activeLabel = activeBtn ? ` (${activeBtn.textContent.trim()})` : '';
+        periodDesc = `${formatBRDate(data_inicio)} a ${formatBRDate(data_fim)}${activeLabel}`;
+      } else if (data_inicio) {
+        periodDesc = `A partir de ${formatBRDate(data_inicio)}`;
+      } else {
+        periodDesc = `Até ${formatBRDate(data_fim)}`;
+      }
+
+      const setorDesc = (setor && setor !== 'todos') ? setor : 'Todos os Setores';
+      const countAudits = (data.totalAuditorias !== undefined) ? data.totalAuditorias : 0;
+      const emAndamentoCount = data.totalEmAndamento || 0;
+
+      summaryEl.innerHTML = `
+        <span class="summary-pill period"><i class="fas fa-calendar-check"></i> ${escapeHtml(periodDesc)}</span>
+        <span class="summary-pill sector"><i class="fas fa-hospital"></i> ${escapeHtml(setorDesc)}</span>
+        <span class="summary-pill count"><i class="fas fa-clipboard-check"></i> <b>${countAudits}</b> auditorias concluídas</span>
+        ${emAndamentoCount > 0 ? `<span class="summary-pill pending" style="background:#fefce8; color:#b45309; border:1px solid #fde68a;"><i class="fas fa-spinner fa-spin"></i> <b>${emAndamentoCount}</b> em andamento</span>` : ''}
+      `;
     }
 
     // Update Charts
