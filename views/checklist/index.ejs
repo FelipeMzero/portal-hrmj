@@ -121,11 +121,13 @@
           <div style="font-size: 0.88rem; opacity: 0.95; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             <i class="fas fa-hospital-user" style="color: #a7f3d0;"></i>
             <span>Setores autorizados na escala:</span>
-            <% if (typeof duplaConfig !== 'undefined' && duplaConfig && duplaConfig.setores && duplaConfig.setores.length > 0) { %>
-              <strong style="color: #fef08a;"><%= duplaConfig.setores.join(' • ') %></strong>
-            <% } else { %>
-              <span style="color: #e2e8f0;">Todos os setores hospitalares autorizados</span>
-            <% } %>
+            <span id="chkDuplaSetoresEscala">
+              <% if (typeof duplaConfig !== 'undefined' && duplaConfig && duplaConfig.setores && duplaConfig.setores.length > 0) { %>
+                <strong style="color: #fef08a;"><%= duplaConfig.setores.join(' • ') %></strong>
+              <% } else { %>
+                <span style="color: #e2e8f0;">Todos os setores hospitalares autorizados</span>
+              <% } %>
+            </span>
           </div>
         </div>
       </div>
@@ -202,9 +204,7 @@
             </h3>
             <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;">
               Regra: 8 auditorias por dupla (cada integrante faz 4 auditorias, sendo 2 por setor em até 4 setores, podendo trocar de local caso necessário).
-              <% if (typeof duplaConfig !== 'undefined' && duplaConfig && duplaConfig.setores && duplaConfig.setores.length > 0) { %>
-                <span style="display:block; margin-top:3px; color:#1e40af; font-weight:700;"><i class="fas fa-calendar-check"></i> Escala vinculada pelo administrador: <%= duplaConfig.setores.join(' • ') %></span>
-              <% } %>
+              <span id="chkDuplaSetoresEscalaSub" style="<%= (typeof duplaConfig !== 'undefined' && duplaConfig && duplaConfig.setores && duplaConfig.setores.length > 0) ? 'display:block;' : 'display:none;' %> margin-top:3px; color:#1e40af; font-weight:700;"><i class="fas fa-calendar-check"></i> Escala vinculada pelo administrador: <%= (typeof duplaConfig !== 'undefined' && duplaConfig && duplaConfig.setores) ? duplaConfig.setores.join(' • ') : '' %></span>
             </div>
           </div>
         </div>

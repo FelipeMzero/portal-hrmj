@@ -1025,6 +1025,50 @@ function renderPairSyncUI(data) {
     if (badge) badge.className = 'chk-pair-sync-badge badge-waiting';
     if (badgeText) badgeText.textContent = `${data.partner.name || 'Dupla'}`;
   }
+
+  // Atualiza setores atribuídos à dupla caso o admin tenha alterado na tela de admin
+  if (data.duplaConfig) {
+    const listEl = document.getElementById('chkDuplaSetoresEscala');
+    if (listEl) {
+      if (Array.isArray(data.duplaConfig.setores) && data.duplaConfig.setores.length > 0) {
+        listEl.innerHTML = `<strong style="color: #fef08a;">${data.duplaConfig.setores.join(' • ')}</strong>`;
+      } else {
+        listEl.innerHTML = `<span style="color: #e2e8f0;">Todos os setores hospitalares autorizados</span>`;
+      }
+    }
+    const subEl = document.getElementById('chkDuplaSetoresEscalaSub');
+    if (subEl) {
+      if (Array.isArray(data.duplaConfig.setores) && data.duplaConfig.setores.length > 0) {
+        subEl.style.display = 'block';
+        subEl.innerHTML = `<i class="fas fa-calendar-check"></i> Escala vinculada pelo administrador: ${data.duplaConfig.setores.join(' • ')}`;
+      } else {
+        subEl.style.display = 'none';
+      }
+    }
+  }
+
+  // Atualiza as opções do select de setores caso os setores disponíveis tenham mudado
+  if (Array.isArray(data.availableSectors) && data.availableSectors.length > 0) {
+    const select = document.getElementById('setorSelect');
+    if (select) {
+      const currentVal = select.value;
+      const currentOptions = Array.from(select.options).slice(1).map(o => o.value);
+      const isSame = currentOptions.length === data.availableSectors.length &&
+                     data.availableSectors.every((s, i) => s === currentOptions[i]);
+
+      if (!isSame) {
+        const placeholder = select.options[0]?.text || '-- Selecione o setor para auditar --';
+        let html = `<option value="">${placeholder}</option>`;
+        data.availableSectors.forEach(sec => {
+          html += `<option value="${sec}">${sec}</option>`;
+        });
+        select.innerHTML = html;
+        if (currentVal && data.availableSectors.includes(currentVal)) {
+          select.value = currentVal;
+        }
+      }
+    }
+  }
 }
 
 // Clicar para Iniciar Auditoria

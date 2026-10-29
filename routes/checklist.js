@@ -233,11 +233,22 @@ function findDuplaConfigForPair(u1, u2) {
   const duplas = getChecklistDuplasConfig();
   const c1 = cleanU(u1);
   const c2 = cleanU(u2);
+  const n1 = normalizeKey(u1);
+  const n2 = normalizeKey(u2);
   return duplas.find(d => {
     if (d.ativo === false) return false;
-    const a = cleanU(d.membro1?.username);
-    const b = cleanU(d.membro2?.username);
-    return (a === c1 && b === c2) || (a === c2 && b === c1);
+    const aU = cleanU(d.membro1?.username);
+    const bU = cleanU(d.membro2?.username);
+    const aN = normalizeKey(d.membro1?.name || '');
+    const bN = normalizeKey(d.membro2?.name || '');
+
+    const match1 = (aU === c1 || aN === n1);
+    const match2 = (bU === c2 || bN === n2);
+    if (match1 && match2) return true;
+
+    const match1Rev = (aU === c2 || aN === n2);
+    const match2Rev = (bU === c1 || bN === n1);
+    return match1Rev && match2Rev;
   }) || null;
 }
 
@@ -763,8 +774,17 @@ router.get('/', (req, res) => {
 
   const progress = getDuplaProgress(currentUser, currentDupla, auditorias, null, duplaConfig);
 
-  // Todos os setores hospitalares livres e disponíveis para os auditores sem bloqueio
+  // Setores atribuídos à dupla na escala pelo administrador (ou todos caso nenhum tenha sido selecionado)
   let availableSectors = HOSPITAL_SETORES;
+  if (duplaConfig && Array.isArray(duplaConfig.setores) && duplaConfig.setores.length > 0) {
+    availableSectors = [...duplaConfig.setores];
+    // Se a dupla já auditou outro setor hoje, garante que também apareça para verem o histórico
+    if (progress && Array.isArray(progress.pairSectors)) {
+      progress.pairSectors.forEach(s => {
+        if (!availableSectors.includes(s)) availableSectors.push(s);
+      });
+    }
+  }
 
   const setoresStatus = availableSectors.map(setor => {
     let status = 'livre', detalhe = null, bloqueado = false;
@@ -1125,10 +1145,28 @@ router.get('/api/session/status', (req, res) => {
   sessions[data.pairKey] = session;
   saveChecklistSessions(sessions);
 
+  const userDuplaConfig = findDuplaConfigForUser(currentUser) || findDuplaConfigForPair(currentUser, currentDupla);
+  const duplaConfig = userDuplaConfig ? (userDuplaConfig.dupla || userDuplaConfig) : null;
+  let dynamicSectors = HOSPITAL_SETORES;
+  if (duplaConfig && Array.isArray(duplaConfig.setores) && duplaConfig.setores.length > 0) {
+    dynamicSectors = [...duplaConfig.setores];
+    if (progress && Array.isArray(progress.pairSectors)) {
+      progress.pairSectors.forEach(s => {
+        if (!dynamicSectors.includes(s)) dynamicSectors.push(s);
+      });
+    }
+  }
+
   res.json({
     success: true,
     status: session.status,
     auditId: session.auditId,
+    duplaConfig: duplaConfig ? {
+      id: duplaConfig.id,
+      nome: duplaConfig.nome,
+      setores: duplaConfig.setores || []
+    } : null,
+    availableSectors: dynamicSectors,
     partner: {
       name: session[partnerSlot].name || currentDupla,
       online: partnerOnline,
@@ -2530,6 +2568,14 @@ function createChecklistRouter(options = {}) {
     const metas = getMetasLocal(); const auditorias = getAuditoriasLocal(); const nowInfo = getLocalDateTime();
     const progress = getDuplaProgress(currentUser, currentDupla, auditorias);
     let availableSectors = HOSPITAL_SETORES;
+    if (duplaConfig && Array.isArray(duplaConfig.setores) && duplaConfig.setores.length > 0) {
+      availableSectors = [...duplaConfig.setores];
+      if (progress && Array.isArray(progress.pairSectors)) {
+        progress.pairSectors.forEach(s => {
+          if (!availableSectors.includes(s)) availableSectors.push(s);
+        });
+      }
+    }
     const setoresStatus = availableSectors.map(setor => {
       const myC = (progress.mySectorsMap && progress.mySectorsMap[setor]) || 0;
       const pairC = (progress.pairSectorsMap && progress.pairSectorsMap[setor]) || 0;

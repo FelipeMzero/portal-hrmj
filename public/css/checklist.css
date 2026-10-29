@@ -576,12 +576,10 @@ input, select, textarea, button {
    7. Seção de Metas & Cards de Perguntas
    ───────────────────────────────────────────────────────────── */
 .chk-meta-section {
-  display: none;
+  display: block !important;
+  scroll-margin-top: 140px;
+  margin-bottom: 2rem;
   animation: fadeIn 0.3s ease;
-}
-
-.chk-meta-section.active {
-  display: block;
 }
 
 @keyframes fadeIn {
