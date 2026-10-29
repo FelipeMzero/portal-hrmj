@@ -193,6 +193,19 @@ function getLocalDateTime() {
   return { isoStr: now.toISOString(), dateStr, displayDate, displayTime, now };
 }
 
+function getCurrentMonthRange() {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const yyyy = now.getFullYear();
+  const mm = pad(now.getMonth() + 1);
+  const lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate();
+  return {
+    data_inicio: `${yyyy}-${mm}-01`,
+    data_fim: `${yyyy}-${mm}-${pad(lastDay)}`,
+    mesStr: `${yyyy}-${mm}`
+  };
+}
+
 // ── Dupla Config Helpers ──────────────────────────────────────────────────────
 function findDuplaConfigForUser(username) {
   const duplas = getChecklistDuplasConfig();
@@ -1242,13 +1255,11 @@ router.get('/api/setor-auditorias', (req, res) => {
 
 // ── 11. API Get Single Auditoria ──────────────────────────────────────────────
 router.get('/api/auditoria/:id', (req, res) => {
-  const auditorias = getChecklistAuditorias();
+  const auditorias = getChecklistAuditoriasCombined();
   const audit = auditorias.find(a => a.id === req.params.id);
   if (!audit) return res.status(404).json({ success: false, error: 'Auditoria não encontrada.' });
-  res.json({ success: true, auditoria: audit });
+  res.json({ success: true, auditoria: audit, metas: getChecklistMetas() });
 });
-
-
 
 // ── API Editar Auditoria ──────────────────────────────────────────────
 router.post('/api/auditoria/:id/editar', (req, res) => {
@@ -1263,32 +1274,78 @@ router.post('/api/auditoria/:id/editar', (req, res) => {
     observacoes_gerais, respostas
   } = req.body;
   
-  const a = auditorias[index];
-  if (setor) a.setor = setor;
-  if (observacoes_gerais !== undefined) a.observacoes_gerais = observacoes_gerais;
+  const audit = { ...auditorias[index] };
+  const metas = getChecklistMetas();
+  const respMap = respostas || {};
+
+  const respostasFormatadas = {};
+  const porMeta = {};
+  let totalPerguntas = 0, totalConforme = 0, totalNaoConforme = 0, totalNaoSeAplica = 0;
+
+  metas.forEach(meta => {
+    let mConforme = 0, mNaoConforme = 0, mNaoSeAplica = 0;
+    meta.perguntas.forEach(q => {
+      totalPerguntas++;
+      const prevQ = audit.respostas && audit.respostas[q.id];
+      const raw   = respMap[q.id] || prevQ;
+      const val   = (typeof raw === 'object' ? raw?.valor : raw) || prevQ?.valor || 'Não se Aplica';
+      const obs   = (typeof raw === 'object' ? raw?.observacao : '') || prevQ?.observacao || '';
+
+      if (val === 'Conforme')          { totalConforme++;    mConforme++; }
+      else if (val === 'Não Conforme') { totalNaoConforme++; mNaoConforme++; }
+      else                             { totalNaoSeAplica++; mNaoSeAplica++; }
+
+      respostasFormatadas[q.id] = {
+        id: q.id, metaId: meta.id, metaCodigo: meta.codigo,
+        numero: q.numero, numeroGlobal: q.numeroGlobal, texto: q.texto,
+        valor: val, observacao: (obs || '').trim()
+      };
+    });
+    const mAvaliados = mConforme + mNaoConforme;
+    const mTaxa = mAvaliados > 0 ? Number(((mConforme / mAvaliados) * 100).toFixed(1)) : 100.0;
+    porMeta[meta.id] = {
+      metaId: meta.id, codigo: meta.codigo, titulo: meta.titulo,
+      total: meta.perguntas.length, conforme: mConforme,
+      nao_conforme: mNaoConforme, nao_se_aplica: mNaoSeAplica,
+      avaliados: mAvaliados, taxa_conformidade: mTaxa
+    };
+  });
+
+  const totalAvaliados = totalConforme + totalNaoConforme;
+  const taxaGeral = totalAvaliados > 0 ? Number(((totalConforme / totalAvaliados) * 100).toFixed(1)) : 0;
+
+  if (setor) audit.setor = setor;
+  if (!audit.paciente) audit.paciente = {};
+  if (paciente_prontuario !== undefined) audit.paciente.prontuario = (paciente_prontuario || '').trim();
+  if (paciente_nome !== undefined)       audit.paciente.nome = (paciente_nome || '').trim();
+  if (paciente_nascimento !== undefined) audit.paciente.nascimento = (paciente_nascimento || '').trim();
+  if (paciente_leito !== undefined)      audit.paciente.leito = (paciente_leito || '').trim();
   
-  if (paciente_prontuario || paciente_nome || paciente_leito) {
-    if (!a.paciente) a.paciente = {};
-    if (paciente_prontuario !== undefined) a.paciente.prontuario = paciente_prontuario;
-    if (paciente_nome !== undefined) a.paciente.nome = paciente_nome;
-    if (paciente_nascimento !== undefined) a.paciente.nascimento = paciente_nascimento;
-    if (paciente_leito !== undefined) a.paciente.leito = paciente_leito;
-    
-    a.paciente_prontuario = a.paciente.prontuario;
-    a.paciente_nome = a.paciente.nome;
-    a.paciente_leito = a.paciente.leito;
-  }
-  
-  // Atualizar respostas se fornecidas (simplificado, sem recalcular KPIs complexos por meta por enquanto, 
-  // mas o básico fica salvo. O ideal seria ter a mesma lógica do admin de edição).
-  if (respostas) {
-    // Para simplificar, salva as novas respostas.
-    // Em um sistema real as estatisticas deveriam ser recalculadas
-    a.respostas = { ...a.respostas, ...respostas };
-  }
-  
+  audit.paciente_prontuario = audit.paciente.prontuario;
+  audit.paciente_nome       = audit.paciente.nome;
+  audit.paciente_leito      = audit.paciente.leito;
+  if (observacoes_gerais !== undefined) audit.observacoes_gerais = (observacoes_gerais || '').trim();
+
+  audit.respostas    = respostasFormatadas;
+  audit.estatisticas = { totalPerguntas, totalConforme, totalNaoConforme, totalNaoSeAplica, totalAvaliados, taxaGeral };
+  audit.porMeta      = porMeta;
+  audit.editado_em   = new Date().toISOString();
+  audit.editado_por  = {
+    username: req.session.checklist_user || req.session.user?.username || 'admin',
+    nome: req.session.checklist_name || req.session.user?.displayName || 'Administrador',
+    isAdmin: isChecklistAdmin(req)
+  };
+
+  auditorias[index] = audit;
   saveChecklistAuditorias(auditorias);
-  res.json({ success: true, message: 'Auditoria atualizada com sucesso.' });
+
+  logChecklistEvent({
+    evento: 'EDICAO_AUDITORIA', tipo: 'EDICAO', audit_id: audit.id,
+    editado_por: audit.editado_por.nome, isAdmin: audit.editado_por.isAdmin, setor: audit.setor,
+    taxa_nova: taxaGeral
+  });
+
+  res.json({ success: true, message: 'Auditoria atualizada com sucesso.', auditoria: audit });
 });
 
 // ── API Delete Auditoria ──────────────────────────────────────────────
@@ -1618,15 +1675,23 @@ router.get('/sucesso/:id', (req, res) => {
 // ── 14. GET /admin ────────────────────────────────────────────────────────────
 router.get('/admin', requireChecklistAdmin, (req, res) => {
   const nowInfo    = getLocalDateTime();
-  const auditorias = getChecklistAuditorias();
+  const monthRange = getCurrentMonthRange();
   const metas      = getChecklistMetas();
   const duplasStatus = getDuplasStatusOverview();
 
-  // Calcula KPIs para o painel admin
-  const auditoriasAtivas = auditorias.filter(a => a.status !== 'inativo');
+  // Obter auditorias combinadas (incluindo rascunhos)
+  const allAuditorias = getChecklistAuditoriasCombined();
+  
+  // Filtrar por padrão pelo MÊS ATUAL para exibição inicial no admin
+  const auditoriasDoMes = allAuditorias.filter(a => {
+    const d = a.data || (a.dataHora ? a.dataHora.slice(0, 10) : '');
+    return !d || (d >= monthRange.data_inicio && d <= monthRange.data_fim);
+  });
+
+  // Calcula KPIs para o painel admin (apenas auditorias ativas e concluídas no mês atual)
+  const auditoriasAtivas = auditoriasDoMes.filter(a => a.status !== 'inativo' && !a.isDraft && a.status !== 'em_andamento');
   const totalAuditorias  = auditoriasAtivas.length;
-  const sessions = getChecklistSessions();
-  const totalEmAndamento = Object.values(sessions).filter(s => s && s.status === 'em_andamento').length;
+  const totalEmAndamento = auditoriasDoMes.filter(a => a.isDraft || a.status === 'em_andamento').length;
 
   let somaTaxas = 0, totalConformesGeral = 0, totalNaoConformesGeral = 0, totalNaoSeAplicaGeral = 0;
   const setoresVistos = new Set();
@@ -1639,7 +1704,7 @@ router.get('/admin', requireChecklistAdmin, (req, res) => {
     if (a.setor) setoresVistos.add(a.setor);
   });
 
-  const taxaMediaGeral      = totalAuditorias > 0 ? Number((somaTaxas / totalAuditorias).toFixed(1)) : 0;
+  const taxaMediaGeral        = totalAuditorias > 0 ? Number((somaTaxas / totalAuditorias).toFixed(1)) : 0;
   const totalSetoresAuditados = setoresVistos.size;
 
   const successMsg = req.session.success || null;
@@ -1650,7 +1715,7 @@ router.get('/admin', requireChecklistAdmin, (req, res) => {
   const duplasConfig = getChecklistDuplasConfig();
 
   res.render('checklist/admin', {
-    auditorias: getChecklistAuditoriasCombined(),
+    auditorias: auditoriasDoMes,
     metas,
     duplas: duplasStatus,
     duplasStatus,
@@ -1659,6 +1724,8 @@ router.get('/admin', requireChecklistAdmin, (req, res) => {
     hospitalSetores: HOSPITAL_SETORES,
     hoje: nowInfo.displayDate,
     horaAtual: nowInfo.displayTime,
+    defaultDataInicio: monthRange.data_inicio,
+    defaultDataFim: monthRange.data_fim,
     isAdmin: true,
     taxaMediaGeral,
     totalAuditorias,
@@ -1680,7 +1747,15 @@ router.get('/admin/api/duplas-status', requireChecklistAdmin, (req, res) => {
 });
 
 router.get('/admin/api/kpis', requireChecklistAdmin, (req, res) => {
-  const { data_inicio, data_fim, setor, meta_id } = req.query;
+  let { data_inicio, data_fim, setor, meta_id, periodo } = req.query;
+  const monthRange = getCurrentMonthRange();
+
+  // Padrão: Sempre filtrar pelo mês atual a menos que seja explicitamente solicitado "todos"
+  if (!data_inicio && !data_fim && periodo !== 'todos') {
+    data_inicio = monthRange.data_inicio;
+    data_fim    = monthRange.data_fim;
+  }
+
   const metas = getChecklistMetas();
   let auditorias = getAllChecklistAuditoriasHistorical().map(a => {
     const c1 = resolveCanonicalAuditor(a.auditor1_username || a.auditor1_nome);
@@ -1699,9 +1774,9 @@ router.get('/admin/api/kpis', requireChecklistAdmin, (req, res) => {
 
   console.log('KPIs Requested:', { data_inicio, data_fim, total_found: auditorias.length });
 
-  const auditoriasAtivas = auditorias.filter(a => a.status !== 'inativo');
+  const totalEmAndamento = auditorias.filter(a => a.isDraft || a.status === 'em_andamento').length;
+  const auditoriasAtivas = auditorias.filter(a => a.status !== 'inativo' && !a.isDraft && a.status !== 'em_andamento');
   const totalAuditorias  = auditoriasAtivas.length;
-  const totalEmAndamento = auditorias.filter(a => a.isDraft).length;
 
   let somaTaxa = 0, totalConformes = 0, totalNaoConformes = 0, totalNaoSeAplica = 0;
   const conformidadePorMeta = {};
@@ -1715,12 +1790,14 @@ router.get('/admin/api/kpis', requireChecklistAdmin, (req, res) => {
   });
 
   const naoConformidadesPerguntas = {};
+  const setoresVistos = new Set();
 
   auditoriasAtivas.forEach(a => {
-    somaTaxa        += (a.estatisticas?.taxaGeral    || 0);
-    totalConformes  += (a.estatisticas?.totalConforme || 0);
+    somaTaxa          += (a.estatisticas?.taxaGeral      || 0);
+    totalConformes    += (a.estatisticas?.totalConforme   || 0);
     totalNaoConformes += (a.estatisticas?.totalNaoConforme || 0);
     totalNaoSeAplica  += (a.estatisticas?.totalNaoSeAplica || 0);
+    if (a.setor) setoresVistos.add(a.setor);
 
     if (a.porMeta) {
       Object.keys(a.porMeta).forEach(mId => {
@@ -1767,7 +1844,8 @@ router.get('/admin/api/kpis', requireChecklistAdmin, (req, res) => {
   Object.values(conformidadePorMeta).forEach(m => {
     if (m.avaliados > 0) { somaTaxasDashboard += m.taxa; metasValidasDashboard++; }
   });
-  const taxaGeral = metasValidasDashboard > 0 ? Number((somaTaxasDashboard / metasValidasDashboard).toFixed(1)) : 0;
+  const taxaGeral = metasValidasDashboard > 0 ? Number((somaTaxasDashboard / metasValidasDashboard).toFixed(1)) : (totalAuditorias > 0 ? Number((somaTaxa / totalAuditorias).toFixed(1)) : 0);
+  const totalSetoresAuditados = setoresVistos.size;
 
   const rankingSetores = Object.values(conformidadePorSetor)
     .filter(s => s.totalAuditorias > 0)
@@ -1780,6 +1858,9 @@ router.get('/admin/api/kpis', requireChecklistAdmin, (req, res) => {
   res.json({
     totalAuditorias, totalEmAndamento, taxaGeral,
     totalConformes, totalNaoConformes, totalNaoSeAplica,
+    totalSetoresAuditados,
+    data_inicio_aplicada: data_inicio || '',
+    data_fim_aplicada: data_fim || '',
     conformidadePorMeta: Object.values(conformidadePorMeta),
     rankingSetores, topNaoConformidades,
     auditorias: auditorias.map(a => ({
@@ -1815,7 +1896,7 @@ router.get('/admin/api/auditoria/:id', requireChecklistAdmin, (req, res) => {
   const audit = auditorias.find(a => a.id === auditId);
   
   if (audit) {
-    res.json({ success: true, auditoria: audit });
+    res.json({ success: true, auditoria: audit, metas: getChecklistMetas() });
   } else {
     res.status(404).json({ success: false, error: 'Auditoria não encontrada.' });
   }
@@ -1827,7 +1908,7 @@ router.get('/admin/api/logs', requireChecklistAdmin, (req, res) => {
 });
 
 // ── 16. Admin: Continuar Sessão em Andamento ──────────────────────────────────
-router.post('/admin/continuar-sessao/:pairKey', requireChecklistAdmin, (req, res) => {
+const handleContinuarSessao = (req, res) => {
   const pairKey  = decodeURIComponent(req.params.pairKey);
   const sessions = getChecklistSessions();
   const session  = sessions[pairKey];
@@ -1855,7 +1936,12 @@ router.post('/admin/continuar-sessao/:pairKey', requireChecklistAdmin, (req, res
 
   req.session.success = `Sessão da dupla ${c1.name} & ${c2.name} conectada com sucesso. Você pode continuar o preenchimento.`;
   res.redirect('/checklist');
-});
+};
+
+router.get('/admin/continuar/:pairKey', requireChecklistAdmin, handleContinuarSessao);
+router.post('/admin/continuar/:pairKey', requireChecklistAdmin, handleContinuarSessao);
+router.get('/admin/continuar-sessao/:pairKey', requireChecklistAdmin, handleContinuarSessao);
+router.post('/admin/continuar-sessao/:pairKey', requireChecklistAdmin, handleContinuarSessao);
 
 // ── 17. Admin: Descartar Sessão ───────────────────────────────────────────────
 router.post('/admin/descartar-sessao', requireChecklistAdmin, (req, res) => {
@@ -2173,7 +2259,16 @@ router.get('/admin/export/excel', requireChecklistAdmin, async (req, res) => {
       }
     }
 
-    const { data_inicio, data_fim, setor } = req.query;
+    let { data_inicio, data_fim, setor, periodo } = req.query;
+    const monthRange = getCurrentMonthRange();
+    if (!data_inicio && !data_fim && periodo !== 'todos' && !req.query.archive) {
+      data_inicio = monthRange.data_inicio;
+      data_fim    = monthRange.data_fim;
+    }
+
+    // Apenas auditorias concluídas e ativas
+    auditorias = auditorias.filter(a => a.status !== 'inativo' && !a.isDraft && a.status !== 'em_andamento');
+
     if (data_inicio) auditorias = auditorias.filter(a => (a.data || (a.dataHora ? a.dataHora.slice(0, 10) : '')) >= data_inicio);
     if (data_fim)    auditorias = auditorias.filter(a => (a.data || (a.dataHora ? a.dataHora.slice(0, 10) : '')) <= data_fim);
     if (setor && setor !== 'todos') auditorias = auditorias.filter(a => a.setor === setor);
@@ -2201,7 +2296,7 @@ router.get('/admin/export/excel', requireChecklistAdmin, async (req, res) => {
       { header: 'Observações Gerais',    key: 'obs',          width: 40 }
     ];
     wsResumo.getRow(1).font      = { bold: true, color: { argb: 'FFFFFFFF' } };
-    wsResumo.getRow(1).fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E8449' } };
+    wsResumo.getRow(1).fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF6B1D29' } };
     wsResumo.getRow(1).alignment = { horizontal: 'center', vertical: 'middle' };
     wsResumo.autoFilter          = { from: 'A1', to: 'N1' };
 
@@ -2228,7 +2323,7 @@ router.get('/admin/export/excel', requireChecklistAdmin, async (req, res) => {
       { header: 'Taxa Média Conformidade (%)',      key: 'taxa',         width: 28 }
     ];
     wsMetas.getRow(1).font  = { bold: true, color: { argb: 'FFFFFFFF' } };
-    wsMetas.getRow(1).fill  = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F5C33' } };
+    wsMetas.getRow(1).fill  = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF9C384F' } };
     wsMetas.autoFilter       = { from: 'A1', to: 'G1' };
 
     metas.forEach(m => {
@@ -2260,7 +2355,7 @@ router.get('/admin/export/excel', requireChecklistAdmin, async (req, res) => {
 // ── 24. Admin: Export CSV ─────────────────────────────────────────────────────
 router.get('/admin/export/csv', requireChecklistAdmin, (req, res) => {
   try {
-    let auditorias = getChecklistAuditorias();
+    let auditorias = getAllChecklistAuditoriasHistorical();
     if (req.query.archive) {
       const fPath = require('path').join(__dirname, '../data/archive', req.query.archive);
       if (fs.existsSync(fPath)) {
@@ -2270,6 +2365,21 @@ router.get('/admin/export/csv', requireChecklistAdmin, (req, res) => {
         return res.status(404).send('Archive not found');
       }
     }
+
+    let { data_inicio, data_fim, setor, periodo } = req.query;
+    const monthRange = getCurrentMonthRange();
+    if (!data_inicio && !data_fim && periodo !== 'todos' && !req.query.archive) {
+      data_inicio = monthRange.data_inicio;
+      data_fim    = monthRange.data_fim;
+    }
+
+    // Apenas auditorias concluídas e ativas
+    auditorias = auditorias.filter(a => a.status !== 'inativo' && !a.isDraft && a.status !== 'em_andamento');
+
+    if (data_inicio) auditorias = auditorias.filter(a => (a.data || (a.dataHora ? a.dataHora.slice(0, 10) : '')) >= data_inicio);
+    if (data_fim)    auditorias = auditorias.filter(a => (a.data || (a.dataHora ? a.dataHora.slice(0, 10) : '')) <= data_fim);
+    if (setor && setor !== 'todos') auditorias = auditorias.filter(a => a.setor === setor);
+
     const rows = [
       ['ID', 'Data', 'Hora', 'Setor', 'Auditor 1', 'Auditor 2 (Dupla)', 'Prontuário', 'Paciente', 'Leito', 'Conforme', 'Não Conforme', 'Não se Aplica', 'Taxa Geral (%)', 'Observações']
     ];

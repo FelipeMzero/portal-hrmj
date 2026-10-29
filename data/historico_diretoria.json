@@ -2588,5 +2588,156 @@
       "horario_inicial": "14:00",
       "horario_final": "16:00"
     }
+  },
+  {
+    "timestamp": "2026-10-22T18:02:05.096Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Diretoria Geral - ONA",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-23",
+        "horario_inicial": "16:00",
+        "horario_final": "20:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "APRESENTAÇÕES ONA",
+        "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+        "data": "2026-10-23",
+        "horario_inicial": "16:00",
+        "horario_final": "22:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-22T18:02:31.483Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Diretoria Geral - ONA",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-22",
+        "horario_inicial": "16:00",
+        "horario_final": "20:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "APRESENTAÇÕES ONA",
+        "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+        "data": "2026-10-22",
+        "horario_inicial": "16:00",
+        "horario_final": "22:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-22T18:03:25.166Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "Diretoria Geral - ONA",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-24",
+        "horario_inicial": "09:00",
+        "horario_final": "13:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "APRESENTAÇÕES ONA",
+        "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+        "data": "2026-10-24",
+        "horario_inicial": "08:00",
+        "horario_final": "13:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-22T18:04:04.045Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "APRESENTAÇÕES ONA",
+      "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+      "data": "2026-10-24",
+      "horario_inicial": "16:00",
+      "horario_final": "22:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-22T18:04:26.065Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "APRESENTAÇÕES ONA",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-25",
+        "horario_inicial": "08:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "APRESENTAÇÕES ONA",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-25",
+        "horario_inicial": "08:00",
+        "horario_final": "22:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-22T18:05:09.024Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "APRESENTAÇÕES ONA",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-26",
+        "horario_inicial": "08:00",
+        "horario_final": "18:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "APRESENTAÇÕES ONA",
+        "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+        "data": "2026-10-26",
+        "horario_inicial": "08:00",
+        "horario_final": "22:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-22T18:05:35.324Z",
+    "action": "edit",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "antes": {
+        "usuario": "katiuscya.braga",
+        "pauta": "APRESENTAÇÕES ONA",
+        "responsavel": "Diretoria Geral - HRMJ",
+        "data": "2026-10-25",
+        "horario_inicial": "08:00",
+        "horario_final": "22:00"
+      },
+      "depois": {
+        "usuario": "katiuscya.braga",
+        "pauta": "APRESENTAÇÕES ONA",
+        "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+        "data": "2026-10-25",
+        "horario_inicial": "08:00",
+        "horario_final": "22:00"
+      }
+    }
   }
 ]

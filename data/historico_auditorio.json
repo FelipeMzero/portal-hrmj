@@ -3887,5 +3887,173 @@
       "horario_inicial": "16:00",
       "horario_final": "17:00"
     }
+  },
+  {
+    "timestamp": "2026-10-22T12:20:10.770Z",
+    "action": "delete",
+    "user": "polianna.cante",
+    "detalhes": {
+      "usuario": "polianna.cante",
+      "local": "Auditório",
+      "pauta": "TREINAMENTO TECNOVIGILANCIA E MANUAL DE BOAS PRATICAS",
+      "responsavel": "Operações - HRMJ",
+      "data": "2026-10-22",
+      "horario_inicial": "11:00",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-22T12:20:14.665Z",
+    "action": "delete",
+    "user": "polianna.cante",
+    "detalhes": {
+      "usuario": "polianna.cante",
+      "local": "Auditório",
+      "pauta": "TREINAMENTO TECNOVIGILANCIA E MANUAL DE BOAS PRATICAS",
+      "responsavel": "Operações - HRMJ",
+      "data": "2026-10-22",
+      "horario_inicial": "15:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-22T13:18:13.023Z",
+    "action": "create",
+    "user": "jacimara.cruz",
+    "detalhes": {
+      "usuario": "jacimara.cruz",
+      "local": "Recepção P.A.",
+      "pauta": "Culto Ecumênico - CHH",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-10-22",
+      "horario_inicial": "14:30",
+      "horario_final": "15:30"
+    }
+  },
+  {
+    "timestamp": "2026-10-22T20:40:28.841Z",
+    "action": "create",
+    "user": "elen.silva",
+    "detalhes": {
+      "usuario": "elen.silva",
+      "local": "Auditório",
+      "pauta": "ALINHAMENTO ONA",
+      "responsavel": "Núcleo Técnico Farmacêutico - HRMJ",
+      "data": "2026-10-22",
+      "horario_inicial": "18:10",
+      "horario_final": "20:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-22T21:27:22.270Z",
+    "action": "delete",
+    "user": "elen.silva",
+    "detalhes": {
+      "usuario": "elen.silva",
+      "local": "Auditório",
+      "pauta": "ALINHAMENTO ONA",
+      "responsavel": "Núcleo Técnico Farmacêutico - HRMJ",
+      "data": "2026-10-22",
+      "horario_inicial": "18:10",
+      "horario_final": "20:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-23T12:09:58.237Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "local": "Auditório",
+      "pauta": "Apresentações ONA",
+      "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+      "data": "2026-10-23",
+      "horario_inicial": "08:00",
+      "horario_final": "10:59"
+    }
+  },
+  {
+    "timestamp": "2026-10-26T14:57:08.829Z",
+    "action": "create",
+    "user": "louise.souza",
+    "detalhes": {
+      "usuario": "louise.souza",
+      "local": "Auditório",
+      "pauta": "INTEGRAÇÃO INSTITUCUIONAL E ASSISTENCIAL",
+      "responsavel": "Gente e Gestão - NEP - HRMJ",
+      "data": "2026-11-10",
+      "horario_inicial": "08:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-26T15:48:21.614Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "local": "Auditório",
+      "pauta": "ALINHAMENTO LUCIANE DE FALCHI",
+      "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+      "data": "2026-10-26",
+      "horario_inicial": "15:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-27T13:53:35.102Z",
+    "action": "create",
+    "user": "angelica.printes",
+    "detalhes": {
+      "usuario": "angelica.printes",
+      "local": "Auditório",
+      "pauta": "Reunião da Brigada de emergência",
+      "responsavel": "Gente e Gestão RH - HRMJ",
+      "data": "2026-10-29",
+      "horario_inicial": "10:40",
+      "horario_final": "11:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-27T17:35:56.856Z",
+    "action": "create",
+    "user": "jacimara.cruz",
+    "detalhes": {
+      "usuario": "jacimara.cruz",
+      "local": "Auditório",
+      "pauta": "Aniversariante do Mês - CHH",
+      "responsavel": "Gestão Assistencial - HRMJ",
+      "data": "2026-10-30",
+      "horario_inicial": "13:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-29T13:39:22.680Z",
+    "action": "create",
+    "user": "anniele.gato",
+    "detalhes": {
+      "usuario": "anniele.gato",
+      "local": "Auditório",
+      "pauta": "Reunião da CARP",
+      "responsavel": "Auditoria de Prontuários - HRMJ",
+      "data": "2026-11-05",
+      "horario_inicial": "16:00",
+      "horario_final": "17:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-29T13:41:38.434Z",
+    "action": "delete",
+    "user": "anniele.gato",
+    "detalhes": {
+      "usuario": "anniele.gato",
+      "local": "Auditorio",
+      "pauta": "Reunião da CARP",
+      "responsavel": "Auditoria de Prontuarios - HRMJ",
+      "data": "2026-11-03",
+      "horario_inicial": "16:00",
+      "horario_final": "17:00"
+    }
   }
 ]

@@ -1,5 +1,5 @@
 {
-  "last_update": "2026-09-30T20:15:40.628Z",
+  "last_update": "2026-10-26T17:46:33.951Z",
   "impressoras": [
     {
       "id": "wf-m5399",
@@ -19,11 +19,11 @@
       "id": "wf-m5799",
       "modelo": "Epson WorkForce WF-M5799",
       "tipo": "pb",
-      "qtd_impressoras": 8,
+      "qtd_impressoras": 11,
       "caixa_manutencao_codigo": "T6716",
       "caixa_manutencao_qtd": 2,
       "tintas": {
-        "preto": 7,
+        "preto": 10,
         "ciano": 0,
         "magenta": 0,
         "amarelo": 0
@@ -51,7 +51,7 @@
       "caixa_manutencao_codigo": "C9345",
       "caixa_manutencao_qtd": 8,
       "tintas": {
-        "preto": 17,
+        "preto": 15,
         "ciano": 13,
         "magenta": 12,
         "amarelo": 14

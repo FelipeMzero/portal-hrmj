@@ -58496,9 +58496,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58507,9 +58507,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58518,9 +58518,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58533,9 +58533,9 @@
         "UNIDADE DE INTERNAÇÃO": {
           "perguntas": [
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58544,9 +58544,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "SIM",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "SIM",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58555,9 +58555,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58566,9 +58566,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58577,9 +58577,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58603,9 +58603,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "SIM",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "SIM",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58614,9 +58614,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58625,9 +58625,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "SIM",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "SIM",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58640,9 +58640,9 @@
         "SADT / APOIO DIAGNÓSTICO TERAPÊUTICO": {
           "perguntas": [
             {
-              "confirmacao": "",
+              "confirmacao": "SIM",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "SIM",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58651,9 +58651,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58662,9 +58662,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58673,9 +58673,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58688,9 +58688,9 @@
         "TRS (TERAPIA RENAL SUBSTITUTIVA)": {
           "perguntas": [
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58699,9 +58699,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "SIM",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "SIM",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58710,9 +58710,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58736,9 +58736,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58747,9 +58747,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "SIM",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "SIM",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -58758,9 +58758,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "SIM",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "SIM",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -59206,9 +59206,9 @@
         "TECNOLOGIA DA INFORMAÇÃO (TI)": {
           "perguntas": [
             {
-              "confirmacao": "",
+              "confirmacao": "SIM",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "SIM",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -59217,9 +59217,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "NAO",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "NAO",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -59228,9 +59228,9 @@
               "data_resolucao": ""
             },
             {
-              "confirmacao": "",
+              "confirmacao": "SIM",
               "quantidade": "",
-              "resposta": "",
+              "resposta": "SIM",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",
@@ -60290,11 +60290,11 @@
               "quantidade": "",
               "resposta": "SIM",
               "responsavel": "SADT - HRMJ",
-              "status": "Pendente",
+              "status": "Resolvido",
               "prazo": "09/10/2026",
               "demanda": "USG pacientes - UTI - urgência ",
-              "retorno": "",
-              "data_resolucao": ""
+              "retorno": "Resolvido com atraso",
+              "data_resolucao": "2026-10-19"
             },
             {
               "confirmacao": "SIM",
@@ -61136,10 +61136,10 @@
               "confirmacao": "SIM",
               "quantidade": "",
               "resposta": "SIM",
-              "responsavel": "SADT - HRMJ",
+              "responsavel": "",
               "status": "Pendente",
-              "prazo": "13/10/2026",
-              "demanda": "2 Doppler a realizar",
+              "prazo": "",
+              "demanda": "",
               "retorno": "",
               "data_resolucao": ""
             },
@@ -63674,13 +63674,13 @@
         "UTI ADULTO": {
           "perguntas": [
             {
-              "confirmacao": "SIM",
+              "confirmacao": "",
               "quantidade": "",
-              "resposta": "SIM",
-              "responsavel": "SADT - HRMJ",
+              "resposta": "",
+              "responsavel": "",
               "status": "Pendente",
-              "prazo": "16/10/2026",
-              "demanda": "Doppler + USG",
+              "prazo": "",
+              "demanda": "",
               "retorno": "",
               "data_resolucao": ""
             },
@@ -64521,13 +64521,13 @@
         "UTI ADULTO": {
           "perguntas": [
             {
-              "confirmacao": "SIM",
+              "confirmacao": "",
               "quantidade": "",
-              "resposta": "SIM",
-              "responsavel": "SADT - HRMJ",
+              "resposta": "",
+              "responsavel": "",
               "status": "Pendente",
-              "prazo": "19/10/2026",
-              "demanda": "USG - Doppler ",
+              "prazo": "",
+              "demanda": "",
               "retorno": "",
               "data_resolucao": ""
             },
@@ -65372,11 +65372,11 @@
               "quantidade": "",
               "resposta": "SIM",
               "responsavel": "SADT - HRMJ",
-              "status": "Pendente",
+              "status": "Resolvido",
               "prazo": "20/10/2026",
               "demanda": "Colonoscopia - Pct",
-              "retorno": "",
-              "data_resolucao": ""
+              "retorno": "20/10/2026",
+              "data_resolucao": "2026-10-20"
             },
             {
               "confirmacao": "SIM",
@@ -66854,6 +66854,3394 @@
               "confirmacao": "",
               "quantidade": "",
               "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "ENCAMINHAMENTOS": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        }
+      }
+    },
+    "2026-10-22": {
+      "areas": {
+        "PRONTO SOCORRO (PS)": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "PA / OBSERVAÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "UNIDADE DE INTERNAÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "UTI ADULTO": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "Ronilson - Doppler de MV arterial suspeita de TVP\nParecer da Claudionora",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SADT / APOIO DIAGNÓSTICO TERAPÊUTICO": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "Problema no CR Raio x móvel ",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "TRS (TERAPIA RENAL SUBSTITUTIVA)": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "CENTRO CIRÚRGICO": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "Representante ausente ",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "CME (CENTRAL DE MATERIAIS E ESTERILIZAÇÃO)": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "EQUIPE MULTIPROFISSIONAL": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NVE / SCIH": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "2 pacientes sendo acompanhados ",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SUPRIMENTOS": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "FARMÁCIA": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NIR (REGULAÇÃO)": {
+          "perguntas": [
+            {
+              "confirmacao": "84",
+              "quantidade": "",
+              "resposta": "84",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "9 altas programadas",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "LAVANDERIA": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "Responsável ausente ",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NUTRIÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NQSP (QUALIDADE E SEGURANÇA)": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "MANUTENÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "Pendente manutenção da central do isolamento UTI ",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "ENGENHARIA CLÍNICA": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SERVIÇO DE ATENDIMENTO AO USUÁRIO (SAU)": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "TECNOLOGIA DA INFORMAÇÃO (TI)": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "ENCAMINHAMENTOS": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        }
+      }
+    },
+    "2026-10-23": {
+      "areas": {
+        "PRONTO SOCORRO (PS)": {
+          "perguntas": [
+            {
+              "confirmacao": "0",
+              "quantidade": "",
+              "resposta": "0",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "PA / OBSERVAÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "UNIDADE DE INTERNAÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "UTI ADULTO": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SADT / APOIO DIAGNÓSTICO TERAPÊUTICO": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "TRS (TERAPIA RENAL SUBSTITUTIVA)": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "CENTRO CIRÚRGICO": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "CME (CENTRAL DE MATERIAIS E ESTERILIZAÇÃO)": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "EQUIPE MULTIPROFISSIONAL": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NVE / SCIH": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SUPRIMENTOS": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "FARMÁCIA": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NIR (REGULAÇÃO)": {
+          "perguntas": [
+            {
+              "confirmacao": "86",
+              "quantidade": "",
+              "resposta": "86",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "LAVANDERIA": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NUTRIÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NQSP (QUALIDADE E SEGURANÇA)": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "MANUTENÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "ENGENHARIA CLÍNICA": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SERVIÇO DE ATENDIMENTO AO USUÁRIO (SAU)": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "TECNOLOGIA DA INFORMAÇÃO (TI)": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "ENCAMINHAMENTOS": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        }
+      }
+    },
+    "2026-10-26": {
+      "areas": {
+        "PRONTO SOCORRO (PS)": {
+          "perguntas": [
+            {
+              "confirmacao": "0",
+              "quantidade": "",
+              "resposta": "0",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "PA / OBSERVAÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "UNIDADE DE INTERNAÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "UTI ADULTO": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SADT / APOIO DIAGNÓSTICO TERAPÊUTICO": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "TRS (TERAPIA RENAL SUBSTITUTIVA)": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "CENTRO CIRÚRGICO": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "CME (CENTRAL DE MATERIAIS E ESTERILIZAÇÃO)": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "EQUIPE MULTIPROFISSIONAL": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NVE / SCIH": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SUPRIMENTOS": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "FARMÁCIA": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NIR (REGULAÇÃO)": {
+          "perguntas": [
+            {
+              "confirmacao": "70",
+              "quantidade": "",
+              "resposta": "70",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "LAVANDERIA": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NUTRIÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NQSP (QUALIDADE E SEGURANÇA)": {
+          "perguntas": [
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "MANUTENÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "ENGENHARIA CLÍNICA": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SERVIÇO DE ATENDIMENTO AO USUÁRIO (SAU)": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "Falha na comunicação médica sobre prazo de programação",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "TECNOLOGIA DA INFORMAÇÃO (TI)": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "ENCAMINHAMENTOS": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        }
+      }
+    },
+    "2026-10-29": {
+      "areas": {
+        "PRONTO SOCORRO (PS)": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "PA / OBSERVAÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "UNIDADE DE INTERNAÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "UTI ADULTO": {
+          "perguntas": [
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SADT / APOIO DIAGNÓSTICO TERAPÊUTICO": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "TRS (TERAPIA RENAL SUBSTITUTIVA)": {
+          "perguntas": [
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "CENTRO CIRÚRGICO": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "CME (CENTRAL DE MATERIAIS E ESTERILIZAÇÃO)": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "EQUIPE MULTIPROFISSIONAL": {
+          "perguntas": [
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NVE / SCIH": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "3 pacientes sobre investigação de IRAS",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SUPRIMENTOS": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "Pendencias de validação da manutenção (prateleiras e cadeiras)",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "FARMÁCIA": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NIR (REGULAÇÃO)": {
+          "perguntas": [
+            {
+              "confirmacao": "80",
+              "quantidade": "",
+              "resposta": "80",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "2 admissões na UI\n3 eletivas",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "LAVANDERIA": {
+          "perguntas": [
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NUTRIÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NQSP (QUALIDADE E SEGURANÇA)": {
+          "perguntas": [
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "MANUTENÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "ENGENHARIA CLÍNICA": {
+          "perguntas": [
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SERVIÇO DE ATENDIMENTO AO USUÁRIO (SAU)": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "TECNOLOGIA DA INFORMAÇÃO (TI)": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
               "responsavel": "",
               "status": "Pendente",
               "prazo": "",

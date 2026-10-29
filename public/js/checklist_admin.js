@@ -22,8 +22,9 @@ window.showAlert = function(msg, isError = false) {
 function animateCounter(id, endVal, isPercent = false) {
   const obj = document.getElementById(id);
   if (!obj) return;
-  const duration = 1500;
+  const duration = 1200;
   const target = parseFloat(endVal) || 0;
+  const startVal = parseFloat(obj.getAttribute('data-val')) || 0;
   
   obj.setAttribute('data-val', target);
 
@@ -34,12 +35,12 @@ function animateCounter(id, endVal, isPercent = false) {
     const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
     const currentVal = startVal + (target - startVal) * easeProgress;
     
-    obj.textContent = isPercent ? currentVal.toFixed(2) + '%' : Math.round(currentVal);
+    obj.textContent = isPercent ? currentVal.toFixed(1) + '%' : Math.round(currentVal);
     
     if (progress < 1) {
       window.requestAnimationFrame(step);
     } else {
-      obj.textContent = isPercent ? target.toFixed(2) + '%' : target;
+      obj.textContent = isPercent ? target.toFixed(1) + '%' : target;
     }
   };
   window.requestAnimationFrame(step);
@@ -54,6 +55,34 @@ let chartDistribuicaoInstance = null;
 let chartTopNCInstance = null;
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Inicializa filtro com o MÊS ATUAL se os campos estiverem vazios
+  const inputInicio = document.getElementById('filterDataInicio');
+  const inputFim = document.getElementById('filterDataFim');
+  if (inputInicio && inputFim && (!inputInicio.value || !inputFim.value)) {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate();
+    inputInicio.value = `${yyyy}-${mm}-01`;
+    inputFim.value = `${yyyy}-${mm}-${String(lastDay).padStart(2, '0')}`;
+
+    // Marcar botão "Este Mês" como ativo
+    document.querySelectorAll('.filter-btn-quick').forEach(b => {
+      const txt = b.textContent.trim().toLowerCase();
+      if (txt.includes('mês') || txt.includes('mes')) {
+        b.classList.add('active');
+      } else {
+        b.classList.remove('active');
+      }
+    });
+  }
+
+  // Atualizar automaticamente ao trocar o filtro de setor
+  const filterSetor = document.getElementById('filterSetor');
+  if (filterSetor) {
+    filterSetor.addEventListener('change', () => loadKpis());
+  }
+
   initCharts();
   loadKpis();
   initTableSearch();
@@ -84,18 +113,19 @@ function setQuickPeriod(period, btn) {
     inputInicio.value = d7.toISOString().slice(0, 10);
     inputFim.value = todayStr;
   } else if (period === 'mes') {
+    const lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate();
     inputInicio.value = `${yyyy}-${mm}-01`;
-    inputFim.value = todayStr;
+    inputFim.value = `${yyyy}-${mm}-${String(lastDay).padStart(2, '0')}`;
   } else if (period === 'todos') {
     inputInicio.value = '';
     inputFim.value = '';
   }
 
-  loadKpis();
+  loadKpis(period === 'todos' ? 'todos' : null);
 }
 
 // Fetch & reload KPI data
-async function loadKpis() {
+async function loadKpis(forcedPeriod = null) {
   const data_inicio = document.getElementById('filterDataInicio')?.value || '';
   const data_fim = document.getElementById('filterDataFim')?.value || '';
   const setor = document.getElementById('filterSetor')?.value || 'todos';
@@ -104,11 +134,23 @@ async function loadKpis() {
   if (data_inicio) params.append('data_inicio', data_inicio);
   if (data_fim) params.append('data_fim', data_fim);
   if (setor && setor !== 'todos') params.append('setor', setor);
+  if (forcedPeriod === 'todos') {
+    params.append('periodo', 'todos');
+  } else if (!data_inicio && !data_fim) {
+    const activeBtn = document.querySelector('.filter-btn-quick.active');
+    if (activeBtn && activeBtn.textContent.trim().toLowerCase() === 'todos') {
+      params.append('periodo', 'todos');
+    }
+  }
 
-  // Update Excel Export Link dynamically
+  // Update Excel & CSV Export Links dynamically
   const excelBtn = document.querySelector('.btn-export-excel');
   if (excelBtn) {
     excelBtn.href = `${BASE_URL}/admin/export/excel?` + params.toString();
+  }
+  const csvBtn = document.querySelector('.btn-export-csv');
+  if (csvBtn) {
+    csvBtn.href = `${BASE_URL}/admin/export/csv?` + params.toString();
   }
 
   try {
@@ -128,6 +170,12 @@ async function loadKpis() {
       document.getElementById('kpi-total-conf').textContent = data.totalConformes;
       document.getElementById('kpi-total-nconf').textContent = data.totalNaoConformes;
       document.getElementById('kpi-total-na').textContent = data.totalNaoSeAplica;
+    }
+
+    // Update Setores Auditados sub-indicator if present
+    const setoresSubEl = document.getElementById('kpi-setores-auditados-sub');
+    if (setoresSubEl && data.totalSetoresAuditados !== undefined) {
+      setoresSubEl.innerHTML = `${data.totalSetoresAuditados} setores auditados`;
     }
 
     // Update Charts
@@ -245,7 +293,7 @@ function initCharts() {
         labels: ['Conforme', 'Não Conforme', 'Não se Aplica'],
         datasets: [{
           data: [0, 0, 0],
-          backgroundColor: ['#9c384f', '#ef4444', '#cbd5e1'],
+          backgroundColor: ['#16a34a', '#dc2626', '#64748b'],
           borderWidth: 3,
           borderColor: '#ffffff'
         }]
@@ -591,7 +639,7 @@ function renderAuditoriasTable(auditorias) {
       <tr style="${rowStyle}">
         <td>
           <strong>${escapeHtml(a.data_formatada || a.data)}</strong>
-          ${isDraft ? `<div style="font-size:0.75rem; color:#b45309; font-weight:700;"><i class="fas fa-spinner fa-spin"></i> Em andamento (${escapeHtml(a.hora)})</div>` : `<div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(a.hora)}</div>`}
+          ${isDraft ? `<div style="font-size:0.75rem; color:#b45309; font-weight:700;"><i class="fas fa-spinner fa-spin"></i> Em andamento (${escapeHtml(hIni)})</div>` : `<div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(hIni)}${hFim && hFim !== hIni ? ' às ' + escapeHtml(hFim) : ''}</div>`}
         </td>
         <td>
           <strong style="color:#0f172a;">${escapeHtml(a.setor)}</strong>
@@ -600,12 +648,15 @@ function renderAuditoriasTable(auditorias) {
           <div>${escapeHtml(a.auditor1_nome || "N/A")}</div>
           <div style="font-size:0.75rem; color:var(--text-muted);">Dupla: ${escapeHtml(a.auditor2_nome || "N/A")}</div>
         </td>
-        <td>${modalidadeHtml}</td>
-        <td>${horarioHtml}</td>
-        <td>${statusBadge}</td>
+        <td>
+          ${statusBadge}
+          <div style="margin-top:4px;">${modalidadeHtml}</div>
+        </td>
         <td>${pacienteHtml}</td>
-        <td><span style="color:#16a34a; font-weight:800;">${a.conforme}</span></td>
-        <td><span style="color:#dc2626; font-weight:800;">${a.nao_conforme}</span></td>
+        <td>
+          <span style="color:#16a34a; font-weight:800;">${a.conforme}</span> C <br>
+          <span style="color:#dc2626; font-weight:800;">${a.nao_conforme}</span> NC
+        </td>
         <td>${taxaHtml}</td>
         <td style="text-align:right; white-space:nowrap;">
           ${acoesHtml}
@@ -978,6 +1029,7 @@ function renderDuplasTable(duplas) {
           ${d.emPreenchimentoAgora ? '<div style="font-size:0.7rem; color:#b45309; font-weight:700; margin-top:4px;"><i class="fas fa-spinner fa-spin"></i> Preenchendo</div>' : ''}
           ${d.itensRascunho > 0 && !d.emPreenchimentoAgora ? `<div style="font-size:0.7rem; color:#b45309; margin-top:2px; font-weight:700;"><i class="fas fa-file-pen"></i> Rascunho (${d.itensRascunho})</div>` : ''}
         </td>
+        <td style="text-align:right; white-space:nowrap;">
           ${(d.pairKey && (d.setorAtual || d.itensRascunho > 0 || d.emPreenchimentoAgora)) ? `
             <a href="${BASE_URL}/admin/continuar/${encodeURIComponent(d.pairKey)}" class="btn-table-action" style="background:#16a34a; color:#fff; border-color:#16a34a; font-weight:800; display:inline-flex; align-items:center; gap:5px; margin-right:4px;" title="Continuar preenchimento desta dupla">
               <i class="fas fa-play"></i> Continuar

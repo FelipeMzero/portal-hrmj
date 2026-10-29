@@ -99,7 +99,7 @@
     <% } %>
 
     <!-- Banner de Boas-Vindas & Dupla Vinculada pelo NQSP -->
-    <div class="chk-dupla-welcome-banner" style="background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #059669 100%); color: #ffffff; border-radius: 20px; padding: 20px 24px; margin-bottom: 1.5rem; box-shadow: 0 10px 25px rgba(5, 150, 105, 0.25); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+    <div class="chk-dupla-welcome-banner" style="background: linear-gradient(135deg, #4a111b 0%, #6b1d29 50%, #9c384f 100%); color: #ffffff; border-radius: 20px; padding: 20px 24px; margin-bottom: 1.5rem; box-shadow: 0 10px 25px rgba(107, 29, 41, 0.25); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
       <div style="display: flex; align-items: center; gap: 16px;">
         <div style="width: 56px; height: 56px; border-radius: 16px; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); border: 1.5px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center; font-size: 1.7rem; flex-shrink: 0;">
           <i class="fas fa-users-viewfinder"></i>
@@ -146,12 +146,12 @@
     <!-- Header Info Card (Audit Team & Timestamp) -->
     <div class="chk-info-card">
       <div class="chk-info-item">
-        <div class="chk-info-icon" style="background: rgba(30, 132, 73, 0.1); color: #1e8449; border-color: rgba(30, 132, 73, 0.25);">
+        <div class="chk-info-icon" style="background: rgba(156, 56, 79, 0.1); color: #9c384f; border-color: rgba(156, 56, 79, 0.25);">
           <i class="fas fa-id-badge"></i>
         </div>
         <div>
           <div class="chk-info-label">Identificação da Dupla</div>
-          <div class="chk-info-val"><strong style="color:#1e8449;"><%= duplaNome || 'Dupla Escalada' %></strong></div>
+          <div class="chk-info-val"><strong style="color:#9c384f;"><%= duplaNome || 'Dupla Escalada' %></strong></div>
         </div>
       </div>
 
@@ -195,7 +195,7 @@
             <h3 id="pairSyncStatusTitle" style="margin: 0; font-size: 1.15rem; font-weight: 800; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               Auditoria em Dupla — Metas & Locais
               <% if (typeof duplaNome !== 'undefined' && duplaNome) { %>
-                <span style="font-size:0.78rem; background:#1e8449; color:#fff; padding:2px 10px; border-radius:999px; font-weight:800; display:inline-flex; align-items:center; gap:4px;">
+                <span style="font-size:0.78rem; background:#9c384f; color:#fff; padding:2px 10px; border-radius:999px; font-weight:800; display:inline-flex; align-items:center; gap:4px;">
                   <i class="fas fa-id-badge"></i> <%= duplaNome %>
                 </span>
               <% } %>
@@ -267,7 +267,7 @@
             <% if (mySecs.length === 0) { %>
               <span style="color:#64748b; font-weight:600;">Nenhum setor iniciado hoje</span>
             <% } else { %>
-              <%= mySecs.map(s => s.setor + ' (' + s.count + '/2)').join(' · ') %>
+              <%= mySecs.map(s => s + ' (' + ((typeof progress !== 'undefined' && progress.mySectorsMap && progress.mySectorsMap[s]) || 0) + '/2)').join(' · ') %>
             <% } %>
           </div>
           <div style="font-size: 0.75rem; color: #64748b;">
@@ -297,7 +297,7 @@
             <% if (pSecs.length === 0) { %>
               <span style="color:#64748b; font-weight:600;">Nenhum setor iniciado hoje</span>
             <% } else { %>
-              <%= pSecs.map(s => s.setor + ' (' + s.count + '/2)').join(' · ') %>
+              <%= pSecs.map(s => s + ' (' + ((typeof progress !== 'undefined' && progress.partnerSectorsMap && progress.partnerSectorsMap[s]) || 0) + '/2)').join(' · ') %>
             <% } %>
           </div>
           <div style="font-size: 0.75rem; color: #64748b;">
@@ -674,9 +674,9 @@
     </div>
 
       <!-- Observações Gerais da Auditoria -->
-      <div class="chk-card" style="margin-top: 1.5rem; margin-bottom: 2.5rem; border-left: 4px solid var(--primary);">
+      <div class="chk-card" style="margin-top: 1.5rem; margin-bottom: 2.5rem; border-left: 4px solid var(--vinho);">
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
-          <div style="width:36px; height:36px; border-radius:10px; background:rgba(30,132,73,0.1); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
+          <div style="width:36px; height:36px; border-radius:10px; background:rgba(156, 56, 79, 0.1); color:var(--vinho); display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
             <i class="fas fa-comment-dots"></i>
           </div>
           <div>
@@ -705,7 +705,7 @@
           <i class="fas fa-circle-minus"></i> <span id="count-naoaplica">124</span> N/A
         </span>
         <div class="chk-taxa-pill">
-          Taxa: <span id="taxa-geral-val" style="color: var(--primary);">100.0%</span>
+          Taxa: <span id="taxa-geral-val" style="color: var(--vinho);">100.0%</span>
         </div>
         <!-- Auto-Save Status Badge (Bottom) -->
         <div class="chk-autosave-badge saved" id="autoSaveBadgeBottom" style="display: inline-flex; align-items: center; gap: 6px;" title="Salvamento automático e instantâneo na memória do navegador (celular ou computador)">
@@ -715,7 +715,7 @@
 
       <div style="display:flex; align-items:center; gap:8px;">
         <button type="button" class="chk-btn-save-draft" onclick="salvarRascunhoManualmente()" style="background:#f8fafc; border:1.5px solid #cbd5e1; color:#334155; padding:10px 14px; border-radius:12px; font-weight:800; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s;" title="Salvar agora na memória do seu navegador">
-          <i class="fas fa-floppy-disk" style="color:var(--primary);"></i> Salvar na Memória
+          <i class="fas fa-floppy-disk" style="color:var(--vinho);"></i> Salvar na Memória
         </button>
         <button type="button" id="btnOpenModal" class="chk-btn-finish" onclick="openSubmitModal()" <%= (typeof auditoriasAbertas !== 'undefined' && !auditoriasAbertas) ? 'disabled style="opacity:0.6; cursor:not-allowed;"' : '' %>>
           <i class="fas fa-paper-plane"></i> 
@@ -728,7 +728,7 @@
   <!-- Submit Confirmation Modal -->
   <div id="submitModalBackdrop" class="chk-modal-backdrop">
     <div class="chk-modal" style="max-width:560px;">
-      <div class="chk-modal-icon" style="background:rgba(30,132,73,0.12); color:var(--primary);">
+      <div class="chk-modal-icon" style="background:rgba(156, 56, 79, 0.12); color:var(--vinho);">
         <i class="fas fa-shield-heart"></i>
       </div>
       <h3 style="font-size:1.35rem; font-weight:900; color:#0f172a; margin-bottom:6px;">
@@ -778,7 +778,7 @@
         <button type="button" class="chk-modal-btn-cancel" onclick="closeSubmitModal()" style="padding:12px 18px; border-radius:10px; border:1.5px solid #cbd5e1; background:transparent; font-weight:700; color:#475569; cursor:pointer;">
           <i class="fas fa-arrow-left"></i> Não, Continuar Preenchimento
         </button>
-        <button type="button" id="btnConfirmSubmit" class="chk-modal-btn-confirm" onclick="submitChecklist()" style="padding:12px 22px; border-radius:10px; border:none; background:linear-gradient(135deg, #0f5c33, #1e8449); color:white; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:8px;">
+        <button type="button" id="btnConfirmSubmit" class="chk-modal-btn-confirm" onclick="submitChecklist()" style="padding:12px 22px; border-radius:10px; border:none; background:linear-gradient(135deg, #15803d, #16a34a); color:white; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:8px;">
           <i class="fas fa-check-circle"></i> Sim, Finalizar e Registrar
         </button>
       </div>

@@ -558,5 +558,54 @@
     "responsavel": "Felipe Monteiro Picanço",
     "local": "",
     "dataFechamento": "2026-10-21T12:30:38.148Z"
+  },
+  {
+    "id": "1792670775459",
+    "dataAbertura": "2026-10-22T12:06:15.459Z",
+    "status": "fechado",
+    "duracao": 30,
+    "expires_at": "2026-10-22T12:36:15.459Z",
+    "responsavel": "Marcus Lopes Ferreira",
+    "local": "",
+    "dataFechamento": "2026-10-22T12:36:15.459Z"
+  },
+  {
+    "id": "1792756836307",
+    "dataAbertura": "2026-10-23T12:00:36.307Z",
+    "status": "fechado",
+    "duracao": 30,
+    "expires_at": "2026-10-23T12:30:36.307Z",
+    "responsavel": "Felipe Monteiro Picanço",
+    "local": "",
+    "dataFechamento": "2026-10-23T12:30:36.307Z"
+  },
+  {
+    "id": "1792758848059",
+    "dataAbertura": "2026-10-23T12:34:08.059Z",
+    "status": "fechado",
+    "duracao": 30,
+    "expires_at": "2026-10-23T13:04:08.059Z",
+    "responsavel": "Marcus Lopes Ferreira",
+    "local": "",
+    "dataFechamento": "2026-10-23T13:04:08.059Z"
+  },
+  {
+    "id": "1793016519184",
+    "dataAbertura": "2026-10-26T12:08:39.184Z",
+    "status": "fechado",
+    "duracao": 30,
+    "expires_at": "2026-10-26T12:38:39.184Z",
+    "responsavel": "Douglas Silva",
+    "local": "",
+    "dataFechamento": "2026-10-26T12:38:39.184Z"
+  },
+  {
+    "id": "1793275784369",
+    "dataAbertura": "2026-10-29T12:09:44.369Z",
+    "status": "aberto",
+    "duracao": 30,
+    "expires_at": "2026-10-29T12:39:44.369Z",
+    "responsavel": "Felipe Monteiro Picanço",
+    "local": ""
   }
 ]
