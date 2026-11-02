@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const ldap = require('ldapjs');
 const adClient = require('../utils/adClient');
+const permissionsManager = require('../utils/permissions');
 
 const AD_SERVER = process.env.AD_SERVER || '10.172.0.28';
 const AD_PORT = parseInt(process.env.AD_PORT, 10) || 636;
@@ -201,6 +202,18 @@ function checkGroupMembership(username, password, groups = []) {
           }
           return false;
         });
+
+        // 2.5 Verificar permissão concedida na Gerência ADM
+        if (!hasAccess) {
+          const modIds = ['refeitorio', 'treinamentos', 'checklist', 'huddle', 'estoque', 'nqsp', 'cards'];
+          for (const modId of modIds) {
+            const modAccess = permissionsManager.checkUserAccess(modId, uClean);
+            if (modAccess.canView) {
+              hasAccess = true;
+              break;
+            }
+          }
+        }
 
         // 3. Liberar Treinamentos para o NEP (Núcleo de Educação Permanente)
         const isTreinamentosCheck = groups.some(g => String(g).toUpperCase().includes('NEP') || String(g).toUpperCase().includes('TREINA'));
@@ -416,6 +429,19 @@ router.post(['/login', '/auth/login'], async (req, res) => {
       req.session.cme_memberOf = memberOfList;
     }
 
+    // Sincronizar permissões específicas concedidas na Gerência ADM
+    const permOverview = permissionsManager.getModulesOverview();
+    if (Array.isArray(permOverview)) {
+      for (const mod of permOverview) {
+        const acc = permissionsManager.checkUserAccess(mod.id, uClean);
+        if (acc.canView) {
+          req.session[`auth_${mod.id}`] = true;
+          req.session[`${mod.id}_can_edit`] = acc.canEdit;
+          req.session[`${mod.id}_role`] = acc.role;
+        }
+      }
+    }
+
     req.session.success = `Login realizado com sucesso. Bem-vindo(a), ${dispName}!`;
 
     if (req.session.returnTo) {
@@ -557,6 +583,15 @@ router.post(['/login/:route', '/auth/login/:route'], async (req, res) => {
 
     if (route === 'nqsp' || fullStr.includes('OU=NQSP') || fullStr.includes('OU=QUALIDADE')) {
       req.session.auth_nqsp = true;
+    }
+
+    const modPerm = permissionsManager.checkUserAccess(route, username);
+    if (modPerm.canView) {
+      req.session[`${route}_can_edit`] = modPerm.canEdit;
+      req.session[`${route}_role`] = modPerm.role;
+    } else if (req.session[`${route}_can_edit`] === undefined) {
+      req.session[`${route}_can_edit`] = true;
+      req.session[`${route}_role`] = 'editor';
     }
 
     req.session.success = `Login realizado com sucesso no módulo ${route}!`;

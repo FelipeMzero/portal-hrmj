@@ -394,29 +394,38 @@ function requireAuth(req, res, next) {
 
 function requireModuleAuth(moduleName) {
   return (req, res, next) => {
-    // 1. Verificação direta de sessão autenticada para o módulo ou Admin Global
-    if (req.session[`auth_${moduleName}`] || req.session.is_admin) {
-      return next();
-    }
-
-    // 2. Verificação de permissões do usuário logado no Active Directory (OUs e Departamentos)
     const user = req.session.user;
     const sessionUsername = req.session.checklist_user || req.session.huddle_user || (typeof user === 'string' ? user : user?.username);
-    const uName = String(user?.username || user?.sAMAccountName || sessionUsername || '').toLowerCase();
+    const uName = String(user?.username || user?.sAMAccountName || sessionUsername || '').toLowerCase().trim();
 
     const TI_USERS = [
-      'admin', 'ti', 'felipe.picanco', 'gerencia.adm',
-      'glenda.printes', 'pedro.santos', 'marcus.ferreira',
+      'admin', 'ti', 'suporte', 'felipe.picanco', 'felipe.monteiro', 'gerencia.adm',
+      'glenda.printes', 'pedro.santos', 'marcus.ferreira', 'christian.narciso',
       'douglas.silva', 'taylon.tavares', 'kesley.lima', 'mayara.melo',
       'katiuscya.braga', 'iandra.joice', 'aida.picanco'
     ];
 
-    if (TI_USERS.includes(uName)) {
+    // 1. Superadmin / Administradores de TI (Acesso total com permissão de edição)
+    if (req.session.is_admin || (uName && TI_USERS.includes(uName))) {
       req.session.is_admin = true;
       req.session[`auth_${moduleName}`] = true;
+      req.session[`${moduleName}_can_edit`] = true;
+      req.session[`${moduleName}_role`] = 'editor';
       return next();
     }
 
+    // 2. Verificação central de permissões da Gerência ADM
+    if (uName) {
+      const permAccess = permissionsManager.checkUserAccess(moduleName, uName);
+      if (permAccess.canView) {
+        req.session[`auth_${moduleName}`] = true;
+        req.session[`${moduleName}_can_edit`] = permAccess.canEdit;
+        req.session[`${moduleName}_role`] = permAccess.role;
+        return next();
+      }
+    }
+
+    // 3. Verificação de permissões do usuário logado no Active Directory (OUs e Departamentos)
     if (user || sessionUsername) {
       const m = (typeof user === 'object' && user?.memberOf) ? user.memberOf : (req.session.checklist_memberOf || req.session.huddle_memberOf || []);
       const memberOfList = Array.isArray(m) ? m : [m];
@@ -428,6 +437,8 @@ function requireModuleAuth(moduleName) {
       if (fullStr.includes('OU=TI') || fullStr.includes('CN=TI') || userDept.includes('TI') || userDept.includes('TECNOLOGIA') || userDept.includes('INFORMATICA')) {
         req.session.is_admin = true;
         req.session[`auth_${moduleName}`] = true;
+        req.session[`${moduleName}_can_edit`] = true;
+        req.session[`${moduleName}_role`] = 'editor';
         return next();
       }
 
@@ -441,6 +452,8 @@ function requireModuleAuth(moduleName) {
           userDept.includes('NEP') || userDept.includes('TREINAMENTO') || userDept.includes('EDUCAÇÃO') || userDept.includes('EDUCACAO')
         ) {
           req.session.auth_treinamentos = true;
+          req.session.treinamentos_can_edit = true;
+          req.session.treinamentos_role = 'editor';
           return next();
         }
       }
@@ -448,6 +461,8 @@ function requireModuleAuth(moduleName) {
       // Usuários da OU=EXPRESS têm acesso ao Refeitório
       if (moduleName === 'refeitorio' && (fullStr.includes('OU=EXPRESS') || fullStr.includes('EXPRESS'))) {
         req.session.auth_refeitorio = true;
+        req.session.refeitorio_can_edit = true;
+        req.session.refeitorio_role = 'editor';
         return next();
       }
 
@@ -460,6 +475,8 @@ function requireModuleAuth(moduleName) {
           userDept.includes('RH') || userDept.includes('RECURSOS HUMANOS') || userDept.includes('DIRETORIA')
         ) {
           req.session.auth_admaniversario = true;
+          req.session.admaniversario_can_edit = true;
+          req.session.admaniversario_role = 'editor';
           return next();
         }
       }
@@ -472,6 +489,8 @@ function requireModuleAuth(moduleName) {
           userDept.includes('SUPRIMENTOS') || userDept.includes('ALMOXARIFADO') || userDept.includes('ESTOQUE')
         ) {
           req.session.auth_estoque = true;
+          req.session.estoque_can_edit = true;
+          req.session.estoque_role = 'editor';
           return next();
         }
       }
@@ -484,9 +503,20 @@ function requireModuleAuth(moduleName) {
           userDept.includes('NQSP') || userDept.includes('QUALIDADE') || userDept.includes('SAME') || userDept.includes('SAU')
         ) {
           req.session.auth_nqsp = true;
+          req.session.nqsp_can_edit = true;
+          req.session.nqsp_role = 'editor';
           return next();
         }
       }
+    }
+
+    // 4. Se a sessão já possui autenticação para o módulo
+    if (req.session[`auth_${moduleName}`]) {
+      if (req.session[`${moduleName}_can_edit`] === undefined) {
+        req.session[`${moduleName}_can_edit`] = true;
+        req.session[`${moduleName}_role`] = 'editor';
+      }
+      return next();
     }
 
     req.session.returnTo = req.originalUrl;
@@ -1004,12 +1034,17 @@ function requireAdmin(req, res, next) {
   else if (currentUrl.includes('documentos')) modId = 'documentos';
   else if (currentUrl.includes('estoque')) modId = 'estoque';
   else if (currentUrl.includes('plantao')) modId = 'plantao';
+  else if (currentUrl.includes('refeitorio')) modId = 'refeitorio';
+  else if (currentUrl.includes('treinamentos')) modId = 'treinamentos';
   else if (currentUrl.includes('votacao') || currentUrl.includes('cipa')) modId = 'votacao';
 
   if (modId) {
     const access = permissionsManager.checkUserAccess(modId, username);
     if (access.canView) {
       req.session.current_module_access = access.role;
+      req.session[`auth_${modId}`] = true;
+      req.session[`${modId}_can_edit`] = access.canEdit;
+      req.session[`${modId}_role`] = access.role;
       return next();
     }
   }
@@ -1319,10 +1354,14 @@ router.all(['/adm/cards/remover/:id', '/adm/cards/deletar/:id'], requireAdmin, (
 // ═══════════════════════════════════════════════════════════════
 router.get(['/treinamentos', '/adm/treinamentos'], requireModuleAuth('treinamentos'), (req, res) => {
   const { ativos, historico } = processarExpiracaoTreinamentos();
+  const canEdit = req.session.treinamentos_can_edit !== false;
   res.render('home/treinamentos', {
     treinamentos: ativos,
     historico: historico,
     todosTreinamentos: [...ativos, ...historico],
+    canEdit,
+    userRole: req.session.treinamentos_role || (canEdit ? 'editor' : 'viewer'),
+    user: req.session.user || null,
     success: req.session.success || null,
     error: req.session.error || null
   });
@@ -1340,6 +1379,11 @@ router.get(['/treinamentos/api/calendario', '/api/treinamentos/calendario'], req
 });
 
 router.post(['/upload_foto', '/treinamentos/upload_foto', '/treinamentos/upload'], requireModuleAuth('treinamentos'), (req, res) => {
+  if (req.session.treinamentos_can_edit === false) {
+    req.session.error = 'Modo Somente Visualização. Você não possui permissão para publicar informativos.';
+    return res.redirect('/treinamentos');
+  }
+
   if (!req.files || req.files.length === 0) {
     req.session.error = 'Nenhum arquivo enviado.';
     return res.redirect('/treinamentos');
@@ -1449,6 +1493,11 @@ router.post(['/upload_foto', '/treinamentos/upload_foto', '/treinamentos/upload'
 });
 
 router.all(['/deletar_foto/:filename', '/treinamentos/deletar_foto/:filename', '/treinamentos/deletar/:filename'], requireModuleAuth('treinamentos'), (req, res) => {
+  if (req.session.treinamentos_can_edit === false) {
+    req.session.error = 'Modo Somente Visualização. Você não possui permissão para remover ou arquivar informativos.';
+    return res.redirect('/treinamentos');
+  }
+
   const { filename } = req.params;
   const treinamentosPath = getDataFile('treinamentos.json');
   const historicoPath = getDataFile('treinamentos_historicos.json');
@@ -1506,12 +1555,16 @@ router.get(['/refeitorio', '/refeitorio/admin', '/adm/refeitorio'], requireModul
   const previaSemanal = getPreviaSemanal();
   const diaHoje = getDiaAtualMensal();
   const cardapioHoje = getCardapioHoje();
+  const canEdit = req.session.refeitorio_can_edit !== false;
   res.render('home/refeitorio', {
     cardapioTexto,
     cardapioHoje,
     previaSemanal,
     cardapio: previaSemanal,
     diaHoje,
+    canEdit,
+    userRole: req.session.refeitorio_role || (canEdit ? 'editor' : 'viewer'),
+    user: req.session.user || null,
     success: req.session.success || null,
     error: req.session.error || null
   });
@@ -1536,6 +1589,11 @@ router.get(['/api/refeitorio', '/refeitorio/api', '/api/cardapio'], (req, res) =
 
 // Salvar Prévia Semanal
 router.post(['/salvar_previa_semanal', '/refeitorio/salvar_previa_semanal', '/refeitorio/previa'], requireModuleAuth('refeitorio'), (req, res) => {
+  if (req.session.refeitorio_can_edit === false) {
+    req.session.error = 'Modo Somente Visualização. Você não possui permissão para editar o cardápio.';
+    return res.redirect('/refeitorio/admin');
+  }
+
   try {
     const dados = {};
     for (let i = 1; i <= 31; i++) {
@@ -1552,6 +1610,11 @@ router.post(['/salvar_previa_semanal', '/refeitorio/salvar_previa_semanal', '/re
 
 // Salvar Cardápio do Dia / Texto Geral
 router.post(['/salvar_cardapio', '/refeitorio/salvar_cardapio', '/refeitorio/salvar', '/refeitorio/cardapio'], requireModuleAuth('refeitorio'), (req, res) => {
+  if (req.session.refeitorio_can_edit === false) {
+    req.session.error = 'Modo Somente Visualização. Você não possui permissão para editar o cardápio.';
+    return res.redirect('/refeitorio/admin');
+  }
+
   const conteudo = req.body.conteudo_cardapio || req.body.cardapio || req.body.conteudo || '';
   try {
     const dir = path.dirname(CARDAPIO_PATH);

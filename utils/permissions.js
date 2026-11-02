@@ -109,6 +109,22 @@ const MODULE_DEFINITIONS = [
     icon: 'fa-vote-yea',
     badgeColor: '#db2777',
     url: '/votacao/admin'
+  },
+  {
+    id: 'refeitorio',
+    name: 'Cardápio / Refeitório',
+    desc: 'Gestão do cardápio semanal, prévia diária e horários',
+    icon: 'fa-utensils',
+    badgeColor: '#e11d48',
+    url: '/refeitorio/admin'
+  },
+  {
+    id: 'treinamentos',
+    name: 'Treinamentos & Informativos',
+    desc: 'Upload de avisos, banners da tela inicial e treinamentos NEP',
+    icon: 'fa-graduation-cap',
+    badgeColor: '#8b5cf6',
+    url: '/treinamentos'
   }
 ];
 
@@ -131,7 +147,44 @@ class PermissionsManager {
     if (!data || !data.modules) {
       data = this.seedInitialPermissions();
       dbAdapter.writeJSON(this.storageKey, data);
+      return data;
     }
+
+    // Auto-merge: garante que novos módulos definidos em MODULE_DEFINITIONS sejam inseridos
+    let changed = false;
+    for (const m of MODULE_DEFINITIONS) {
+      if (!data.modules[m.id]) {
+        let initialUsers = [];
+        if (m.id === 'refeitorio') {
+          initialUsers = [
+            { username: 'express', name: 'Refeitório Express', setor: 'Nutrição', access: 'editor' },
+            { username: 'nutricao', name: 'Nutrição Clínica', setor: 'Nutrição', access: 'viewer' }
+          ];
+        } else if (m.id === 'treinamentos') {
+          initialUsers = [
+            { username: 'treinamentos', name: 'Treinamentos NEP', setor: 'Educação Permanente', access: 'editor' },
+            { username: 'documentacao.nep', name: 'Documentação NEP', setor: 'NEP', access: 'editor' },
+            { username: 'educacao.permanente', name: 'Educação Permanente', setor: 'NEP', access: 'editor' }
+          ];
+        }
+
+        data.modules[m.id] = {
+          id: m.id,
+          name: m.name,
+          desc: m.desc,
+          icon: m.icon,
+          badgeColor: m.badgeColor,
+          url: m.url,
+          users: initialUsers
+        };
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      dbAdapter.writeJSON(this.storageKey, data);
+    }
+
     return data;
   }
 
@@ -160,10 +213,23 @@ class PermissionsManager {
       { username: 'polianna.cante', name: 'Polianna Cante', setor: 'Operações', access: 'viewer' }
     ];
 
+    const refeitorioInitial = [
+      { username: 'express', name: 'Refeitório Express', setor: 'Nutrição', access: 'editor' },
+      { username: 'nutricao', name: 'Nutrição Clínica', setor: 'Nutrição', access: 'viewer' }
+    ];
+
+    const treinamentosInitial = [
+      { username: 'treinamentos', name: 'Treinamentos NEP', setor: 'Educação Permanente', access: 'editor' },
+      { username: 'documentacao.nep', name: 'Documentação NEP', setor: 'NEP', access: 'editor' },
+      { username: 'educacao.permanente', name: 'Educação Permanente', setor: 'NEP', access: 'editor' }
+    ];
+
     for (const m of MODULE_DEFINITIONS) {
       let initialUsers = [];
       if (m.id === 'checklist') initialUsers = checklistInitial;
       if (m.id === 'huddle') initialUsers = huddleInitial;
+      if (m.id === 'refeitorio') initialUsers = refeitorioInitial;
+      if (m.id === 'treinamentos') initialUsers = treinamentosInitial;
 
       modules[m.id] = {
         id: m.id,
