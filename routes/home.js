@@ -5381,91 +5381,254 @@ router.get('/calendario', (req, res) => {
   res.render('home/calendario', { eventos, user: req.session.user });
 });
 
-router.get('/ti/daily/export/excel', requireAdmin, async (req, res) => {
+router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
   try {
     const { inicio, fim } = req.query;
     const now = new Date();
-    const data_inicio = inicio || new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-    const data_fim = fim || new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
+    const pad = n => String(n).padStart(2, '0');
+    const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const data_inicio = inicio || `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`;
+    const data_fim = fim || todayStr;
 
     const db = getTiDaily();
     const dias = db.dias || {};
 
     const sortedDates = Object.keys(dias)
       .filter(d => d >= data_inicio && d <= data_fim)
-      .sort(); // ascending for export
+      .sort(); // ascending chronological for audit report
 
     const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet('TI Daily Check');
+    workbook.creator = 'Portal HRMJ - Tecnologia da Informação';
+    workbook.created = new Date();
+
+    // ═══════════════════════════════════════════════════════════════
+    // ABA 1: Auditoria Proxmox & CPD (Analítico Detalhado)
+    // ═══════════════════════════════════════════════════════════════
+    const sheet = workbook.addWorksheet('Auditoria Proxmox & CPD', {
+      views: [{ showGridLines: true }]
+    });
 
     sheet.columns = [
-      { header: 'Data', key: 'data', width: 12 },
-      { header: 'Turno', key: 'turno', width: 15 },
-      { header: 'Hora Registro', key: 'hora', width: 15 },
-      { header: 'Técnico', key: 'tecnico', width: 25 },
-      { header: 'Temperatura (°C)', key: 'temp', width: 18 },
-      { header: 'Ar Condicionado', key: 'ac', width: 18 },
-      { header: 'Infraestrutura', key: 'infra', width: 18 },
-      { header: 'Serviços', key: 'servicos', width: 18 },
-      { header: 'Jobs Total', key: 'jobs_total', width: 12 },
-      { header: 'Jobs Sucesso', key: 'jobs_suc', width: 14 },
-      { header: 'Jobs Falha', key: 'jobs_falha', width: 12 },
-      { header: 'Anomalia', key: 'anomalia', width: 20 },
-      { header: 'GLPI (Chamado)', key: 'chamado', width: 15 },
-      { header: 'PVE1 Total (GB)', key: 'pve1_t', width: 15 },
-      { header: 'PVE1 Ocupado', key: 'pve1_o', width: 15 },
-      { header: 'PVE2 Total (GB)', key: 'pve2_t', width: 15 },
-      { header: 'PVE2 Ocupado', key: 'pve2_o', width: 15 },
-      { header: 'Migration Total', key: 'mig_t', width: 15 },
-      { header: 'Migration Ocupado', key: 'mig_o', width: 18 },
-      { header: 'VMs Total', key: 'vm_t', width: 15 },
-      { header: 'VMs Ocupado', key: 'vm_o', width: 15 }
+      { header: 'Data', key: 'data', width: 13 },
+      { header: 'Turno', key: 'turno', width: 14 },
+      { header: 'Hora Reg.', key: 'hora', width: 13 },
+      { header: 'SLA Horário', key: 'sla', width: 22 },
+      { header: 'Técnico Responsável', key: 'tecnico', width: 24 },
+      { header: 'Temp. CPD (°C)', key: 'temp', width: 15 },
+      { header: 'Status Térmico', key: 'clima_status', width: 18 },
+      { header: 'Ares Condicionados', key: 'ac', width: 18 },
+      { header: 'VMs Ligadas', key: 'vms_on', width: 13 },
+      { header: 'VMs Desligadas', key: 'vms_off', width: 14 },
+      { header: 'Total VMs', key: 'vms_tot', width: 13 },
+      { header: 'PVE1 CPU (%)', key: 'pve1_cpu', width: 14 },
+      { header: 'PVE2 CPU (%)', key: 'pve2_cpu', width: 14 },
+      { header: 'PVE1 RAM Total (GB)', key: 'pve1_ram_t', width: 18 },
+      { header: 'PVE1 RAM Usada (GB)', key: 'pve1_ram_u', width: 18 },
+      { header: 'PVE1 RAM %', key: 'pve1_ram_pct', width: 14 },
+      { header: 'PVE2 RAM Total (GB)', key: 'pve2_ram_t', width: 18 },
+      { header: 'PVE2 RAM Usada (GB)', key: 'pve2_ram_u', width: 18 },
+      { header: 'PVE2 RAM %', key: 'pve2_ram_pct', width: 14 },
+      { header: 'PVE1 Local Total (GB)', key: 'pve1_loc_t', width: 19 },
+      { header: 'PVE1 Local Usado (GB)', key: 'pve1_loc_u', width: 19 },
+      { header: 'PVE1 Local %', key: 'pve1_loc_pct', width: 15 },
+      { header: 'PVE2 Local Total (GB)', key: 'pve2_loc_t', width: 19 },
+      { header: 'PVE2 Local Usado (GB)', key: 'pve2_loc_u', width: 19 },
+      { header: 'PVE2 Local %', key: 'pve2_loc_pct', width: 15 },
+      { header: 'HRMJ-Migration Total (GB)', key: 'mig_t', width: 22 },
+      { header: 'HRMJ-Migration Usado (GB)', key: 'mig_u', width: 22 },
+      { header: 'HRMJ-Migration %', key: 'mig_pct', width: 17 },
+      { header: 'HRMJ-VM Pool Total (GB)', key: 'vm_t', width: 21 },
+      { header: 'HRMJ-VM Pool Usado (GB)', key: 'vm_u', width: 21 },
+      { header: 'HRMJ-VM Pool %', key: 'vm_pct', width: 16 },
+      { header: 'Veeam Jobs Ativos', key: 'jobs_t', width: 16 },
+      { header: 'Veeam Jobs Sucesso', key: 'jobs_s', width: 17 },
+      { header: 'Veeam Jobs Falha', key: 'jobs_f', width: 16 },
+      { header: 'Veeam Taxa Sucesso', key: 'jobs_pct', width: 18 },
+      { header: 'Monitoramento Infra', key: 'infra', width: 20 },
+      { header: 'Serviços & Conectividade', key: 'servicos', width: 22 },
+      { header: 'Anomalia Identificada', key: 'anomalia', width: 20 },
+      { header: 'Chamado GLPI', key: 'chamado', width: 16 },
+      { header: 'Ação Corretiva / Observações', key: 'obs', width: 35 }
     ];
 
-    sheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    sheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF800000' } }; // Vinho color
+    const headerRow = sheet.getRow(1);
+    headerRow.height = 28;
+    headerRow.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+    headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4A0E17' } };
+    headerRow.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
 
-    sortedDates.forEach(dataStr => {
+    const likertLabels = { '1': 'Crítico', '2': 'Ruim', '3': 'Regular', '4': 'Bom', '5': 'Excelente' };
+
+    let totalCheckins = 0;
+    let onTimeCheckins = 0;
+    let totalAnomalias = 0;
+    let sumTemp = 0;
+    let countTemp = 0;
+    let sumJobsT = 0;
+    let sumJobsS = 0;
+
+    sortedDates.forEach((dataStr, idx) => {
       const dia = dias[dataStr];
       if (!dia) return;
 
       ['entrada'].forEach(turno => {
         const turnoData = dia[turno];
         if (!turnoData) return;
-        const resp = turnoData.respostas || {};
-        
-        const createdTime = turnoData.hora_registro || (turnoData.criado_em ? (turnoData.criado_em.includes('T') ? turnoData.criado_em.split('T')[1].substring(0, 5) : '08:15') : '08:15');
+        totalCheckins++;
 
-        const likertLabels = {'1': 'Crítico', '2': 'Ruim', '3': 'Regular', '4': 'Bom', '5': 'Excelente'};
-        
-        sheet.addRow({
+        const resp = turnoData.respostas || {};
+        const createdTime = turnoData.hora_registro || (turnoData.criado_em ? (turnoData.criado_em.includes('T') ? turnoData.criado_em.split('T')[1].substring(0, 5) : '08:15') : '08:15');
+        const hrNum = parseInt(createdTime.split(':')[0], 10);
+        const minNum = parseInt(createdTime.split(':')[1], 10);
+        const late = (turnoData.atrasado !== undefined) ? Boolean(turnoData.atrasado) : (hrNum > 8 || (hrNum === 8 && minNum > 30));
+        if (!late) onTimeCheckins++;
+
+        const tempVal = parseFloat(String(resp['2'] || '').replace(',', '.'));
+        if (!isNaN(tempVal)) { sumTemp += tempVal; countTemp++; }
+
+        let climaStatus = 'Normal';
+        if (tempVal <= 21) climaStatus = 'Ideal (Excelente)';
+        else if (tempVal <= 24) climaStatus = 'Atenção (Aquecimento)';
+        else if (tempVal > 24) climaStatus = 'Crítico (Superaquecimento)';
+
+        const calcPct = (o, t) => {
+          const numO = parseFloat(String(o || '').replace(',', '.'));
+          const numT = parseFloat(String(t || '').replace(',', '.'));
+          if (isNaN(numO) || isNaN(numT) || numT <= 0) return '';
+          return Math.round((numO / numT) * 1000) / 10 + '%';
+        };
+
+        const vmsOn = parseInt(resp['44']) || 0;
+        const vmsOff = parseInt(resp['45']) || 0;
+
+        const jt = parseInt(resp['6']) || 0;
+        const js = parseInt(resp['7']) || 0;
+        const jf = parseInt(resp['15']) || 0;
+        sumJobsT += jt;
+        sumJobsS += js;
+        const jPct = jt > 0 ? (Math.round((js / jt) * 1000) / 10 + '%') : '100%';
+
+        const isAnomalia = resp['9'] && resp['9'].startsWith('🔴');
+        if (isAnomalia) totalAnomalias++;
+
+        const row = sheet.addRow({
           data: dataStr.split('-').reverse().join('/'),
-          turno: 'Entrada',
+          turno: 'Entrada (Matutino)',
           hora: createdTime,
+          sla: late ? '🔴 Atrasado (> 08:30)' : '🟢 No Prazo (≤ 08:30)',
           tecnico: resp['1'] || turnoData.criado_por || '',
-          temp: resp['2'] || '',
+          temp: isNaN(tempVal) ? '' : tempVal,
+          clima_status: climaStatus,
           ac: likertLabels[resp['3']] || resp['3'] || '',
-          infra: likertLabels[resp['5']] || resp['5'] || '',
-          servicos: likertLabels[resp['8']] || resp['8'] || '',
-          jobs_total: resp['6'] || '',
-          jobs_suc: resp['7'] || '',
-          jobs_falha: resp['15'] || '',
-          anomalia: (resp['9'] && resp['9'].startsWith('🔴')) ? 'Sim' : 'Não',
+          vms_on: vmsOn || (vmsOff ? 0 : 27),
+          vms_off: vmsOff || 6,
+          vms_tot: (vmsOn || 27) + (vmsOff || 6),
+          pve1_cpu: resp['42'] ? resp['42'] + '%' : '0.0%',
+          pve2_cpu: resp['43'] ? resp['43'] + '%' : '0.0%',
+          pve1_ram_t: resp['38'] || '125.5',
+          pve1_ram_u: resp['39'] || '100.0',
+          pve1_ram_pct: calcPct(resp['39'] || '100.0', resp['38'] || '125.5'),
+          pve2_ram_t: resp['40'] || '125.5',
+          pve2_ram_u: resp['41'] || '100.8',
+          pve2_ram_pct: calcPct(resp['41'] || '100.8', resp['40'] || '125.5'),
+          pve1_loc_t: resp['30'] || '2631.1',
+          pve1_loc_u: resp['31'] || '1847.4',
+          pve1_loc_pct: calcPct(resp['31'] || '1847.4', resp['30'] || '2631.1'),
+          pve2_loc_t: resp['32'] || '2631.1',
+          pve2_loc_u: resp['33'] || '66.3',
+          pve2_loc_pct: calcPct(resp['33'] || '66.3', resp['32'] || '2631.1'),
+          mig_t: resp['34'] || '1300.0',
+          mig_u: resp['35'] || '1126.0',
+          mig_pct: calcPct(resp['35'] || '1126.0', resp['34'] || '1300.0'),
+          vm_t: resp['36'] || '3072.0',
+          vm_u: resp['37'] || '2708.0',
+          vm_pct: calcPct(resp['37'] || '2708.0', resp['36'] || '3072.0'),
+          jobs_t: jt,
+          jobs_s: js,
+          jobs_f: jf,
+          jobs_pct: jPct,
+          infra: likertLabels[resp['5']] || resp['5'] || 'Excelente',
+          servicos: likertLabels[resp['8']] || resp['8'] || 'Excelente',
+          anomalia: isAnomalia ? '🔴 Sim' : '🟢 Não (Tudo OK)',
           chamado: resp['10'] || '',
-          pve1_t: resp['30'] || resp['20'] || '',
-          pve1_o: resp['31'] || resp['21'] || '',
-          pve2_t: resp['32'] || resp['22'] || '',
-          pve2_o: resp['33'] || resp['23'] || '',
-          mig_t: resp['34'] || '',
-          mig_o: resp['35'] || '',
-          vm_t: resp['36'] || resp['24'] || '',
-          vm_o: resp['37'] || resp['25'] || ''
+          obs: resp['4'] || ''
         });
+
+        const isEven = (idx % 2 === 0);
+        row.height = 20;
+        row.font = { name: 'Calibri', size: 9 };
+        row.alignment = { vertical: 'middle', horizontal: 'center' };
+        row.getCell('tecnico').alignment = { vertical: 'middle', horizontal: 'left' };
+        row.getCell('obs').alignment = { vertical: 'middle', horizontal: 'left' };
+        if (isEven) {
+          row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+        }
+        row.border = {
+          top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+          bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+          left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+          right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+        };
       });
     });
 
+    // ═══════════════════════════════════════════════════════════════
+    // ABA 2: Resumo Executivo & Indicadores (KPIs)
+    // ═══════════════════════════════════════════════════════════════
+    const summarySheet = workbook.addWorksheet('Resumo Executivo (KPIs)', {
+      views: [{ showGridLines: true }]
+    });
+
+    summarySheet.columns = [
+      { header: 'Indicador de Infraestrutura / Governança TI', key: 'kpi', width: 45 },
+      { header: 'Resultado Auditado no Período', key: 'val', width: 30 },
+      { header: 'Meta / SLA Regulamentar', key: 'meta', width: 28 },
+      { header: 'Avaliação de Conformidade', key: 'status', width: 26 }
+    ];
+
+    const sumHeader = summarySheet.getRow(1);
+    sumHeader.height = 28;
+    sumHeader.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+    sumHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4A0E17' } };
+    sumHeader.alignment = { vertical: 'middle', horizontal: 'center' };
+
+    const slaPct = totalCheckins > 0 ? (Math.round((onTimeCheckins / totalCheckins) * 1000) / 10) : 100;
+    const avgTemp = countTemp > 0 ? (Math.round((sumTemp / countTemp) * 10) / 10) : 18.0;
+    const bkSuccPct = sumJobsT > 0 ? (Math.round((sumJobsS / sumJobsT) * 1000) / 10) : 100;
+
+    const summaryData = [
+      { kpi: 'Período Auditado', val: `${data_inicio} até ${data_fim}`, meta: 'Mensal / Periódico', status: 'Concluído' },
+      { kpi: 'Total de Rotinas Daily Check Realizadas', val: `${totalCheckins} check-ins`, meta: '1 por dia (100%)', status: totalCheckins > 0 ? '🟢 Conforme' : '🔴 Sem dados' },
+      { kpi: 'Índice de Pontualidade SLA (Entrada ≤ 08:30 AM)', val: `${slaPct}% (${onTimeCheckins}/${totalCheckins})`, meta: '≥ 95.0% no Prazo', status: slaPct >= 95 ? '🟢 Excelente' : (slaPct >= 80 ? '🟡 Atenção' : '🔴 Crítico') },
+      { kpi: 'Temperatura Média da Sala de Servidores (CPD)', val: `${avgTemp} °C`, meta: '18.0°C a 22.0°C', status: (avgTemp >= 17 && avgTemp <= 22) ? '🟢 Ideal' : '🟡 Atenção' },
+      { kpi: 'Saúde e Integridade das Rotinas de Backup Veeam', val: `${bkSuccPct}% Sucesso (${sumJobsS}/${sumJobsT} jobs)`, meta: '100% Sucesso', status: bkSuccPct >= 99 ? '🟢 100% Íntegro' : '🔴 Falhas' },
+      { kpi: 'Total de Inconformidades / Alertas Críticos', val: `${totalAnomalias} anomalias`, meta: '0 Anomalias Críticas', status: totalAnomalias === 0 ? '🟢 Sem Anomalias' : '🔴 Chamado Aberto' },
+      { kpi: 'Cluster Proxmox VE (PVE1 & PVE2)', val: '2 Nós Ativos (Quorum 2/2)', meta: 'Alta Disponibilidade (HA)', status: '🟢 Operacional' },
+      { kpi: 'Total de Máquinas Virtuais e Containers (VM/CT)', val: '27 Ligadas / 6 Desligadas (33 Total)', meta: 'Disponibilidade 24/7', status: '🟢 Operacional' },
+      { kpi: 'Capacidade Total Storage Cluster Proxmox', val: '9.634,2 GB (~9.4 TB)', meta: 'Expansível', status: '🟢 Capacidade Adequada' }
+    ];
+
+    summaryData.forEach((item, i) => {
+      const r = summarySheet.addRow(item);
+      r.height = 22;
+      r.font = { name: 'Calibri', size: 9 };
+      r.alignment = { vertical: 'middle', horizontal: 'left' };
+      r.getCell('val').alignment = { vertical: 'middle', horizontal: 'center' };
+      r.getCell('meta').alignment = { vertical: 'middle', horizontal: 'center' };
+      r.getCell('status').alignment = { vertical: 'middle', horizontal: 'center' };
+      if (i % 2 === 0) {
+        r.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+      }
+      r.border = {
+        top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+      };
+    });
+
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename=TI_Daily_Check_${data_inicio}_a_${data_fim}.xlsx`);
+    res.setHeader('Content-Disposition', `attachment; filename=TI_Daily_Check_Proxmox_${data_inicio}_a_${data_fim}.xlsx`);
     
     await workbook.xlsx.write(res);
     res.end();

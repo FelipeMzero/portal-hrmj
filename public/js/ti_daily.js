@@ -983,12 +983,65 @@ const tiDaily = {
       el.value = dStr;
       this.tab('form');
     }
+  },
+
+  prepararImpressao: function() {
+    // 1. Convert Chart.js to Base64 image for sharp printing
+    try {
+      const canvas = document.getElementById('tempChart');
+      if (canvas && this.tempChart) {
+        let img = document.getElementById('tempChartImg');
+        if (!img) {
+          img = document.createElement('img');
+          img.id = 'tempChartImg';
+          img.className = 'print-only-chart';
+          canvas.parentNode.insertBefore(img, canvas);
+        }
+        img.src = this.tempChart.toBase64Image('image/png', 1);
+      }
+    } catch (e) {
+      console.warn('Erro ao converter gráfico para impressão:', e);
+    }
+
+    // 2. Set dynamic subtitle in print header
+    try {
+      const elIni = document.getElementById('filtro-inicio')?.value || '';
+      const elFim = document.getElementById('filtro-fim')?.value || '';
+      const sub = document.getElementById('print-subtitulo');
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const dataHoraStr = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} às ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      
+      const elSla = document.getElementById('dash-sla-rate')?.textContent || '100%';
+
+      if (sub && elIni && elFim) {
+        const d1 = elIni.split('-').reverse().join('/');
+        const d2 = elFim.split('-').reverse().join('/');
+        sub.innerHTML = `Período Auditado: <strong>${d1} a ${d2}</strong> · Emitido em: ${dataHoraStr} · Conformidade SLA: <strong>${elSla}</strong>`;
+      }
+
+      // Update timestamp in footnote
+      document.querySelectorAll('.print-timestamp-span').forEach(sp => {
+        sp.textContent = dataHoraStr;
+      });
+    } catch (e) {}
+  },
+
+  imprimir: function() {
+    this.prepararImpressao();
+    window.print();
   }
 };
 
 function DailyCarregar() { tiDaily.carregar(); }
 function DailySalvar() { tiDaily.salvar(); }
 function DashCarregar() { tiDaily.dashCarregar(); }
+
+window.addEventListener('beforeprint', function() {
+  if (typeof tiDaily !== 'undefined') {
+    tiDaily.prepararImpressao();
+  }
+});
 
 $(document).ready(function() {
   tiDaily.init();
