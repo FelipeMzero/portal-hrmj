@@ -1,12 +1,15 @@
 :root {
-  --vinho:         #1e8449;
-  --vinho-deep:    #0f5c33;
-  --vinho-light:   #38b870;
-  --vinho-glow:    rgba(30, 132, 73, 0.18);
-  --vinho-faint:   rgba(30, 132, 73, 0.05);
-  --bg:            #0c1e12;
-  --text:          #0e2a40;
-  --text-muted:    #4a6b85;
+  --vinho:         #5d121f;
+  --vinho-deep:    #3b0713;
+  --vinho-main:    #6b1d29;
+  --vinho-light:   #9c384f;
+  --vinho-glow:    rgba(156, 56, 79, 0.28);
+  --vinho-faint:   rgba(93, 18, 31, 0.06);
+  --gold:          #c69214;
+  --gold-light:    #dfa82a;
+  --bg:            #160307;
+  --text:          #0f172a;
+  --text-muted:    #475569;
   --radius:        24px;
   --radius-sm:     16px;
 }

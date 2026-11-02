@@ -3,30 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login — Presença SAFETY HUDDLE | HRMJ</title>
+  <title>Safety Huddle — Login & Presença Diária | HRMJ</title>
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <style>
     :root {
-      --vinho-deep: #4a0e1b;
-      --vinho-main: #6b1d29;
+      --vinho-deep: #3b0713;
+      --vinho-main: #5d121f;
+      --vinho-card: #6b1d29;
       --vinho-light: #9c384f;
-      --vinho-glow: rgba(156, 56, 79, 0.28);
-      --emerald: #059669;
-      --bg: #1f060b;
+      --vinho-glow: rgba(156, 56, 79, 0.35);
+      --dourado: #c69214;
+      --dourado-light: #dfa82a;
+      --dourado-glow: rgba(223, 168, 42, 0.32);
+      --emerald: #10b981;
+      --bg-dark: #160307;
       --card-bg: #ffffff;
       --text-dark: #0f172a;
       --text-muted: #64748b;
       --border-color: #e2e8f0;
-      --radius-card: 24px;
+      --radius-card: 26px;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       min-height: 100vh;
@@ -36,158 +44,259 @@
       align-items: center;
       justify-content: center;
       font-family: 'Outfit', sans-serif;
-      background: var(--bg);
+      background: var(--bg-dark);
       background-image:
-        radial-gradient(ellipse 900px 700px at 15% 15%, rgba(156, 56, 79, 0.38) 0%, transparent 60%),
-        radial-gradient(ellipse 700px 600px at 85% 85%, rgba(74, 14, 27, 0.6) 0%, transparent 60%);
+        radial-gradient(ellipse 950px 750px at 15% 15%, rgba(156, 56, 79, 0.35) 0%, transparent 65%),
+        radial-gradient(ellipse 800px 700px at 85% 85%, rgba(74, 14, 27, 0.6) 0%, transparent 65%),
+        radial-gradient(circle 500px at 50% 50%, rgba(198, 146, 20, 0.08) 0%, transparent 70%);
       position: relative;
       overflow-x: hidden;
-      padding: 24px 16px;
+      padding: 28px 16px;
     }
 
+    /* Ambient micro-grid */
     body::before {
       content: '';
       position: fixed;
       inset: 0;
-      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-      background-size: 28px 28px;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
       pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Glowing decorative orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.6;
+    }
+    .orb-1 {
+      width: 320px;
+      height: 320px;
+      background: var(--vinho-light);
+      top: 5%;
+      left: 10%;
+    }
+    .orb-2 {
+      width: 260px;
+      height: 260px;
+      background: var(--dourado);
+      bottom: 8%;
+      right: 12%;
+      opacity: 0.25;
     }
 
     .page-wrap {
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 440px;
-      animation: enterCard 0.45s var(--ease) both;
+      max-width: 450px;
+      animation: enterCard 0.5s var(--ease) both;
     }
 
     @keyframes enterCard {
-      from { opacity: 0; transform: translateY(20px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
+    /* Top Brand */
     .brand-top {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     .brand-logo-img {
-      height: 48px;
+      height: 52px;
       width: auto;
       object-fit: contain;
-      filter: brightness(0) invert(1);
-      opacity: 0.96;
-      margin-bottom: 12px;
-      transition: transform 0.25s ease;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+      margin-bottom: 14px;
+      transition: transform 0.25s var(--ease);
     }
-    .brand-logo-img:hover { transform: scale(1.03); }
+    .brand-logo-img:hover {
+      transform: scale(1.03);
+    }
 
-    .badge-security-corp {
+    .badge-governance {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: rgba(255, 255, 255, 0.9);
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(223, 168, 42, 0.35);
+      color: #f8fafc;
       font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 5px 14px;
+      padding: 6px 16px;
       border-radius: 99px;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
     }
-    .badge-security-corp i { color: #34d399; }
+    .badge-governance .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+      animation: pulseDot 1.8s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
 
+    /* Main Card */
     .card {
       background: var(--card-bg);
       border-radius: var(--radius-card);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.12),
+        0 0 40px rgba(107, 29, 41, 0.25);
       overflow: hidden;
       position: relative;
     }
 
     .card-header {
-      background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho-main) 65%, var(--vinho-light) 100%);
-      padding: 30px 28px 26px;
+      background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho-main) 60%, var(--vinho-card) 100%);
+      padding: 34px 30px 28px;
       text-align: center;
       color: #fff;
       position: relative;
       overflow: hidden;
+      border-bottom: 2px solid rgba(223, 168, 42, 0.4);
+    }
+
+    .card-header::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(223, 168, 42, 0.18) 0%, transparent 70%);
+      pointer-events: none;
     }
 
     .card-header::after {
       content: '';
       position: absolute;
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.05);
-      top: -40px;
-      right: -40px;
-      pointer-events: none;
+      bottom: 0;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
     }
 
-    .header-icon {
-      width: 60px;
-      height: 60px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
-      border-radius: 16px;
+    .header-icon-wrap {
+      width: 66px;
+      height: 66px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(223, 168, 42, 0.55);
+      border-radius: 20px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.5rem;
+      font-size: 1.65rem;
       color: #fff;
       margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      position: relative;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .header-icon-wrap i {
+      color: #dfa82a;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
+    }
+    .card-header:hover .header-icon-wrap {
+      transform: translateY(-2px) scale(1.04);
+      border-color: #dfa82a;
     }
 
     .card-header h1 {
-      font-size: 1.3rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      margin-bottom: 6px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
       color: #ffffff;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .card-header h1 span.gold-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #dfa82a 0%, #c69214 100%);
+      color: #3b0713;
+      padding: 3px 8px;
+      border-radius: 6px;
+      vertical-align: middle;
+      letter-spacing: 0.04em;
     }
 
     .card-header p {
-      font-size: 0.82rem;
-      color: rgba(255, 255, 255, 0.8);
-      line-height: 1.45;
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.82);
+      line-height: 1.5;
+      max-width: 340px;
+      margin: 0 auto;
+      font-family: 'DM Sans', sans-serif;
     }
 
     .card-body {
-      padding: 28px 30px 32px;
+      padding: 32px 32px 34px;
     }
 
-    .alert {
+    /* Alert */
+    .alert-danger-box {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.84rem;
-      margin-bottom: 18px;
-      background: #fee2e2;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      margin-bottom: 22px;
+      background: #fef2f2;
       color: #991b1b;
-      border: 1px solid #fecaca;
+      border: 1.5px solid #fecaca;
+      animation: shakeAlert 0.4s ease both;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .alert-danger-box i {
+      font-size: 1.1rem;
+      color: #dc2626;
+      margin-top: 1px;
+      flex-shrink: 0;
     }
 
-    .alert i { margin-top: 2px; flex-shrink: 0; }
+    @keyframes shakeAlert {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
 
+    /* Form Fields */
     .form-group {
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .form-group label {
       display: block;
-      font-size: 0.74rem;
-      font-weight: 700;
+      font-size: 0.76rem;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #475569;
+      color: #334155;
       margin-bottom: 8px;
     }
 
@@ -199,31 +308,35 @@
 
     .input-wrapper i.input-icon-left {
       position: absolute;
-      left: 14px;
+      left: 15px;
       color: #94a3b8;
-      font-size: 0.95rem;
+      font-size: 1rem;
       pointer-events: none;
       transition: color 0.2s ease;
     }
 
     .form-control {
       width: 100%;
-      padding: 13px 44px 13px 42px;
+      padding: 14px 44px 14px 44px;
       background: #f8fafc;
       border: 1.5px solid var(--border-color);
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 0.92rem;
+      border-radius: 14px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
       color: var(--text-dark);
       outline: none;
       transition: all 0.22s var(--ease);
     }
 
-    .form-control::placeholder { color: #94a3b8; }
+    .form-control::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
 
     .form-control:focus {
       background: #ffffff;
-      border-color: var(--vinho-light);
+      border-color: var(--vinho-main);
       box-shadow: 0 0 0 4px var(--vinho-glow);
     }
 
@@ -238,119 +351,202 @@
       border: none;
       color: #94a3b8;
       cursor: pointer;
-      padding: 6px;
-      font-size: 0.92rem;
+      padding: 8px;
+      font-size: 0.95rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: color 0.2s ease;
+      transition: color 0.2s ease, transform 0.2s ease;
+      border-radius: 8px;
     }
-    .btn-toggle-eye:hover { color: var(--vinho-main); }
+    .btn-toggle-eye:hover {
+      color: var(--vinho-main);
+      transform: scale(1.1);
+    }
 
+    /* Submit Button */
     .btn-submit {
       width: 100%;
-      margin-top: 8px;
-      padding: 14px;
-      background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho-main) 70%, var(--vinho-light) 100%);
+      margin-top: 10px;
+      padding: 15px 20px;
+      background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho-main) 65%, var(--vinho-card) 100%);
       color: #ffffff;
       border: none;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 0.92rem;
+      border-radius: 14px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      box-shadow: 0 6px 20px rgba(107, 29, 41, 0.35);
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(93, 18, 31, 0.4);
       transition: all 0.25s var(--ease);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-submit::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(223, 168, 42, 0.25), transparent);
+      transition: left 0.6s ease;
+    }
+    .btn-submit:hover::before {
+      left: 100%;
     }
 
     .btn-submit:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 28px rgba(107, 29, 41, 0.45);
-      filter: brightness(1.05);
+      box-shadow: 0 12px 30px rgba(93, 18, 31, 0.5);
+      filter: brightness(1.06);
+    }
+    .btn-submit:active {
+      transform: translateY(0);
     }
 
+    .btn-submit i {
+      transition: transform 0.2s ease;
+      color: #dfa82a;
+    }
+    .btn-submit:hover i {
+      transform: translateX(4px);
+    }
+
+    /* Session Info Pill */
     .session-info-pill {
-      margin-top: 18px;
-      padding: 10px 14px;
+      margin-top: 22px;
+      padding: 12px 14px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      font-size: 0.74rem;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 600;
       color: #64748b;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 9px;
       text-align: center;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .session-info-pill i {
+      color: var(--emerald);
+      font-size: 0.92rem;
     }
 
-    .session-info-pill i { color: #059669; font-size: 0.85rem; }
+    /* Navigation links below card */
+    .links-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
 
     .back-link {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      margin-top: 22px;
-      color: rgba(255, 255, 255, 0.6);
+      gap: 9px;
+      color: rgba(255, 255, 255, 0.72);
       text-decoration: none;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      transition: color 0.2s ease, transform 0.2s ease;
-      width: 100%;
+      transition: all 0.2s ease;
+      padding: 6px 14px;
+      border-radius: 99px;
     }
     .back-link:hover {
       color: #ffffff;
-      transform: translateX(-2px);
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateX(-3px);
+    }
+
+    .admin-shortcut {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(223, 168, 42, 0.85);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .admin-shortcut:hover {
+      color: #dfa82a;
+      text-decoration: underline;
     }
 
     @media (max-width: 480px) {
-      body { padding: 16px 12px; }
+      body { padding: 18px 12px; }
       .page-wrap { max-width: 100%; }
-      .card-header { padding: 24px 20px 20px; }
-      .card-body { padding: 22px 20px 26px; }
+      .card-header { padding: 26px 20px 22px; }
+      .card-body { padding: 24px 20px 28px; }
+      .card-header h1 { font-size: 1.25rem; }
     }
   </style>
 </head>
 <body>
 
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
   <div class="page-wrap">
+    <!-- Brand Top -->
     <div class="brand-top">
-      <img src="/images/hrmj.png" alt="HRMJ" class="brand-logo-img"><br>
-      <span class="badge-security-corp">
-        <i class="fas fa-shield-halved"></i> Presença Safety Huddle
+      <a href="/" title="Ir para o Portal Principal HRMJ">
+        <img src="/images/hrmj.png" alt="Hospital Regional Menino Jesus - HRMJ" class="brand-logo-img">
+      </a>
+      <br>
+      <span class="badge-governance">
+        <span class="pulse-dot"></span>
+        Governança Clínica & Segurança do Paciente
       </span>
     </div>
 
+    <!-- Login Card -->
     <div class="card">
       <div class="card-header">
-        <div class="header-icon">
-          <i class="fa-solid fa-people-group"></i>
+        <div class="header-icon-wrap">
+          <i class="fa-solid fa-people-roof"></i>
         </div>
-        <h1>SAFETY HUDDLE</h1>
-        <p>Alinhamento diário das lideranças e segurança do paciente</p>
+        <h1>
+          Safety Huddle <span class="gold-tag">HRMJ</span>
+        </h1>
+        <p>Alinhamento diário das lideranças, metas assistenciais e registro oficial de presença</p>
       </div>
 
       <div class="card-body">
         <% if (typeof error !== 'undefined' && error) { %>
-          <div class="alert">
+          <div class="alert-danger-box">
             <i class="fas fa-circle-exclamation"></i>
-            <span><%= error %></span>
+            <div>
+              <strong>Atenção:</strong> <%= error %>
+            </div>
           </div>
         <% } %>
 
         <form action="/huddle/login" method="POST" autocomplete="on">
           <div class="form-group">
-            <label for="username">Usuário AD (Rede)</label>
+            <label for="username">Usuário AD (Rede Corporativa)</label>
             <div class="input-wrapper">
-              <i class="fas fa-user input-icon-left"></i>
-              <input type="text" id="username" name="username" class="form-control" placeholder="ex.: usuario.exemplo" required autofocus autocomplete="username">
+              <i class="fas fa-user-tie input-icon-left"></i>
+              <input type="text"
+                     id="username"
+                     name="username"
+                     class="form-control"
+                     placeholder="ex.: nome.sobrenome"
+                     required
+                     autofocus
+                     autocomplete="username">
             </div>
           </div>
 
@@ -358,36 +554,55 @@
             <label for="password">Senha Corporativa</label>
             <div class="input-wrapper">
               <i class="fas fa-lock input-icon-left"></i>
-              <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
-              <button type="button" class="btn-toggle-eye" onclick="togglePasswordVisibility('password', this)" title="Exibir/Ocultar senha">
+              <input type="password"
+                     id="password"
+                     name="password"
+                     class="form-control"
+                     placeholder="••••••••"
+                     required
+                     autocomplete="current-password">
+              <button type="button"
+                      class="btn-toggle-eye"
+                      onclick="togglePasswordVisibility('password', this)"
+                      title="Exibir ou ocultar senha"
+                      aria-label="Exibir ou ocultar senha">
                 <i class="fas fa-eye"></i>
               </button>
             </div>
           </div>
 
           <button type="submit" class="btn-submit">
-            <span>Registrar Presença</span>
+            <span>Acessar Safety Huddle</span>
             <i class="fas fa-arrow-right-to-bracket"></i>
           </button>
         </form>
 
         <div class="session-info-pill">
-          <i class="fas fa-shield-alt"></i>
-          <span>Autenticação integrada ao AD HRMJ · Sessão segura</span>
+          <i class="fas fa-shield-halved"></i>
+          <span>Autenticação integrada ao Active Directory HRMJ · Sessão Segura SSL</span>
         </div>
       </div>
     </div>
 
-    <a href="/" class="back-link">
-      <i class="fas fa-arrow-left"></i>
-      <span>Voltar ao Portal Principal HRMJ</span>
-    </a>
+    <!-- Footer Links -->
+    <div class="links-footer">
+      <a href="/" class="back-link">
+        <i class="fas fa-arrow-left"></i>
+        <span>Voltar ao Portal Principal HRMJ</span>
+      </a>
+      <a href="/login" class="admin-shortcut">
+        <i class="fas fa-screwdriver-wrench"></i>
+        <span>Acesso Geral do Portal (TI / ADM)</span>
+      </a>
+    </div>
   </div>
 
   <script>
     function togglePasswordVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
       const icon = btn.querySelector('i');
+      if (!input || !icon) return;
+
       if (input.type === 'password') {
         input.type = 'text';
         icon.className = 'fas fa-eye-slash';

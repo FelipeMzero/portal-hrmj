@@ -145,23 +145,24 @@
           {
             label: 'Demandas Identificadas',
             data: demandas,
-            backgroundColor: 'rgba(220, 38, 38, 0.7)',
+            backgroundColor: 'rgba(225, 29, 72, 0.75)',
             borderRadius: 6
           },
           {
             label: 'Resolvidas',
             data: resolvidas,
-            backgroundColor: 'rgba(22, 163, 74, 0.85)',
+            backgroundColor: 'rgba(5, 150, 105, 0.85)',
             borderRadius: 6
           },
           {
             label: 'Taxa Solução (%)',
             data: taxas,
             type: 'line',
-            borderColor: '#0284c7',
-            backgroundColor: '#0284c7',
+            borderColor: '#dfa82a',
+            backgroundColor: '#c69214',
             borderWidth: 3,
             pointRadius: 4,
+            pointBackgroundColor: '#dfa82a',
             yAxisID: 'y1'
           }
         ]
@@ -188,7 +189,7 @@
 
     if (window.huddleAdmin.chartSector) window.huddleAdmin.chartSector.destroy();
 
-    const topSetores = setores.slice(0, 6);
+    const topSetores = setores.slice(0, 8);
     const labels = topSetores.map(s => s.setor);
     const totals = topSetores.map(s => s.total);
 
@@ -199,7 +200,7 @@
         datasets: [{
           data: totals,
           backgroundColor: [
-            '#166534', '#15803d', '#16a34a', '#22c55e', '#4ade80', '#86efac'
+            '#4a0e1b', '#6b1d29', '#9c384f', '#c69214', '#dfa82a', '#059669', '#0284c7', '#d97706'
           ],
           borderWidth: 2,
           borderColor: '#ffffff'
@@ -232,8 +233,8 @@
       data: {
         labels: labels,
         datasets: [
-          { label: 'Resolvidas', data: resolvidas, backgroundColor: '#16a34a', borderRadius: 4 },
-          { label: 'Pendentes', data: pendentes, backgroundColor: '#dc2626', borderRadius: 4 }
+          { label: 'Resolvidas', data: resolvidas, backgroundColor: '#059669', borderRadius: 4 },
+          { label: 'Pendentes', data: pendentes, backgroundColor: '#e11d48', borderRadius: 4 }
         ]
       },
       options: {
