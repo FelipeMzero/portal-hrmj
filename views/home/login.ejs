@@ -4,15 +4,15 @@
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acesso Restrito — TI Instituto Mais Saúde</title>
+  <title>Acesso Restrito — TI HRMJ</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap');
     :root {
-      --navy:      #1a6b3c;
-      --navy-deep: #d4a828;
-      --vinho:     #fde952;
-      --bg:        #0c1e12;
+      --navy:      #9c384f;
+      --navy-deep: #6b1d29;
+      --vinho:     #b84a62;
+      --bg:        #2b080f;
       --card:      #ffffff;
       --text:      #1a1e2e;
       --muted:     #7a6875;
@@ -32,8 +32,8 @@
       padding: 24px;
       background: var(--bg);
       background-image:
-        radial-gradient(ellipse 800px 600px at 20% 10%, rgba(26,42,108,0.5) 0%, transparent 60%),
-        radial-gradient(ellipse 600px 500px at 80% 90%, rgba(30,132,73,0.3) 0%, transparent 60%);
+        radial-gradient(ellipse 800px 600px at 20% 10%, rgba(156,56,79,0.35) 0%, transparent 60%),
+        radial-gradient(ellipse 600px 500px at 80% 90%, rgba(107,29,41,0.4) 0%, transparent 60%);
     }
     body::before {
       content: ''; position: fixed; inset: 0;
@@ -42,11 +42,11 @@
     }
     .login-wrapper { width: 100%; max-width: 420px; position: relative; z-index: 1; }
     .login-eyebrow { text-align: center; margin-bottom: 28px; }
-    .login-eyebrow img { height: 40px; filter: brightness(0) invert(1); opacity: 0.9; margin-bottom: 20px; }
+    .login-eyebrow img { height: 46px; filter: brightness(0) invert(1); opacity: 0.95; margin-bottom: 20px; }
     .security-badge {
       display: inline-flex; align-items: center; gap: 6px;
       background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
-      color: rgba(255,255,255,0.55); font-family: 'Outfit', sans-serif;
+      color: rgba(255,255,255,0.85); font-family: 'Outfit', sans-serif;
       font-size: 0.67rem; font-weight: 700; letter-spacing: 0.12em;
       text-transform: uppercase; padding: 6px 14px; border-radius: 99px;
     }
@@ -56,7 +56,7 @@
     .card-top::before { content: ''; position: absolute; top: -50px; right: -50px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,0.04); pointer-events: none; }
     .lock-icon { width: 52px; height: 52px; background: rgba(255,255,255,0.10); border: 1.5px solid rgba(255,255,255,0.18); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 1.3rem; color: rgba(255,255,255,0.85); }
     .card-top h2 { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.25rem; color: white; margin-bottom: 6px; }
-    .card-top p { font-size: 0.82rem; color: rgba(255,255,255,0.55); }
+    .card-top p { font-size: 0.82rem; color: rgba(255,255,255,0.75); }
     .card-body { padding: 28px 32px 32px; }
     .flash-messages { margin-bottom: 20px; }
     .alert { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; font-size: 0.83rem; margin-bottom: 8px; line-height: 1.4; }
@@ -70,9 +70,9 @@
     .input-wrap i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--light); font-size: 0.9rem; transition: var(--t); z-index: 1; pointer-events: none; }
     .form-control { width: 100%; padding: 13px 14px 13px 44px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Outfit', sans-serif; font-size: 0.92rem; color: var(--text); background: #fafaf9; transition: var(--t); outline: none; }
     .form-control::placeholder { color: var(--light); }
-    .form-control:focus { border-color: var(--navy); background: white; box-shadow: 0 0 0 4px rgba(26,42,108,0.10); }
+    .form-control:focus { border-color: var(--navy); background: white; box-shadow: 0 0 0 4px rgba(156,56,79,0.15); }
     .form-control:focus + i, .input-wrap:focus-within i { color: var(--navy); }
-    .btn-login { width: 100%; margin-top: 8px; padding: 14px; background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: white; border: none; border-radius: 10px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.88rem; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: var(--t); box-shadow: 0 4px 14px rgba(15,26,68,0.30); }
+    .btn-login { width: 100%; margin-top: 8px; padding: 14px; background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: white; border: none; border-radius: 10px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.88rem; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: var(--t); box-shadow: 0 4px 14px rgba(107,29,41,0.30); }
     .btn-login:hover { background: linear-gradient(135deg, var(--navy), #3d5aff); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(15,26,68,0.35); }
     .btn-login:active { transform: translateY(0); }
     .back-to-portal { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 22px; color: rgba(255,255,255,0.35); text-decoration: none; font-size: 0.78rem; font-family: 'Outfit', sans-serif; font-weight: 500; letter-spacing: 0.02em; transition: var(--t); }
@@ -88,7 +88,7 @@
 <body>
   <div class="login-wrapper">
     <div class="login-eyebrow">
-      <img src="https://www.institutomaissaude.org.br/wp-content/uploads/2024/04/cropped-IMS_logo_horizontal_principal_RGB-1-300x107.png" alt="IMS"><br>
+      <img src="/images/hrmj.png" alt="HRMJ"><br>
       <span class="security-badge"><i class="fas fa-shield-halved"></i> Área Restrita</span>
     </div>
     <div class="login-card">

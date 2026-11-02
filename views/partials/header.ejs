@@ -1,72 +1,72 @@
-<header class="main-portal-header">
-  <div class="header-flex">
-    <!-- Identificação Institucional -->
-    <div class="header-ribbon" style="display:flex;align-items:center;gap:14px;">
-      <a href="/" style="display:flex;align-items:center;text-decoration:none;">
-        <img src="/images/hrmj.png" alt="Hospital Regional Menino Jesus - HRMJ" class="logo-img" style="height:44px;width:auto;object-fit:contain;">
+<header class="main-portal-header" style="background:linear-gradient(135deg, #6b1d29 0%, #9c384f 100%); padding:0; box-shadow:0 4px 28px rgba(107,29,41,0.35); position:sticky; top:0; z-index:900; border-bottom:1px solid rgba(255,255,255,0.12);">
+  <div class="header-flex" style="display:flex; justify-content:space-between; align-items:center; width:94%; max-width:1400px; margin:0 auto; height:72px;">
+    <!-- Identificação Institucional & Breadcrumbs -->
+    <div class="header-ribbon" style="display:flex; align-items:center; gap:14px;">
+      <a href="/" style="display:flex; align-items:center; text-decoration:none;">
+        <img src="/images/hrmj.png" alt="Hospital Regional Menino Jesus - HRMJ" class="logo-img" style="height:44px; width:auto; object-fit:contain; filter:brightness(0) invert(1);">
       </a>
       
       <!-- Trilha de navegação (Breadcrumbs) -->
-      <div class="header-breadcrumbs-tag" style="display:flex;align-items:center;gap:6px;font-size:0.75rem;font-weight:700;color:rgba(255,255,255,0.85);background:rgba(0,0,0,0.18);padding:4px 12px;border-radius:99px;border:1px solid rgba(255,255,255,0.15);">
+      <div class="header-breadcrumbs-tag" style="display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:700; color:rgba(255,255,255,0.85); background:rgba(0,0,0,0.22); padding:5px 12px; border-radius:99px; border:1px solid rgba(255,255,255,0.18);">
         <span>Portal institucional</span>
-        <i class="fas fa-chevron-right" style="font-size:0.6rem;opacity:0.6;"></i>
-        <span style="color:#a7f3d0;" id="headerCurrentPage">Início</span>
+        <i class="fas fa-chevron-right" style="font-size:0.6rem; opacity:0.6;"></i>
+        <span style="color:#fde047;" id="headerCurrentPage">Início</span>
       </div>
     </div>
 
     <!-- Status de Conexão & IP da Máquina -->
     <% const headerIp = (typeof clientIp !== 'undefined' && clientIp) ? clientIp : '172.60.0.2'; %>
-    <div class="connection-status-bar" style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.12);padding:5px 14px;border-radius:99px;border:1px solid rgba(255,255,255,0.22);font-size:0.75rem;font-weight:700;color:white;">
-      <div style="display:flex;align-items:center;gap:6px;">
-        <span style="display:inline-block;width:8px;height:8px;background:#34d399;border-radius:50%;box-shadow:0 0 8px #34d399;animation:pulseDot 2s infinite;"></span>
+    <div class="connection-status-bar" style="display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.14); padding:6px 14px; border-radius:99px; border:1px solid rgba(255,255,255,0.25); font-size:0.75rem; font-weight:700; color:white;">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="display:inline-block; width:8px; height:8px; background:#4ade80; border-radius:50%; box-shadow:0 0 8px #4ade80; animation:pulseDot 2s infinite;"></span>
         <span style="letter-spacing:0.02em;">Rede institucional</span>
       </div>
       <span style="opacity:0.4;">|</span>
-      <span style="font-family:monospace;letter-spacing:0.03em;">IP: <%= headerIp %></span>
-      <button onclick="abrirDiagnosticoRede()" style="background:rgba(255,255,255,0.2);border:none;color:white;padding:3px 10px;border-radius:99px;font-size:0.7rem;font-weight:800;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.35)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">
+      <span style="font-family:monospace; letter-spacing:0.03em;">IP: <%= headerIp %></span>
+      <button onclick="abrirDiagnosticoRede()" style="background:rgba(255,255,255,0.22); border:none; color:white; padding:3px 10px; border-radius:99px; font-size:0.7rem; font-weight:800; cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.38)'" onmouseout="this.style.background='rgba(255,255,255,0.22)'">
         Testar conexão
       </button>
     </div>
     
     <!-- Atalhos Rápidos & Perfil -->
-    <nav style="display:flex;align-items:center;gap:8px;">
+    <nav style="display:flex; align-items:center; gap:8px;">
       <!-- Global Search Button (Ctrl+K) -->
-      <button class="nav-link-talentos" onclick="openGlobalSearch()" title="Busca Global (Ctrl+K)" style="cursor:pointer;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);">
-        <i class="fas fa-magnifying-glass"></i> <span style="font-size:0.75rem;opacity:0.85;">Busca</span> <kbd style="font-size:0.65rem;background:rgba(0,0,0,0.2);padding:2px 5px;border-radius:4px;margin-left:2px;">Ctrl+K</kbd>
+      <button class="nav-link-talentos" onclick="openGlobalSearch()" title="Busca Global (Ctrl+K)" style="cursor:pointer; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); color:white; padding:7px 14px; border-radius:99px; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:6px;">
+        <i class="fas fa-magnifying-glass"></i> <span>Busca</span> <kbd style="font-size:0.65rem; background:rgba(0,0,0,0.25); padding:2px 5px; border-radius:4px;">Ctrl+K</kbd>
       </button>
 
       <!-- Atalho: Link para Gestão -->
-      <a href="/adm" class="nav-link-talentos" title="Painel de Gestão da Intranet" style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.3);font-weight:800;">
-        <i class="fas fa-sliders"></i> <span style="font-size:0.75rem;">Gestão</span>
+      <a href="/adm" class="nav-link-talentos" title="Painel de Gestão da Intranet" style="background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.35); color:white; padding:7px 16px; border-radius:99px; font-weight:800; font-size:0.75rem; text-decoration:none; display:flex; align-items:center; gap:6px;">
+        <i class="fas fa-sliders"></i> <span>Gestão</span>
       </a>
 
       <!-- Notification Bell -->
-      <div style="position:relative;display:inline-block;">
-        <button id="btnNotif" class="nav-link-talentos" onclick="toggleNotifications()" title="Notificações & Pendências" style="cursor:pointer;position:relative;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);">
+      <div style="position:relative; display:inline-block;">
+        <button id="btnNotif" class="nav-link-talentos" onclick="toggleNotifications()" title="Notificações & Pendências" style="cursor:pointer; position:relative; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); color:white; padding:7px 12px; border-radius:99px;">
           <i class="fas fa-bell"></i>
-          <span id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#dc2626;color:white;font-size:0.65rem;font-weight:900;padding:2px 6px;border-radius:99px;border:2px solid #0f3d23;">0</span>
+          <span id="notifBadge" style="display:none; position:absolute; top:-4px; right:-4px; background:#dc2626; color:white; font-size:0.65rem; font-weight:900; padding:2px 6px; border-radius:99px; border:2px solid #6b1d29;">0</span>
         </button>
 
-        <div id="dropdownNotif" style="display:none;position:absolute;right:0;top:42px;width:320px;background:white;color:#1e293b;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.2);border:1px solid rgba(0,0,0,0.1);z-index:99999;padding:12px;font-family:'Outfit',sans-serif;">
-          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:8px;">
-            <strong style="font-size:0.85rem;color:#0f172a;"><i class="fas fa-bell" style="color:var(--vinho);"></i> Pendências Huddle</strong>
-            <span id="notifCountLabel" style="font-size:0.7rem;font-weight:700;color:#64748b;">0 pendências</span>
+        <div id="dropdownNotif" style="display:none; position:absolute; right:0; top:42px; width:320px; background:white; color:#1e293b; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.2); border:1px solid rgba(0,0,0,0.1); z-index:99999; padding:12px; font-family:'Outfit',sans-serif;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:8px;">
+            <strong style="font-size:0.85rem; color:#0f172a;"><i class="fas fa-bell" style="color:#9c384f;"></i> Pendências Huddle</strong>
+            <span id="notifCountLabel" style="font-size:0.7rem; font-weight:700; color:#64748b;">0 pendências</span>
           </div>
-          <div id="notifListContainer" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
-            <div style="text-align:center;padding:12px;color:#94a3b8;font-size:0.78rem;">Carregando notificações...</div>
+          <div id="notifListContainer" style="max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
+            <div style="text-align:center; padding:12px; color:#94a3b8; font-size:0.78rem;">Carregando notificações...</div>
           </div>
         </div>
       </div>
 
       <!-- Perfil / Iniciais: HR -->
-      <div style="display:flex;align-items:center;gap:6px;margin-left:4px;" title="Hospital Regional Menino Jesus">
-        <div style="width:34px;height:34px;border-radius:50%;background:#ffffff;color:#0f5c33;font-weight:900;font-size:0.82rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.2);border:2px solid #a7f3d0;">
+      <div style="display:flex; align-items:center; gap:6px; margin-left:4px;" title="Hospital Regional Menino Jesus">
+        <div style="width:34px; height:34px; border-radius:50%; background:#ffffff; color:#6b1d29; font-weight:900; font-size:0.82rem; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.2); border:2px solid #fecdd3;">
           <%= (typeof user !== 'undefined' && user && user.username) ? user.username.slice(0, 2).toUpperCase() : 'HR' %>
         </div>
       </div>
 
       <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
-        <a href="/auth/logout" class="nav-link-talentos" style="background:rgba(255,100,100,0.2);border-color:rgba(255,100,100,0.4);" title="Encerrar sessão">
+        <a href="/auth/logout" class="nav-link-talentos" style="background:rgba(255,100,100,0.25); border:1px solid rgba(255,150,150,0.4); color:white; padding:7px 12px; border-radius:99px; text-decoration:none;" title="Encerrar sessão">
           <i class="fas fa-power-off"></i>
         </a>
       <% } %>
@@ -76,9 +76,9 @@
 
 <style>
   @keyframes pulseDot {
-    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52,211,153,0.7); }
-    70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(52,211,153,0); }
-    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52,211,153,0); }
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(74,222,128,0.7); }
+    70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(74,222,128,0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(74,222,128,0); }
   }
   @media (max-width: 900px) {
     .connection-status-bar { display: none !important; }
@@ -87,76 +87,76 @@
 </style>
 
 <!-- 2.4 Modal / Janela Pop-up: Teste de Conexão (Diagnóstico Rápido) -->
-<div id="modalDiagnosticoRede" class="modal" role="dialog" aria-modal="true" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(6px);z-index:999999;align-items:center;justify-content:center;padding:20px;font-family:'Outfit',sans-serif;">
-  <div style="background:white;width:100%;max-width:540px;border-radius:18px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.3);overflow:hidden;border:1px solid rgba(0,0,0,0.1);animation:fadeSlideUp 0.25s ease;">
-    <div style="padding:18px 24px;border-bottom:1px solid #e2e8f0;background:#f8faf9;display:flex;align-items:center;justify-content:space-between;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div style="width:36px;height:36px;border-radius:10px;background:#dcfce7;color:#166534;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">
+<div id="modalDiagnosticoRede" class="modal" role="dialog" aria-modal="true" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(6px); z-index:999999; align-items:center; justify-content:center; padding:20px; font-family:'Outfit',sans-serif;">
+  <div style="background:white; width:100%; max-width:540px; border-radius:18px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.3); overflow:hidden; border:1px solid rgba(0,0,0,0.1); animation:fadeSlideUp 0.25s ease;">
+    <div style="padding:18px 24px; border-bottom:1px solid #e2e8f0; background:#f8faf9; display:flex; align-items:center; justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="width:36px; height:36px; border-radius:10px; background:#dcfce7; color:#166534; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
           <i class="fas fa-network-wired"></i>
         </div>
         <div>
-          <h3 style="font-size:1.15rem;font-weight:900;color:#0f5c33;margin:0;">Teste de conexão</h3>
-          <span style="font-size:0.76rem;color:#64748b;font-weight:700;">IP da Estação: <code style="color:#0f5c33;background:#e2e8f0;padding:1px 6px;border-radius:4px;"><%= headerIp %></code></span>
+          <h3 style="font-size:1.15rem; font-weight:900; color:#1e293b; margin:0;">Teste de conexão</h3>
+          <span style="font-size:0.76rem; color:#64748b; font-weight:700;">IP da Estação: <code style="color:#0f5c33; background:#e2e8f0; padding:1px 6px; border-radius:4px;"><%= headerIp %></code></span>
         </div>
       </div>
-      <button onclick="fecharDiagnosticoRede()" style="background:none;border:none;font-size:1.4rem;color:#94a3b8;cursor:pointer;line-height:1;">&times;</button>
+      <button onclick="fecharDiagnosticoRede()" style="background:none; border:none; font-size:1.4rem; color:#94a3b8; cursor:pointer; line-height:1;">&times;</button>
     </div>
 
     <div style="padding:22px 24px;">
-      <div id="diagnosticoLoading" style="text-align:center;padding:30px 10px;display:none;">
-        <i class="fas fa-spinner fa-spin" style="font-size:2rem;color:var(--vinho);"></i>
-        <div style="margin-top:10px;font-weight:700;font-size:0.88rem;color:#475569;">Executando testes de conectividade...</div>
+      <div id="diagnosticoLoading" style="text-align:center; padding:30px 10px; display:none;">
+        <i class="fas fa-spinner fa-spin" style="font-size:2rem; color:#9c384f;"></i>
+        <div style="margin-top:10px; font-weight:700; font-size:0.88rem; color:#475569;">Executando testes de conectividade...</div>
       </div>
 
-      <div id="diagnosticoResultados" style="display:flex;flex-direction:column;gap:12px;">
+      <div id="diagnosticoResultados" style="display:flex; flex-direction:column; gap:12px;">
         <!-- Item 1: Internet -->
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
           <div>
-            <div style="font-weight:800;font-size:0.88rem;color:#0f172a;">1. Internet</div>
-            <div style="font-size:0.74rem;color:#64748b;">Destino do teste: <strong>8.8.8.8</strong> (DNS Global)</div>
+            <div style="font-weight:800; font-size:0.88rem; color:#0f172a;">1. Internet</div>
+            <div style="font-size:0.74rem; color:#64748b;">Destino do teste: <strong>8.8.8.8</strong> (DNS Global)</div>
           </div>
           <div style="text-align:right;">
-            <span style="background:#dcfce7;color:#166534;border:1px solid #bbf7d0;font-size:0.75rem;font-weight:800;padding:3px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;" id="statusDiagInternet">
+            <span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; font-size:0.75rem; font-weight:800; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px;" id="statusDiagInternet">
               <i class="fas fa-check-circle"></i> Internet OK
             </span>
-            <div style="font-size:0.7rem;color:#64748b;margin-top:2px;" id="latenciaDiagInternet">18ms</div>
+            <div style="font-size:0.7rem; color:#64748b; margin-top:2px;" id="latenciaDiagInternet">18ms</div>
           </div>
         </div>
 
         <!-- Item 2: Sistema TASY -->
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
           <div>
-            <div style="font-weight:800;font-size:0.88rem;color:#0f172a;">2. Sistema TASY</div>
-            <div style="font-size:0.74rem;color:#64748b;">Destino do teste: <strong>10.0.10.11</strong> (Prontuário)</div>
+            <div style="font-weight:800; font-size:0.88rem; color:#0f172a;">2. Sistema TASY</div>
+            <div style="font-size:0.74rem; color:#64748b;">Destino: <strong>https://tasy.sistemasims.org.br/</strong></div>
           </div>
           <div style="text-align:right;">
-            <span style="background:#dcfce7;color:#166534;border:1px solid #bbf7d0;font-size:0.75rem;font-weight:800;padding:3px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;" id="statusDiagTasy">
+            <span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; font-size:0.75rem; font-weight:800; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px;" id="statusDiagTasy">
               <i class="fas fa-check-circle"></i> Comunicação com o TASY OK
             </span>
-            <div style="font-size:0.7rem;color:#64748b;margin-top:2px;" id="latenciaDiagTasy">3ms</div>
+            <div style="font-size:0.7rem; color:#64748b; margin-top:2px;" id="latenciaDiagTasy">3ms</div>
           </div>
         </div>
 
         <!-- Item 3: AD HRMJ -->
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
           <div>
-            <div style="font-weight:800;font-size:0.88rem;color:#0f172a;">3. Controlador de Domínio (AD)</div>
-            <div style="font-size:0.74rem;color:#64748b;">Destino do teste: <strong>10.172.0.28</strong> (Autenticação)</div>
+            <div style="font-weight:800; font-size:0.88rem; color:#0f172a;">3. Controlador de Domínio (AD)</div>
+            <div style="font-size:0.74rem; color:#64748b;">Destino do teste: <strong>10.172.0.28</strong> (Autenticação)</div>
           </div>
           <div style="text-align:right;">
-            <span style="background:#dcfce7;color:#166534;border:1px solid #bbf7d0;font-size:0.75rem;font-weight:800;padding:3px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;" id="statusDiagAD">
+            <span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; font-size:0.75rem; font-weight:800; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px;" id="statusDiagAD">
               <i class="fas fa-check-circle"></i> AD HRMJ OK
             </span>
-            <div style="font-size:0.7rem;color:#64748b;margin-top:2px;" id="latenciaDiagAD">2ms</div>
+            <div style="font-size:0.7rem; color:#64748b; margin-top:2px;" id="latenciaDiagAD">2ms</div>
           </div>
         </div>
       </div>
 
-      <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-        <button onclick="carregarDiagnosticoRede()" style="background:linear-gradient(135deg, #0f5c33, #1e8449);color:white;border:none;padding:10px 20px;border-radius:99px;font-size:0.85rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(26,107,60,0.25);">
+      <div style="margin-top:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <button onclick="carregarDiagnosticoRede()" style="background:linear-gradient(135deg, #6b1d29, #9c384f); color:white; border:none; padding:10px 20px; border-radius:99px; font-size:0.85rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 4px 12px rgba(107,29,41,0.25);">
           <i class="fas fa-rotate"></i> Testar novamente
         </button>
-        <span style="font-size:0.73rem;color:#64748b;font-style:italic;">
+        <span style="font-size:0.73rem; color:#64748b; font-style:italic;">
           * Os testes são executados pelo servidor da intranet.
         </span>
       </div>
@@ -165,15 +165,15 @@
 </div>
 
 <!-- Global Search Modal Overlay -->
-<div id="modalGlobalSearch" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(6px);z-index:999999;align-items:flex-start;justify-content:center;padding-top:80px;font-family:'Outfit',sans-serif;">
-  <div style="background:white;width:90%;max-width:640px;border-radius:16px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.3);overflow:hidden;border:1px solid rgba(0,0,0,0.1);animation:fadeSlideUp 0.25s ease;">
-    <div style="display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid #e2e8f0;background:#f8faf9;gap:12px;">
-      <i class="fas fa-magnifying-glass" style="color:var(--vinho);font-size:1.1rem;"></i>
-      <input type="text" id="globalSearchInput" placeholder="Buscar ramais, documentos, módulos ou demandas Huddle..." style="flex:1;border:none;background:transparent;outline:none;font-family:'Outfit',sans-serif;font-size:0.95rem;font-weight:600;color:#0f172a;">
-      <kbd style="font-size:0.7rem;background:#e2e8f0;color:#475569;padding:3px 7px;border-radius:6px;font-weight:700;">ESC</kbd>
+<div id="modalGlobalSearch" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(6px); z-index:999999; align-items:flex-start; justify-content:center; padding-top:80px; font-family:'Outfit',sans-serif;">
+  <div style="background:white; width:90%; max-width:640px; border-radius:16px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.3); overflow:hidden; border:1px solid rgba(0,0,0,0.1); animation:fadeSlideUp 0.25s ease;">
+    <div style="display:flex; align-items:center; padding:14px 18px; border-bottom:1px solid #e2e8f0; background:#f8faf9; gap:12px;">
+      <i class="fas fa-magnifying-glass" style="color:#9c384f; font-size:1.1rem;"></i>
+      <input type="text" id="globalSearchInput" placeholder="Buscar ramais, documentos, módulos ou demandas Huddle..." style="flex:1; border:none; background:transparent; outline:none; font-family:'Outfit',sans-serif; font-size:0.95rem; font-weight:600; color:#0f172a;">
+      <kbd style="font-size:0.7rem; background:#e2e8f0; color:#475569; padding:3px 7px; border-radius:6px; font-weight:700;">ESC</kbd>
     </div>
-    <div id="globalSearchResults" style="max-height:380px;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:6px;">
-      <div style="text-align:center;padding:30px;color:#94a3b8;font-size:0.85rem;">Digite para buscar ramais, normas, POPs ou módulos do portal...</div>
+    <div id="globalSearchResults" style="max-height:380px; overflow-y:auto; padding:10px 14px; display:flex; flex-direction:column; gap:6px;">
+      <div style="text-align:center; padding:30px; color:#94a3b8; font-size:0.85rem;">Digite para buscar ramais, normas, POPs ou módulos do portal...</div>
     </div>
   </div>
 </div>
@@ -271,7 +271,7 @@
         clearTimeout(timer);
         const q = this.value.trim();
         if (q.length < 2) {
-          container.innerHTML = '<div style="text-align:center;padding:30px;color:#94a3b8;font-size:0.85rem;">Digite ao menos 2 caracteres para buscar...</div>';
+          container.innerHTML = '<div style="text-align:center; padding:30px; color:#94a3b8; font-size:0.85rem;">Digite ao menos 2 caracteres para buscar...</div>';
           return;
         }
 
@@ -281,23 +281,23 @@
             .then(data => {
               const list = data.results || [];
               if (list.length === 0) {
-                container.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8;font-size:0.85rem;">Nenhum resultado encontrado.</div>';
+                container.innerHTML = '<div style="text-align:center; padding:24px; color:#94a3b8; font-size:0.85rem;">Nenhum resultado encontrado.</div>';
                 return;
               }
               let html = '';
               list.forEach(item => {
                 html += `
-                  <a href="${item.url}" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;text-decoration:none;background:#f8faf9;border:1px solid #e2e8f0;transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8faf9'">
-                    <div style="display:flex;align-items:center;gap:12px;">
-                      <div style="width:34px;height:34px;border-radius:8px;background:rgba(26,107,60,0.08);color:var(--navy);display:flex;align-items:center;justify-content:center;">
+                  <a href="${item.url}" style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:8px; text-decoration:none; background:#f8faf9; border:1px solid #e2e8f0; transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8faf9'">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                      <div style="width:34px; height:34px; border-radius:8px; background:rgba(156,56,79,0.08); color:#9c384f; display:flex; align-items:center; justify-content:center;">
                         <i class="${item.icon || 'fas fa-link'}"></i>
                       </div>
                       <div>
-                        <strong style="font-size:0.85rem;color:#0f172a;display:block;">${item.title}</strong>
-                        <span style="font-size:0.72rem;color:#64748b;">${item.sub || item.url}</span>
+                        <strong style="font-size:0.85rem; color:#0f172a; display:block;">${item.title}</strong>
+                        <span style="font-size:0.72rem; color:#64748b;">${item.sub || item.url}</span>
                       </div>
                     </div>
-                    <span style="font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:99px;background:#e2e8f0;color:#334155;text-transform:uppercase;">${item.type}</span>
+                    <span style="font-size:0.68rem; font-weight:700; padding:2px 8px; border-radius:99px; background:#e2e8f0; color:#334155; text-transform:uppercase;">${item.type}</span>
                   </a>
                 `;
               });
@@ -322,16 +322,16 @@
           let html = '';
           (data.notifications || []).forEach(n => {
             html += `
-              <a href="${n.link}" style="display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;text-decoration:none;background:#f8faf9;border-left:3px solid ${n.type==='danger'?'#dc2626':'#d97706'};">
-                <strong style="font-size:0.78rem;color:#0f172a;">${n.title}</strong>
-                <span style="font-size:0.72rem;color:#475569;line-height:1.2;">${n.text}</span>
-                <span style="font-size:0.65rem;color:#94a3b8;margin-top:2px;">Resp: ${n.responsavel} · ${n.data}</span>
+              <a href="${n.link}" style="display:flex; flex-direction:column; gap:2px; padding:8px 10px; border-radius:8px; text-decoration:none; background:#f8faf9; border-left:3px solid ${n.type==='danger'?'#dc2626':'#d97706'};">
+                <strong style="font-size:0.78rem; color:#0f172a;">${n.title}</strong>
+                <span style="font-size:0.72rem; color:#475569; line-height:1.2;">${n.text}</span>
+                <span style="font-size:0.65rem; color:#94a3b8; margin-top:2px;">Resp: ${n.responsavel} · ${n.data}</span>
               </a>
             `;
           });
           if (listContainer) listContainer.innerHTML = html;
         } else {
-          if (listContainer) listContainer.innerHTML = '<div style="text-align:center;padding:14px;color:#16a34a;font-weight:700;font-size:0.78rem;"><i class="fas fa-check-circle"></i> Nenhuma pendência atrasada!</div>';
+          if (listContainer) listContainer.innerHTML = '<div style="text-align:center; padding:14px; color:#16a34a; font-weight:700; font-size:0.78rem;"><i class="fas fa-check-circle"></i> Nenhuma pendência atrasada!</div>';
         }
       })
       .catch(() => {});

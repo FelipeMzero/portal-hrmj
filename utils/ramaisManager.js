@@ -4,6 +4,7 @@ const path = require('path');
 const RAMAIS_PATH = path.join(__dirname, '..', 'data', 'telefonia.json');
 
 const DEFAULT_RAMAIS = [
+  { id: 'ramal-6629', ramal: '6629', setor: 'TECNOLOGIA DA INFORMAÇÃO (TI)', responsavel: 'Coordenação e Suporte de TI', localizacao: 'Prédio Administrativo - Sala TI', categoria: 'TI', ativo: true },
   { id: 'ramal-761', ramal: '761', setor: 'Tecnologia da Informação - Coordenação', responsavel: 'Coordenação de TI', localizacao: 'Prédio Administrativo - Sala TI', categoria: 'TI', ativo: true },
   { id: 'ramal-762', ramal: '762', setor: 'Tecnologia da Informação - Suporte Técnico', responsavel: 'Plantão Técnico TI', localizacao: 'Prédio Administrativo - Sala TI', categoria: 'TI', ativo: true },
   { id: 'ramal-701', ramal: '701', setor: 'Diretoria Geral', responsavel: 'Diretoria Executiva', localizacao: 'Gabinete Diretoria', categoria: 'Diretoria', ativo: true },
@@ -25,6 +26,9 @@ function getRamais() {
   let list = dbAdapter.readJSON(RAMAIS_PATH, []);
   if (!Array.isArray(list) || list.length === 0) {
     list = DEFAULT_RAMAIS;
+    dbAdapter.writeJSON(RAMAIS_PATH, list);
+  } else if (!list.some(r => String(r.ramal) === '6629')) {
+    list.unshift(DEFAULT_RAMAIS[0]);
     dbAdapter.writeJSON(RAMAIS_PATH, list);
   }
   return list;

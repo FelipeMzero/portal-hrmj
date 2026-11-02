@@ -2,9 +2,9 @@
   // Cálculo do contador regressivo para a Auditoria ONA (27 e 28 de Outubro de 2026)
   const _now = new Date();
   const _today = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate());
-  const _day0 = new Date(2026, 9, 26); // 26/10/2026
-  const _day1 = new Date(2026, 9, 27); // 27/10/2026
-  const _day2 = new Date(2026, 9, 28); // 28/10/2026
+  const _day0 = new Date(2026, 9, 26);
+  const _day1 = new Date(2026, 9, 27);
+  const _day2 = new Date(2026, 9, 28);
 
   let _onaBannerHtml = '';
   let _onaSplashTitle = '';
@@ -53,7 +53,7 @@
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    .ona-splash{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#0f5c33,#1e8449);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;animation:onaSplashAnim 3.8s ease-in-out forwards;pointer-events:none}
+    .ona-splash{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#6b1d29,#9c384f);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;animation:onaSplashAnim 3.8s ease-in-out forwards;pointer-events:none}
     .ona-splash-content{text-align:center;color:#fff;animation:onaContentFade 3.8s ease-in-out forwards}
     .ona-splash-icon{font-size:5rem;display:block;margin-bottom:24px;opacity:0;animation:onaIconIn .6s .2s ease-out forwards}
     .ona-splash-title{font-size:2.8rem;font-weight:700;line-height:1.2;opacity:0;animation:onaTextIn .6s .5s ease-out forwards}
@@ -62,30 +62,30 @@
     @keyframes onaContentFade{0%,60%{opacity:1}100%{opacity:0}}
     @keyframes onaIconIn{0%{opacity:0;transform:scale(.3) rotate(-15deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
     @keyframes onaTextIn{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
-    .ona-banner{background:linear-gradient(135deg,#0f5c33,#1e8449);color:#fff;text-align:center;padding:10px 20px;font-family:'Outfit',sans-serif;font-weight:600;font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:12px;position:relative;overflow:hidden;flex-wrap:wrap}
+    .ona-banner{background:linear-gradient(135deg,#6b1d29,#9c384f);color:#fff;text-align:center;padding:10px 20px;font-family:'Outfit',sans-serif;font-weight:600;font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:12px;position:relative;overflow:hidden;flex-wrap:wrap}
     .ona-pill{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:3px 12px;border-radius:999px;font-weight:700;letter-spacing:.02em;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
     .ona-shine{position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.4) 50%,transparent 100%);width:60%;animation:onaShine 3s ease-in-out infinite;pointer-events:none}
     .ona-close{background:rgba(255,255,255,.2);border:none;color:#fff;cursor:pointer;padding:4px 12px;border-radius:99px;font-size:.8rem;font-weight:700;transition:background .2s}
     .ona-close:hover{background:rgba(255,255,255,.35)}
     @keyframes onaShine{0%{transform:translateX(-100%) skewX(-20deg)}100%{transform:translateX(350%) skewX(-20deg)}}
 
-    /* Layout do Portal Institucional com Barra Lateral */
+    /* Layout Integrado com Barra Lateral e Conteúdo em Abas */
     .portal-main-grid {
       display: grid;
       grid-template-columns: 290px 1fr;
       gap: 28px;
       width: 94%;
       max-width: 1400px;
-      margin: 24px auto 60px;
+      margin: 28px auto 60px;
       align-items: start;
     }
 
-    /* 2.2 Barra Lateral (Navegação Principal) */
+    /* Barra Lateral */
     .portal-sidebar {
       background: #ffffff;
       border-radius: 18px;
-      border: 1px solid rgba(26,107,60,0.14);
-      box-shadow: 0 4px 20px rgba(15,92,51,0.06);
+      border: 1px solid rgba(156,56,79,0.14);
+      box-shadow: 0 4px 20px rgba(107,29,41,0.06);
       padding: 20px 16px;
       position: sticky;
       top: 86px;
@@ -99,7 +99,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #5a7a68;
+      color: #7a6050;
       padding: 0 8px 4px;
       border-bottom: 1px solid #f1f5f9;
     }
@@ -107,23 +107,23 @@
     .sidebar-menu-list {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
       list-style: none;
       padding: 0;
       margin: 0;
     }
 
-    .sidebar-menu-item a, .sidebar-menu-item button {
+    .sidebar-menu-item button, .sidebar-menu-item a {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
+      gap: 12px;
+      padding: 10px 14px;
       border-radius: 10px;
       color: #1e293b;
-      font-size: 0.86rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
       text-decoration: none;
-      transition: all 0.2s;
+      transition: all 0.22s;
       width: 100%;
       background: none;
       border: none;
@@ -132,31 +132,40 @@
       font-family: inherit;
     }
 
-    .sidebar-menu-item a i, .sidebar-menu-item button i {
-      font-size: 0.95rem;
-      color: #1a6b3c;
-      width: 18px;
+    .sidebar-menu-item button i, .sidebar-menu-item a i {
+      font-size: 1rem;
+      color: #9c384f;
+      width: 20px;
       text-align: center;
+      transition: all 0.22s;
     }
 
-    .sidebar-menu-item a:hover, .sidebar-menu-item button:hover {
-      background: #f0fdf4;
-      color: #0f5c33;
-      transform: translateX(3px);
+    .sidebar-menu-item button:hover, .sidebar-menu-item a:hover {
+      background: #fdf2f4;
+      color: #6b1d29;
+      transform: translateX(4px);
     }
 
-    .sidebar-menu-item.active a {
-      background: #e8f5e9;
-      color: #0f5c33;
+    .sidebar-menu-item button:hover i, .sidebar-menu-item a:hover i {
+      color: #6b1d29;
+    }
+
+    .sidebar-menu-item.active button, .sidebar-menu-item.active a {
+      background: linear-gradient(135deg, #6b1d29, #9c384f);
+      color: white;
       font-weight: 800;
-      border-left: 3px solid #1a6b3c;
+      box-shadow: 0 4px 12px rgba(107,29,41,0.25);
+    }
+
+    .sidebar-menu-item.active button i, .sidebar-menu-item.active a i {
+      color: white;
     }
 
     /* Widget de Busca de Ramais */
     .widget-ramais-box {
-      background: #f8fafc;
+      background: #faf6f7;
       border-radius: 14px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #f0e1e4;
       padding: 14px;
     }
 
@@ -165,7 +174,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #0f5c33;
+      color: #6b1d29;
       margin-bottom: 8px;
       display: flex;
       align-items: center;
@@ -185,11 +194,12 @@
       font-size: 0.82rem;
       font-family: inherit;
       outline: none;
+      background: white;
     }
 
     .widget-input-wrap input:focus {
-      border-color: #1a6b3c;
-      box-shadow: 0 0 0 2px rgba(26,107,60,0.15);
+      border-color: #9c384f;
+      box-shadow: 0 0 0 2px rgba(156,56,79,0.15);
     }
 
     .widget-input-wrap i {
@@ -205,44 +215,44 @@
       background: #ffffff;
       border-radius: 10px;
       padding: 10px 12px;
-      border: 1px solid #bbf7d0;
+      border: 1.5px solid #f0d5db;
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
 
     .quick-result-num {
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       font-weight: 900;
-      color: #0f5c33;
+      color: #6b1d29;
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
     .quick-result-desc {
-      font-size: 0.75rem;
-      font-weight: 700;
+      font-size: 0.78rem;
+      font-weight: 800;
       color: #1e293b;
-      margin-top: 2px;
+      margin-top: 3px;
       line-height: 1.25;
     }
 
     .quick-result-sub {
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       color: #64748b;
       margin-top: 2px;
     }
 
-    /* Card de Suporte */
+    /* Card de Suporte GLPI */
     .card-suporte-ti {
-      background: linear-gradient(135deg, #0f5c33, #1e8449);
+      background: linear-gradient(135deg, #6b1d29, #9c384f);
       color: white;
       border-radius: 14px;
       padding: 16px;
-      box-shadow: 0 4px 16px rgba(26,107,60,0.2);
+      box-shadow: 0 4px 16px rgba(107,29,41,0.22);
     }
 
     .card-suporte-ti h5 {
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -262,17 +272,18 @@
       align-items: center;
       gap: 6px;
       background: white;
-      color: #0f5c33;
-      padding: 7px 14px;
+      color: #6b1d29;
+      padding: 8px 16px;
       border-radius: 99px;
       font-size: 0.76rem;
       font-weight: 800;
       text-decoration: none;
       transition: all 0.2s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
 
     .btn-acessar-suporte:hover {
-      background: #f0fdf4;
+      background: #fdf2f4;
       transform: translateY(-1px);
     }
 
@@ -282,202 +293,49 @@
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: #8aab98;
+      color: #a89098;
       padding-top: 8px;
       border-top: 1px solid #f1f5f9;
     }
 
-    /* 2.3 Seções da Página Principal */
-    .section-module-card {
-      background: white;
-      border-radius: 18px;
-      border: 1px solid rgba(26,107,60,0.12);
-      box-shadow: 0 4px 18px rgba(15,92,51,0.05);
-      padding: 22px 24px;
-      margin-bottom: 24px;
+    /* Abas de Conteúdo ao Lado da Barra */
+    .tab-view-content {
+      animation: fadeInTab 0.25s ease-out both;
     }
 
-    .section-module-header {
+    @keyframes fadeInTab {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab-head-banner {
+      background: white;
+      border-radius: 16px;
+      padding: 18px 24px;
+      border: 1px solid rgba(156,56,79,0.12);
+      box-shadow: 0 4px 16px rgba(107,29,41,0.04);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid #f1f5f9;
-      padding-bottom: 12px;
-    }
-
-    .section-module-title {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #0f5c33;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .section-module-date {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #0284c7;
-      background: #e0f2fe;
-      padding: 4px 12px;
-      border-radius: 99px;
-    }
-
-    .empty-state-notice {
-      background: #f8fafc;
-      border: 1px dashed #cbd5e1;
-      border-radius: 12px;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .empty-state-notice h4 {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: #475569;
-      margin-bottom: 4px;
-    }
-
-    .empty-state-notice p {
-      font-size: 0.82rem;
-      color: #64748b;
-      margin: 0;
-    }
-
-    /* Assistente de TI HRMJ */
-    .assistant-card {
-      background: #ffffff;
-      border-radius: 18px;
-      border: 1px solid rgba(26,107,60,0.14);
-      box-shadow: 0 6px 24px rgba(15,92,51,0.08);
-      padding: 22px 24px;
       margin-bottom: 24px;
     }
 
-    .assistant-header-badges {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-
-    .badge-ollama {
-      background: #1e293b;
-      color: white;
-      font-size: 0.68rem;
+    .tab-head-banner h2 {
+      font-size: 1.35rem;
       font-weight: 900;
-      padding: 3px 8px;
-      border-radius: 6px;
-      letter-spacing: 0.04em;
-    }
-
-    .badge-ia-local {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #bbf7d0;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 2px 10px;
-      border-radius: 99px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .security-alert-box {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #92400e;
+      color: #6b1d29;
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin: 14px 0;
-    }
-
-    .chat-box-container {
-      background: #f8fafc;
-      border-radius: 14px;
-      border: 1px solid #e2e8f0;
-      padding: 16px;
-      max-height: 280px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
       gap: 10px;
+      margin: 0;
     }
 
-    .chat-bubble {
-      max-width: 85%;
-      padding: 10px 14px;
-      border-radius: 12px;
+    .tab-head-banner p {
       font-size: 0.84rem;
-      line-height: 1.4;
-    }
-
-    .chat-bubble-bot {
-      background: white;
-      color: #1e293b;
-      border: 1px solid #e2e8f0;
-      align-self: flex-start;
-      border-top-left-radius: 2px;
-    }
-
-    .chat-bubble-user {
-      background: #1a6b3c;
-      color: white;
-      align-self: flex-end;
-      border-top-right-radius: 2px;
-    }
-
-    .chat-input-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .chat-input-row input {
-      flex: 1;
-      padding: 11px 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-family: inherit;
-      outline: none;
-    }
-
-    .chat-input-row input:focus {
-      border-color: #1a6b3c;
-      box-shadow: 0 0 0 3px rgba(26,107,60,0.14);
-    }
-
-    .btn-chat-send {
-      background: linear-gradient(135deg, #0f5c33, #1e8449);
-      color: white;
-      border: none;
-      padding: 0 20px;
-      border-radius: 10px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.85rem;
-    }
-
-    .chat-footer-note {
-      font-size: 0.72rem;
-      color: #94a3b8;
-      font-style: italic;
-      margin-top: 8px;
-      text-align: right;
+      color: #64748b;
+      margin-top: 2px;
     }
 
     @media (max-width: 1024px) {
@@ -509,24 +367,24 @@
     <button class="ona-close" onclick="document.getElementById('ona-banner').style.display='none'" title="Fechar aviso" style="position:relative; z-index:1;">✕</button>
   </div>
 
-  <!-- Header Institucional 2.1 -->
+  <!-- Header Institucional HRMJ -->
   <%- include('../partials/header', { isAuthenticated: isAuthenticated, clientIp: clientIp, user: user }) %>
 
-  <!-- Grid Principal: Barra Lateral (2.2) + Área de Conteúdo (2.3) -->
+  <!-- Grid Principal: Barra Lateral + Área de Conteúdo Lateral -->
   <div class="portal-main-grid">
 
-    <!-- 2.2 Barra Lateral (Navegação Principal) -->
+    <!-- Barra Lateral (Navegação Principal) -->
     <aside class="portal-sidebar">
       <div class="sidebar-nav-title"><i class="fas fa-compass"></i> Navegação Principal</div>
       <ul class="sidebar-menu-list">
-        <li class="sidebar-menu-item active">
-          <a href="#"><i class="fas fa-house"></i> Início</a>
+        <li class="sidebar-menu-item active" id="menu-item-inicio">
+          <button type="button" onclick="trocarTab('inicio')"><i class="fas fa-house"></i> Início</button>
         </li>
-        <li class="sidebar-menu-item">
-          <a href="#secaoSistemas"><i class="fas fa-table-cells"></i> Sistemas</a>
+        <li class="sidebar-menu-item" id="menu-item-sistemas">
+          <button type="button" onclick="trocarTab('sistemas')"><i class="fas fa-table-cells"></i> Sistemas</button>
         </li>
-        <li class="sidebar-menu-item">
-          <a href="#widgetRamais"><i class="fas fa-phone-volume"></i> Pesquisa de Ramais</a>
+        <li class="sidebar-menu-item" id="menu-item-ramais">
+          <button type="button" onclick="trocarTab('ramais')"><i class="fas fa-phone-volume"></i> Pesquisa de Ramais</button>
         </li>
         <li class="sidebar-menu-item">
           <button type="button" onclick="abrirDiagnosticoRede()"><i class="fas fa-desktop"></i> Minha estação</button>
@@ -534,37 +392,34 @@
         <li class="sidebar-menu-item">
           <button type="button" onclick="abrirDiagnosticoRede()"><i class="fas fa-network-wired"></i> Diagnóstico de rede</button>
         </li>
-        <li class="sidebar-menu-item">
-          <a href="#secaoComunicados"><i class="fas fa-bullhorn"></i> Comunicados</a>
-        </li>
-        <li class="sidebar-menu-item">
-          <a href="#secaoAssistenteTI"><i class="fas fa-robot"></i> Assistente de TI</a>
+        <li class="sidebar-menu-item" id="menu-item-comunicados">
+          <button type="button" onclick="trocarTab('comunicados')"><i class="fas fa-bullhorn"></i> Comunicados</button>
         </li>
       </ul>
 
       <!-- Widget de Busca de Ramais -->
-      <div class="widget-ramais-box" id="widgetRamais">
+      <div class="widget-ramais-box">
         <h4><i class="fas fa-phone"></i> Busca de Ramais</h4>
         <div class="widget-input-wrap">
           <i class="fas fa-search"></i>
-          <input type="text" id="sidebarBuscaRamal" placeholder="Ex.: paulo, 761, ti..." oninput="filtrarSidebarRamal()">
+          <input type="text" id="sidebarBuscaRamal" placeholder="Ex.: ti, 6629, felipe..." oninput="filtrarSidebarRamal()">
         </div>
         <div class="quick-result-card" id="sidebarRamalCard">
           <div class="quick-result-num">
             <i class="fas fa-phone-volume"></i>
-            <span id="quickRamalNum">761</span>
+            <span id="quickRamalNum">6629</span>
           </div>
-          <div class="quick-result-desc" id="quickRamalSetor">Tecnologia da Informação - Coordenação</div>
+          <div class="quick-result-desc" id="quickRamalSetor">TECNOLOGIA DA INFORMAÇÃO (TI)</div>
           <div class="quick-result-sub" id="quickRamalResp">Prédio Administrativo · Coordenação de TI</div>
         </div>
       </div>
 
-      <!-- Card de Suporte -->
+      <!-- Card de Suporte GLPI -->
       <div class="card-suporte-ti">
         <h5><i class="fas fa-headset"></i> Precisa de suporte?</h5>
         <p>Abra um chamado para a equipe de TI.</p>
-        <a href="http://10.0.10.3/glpi" target="_blank" class="btn-acessar-suporte">
-          Acessar suporte <i class="fas fa-arrow-up-right-from-square"></i>
+        <a href="http://glpi.hrmj.pa.org" target="_blank" class="btn-acessar-suporte">
+          Acessar suporte GLPI <i class="fas fa-arrow-up-right-from-square"></i>
         </a>
       </div>
 
@@ -573,259 +428,341 @@
       </div>
     </aside>
 
-    <!-- Área Principal de Conteúdo -->
-    <main>
-      <!-- Hero Institucional -->
-      <section class="hero-section reveal">
-        <div class="institute-card-center-small">
-          <i class="fas fa-hospital" style="position:absolute; top:20px; left:20px; font-size:80px; opacity:0.07; transform:rotate(-15deg); color:white;"></i>
-          <i class="fas fa-hand-holding-medical" style="position:absolute; bottom:20px; left:20px; font-size:70px; opacity:0.06; transform:rotate(10deg); color:white;"></i>
-          <div class="institute-content">
-            <h2 style="font-size:0.75rem; opacity:0.8; margin-bottom:4px; color:rgba(255,255,255,0.9);">Portal Institucional de Serviços Internos</h2>
-            <h1 style="font-family:'Outfit'; font-weight:700; font-size:1.8rem; letter-spacing:-0.01em; margin-bottom:12px; line-height:1.1; color:white;">Hospital Regional Menino Jesus — HRMJ</h1>
-            <p style="font-size:0.92rem; opacity:0.95; color:rgba(255,255,255,0.9);">Instituto Mais Saúde · Excelência, Segurança e Qualidade Assistencial</p>
-            <a href="https://www.institutomaissaude.org.br/" target="_blank" class="btn-institute">Portal Institucional <i class="fas fa-external-link-alt"></i></a>
-          </div>
-        </div>
-      </section>
+    <!-- Área Principal de Conteúdo que se altera ao lado da barra -->
+    <main style="min-width:0;">
 
-      <!-- 2.3 Seções da Página Principal -->
-
-      <!-- A. Cardápio de Hoje -->
-      <section class="section-module-card reveal">
-        <div class="section-module-header">
-          <div class="section-module-title">
-            <i class="fas fa-utensils" style="color:var(--vinho);"></i> Cardápio de Hoje
+      <!-- ═══════════════════════════════════════════════════════════════
+           ABA 1: INÍCIO (Visão Completa do Portal com Cardápio Original)
+           ═══════════════════════════════════════════════════════════════ -->
+      <div id="view-inicio" class="tab-view-content">
+        <!-- Hero Institucional -->
+        <section class="hero-section reveal">
+          <div class="institute-card-center-small">
+            <i class="fas fa-hospital" style="position:absolute; top:20px; left:20px; font-size:80px; opacity:0.07; transform:rotate(-15deg); color:white;"></i>
+            <i class="fas fa-hand-holding-medical" style="position:absolute; bottom:20px; left:20px; font-size:70px; opacity:0.06; transform:rotate(10deg); color:white;"></i>
+            <div class="institute-content">
+              <h2 style="font-size:0.75rem; opacity:0.8; margin-bottom:4px; color:rgba(255,255,255,0.9);">Portal de Serviços Internos</h2>
+              <h1 style="font-family:'Outfit'; font-weight:700; font-size:1.8rem; letter-spacing:-0.01em; margin-bottom:12px; line-height:1.1; color:white;">Hospital Regional Menino Jesus — HRMJ</h1>
+              <p style="font-size:0.92rem; opacity:0.95; color:rgba(255,255,255,0.9);">Instituto Mais Saúde · Excelência, Segurança e Qualidade Assistencial</p>
+              <a href="https://www.institutomaissaude.org.br/" target="_blank" class="btn-institute">Portal Institucional <i class="fas fa-external-link-alt"></i></a>
+            </div>
+            <div style="margin-top:30px; opacity:0.5; animation: bounce 2s infinite;"><i class="fas fa-chevron-down"></i></div>
           </div>
-          <div class="section-module-date">
-            <i class="fas fa-calendar-day"></i> <%= typeof dataExtenso !== 'undefined' ? dataExtenso : 'Segunda-feira, 2 de novembro de 2026' %>
-          </div>
-        </div>
+        </section>
 
-        <% if (typeof cardapioHoje !== 'undefined' && cardapioHoje && cardapioHoje.trim() && !cardapioHoje.includes('não cadastrado')) { %>
-          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:18px; margin-bottom:14px; font-size:0.9rem; line-height:1.6; color:#14532d;">
-            <%- cardapioHoje %>
+        <!-- Educação e Informativos (CARDÁPIO ORIGINAL EXATAMENTE COMO ANTES!) -->
+        <section class="section-area-dash reveal">
+          <div class="section-label"><i class="fas fa-graduation-cap"></i> Educação e Informativos</div>
+          <div class="section-row-container">
+            <div class="row-layout">
+              <div class="dash-card card-moodle">
+                <div class="dash-icon"><i class="fas fa-file-shield"></i></div>
+                <div class="dash-text">
+                  <h3>Documentos Institucionais</h3>
+                  <p>Acesse normas, protocolos e fluxos.</p>
+                </div>
+                <a href="/documentos" class="btn-veja" style="text-decoration:none;">VER <i class="fas fa-eye"></i></a>
+              </div>
+              <!-- Cardápio Semanal Original -->
+              <div class="dash-card card-menu">
+                <div class="dash-icon"><i class="fas fa-utensils"></i></div>
+                <div class="dash-text">
+                  <h3>Cardápio Semanal</h3>
+                  <p>Consulte as refeições do refeitório.</p>
+                </div>
+                <button class="btn-veja" onclick="abrirCardapio()">VER <i class="fas fa-eye"></i></button>
+              </div>
+            </div>
           </div>
-        <% } else { %>
-          <div class="empty-state-notice" style="margin-bottom:14px;">
-            <h4><i class="fas fa-circle-info" style="color:#0284c7;"></i> Cardápio ainda não publicado</h4>
-            <p>A equipe da Cozinha/Nutrição poderá cadastrar as refeições no painel de gestão da intranet.</p>
+        </section>
+
+        <!-- Comunicados e Aniversariantes -->
+        <section class="section-area-dash reveal" style="margin-top:24px;">
+          <div class="section-label-campanha" style="color:var(--vinho-deep); font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:8px;">
+            <i class="fas fa-bullhorn" style="color:var(--vinho);"></i> Comunicados
           </div>
-        <% } %>
-
-        <div style="display:flex; justify-content:flex-end;">
-          <button class="btn-veja" onclick="abrirCardapio()" style="padding:8px 18px; font-size:0.82rem;">
-            Ver Cardápio Completo <i class="fas fa-eye"></i>
-          </button>
-        </div>
-      </section>
-
-      <!-- B. Fique Informado — Comunicados e Avisos -->
-      <section class="section-module-card reveal" id="secaoComunicados">
-        <div class="section-module-header">
-          <div class="section-module-title">
-            <i class="fas fa-bullhorn" style="color:var(--vinho);"></i> Fique Informado — Comunicados e Avisos
+          <% 
+            const temInformativosAtivos = typeof informativos !== 'undefined' && Array.isArray(informativos) && informativos.length > 0 && !informativos.some(i => i.toLowerCase().includes('no_treinamento'));
+            const qtdAtivos = temInformativosAtivos ? informativos.length : 0;
+          %>
+          <div class="dash-card card-info" onclick="abrirImagemTreinamento()" style="cursor:pointer;">
+            <div class="dash-icon"><i class="fas fa-bullhorn"></i></div>
+            <div class="dash-text">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h3>Informativos HRMJ</h3>
+                <% if (temInformativosAtivos) { %>
+                  <span style="background:#16a34a;color:white;font-size:0.68rem;font-weight:800;padding:2px 8px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(22,163,74,0.3);">
+                    <i class="fas fa-circle" style="font-size:0.4rem;"></i> <%= qtdAtivos %> <%= qtdAtivos === 1 ? 'ativo' : 'ativos' %>
+                  </span>
+                <% } %>
+              </div>
+              <p><%= temInformativosAtivos ? 'Clique para visualizar os comunicados e treinamentos vigentes.' : 'Nenhum informativo ativo no momento. Clique para consultar.' %></p>
+            </div>
+            <button class="btn-veja">Ver <i class="fas fa-eye"></i></button>
           </div>
-          <span style="font-size:0.75rem; color:#64748b; font-weight:700;">Informações importantes para a rotina institucional</span>
-        </div>
+          <div class="dash-card card-aniversario">
+            <div class="dash-icon"><i class="fas fa-cake-candles"></i></div>
+            <div class="dash-text">
+              <h3>Aniversariantes do Mês</h3>
+              <p>Colaboradores que fazem aniversário este mês.</p>
+            </div>
+            <button class="btn-veja btn-veja-aniv" onclick="abrirAniversariantes()">Ver <i class="fas fa-eye"></i></button>
+          </div>
+        </section>
 
+        <!-- Qualidade & Segurança do Paciente -->
+        <section class="section-area-dash reveal" style="margin-top:24px;">
+          <div class="section-label-campanha" style="color:var(--vinho-deep); font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+            <i class="fas fa-shield-heart" style="color:var(--vinho);"></i> Qualidade & Segurança do Paciente
+          </div>
+          <div class="section-row-container" style="display:flex; flex-direction:column; gap:12px;">
+            <a href="/checklist" class="dash-card card-checklist" style="text-decoration:none;">
+              <div class="dash-icon" style="background:linear-gradient(135deg, #6b1d29, #9c384f); color:white;">
+                <i class="fas fa-shield-heart"></i>
+              </div>
+              <div class="dash-text">
+                <h3>Checklist de Segurança do Paciente</h3>
+                <p>Auditoria clínica das metas internacionais de segurança.</p>
+              </div>
+              <span class="btn-veja" style="background:#6b1d29; color:white;">Preencher <i class="fas fa-clipboard-check"></i></span>
+            </a>
+            <a href="/trilha" class="dash-card card-trilha" style="text-decoration:none; position:relative;">
+              <div class="dash-icon" style="background:linear-gradient(135deg, #059669, #10b981); color:white;">
+                <i class="fas fa-gamepad"></i>
+              </div>
+              <div class="dash-text">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <h3 style="margin:0;">Trilha da Segurança do Paciente</h3>
+                  <span style="background:#10b981; color:white; font-size:0.65rem; font-weight:800; padding:2px 8px; border-radius:99px; text-transform:uppercase;">Disponível</span>
+                </div>
+                <p>Avance pelas 6 Metas da OMS, responda desafios clínicos e dispute o ranking!</p>
+              </div>
+              <span class="btn-veja" style="background:#059669; color:white; font-weight:800;">Jogar <i class="fas fa-arrow-right"></i></span>
+            </a>
+            <a href="/huddle" class="dash-card card-huddle" style="text-decoration:none;">
+              <div class="dash-icon" style="background:linear-gradient(135deg, #1e40af, #3b82f6); color:white;">
+                <i class="fas fa-users-rays"></i>
+              </div>
+              <div class="dash-text">
+                <h3>Presença SAFETY HUDDLE</h3>
+                <p>Registro diário de presença e alinhamento assistencial.</p>
+              </div>
+              <span class="btn-veja" style="background:#2563eb; color:white;">Registrar <i class="fas fa-user-check"></i></span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Vídeos Institucionais -->
+        <section class="section-area-dash section-videos-row reveal" style="margin-top:24px;">
+          <div class="section-label"><i class="fas fa-video"></i> Informativos Institucionais</div>
+          <a href="/videos" class="dash-card card-video" style="text-decoration:none;">
+            <div class="dash-icon"><i class="fas fa-film"></i></div>
+            <div class="dash-text">
+              <h3>Vídeos Institucionais</h3>
+              <p>Assista aos conteúdos audiovisuais do HRMJ e Instituto Mais Saúde.</p>
+            </div>
+            <button class="btn-veja" tabindex="-1">Assistir <i class="fas fa-play"></i></button>
+          </a>
+        </section>
+
+        <!-- Sistemas Institucionais & Acesso Rápido -->
         <% 
-          const temInformativosAtivos = typeof informativos !== 'undefined' && Array.isArray(informativos) && informativos.length > 0 && !informativos.some(i => i.toLowerCase().includes('no_treinamento'));
-          const qtdAtivos = temInformativosAtivos ? informativos.length : 0;
-          const temCampanhas = typeof campanhas !== 'undefined' && Array.isArray(campanhas) && campanhas.length > 0;
+          const allCards = (typeof portalCards !== 'undefined' && Array.isArray(portalCards) && portalCards.length > 0) ? portalCards : [
+            { id: 'card-glpi-interno', nome: 'GLPI Interno', url: 'http://glpi.hrmj.pa.org', icone: 'fas fa-headset', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+            { id: 'card-tasy', nome: 'Tasy Hospitalar', url: 'https://tasy.sistemasims.org.br/', icone: 'fas fa-hospital-user', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+            { id: 'card-contracheque', nome: 'Contracheque Online', url: 'https://extranetrh.com/', icone: 'fas fa-receipt', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+            { id: 'card-relogio-ponto', nome: 'Relógio de Ponto', url: 'https://www.rhid.com.br/v2/#/login', icone: 'fas fa-user-clock', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+            { id: 'card-ser-nir', nome: 'Ser - NIR', url: 'https://para.regulacaosaude.com.br/ser/', icone: 'fas fa-bed-pulse', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+            { id: 'card-laudos-mobilemed', nome: 'Laudos Mobilemed', url: 'https://laudos.mobilemed.com.br', icone: 'fas fa-x-ray', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true }
+          ];
+
+          const activeCards = allCards.filter(c => c.ativo !== false && c.status !== 'Inativo');
+          const mainSystemsCards = activeCards.filter(c => c.categoria !== 'Acesso Externo');
+          const externalCards = activeCards.filter(c => c.categoria === 'Acesso Externo');
         %>
 
-        <% if (temInformativosAtivos || temCampanhas) { %>
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:14px;">
+        <% if (mainSystemsCards.length > 0) { %>
+          <section class="section-area-systems reveal" style="margin-top:28px;">
+            <div class="section-label"><i class="fas fa-border-all"></i> Sistemas e Acesso Rápido</div>
+            <div class="links-grid">
+              <% mainSystemsCards.forEach(c => { %>
+                <a href="<%= c.url %>" target="<%= c.tipo_alvo || '_blank' %>" class="link-item">
+                  <i class="<%= c.icone && c.icone.startsWith('fa') ? c.icone : 'fas fa-link' %>"></i><span><%= c.nome %></span>
+                </a>
+              <% }) %>
+            </div>
+          </section>
+        <% } %>
+
+        <% if (externalCards.length > 0) { %>
+          <section class="section-area-systems" style="margin-top:28px;">
+            <div class="section-label"><i class="fas fa-globe"></i> Acesso Externo</div>
+            <div class="links-grid">
+              <% externalCards.forEach(c => { %>
+                <a href="<%= c.url %>" target="<%= c.tipo_alvo || '_blank' %>" class="link-item">
+                  <i class="<%= c.icone && c.icone.startsWith('fa') ? c.icone : 'fas fa-globe' %>"></i><span><%= c.nome %></span>
+                </a>
+              <% }) %>
+            </div>
+          </section>
+        <% } %>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           ABA 2: SISTEMAS (Exibição Direta ao Lado da Barra Lateral)
+           ═══════════════════════════════════════════════════════════════ -->
+      <div id="view-sistemas" class="tab-view-content" style="display:none;">
+        <div class="tab-head-banner">
+          <div>
+            <h2><i class="fas fa-table-cells"></i> Sistemas Institucionais HRMJ</h2>
+            <p>Acesse rapidamente os sistemas clínicos, administrativos e de gestão hospitalar.</p>
+          </div>
+          <button type="button" onclick="trocarTab('inicio')" style="background:#f1f5f9; border:1px solid #cbd5e1; padding:8px 16px; border-radius:99px; font-weight:700; font-size:0.8rem; cursor:pointer;">
+            <i class="fas fa-arrow-left"></i> Voltar ao Início
+          </button>
+        </div>
+
+        <div style="background:white; border-radius:16px; padding:24px; border:1px solid rgba(156,56,79,0.12); box-shadow:0 4px 16px rgba(0,0,0,0.04); margin-bottom:24px;">
+          <div style="position:relative; margin-bottom:20px;">
+            <i class="fas fa-search" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#94a3b8;"></i>
+            <input type="text" id="tabSistemasSearch" placeholder="Filtrar sistemas por nome, palavra-chave ou categoria..." oninput="filtrarTabSistemas()" style="width:100%; padding:11px 14px 11px 40px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:0.9rem; outline:none; font-family:inherit;">
+          </div>
+
+          <div class="links-grid" id="tabSistemasGrid">
+            <% activeCards.forEach(c => { %>
+              <a href="<%= c.url %>" target="<%= c.tipo_alvo || '_blank' %>" class="link-item item-tab-sistema" data-search="<%= ((c.nome || '') + ' ' + (c.categoria || '') + ' ' + (c.keywords || '')).toLowerCase() %>">
+                <i class="<%= c.icone && c.icone.startsWith('fa') ? c.icone : 'fas fa-link' %>"></i>
+                <span><%= c.nome %></span>
+                <% if (c.categoria) { %>
+                  <small style="font-size:0.68rem; color:#64748b; margin-top:2px; font-weight:600;"><%= c.categoria %></small>
+                <% } %>
+              </a>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           ABA 3: PESQUISA DE RAMAIS (Exibição Direta ao Lado da Barra)
+           ═══════════════════════════════════════════════════════════════ -->
+      <div id="view-ramais" class="tab-view-content" style="display:none;">
+        <div class="tab-head-banner">
+          <div>
+            <h2><i class="fas fa-phone-volume"></i> Telefonia e Ramais Internos</h2>
+            <p>Lista oficial de contatos dos setores, coordenações e serviços do HRMJ.</p>
+          </div>
+          <button type="button" onclick="trocarTab('inicio')" style="background:#f1f5f9; border:1px solid #cbd5e1; padding:8px 16px; border-radius:99px; font-weight:700; font-size:0.8rem; cursor:pointer;">
+            <i class="fas fa-arrow-left"></i> Voltar ao Início
+          </button>
+        </div>
+
+        <div style="background:white; border-radius:16px; padding:24px; border:1px solid rgba(156,56,79,0.12); box-shadow:0 4px 16px rgba(0,0,0,0.04);">
+          <!-- TI Em Destaque -->
+          <div style="background:linear-gradient(135deg, #6b1d29, #9c384f); color:white; border-radius:14px; padding:18px 22px; margin-bottom:24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; box-shadow:0 4px 16px rgba(107,29,41,0.25);">
+            <div>
+              <span style="background:rgba(255,255,255,0.2); font-size:0.7rem; font-weight:800; padding:3px 10px; border-radius:99px; text-transform:uppercase; letter-spacing:0.04em;">Ramal Principal TI</span>
+              <h3 style="font-size:1.15rem; font-weight:900; margin-top:4px;">TECNOLOGIA DA INFORMAÇÃO (TI)</h3>
+              <p style="font-size:0.8rem; opacity:0.9; margin:2px 0 0;">Coordenação e Suporte Técnico · Prédio Administrativo</p>
+            </div>
+            <div style="font-size:2rem; font-weight:900; background:rgba(255,255,255,0.15); padding:8px 22px; border-radius:12px; border:1px solid rgba(255,255,255,0.3); letter-spacing:0.05em;">
+              <i class="fas fa-phone-volume"></i> 6629
+            </div>
+          </div>
+
+          <!-- Busca de Ramais -->
+          <div style="position:relative; margin-bottom:18px;">
+            <i class="fas fa-search" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#94a3b8;"></i>
+            <input type="text" id="tabRamaisInput" placeholder="Buscar por setor, número do ramal, responsável ou localização..." oninput="filtrarTabRamais()" style="width:100%; padding:11px 14px 11px 40px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:0.9rem; outline:none; font-family:inherit;">
+          </div>
+
+          <div style="width:100%; overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.86rem;" id="tabRamaisTable">
+              <thead>
+                <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+                  <th style="padding:12px 14px; font-weight:800; color:#475569; font-size:0.75rem; text-transform:uppercase;">Ramal</th>
+                  <th style="padding:12px 14px; font-weight:800; color:#475569; font-size:0.75rem; text-transform:uppercase;">Setor / Descrição</th>
+                  <th style="padding:12px 14px; font-weight:800; color:#475569; font-size:0.75rem; text-transform:uppercase;">Responsável</th>
+                  <th style="padding:12px 14px; font-weight:800; color:#475569; font-size:0.75rem; text-transform:uppercase;">Localização</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% (typeof ramais !== 'undefined' ? ramais : []).forEach(r => { %>
+                  <tr style="border-bottom:1px solid #f1f5f9;" data-search="<%= ((r.ramal || '') + ' ' + (r.setor || '') + ' ' + (r.responsavel || '') + ' ' + (r.localizacao || '')).toLowerCase() %>">
+                    <td style="padding:12px 14px;">
+                      <span style="font-weight:900; font-size:0.95rem; color:#6b1d29; background:#fdf2f4; border:1px solid #fecdd3; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:6px;">
+                        <i class="fas fa-phone"></i> <%= r.ramal %>
+                      </span>
+                    </td>
+                    <td style="padding:12px 14px; font-weight:700; color:#1e293b;"><%= r.setor %></td>
+                    <td style="padding:12px 14px; color:#475569;"><%= r.responsavel || '—' %></td>
+                    <td style="padding:12px 14px; color:#64748b; font-size:0.82rem;"><%= r.localizacao || '—' %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           ABA 4: COMUNICADOS (Exibição Direta ao Lado da Barra)
+           ═══════════════════════════════════════════════════════════════ -->
+      <div id="view-comunicados" class="tab-view-content" style="display:none;">
+        <div class="tab-head-banner">
+          <div>
+            <h2><i class="fas fa-bullhorn"></i> Fique Informado — Comunicados e Avisos</h2>
+            <p>Mural de avisos institucionais, metas e campanhas do Hospital Regional Menino Jesus.</p>
+          </div>
+          <button type="button" onclick="trocarTab('inicio')" style="background:#f1f5f9; border:1px solid #cbd5e1; padding:8px 16px; border-radius:99px; font-weight:700; font-size:0.8rem; cursor:pointer;">
+            <i class="fas fa-arrow-left"></i> Voltar ao Início
+          </button>
+        </div>
+
+        <div style="background:white; border-radius:16px; padding:24px; border:1px solid rgba(156,56,79,0.12); box-shadow:0 4px 16px rgba(0,0,0,0.04);">
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:18px;">
             <div class="dash-card card-info" onclick="abrirImagemTreinamento()" style="cursor:pointer;">
               <div class="dash-icon"><i class="fas fa-bullhorn"></i></div>
               <div class="dash-text">
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <h3>Informativos HRMJ</h3>
-                  <% if (temInformativosAtivos) { %>
-                    <span style="background:#16a34a;color:white;font-size:0.65rem;font-weight:800;padding:2px 8px;border-radius:99px;"><%= qtdAtivos %> ativos</span>
-                  <% } %>
-                </div>
-                <p>Clique para visualizar os comunicados vigentes.</p>
+                <h3>Informativos Vigentes</h3>
+                <p>Clique para visualizar o mural de informativos do HRMJ.</p>
               </div>
             </div>
 
             <a href="/documentos" class="dash-card card-moodle" style="text-decoration:none;">
               <div class="dash-icon"><i class="fas fa-file-shield"></i></div>
               <div class="dash-text">
-                <h3>Documentos & POPs</h3>
-                <p>Normas e fluxos da Qualidade (NQSP).</p>
+                <h3>Normas e POPs</h3>
+                <p>Documentos oficiais do Núcleo de Qualidade (NQSP).</p>
               </div>
             </a>
 
             <div class="dash-card card-aniversario" onclick="abrirAniversariantes()" style="cursor:pointer;">
               <div class="dash-icon"><i class="fas fa-cake-candles"></i></div>
               <div class="dash-text">
-                <h3>Aniversariantes</h3>
-                <p>Colaboradores aniversariantes do mês.</p>
+                <h3>Aniversariantes do Mês</h3>
+                <p>Consulte os colaboradores que celebram este mês.</p>
               </div>
             </div>
           </div>
-        <% } else { %>
-          <div class="empty-state-notice">
-            <h4>Não há comunicados cadastrados</h4>
-            <p>Os avisos aparecerão aqui quando forem publicados pelos setores responsáveis no painel de gestão.</p>
-          </div>
-        <% } %>
-      </section>
-
-      <!-- C. Assistente Inteligente (Assistente de TI HRMJ) -->
-      <section class="assistant-card reveal" id="secaoAssistenteTI">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
-          <div>
-            <div style="font-size:1.2rem; font-weight:900; color:#0f5c33; display:flex; align-items:center; gap:8px;">
-              <i class="fas fa-robot"></i> Assistente Inteligente
-            </div>
-            <div style="font-size:0.88rem; font-weight:700; color:#1e293b; margin-top:2px;">Como podemos ajudar?</div>
-            <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">Assistente de TI integrado ao Ollama local, conforme configuração do servidor.</div>
-          </div>
-
-          <div class="assistant-header-badges">
-            <span class="badge-ollama">OLLAMA</span>
-            <span class="badge-ia-local"><i class="fas fa-circle" style="font-size:0.4rem;"></i> IA local configurável</span>
-          </div>
         </div>
+      </div>
 
-        <div class="security-alert-box">
-          <i class="fas fa-shield-halved"></i>
-          <span>Não envie senhas, dados pessoais sensíveis ou informações de pacientes.</span>
-        </div>
-
-        <!-- Chat Container -->
-        <div class="chat-box-container" id="chatContainer">
-          <div class="chat-bubble chat-bubble-bot">
-            Olá! Sou o assistente de TI do HRMJ. Posso ajudar com orientações e procedimentos sobre GLPI, Tasy, ramais, internet e impressoras. Não envie senhas nem dados de pacientes.
-          </div>
-        </div>
-
-        <!-- Input Row -->
-        <form id="chatForm" onsubmit="enviarMensagemAssistente(event)" class="chat-input-row">
-          <input type="text" id="chatInput" placeholder="Descreva sua dúvida de TI..." autocomplete="off">
-          <button type="submit" class="btn-chat-send" id="btnEnviarChat">
-            Enviar <i class="fas fa-paper-plane"></i>
-          </button>
-        </form>
-
-        <div class="chat-footer-note">
-          * Respostas podem precisar de validação pela equipe de TI.
-        </div>
-      </section>
-
-      <!-- Sistemas e Acesso Rápido -->
-      <% 
-        const allCards = (typeof portalCards !== 'undefined' && Array.isArray(portalCards) && portalCards.length > 0) ? portalCards : [];
-        const activeCards = allCards.filter(c => c.ativo !== false && c.status !== 'Inativo');
-        const mainSystemsCards = activeCards.filter(c => c.categoria !== 'Acesso Externo');
-        const externalCards = activeCards.filter(c => c.categoria === 'Acesso Externo');
-      %>
-
-      <% if (mainSystemsCards.length > 0) { %>
-        <section class="section-area-systems reveal" id="secaoSistemas">
-          <div class="section-label"><i class="fas fa-border-all"></i> Sistemas e Acesso Rápido</div>
-          <div class="links-grid">
-            <% mainSystemsCards.forEach(c => { %>
-              <% if (c.url && c.url.startsWith('javascript:')) { %>
-                <a href="javascript:void(0)" class="link-item" onclick="<%= c.url.replace('javascript:', '') %>">
-                  <i class="<%= c.icone && c.icone.startsWith('fa') ? c.icone : 'fas fa-link' %>"></i><span><%= c.nome %></span>
-                </a>
-              <% } else { %>
-                <a href="<%= c.url %>" target="<%= c.tipo_alvo || '_blank' %>" class="link-item">
-                  <i class="<%= c.icone && c.icone.startsWith('fa') ? c.icone : 'fas fa-link' %>"></i><span><%= c.nome %></span>
-                </a>
-              <% } %>
-            <% }) %>
-          </div>
-        </section>
-      <% } %>
-
-      <% if (externalCards.length > 0) { %>
-        <section class="section-area-systems" style="margin-top:28px;">
-          <div class="section-label"><i class="fas fa-globe"></i> Acesso Externo</div>
-          <div class="links-grid">
-            <% externalCards.forEach(c => { %>
-              <a href="<%= c.url %>" target="<%= c.tipo_alvo || '_blank' %>" class="link-item">
-                <i class="<%= c.icone && c.icone.startsWith('fa') ? c.icone : 'fas fa-globe' %>"></i><span><%= c.nome %></span>
-              </a>
-            <% }) %>
-          </div>
-        </section>
-      <% } %>
-
-      <!-- Qualidade & Segurança do Paciente -->
-      <section class="section-area-dash reveal" style="margin-top:24px;">
-        <div class="section-label-campanha" style="color:var(--vinho-deep); font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:8px; margin-bottom:14px;">
-          <i class="fas fa-shield-heart" style="color:var(--vinho);"></i> Qualidade & Segurança do Paciente
-        </div>
-        <div class="section-row-container" style="display:flex; flex-direction:column; gap:12px;">
-          <a href="/checklist" class="dash-card card-checklist" style="text-decoration:none;">
-            <div class="dash-icon" style="background:linear-gradient(135deg, #0f5c33, #1e8449); color:white;">
-              <i class="fas fa-shield-heart"></i>
-            </div>
-            <div class="dash-text">
-              <h3>Checklist de Segurança do Paciente</h3>
-              <p>Auditoria clínica das metas internacionais de segurança.</p>
-            </div>
-            <span class="btn-veja" style="background:#1e8449; color:white;">Preencher <i class="fas fa-clipboard-check"></i></span>
-          </a>
-          <a href="/trilha" class="dash-card card-trilha" style="text-decoration:none; position:relative;">
-            <div class="dash-icon" style="background:linear-gradient(135deg, #059669, #10b981); color:white;">
-              <i class="fas fa-gamepad"></i>
-            </div>
-            <div class="dash-text">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <h3 style="margin:0;">Trilha da Segurança do Paciente</h3>
-                <span style="background:#10b981; color:white; font-size:0.65rem; font-weight:800; padding:2px 8px; border-radius:99px; text-transform:uppercase;">Disponível</span>
-              </div>
-              <p>Avance pelas 6 Metas da OMS, responda desafios clínicos e dispute o ranking!</p>
-            </div>
-            <span class="btn-veja" style="background:#1e8449; color:white; font-weight:800;">Jogar <i class="fas fa-arrow-right"></i></span>
-          </a>
-          <a href="/huddle" class="dash-card card-huddle" style="text-decoration:none;">
-            <div class="dash-icon" style="background:linear-gradient(135deg, #1e40af, #3b82f6); color:white;">
-              <i class="fas fa-users-rays"></i>
-            </div>
-            <div class="dash-text">
-              <h3>Presença SAFETY HUDDLE</h3>
-              <p>Registro diário de presença e alinhamento assistencial.</p>
-            </div>
-            <span class="btn-veja" style="background:#2563eb; color:white;">Registrar <i class="fas fa-user-check"></i></span>
-          </a>
-        </div>
-      </section>
-
-      <!-- Vídeos Institucionais -->
-      <section class="section-area-dash section-videos-row reveal" style="margin-top:24px;">
-        <div class="section-label"><i class="fas fa-video"></i> Informativos Institucionais</div>
-        <a href="/videos" class="dash-card card-video" style="text-decoration:none;">
-          <div class="dash-icon"><i class="fas fa-film"></i></div>
-          <div class="dash-text">
-            <h3>Vídeos Institucionais</h3>
-            <p>Assista aos conteúdos audiovisuais do HRMJ e Instituto Mais Saúde.</p>
-          </div>
-          <button class="btn-veja" tabindex="-1">Assistir <i class="fas fa-play"></i></button>
-        </a>
-      </section>
     </main>
   </div>
 
   <footer class="main-footer" style="padding:40px 0 56px; gap:12px;">
     <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px;" aria-hidden="true">
-      <i class="fas fa-heart-pulse" style="color:var(--vinho); font-size:1.1rem;"></i>
+      <i class="fas fa-heart-pulse" style="color:#9c384f; font-size:1.1rem;"></i>
       <span style="font-family:'Outfit',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);">Instituto Mais Saúde · Hospital Regional Menino Jesus — HRMJ</span>
-      <i class="fas fa-shield-heart" style="color:var(--vinho); font-size:1.1rem;"></i>
+      <i class="fas fa-shield-heart" style="color:#9c384f; font-size:1.1rem;"></i>
     </div>
-    <div style="width:160px;height:1px;background:linear-gradient(90deg,transparent,var(--vinho-light),transparent);"></div>
+    <div style="width:160px;height:1px;background:linear-gradient(90deg,transparent,#a85062,transparent);"></div>
     <p style="color:var(--text-muted);font-size:0.78rem;">© 2026 Instituto Mais Saúde — HRMJ · Tecnologia da Informação</p>
     <p style="color:var(--text-light);font-size:0.74rem;">Desenvolvido por Felipe Monteiro</p>
     <a href="/auth/login" class="admin-access-link" style="margin-top:8px;"><i class="fas fa-lock"></i> Acesso Administrativo TI</a>
   </footer>
 
-  <!-- Modal Cardápio -->
+  <!-- Modal Cardápio (Exatamente como antes!) -->
   <div id="modalCardapio" class="modal" role="dialog" aria-modal="true">
     <div class="modal-content modal-content-cardapio">
       <div class="modal-header">
@@ -888,6 +825,32 @@
   <script>
     window.RAMAIS_LIST = <%- JSON.stringify(typeof ramais !== 'undefined' ? ramais : []) %>;
 
+    // Troca de abas da Navegação Principal (aparece diretamente ao lado da barra, sem rolar para o final!)
+    function trocarTab(tabId) {
+      document.querySelectorAll('.sidebar-menu-item').forEach(el => el.classList.remove('active'));
+      const btnItem = document.getElementById('menu-item-' + tabId);
+      if (btnItem) btnItem.classList.add('active');
+
+      document.querySelectorAll('.tab-view-content').forEach(el => el.style.display = 'none');
+      const targetView = document.getElementById('view-' + tabId);
+      if (targetView) {
+        targetView.style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      const breadcrumbEl = document.getElementById('headerCurrentPage');
+      if (breadcrumbEl) {
+        const labels = {
+          'inicio': 'Início',
+          'sistemas': 'Sistemas',
+          'ramais': 'Pesquisa de Ramais',
+          'comunicados': 'Comunicados'
+        };
+        breadcrumbEl.innerText = labels[tabId] || 'Início';
+      }
+    }
+
+    // Filtragem rápida de ramal na barra lateral (Padrão 6629 TI)
     function filtrarSidebarRamal() {
       const q = (document.getElementById('sidebarBuscaRamal').value || '').toLowerCase().trim();
       const numEl = document.getElementById('quickRamalNum');
@@ -895,8 +858,8 @@
       const respEl = document.getElementById('quickRamalResp');
 
       if (!q) {
-        numEl.innerText = '761';
-        setorEl.innerText = 'Tecnologia da Informação - Coordenação';
+        numEl.innerText = '6629';
+        setorEl.innerText = 'TECNOLOGIA DA INFORMAÇÃO (TI)';
         respEl.innerText = 'Prédio Administrativo · Coordenação de TI';
         return;
       }
@@ -913,53 +876,26 @@
       } else {
         numEl.innerText = '—';
         setorEl.innerText = 'Nenhum ramal encontrado';
-        respEl.innerText = 'Tente outro termo ou consulte a lista geral';
+        respEl.innerText = 'Consulte a lista completa na aba Pesquisa de Ramais';
       }
     }
 
-    async function enviarMensagemAssistente(e) {
-      if (e) e.preventDefault();
-      const input = document.getElementById('chatInput');
-      const btn = document.getElementById('btnEnviarChat');
-      const container = document.getElementById('chatContainer');
-      const msg = (input.value || '').trim();
-      if (!msg) return;
+    function filtrarTabSistemas() {
+      const q = (document.getElementById('tabSistemasSearch').value || '').toLowerCase().trim();
+      const items = document.querySelectorAll('.item-tab-sistema');
+      items.forEach(el => {
+        const s = el.getAttribute('data-search') || '';
+        el.style.display = (!q || s.includes(q)) ? '' : 'none';
+      });
+    }
 
-      // Add user bubble
-      const userBubble = document.createElement('div');
-      userBubble.className = 'chat-bubble chat-bubble-user';
-      userBubble.textContent = msg;
-      container.appendChild(userBubble);
-      input.value = '';
-      container.scrollTop = container.scrollHeight;
-
-      // Add temporary loading bot bubble
-      const botBubble = document.createElement('div');
-      botBubble.className = 'chat-bubble chat-bubble-bot';
-      botBubble.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Consultando base de TI...';
-      container.appendChild(botBubble);
-      container.scrollTop = container.scrollHeight;
-
-      btn.disabled = true;
-
-      try {
-        const res = await fetch('/api/assistente-ti', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mensagem: msg })
-        });
-        const data = await res.json();
-        if (data && data.resposta) {
-          botBubble.textContent = data.resposta;
-        } else {
-          botBubble.textContent = 'Não foi possível obter uma resposta no momento. Por favor, consulte o ramal da TI 761/762.';
-        }
-      } catch (err) {
-        botBubble.textContent = 'Ocorreu uma falha na comunicação com o assistente. Abra um chamado no GLPI caso persista.';
-      } finally {
-        btn.disabled = false;
-        container.scrollTop = container.scrollHeight;
-      }
+    function filtrarTabRamais() {
+      const q = (document.getElementById('tabRamaisInput').value || '').toLowerCase().trim();
+      const rows = document.querySelectorAll('#tabRamaisTable tbody tr');
+      rows.forEach(tr => {
+        const s = tr.getAttribute('data-search') || '';
+        tr.style.display = (!q || s.includes(q)) ? '' : 'none';
+      });
     }
   </script>
 

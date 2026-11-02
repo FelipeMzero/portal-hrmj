@@ -99,7 +99,7 @@ const DEFAULT_PORTAL_CARDS = [
     nome: 'Chamados de TI',
     descricao: 'Abertura e acompanhamento de chamados e suporte de TI.',
     categoria: 'Suporte de TI',
-    url: 'http://10.0.10.3/glpi',
+    url: 'http://glpi.hrmj.pa.org',
     icone: 'TicketCheck',
     cor: 'blue',
     keywords: 'chamados, suporte, glpi, ti, computador, impressora',
@@ -129,7 +129,7 @@ const DEFAULT_PORTAL_CARDS = [
     nome: 'Tasy Hospitalar',
     descricao: 'Prontuário eletrônico do paciente, prescrição médica e evolução clínica.',
     categoria: 'Assistenciais',
-    url: 'https://tasy.sistemasims.org.br/#/login',
+    url: 'https://tasy.sistemasims.org.br/',
     icone: 'Globe',
     cor: 'green',
     keywords: 'tasy, prontuario, prescricao, paciente, evolucao',
@@ -190,6 +190,24 @@ function getPortalCards() {
   if (!Array.isArray(cards) || cards.length === 0) {
     cards = DEFAULT_PORTAL_CARDS;
     dbAdapter.writeJSON(PORTAL_CARDS_PATH, cards);
+  } else {
+    // Sincronizar URLs oficiais se estiverem desatualizadas
+    let modified = false;
+    cards.forEach(c => {
+      if (c.slug === 'glpi' && c.url && (c.url.includes('10.0.10.3') || c.url.includes('glpi.hrmj'))) {
+        if (c.url !== 'http://glpi.hrmj.pa.org') {
+          c.url = 'http://glpi.hrmj.pa.org';
+          modified = true;
+        }
+      }
+      if (c.slug === 'tasy' && c.url && c.url.includes('#/login')) {
+        c.url = 'https://tasy.sistemasims.org.br/';
+        modified = true;
+      }
+    });
+    if (modified) {
+      dbAdapter.writeJSON(PORTAL_CARDS_PATH, cards);
+    }
   }
   return cards;
 }
