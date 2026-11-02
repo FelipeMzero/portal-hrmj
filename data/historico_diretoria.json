@@ -2739,5 +2739,116 @@
         "horario_final": "22:00"
       }
     }
+  },
+  {
+    "timestamp": "2026-10-29T16:07:59.932Z",
+    "action": "create",
+    "user": "katiuscya.braga",
+    "detalhes": {
+      "usuario": "katiuscya.braga",
+      "pauta": "Reunião Diretoria Geral ",
+      "responsavel": "Diretoria Geral - HRMJ",
+      "data": "2026-10-29",
+      "horario_inicial": "14:00",
+      "horario_final": "18:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-29T16:32:59.149Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "REUNIÃO CVÓ",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-11-04",
+      "horario_inicial": "13:00",
+      "horario_final": "15:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-29T16:33:21.309Z",
+    "action": "edit",
+    "user": "iandra.joice",
+    "detalhes": {
+      "antes": {
+        "usuario": "iandra.joice",
+        "pauta": "REUNIÃO CVÓ",
+        "responsavel": "Diretoria Técnica - HRMJ",
+        "data": "2026-11-04",
+        "horario_inicial": "13:00",
+        "horario_final": "15:00"
+      },
+      "depois": {
+        "usuario": "iandra.joice",
+        "pauta": "REUNIÃO CVÓ",
+        "responsavel": "Diretoria Técnica - HRMJ",
+        "data": "2026-11-05",
+        "horario_inicial": "13:00",
+        "horario_final": "15:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-29T16:33:45.772Z",
+    "action": "delete",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "REUNIÃO CVÓ",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-11-05",
+      "horario_inicial": "13:00",
+      "horario_final": "15:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-29T17:12:05.122Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "pauta": "REUNIÃO CVÓ",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-11-03",
+      "horario_inicial": "14:00",
+      "horario_final": "16:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-30T13:14:05.621Z",
+    "action": "create",
+    "user": "polianna.cante",
+    "detalhes": {
+      "usuario": "polianna.cante",
+      "pauta": "Reunião Orbis",
+      "responsavel": "Operações - HRMJ",
+      "data": "2026-10-30",
+      "horario_inicial": "11:00",
+      "horario_final": "12:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-30T13:54:49.002Z",
+    "action": "edit",
+    "user": "polianna.cante",
+    "detalhes": {
+      "antes": {
+        "usuario": "polianna.cante",
+        "pauta": "Reunião Orbis",
+        "responsavel": "Operações - HRMJ",
+        "data": "2026-10-30",
+        "horario_inicial": "11:00",
+        "horario_final": "12:00"
+      },
+      "depois": {
+        "usuario": "polianna.cante",
+        "pauta": "Reunião Orbis",
+        "responsavel": "Operações - HRMJ",
+        "data": "2026-10-30",
+        "horario_inicial": "15:00",
+        "horario_final": "16:00"
+      }
+    }
   }
 ]

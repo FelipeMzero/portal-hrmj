@@ -3,7 +3,7 @@
     "username": "bruna.sousa",
     "name": "Bruna Costa",
     "dupla": "Barbara Printes",
-    "updatedAt": "2026-10-29T13:52:57.030Z"
+    "updatedAt": "2026-10-30T11:24:07.852Z"
   },
   "::ffff:179.151.208.112": {
     "username": "louise.souza",
@@ -255,7 +255,7 @@
     "username": "felipe.picanco",
     "name": "Felipe Monteiro Picanço",
     "dupla": "administrador nqsp/ti",
-    "updatedAt": "2026-10-29T13:46:59.026Z"
+    "updatedAt": "2026-10-29T20:12:24.805Z"
   },
   "10.172.3.11": {
     "username": "louise.souza",
@@ -313,9 +313,9 @@
   },
   "10.172.2.112": {
     "username": "barbara.souza",
-    "name": "Bárbara Printes",
-    "dupla": "bruna costa",
-    "updatedAt": "2026-09-28T18:11:32.983Z"
+    "name": "Barbara Printes",
+    "dupla": "Bruna Costa",
+    "updatedAt": "2026-10-29T14:19:17.467Z"
   },
   "::ffff:10.172.2.22": {
     "username": "karine.andrade",
@@ -495,7 +495,7 @@
     "username": "marcus.ferreira",
     "name": "Marcus Ferreira",
     "dupla": "Kesley Lima",
-    "updatedAt": "2026-10-20T18:32:48.161Z"
+    "updatedAt": "2026-10-30T15:13:57.459Z"
   },
   "10.172.10.203": {
     "username": "marcus.ferreira",
@@ -723,18 +723,150 @@
     "username": "emily.silva",
     "name": "Emily Silva",
     "dupla": "Gabriele Printes",
-    "updatedAt": "2026-10-29T13:52:53.444Z"
+    "updatedAt": "2026-10-29T14:56:52.687Z"
   },
   "10.172.9.253": {
     "username": "louise.souza",
     "name": "Louise Monteiro",
     "dupla": "Leandra Lopes",
-    "updatedAt": "2026-10-29T13:53:58.543Z"
+    "updatedAt": "2026-10-29T14:38:57.051Z"
   },
   "10.172.1.169": {
     "username": "dmyttri.lobato",
     "name": "Dmyttri Lobato",
     "dupla": "Iamille Seixas",
-    "updatedAt": "2026-10-29T13:55:32.417Z"
+    "updatedAt": "2026-10-29T14:40:43.886Z"
+  },
+  "10.172.2.145": {
+    "username": "marcus.ferreira",
+    "name": "Marcus Ferreira",
+    "dupla": "Kesley Lima",
+    "updatedAt": "2026-10-29T13:57:35.622Z"
+  },
+  "::1": {
+    "username": "leandra.pereira",
+    "name": "Leandra Lopes",
+    "dupla": "Louise Monteiro",
+    "updatedAt": "2026-10-29T14:19:37.666Z"
+  },
+  "10.172.1.194": {
+    "username": "marcus.ferreira",
+    "name": "Marcus Ferreira",
+    "dupla": "Kesley Lima",
+    "updatedAt": "2026-10-29T16:11:08.755Z"
+  },
+  "10.172.5.211": {
+    "username": "dmyttri.lobato",
+    "name": "Dmyttri Lobato",
+    "dupla": "Iamille Seixas",
+    "updatedAt": "2026-10-29T16:45:17.410Z"
+  },
+  "::ffff:10.172.1.95": {
+    "username": "felipe.picanco",
+    "name": "Felipe Monteiro Picanço",
+    "dupla": "Administrador NQSP/TI",
+    "updatedAt": "2026-10-29T17:01:27.340Z"
+  },
+  "::ffff:10.172.0.89": {
+    "username": "marcus.ferreira",
+    "name": "Marcus Ferreira",
+    "dupla": "Kesley Lima",
+    "updatedAt": "2026-10-29T20:10:28.222Z"
+  },
+  "10.172.6.195": {
+    "username": "leandra.pereira",
+    "name": "Leandra Lopes",
+    "dupla": "Louise Monteiro",
+    "updatedAt": "2026-10-29T17:56:48.670Z"
+  },
+  "10.172.7.8": {
+    "username": "louise.souza",
+    "name": "Louise Monteiro",
+    "dupla": "Leandra Lopes",
+    "updatedAt": "2026-10-29T18:15:07.195Z"
+  },
+  "10.172.6.169": {
+    "username": "emily.silva",
+    "name": "Emily Silva",
+    "dupla": "Gabriele Printes",
+    "updatedAt": "2026-10-29T17:53:26.985Z"
+  },
+  "10.172.1.190": {
+    "username": "thiago.gemaque",
+    "name": "Thiago Gemaque",
+    "dupla": "Maria Gemaque",
+    "updatedAt": "2026-10-29T17:30:05.820Z"
+  },
+  "10.172.7.189": {
+    "username": "emily.silva",
+    "name": "Emily Silva",
+    "dupla": "Gabriele Printes",
+    "updatedAt": "2026-10-29T18:35:20.359Z"
+  },
+  "10.172.7.195": {
+    "username": "thiago.gemaque",
+    "name": "Thiago Gemaque",
+    "dupla": "Maria Gemaque",
+    "updatedAt": "2026-10-29T18:41:35.572Z"
+  },
+  "10.172.7.154": {
+    "username": "leandra.pereira",
+    "name": "Leandra Lopes",
+    "dupla": "Louise Monteiro",
+    "updatedAt": "2026-10-29T18:41:33.395Z"
+  },
+  "::ffff:10.172.7.124": {
+    "username": "maria.gemaque",
+    "name": "Maria Gemaque",
+    "dupla": "Thiago Gemaque",
+    "updatedAt": "2026-10-29T18:56:17.032Z"
+  },
+  "::ffff:10.172.8.138": {
+    "username": "maria.gemaque",
+    "name": "Maria Gemaque",
+    "dupla": "Thiago Gemaque",
+    "updatedAt": "2026-10-29T19:56:15.659Z"
+  },
+  "10.172.8.98": {
+    "username": "thiago.gemaque",
+    "name": "Thiago Gemaque",
+    "dupla": "Maria Gemaque",
+    "updatedAt": "2026-10-29T20:09:14.815Z"
+  },
+  "10.172.0.219": {
+    "username": "marcus.ferreira",
+    "name": "Marcus Ferreira",
+    "dupla": "Kesley Lima",
+    "updatedAt": "2026-10-30T11:44:04.249Z"
+  },
+  "10.172.7.133": {
+    "username": "iandra.joice",
+    "name": "Iandra Batista",
+    "dupla": "Ana Coelho",
+    "updatedAt": "2026-10-30T11:48:31.596Z"
+  },
+  "10.172.10.180": {
+    "username": "marcus.ferreira",
+    "name": "Marcus Ferreira",
+    "dupla": "Kesley Lima",
+    "updatedAt": "2026-10-30T17:14:55.781Z"
+  },
+  "10.172.1.160": {
+    "username": "iandra.joice",
+    "name": "Iandra Batista",
+    "dupla": "Ana Coelho",
+    "updatedAt": "2026-10-30T13:49:13.164Z"
+  },
+  "10.172.2.17": {
+    "username": "marcus.ferreira",
+    "name": "Marcus Ferreira",
+    "dupla": "Kesley Lima",
+    "updatedAt": "2026-10-30T15:52:02.239Z"
+  },
+  "10.172.0.120": {
+    "username": "marcus.ferreira",
+    "name": "Marcus Ferreira",
+    "dupla": "Kesley Lima",
+    "updatedAt": "2026-10-30T19:38:37.189Z"
   }
 }

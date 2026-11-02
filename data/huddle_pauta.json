@@ -70278,6 +70278,853 @@
           ]
         }
       }
+    },
+    "2026-10-30": {
+      "areas": {
+        "PRONTO SOCORRO (PS)": {
+          "perguntas": [
+            {
+              "confirmacao": "0",
+              "quantidade": "",
+              "resposta": "0",
+              "responsavel": "",
+              "status": "Resolvido",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "Resolvido em 30/10/2026 às 09:34",
+              "data_resolucao": "2026-10-30"
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Resolvido",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "Resolvido em 30/10/2026 às 09:34",
+              "data_resolucao": "2026-10-30"
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "queda de paciente ",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "PA / OBSERVAÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "Paciente reclama de demora no procedimento",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "UNIDADE DE INTERNAÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "UTI ADULTO": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "Jose Ivan: suspensa alta, conduta medica",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SADT / APOIO DIAGNÓSTICO TERAPÊUTICO": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "TRS (TERAPIA RENAL SUBSTITUTIVA)": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "CENTRO CIRÚRGICO": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "Torre de vídeo, PREOCEDIMENTOS TODOS CIRURGIAS ABERTA  /TEC. DO ARCO DIA 10/11  ESTARA NO HRMJ/ CENTRAL DO CC, SUPORTE PARA MANTER  A TEMPERATURA ADEQUADA ",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "CME (CENTRAL DE MATERIAIS E ESTERILIZAÇÃO)": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "contingência da fita hospitalar- usando a zebrada",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "seladora automática",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "EQUIPE MULTIPROFISSIONAL": {
+          "perguntas": [
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NVE / SCIH": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "3 CASOS DE IRAS",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "1 OBITO ",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SUPRIMENTOS": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "FARMÁCIA": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NIR (REGULAÇÃO)": {
+          "perguntas": [
+            {
+              "confirmacao": "72",
+              "quantidade": "",
+              "resposta": "72",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "26 PACIENTES\nPACIENTE EM TELA PARA ADMIÇÃO\n\nPRIORIZAR LEITO 2 RESERVA",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "TFD EVELIN",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "1 ALTA EVELIN POIS É TFD",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "LAVANDERIA": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NUTRIÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "NQSP (QUALIDADE E SEGURANÇA)": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "Ausente",
+              "quantidade": "",
+              "resposta": "Ausente",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "MANUTENÇÃO": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "ISOLAMENTO UTI\n",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "INFILTRAÇÃO CENTRAL ARSENAL CME\n\nMANCAL REFRIGERAÇÃO CC (PROBLEMA)\n\nOS PISO CC ESTÁ ABRINDO",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "ENGENHARIA CLÍNICA": {
+          "perguntas": [
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "TORRE DE VIDEO\nSELADORA\nINSUFLADOR\nAUTOCLAVE",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "SIM",
+              "quantidade": "",
+              "resposta": "SIM",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "SERVIÇO DE ATENDIMENTO AO USUÁRIO (SAU)": {
+          "perguntas": [
+            {
+              "confirmacao": "",
+              "quantidade": "",
+              "resposta": "",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "RECLAMAÇÃO DA NATACHA (CIRURGIA NA ORDEM DE CHEGADA, NÃO TINHA MATERIAL PARA SEU PROCEDIMENTO)\n\nJÁ NA OUVIDORIA",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "TECNOLOGIA DA INFORMAÇÃO (TI)": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "ATENDIMENTO NA PROXIMA SEMADA SER NO ANY DESK, VÃO ALINHAR O FLUXO, LOGO ABRIR CHAMADO.",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        },
+        "ENCAMINHAMENTOS": {
+          "perguntas": [
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            },
+            {
+              "confirmacao": "NAO",
+              "quantidade": "",
+              "resposta": "NAO",
+              "responsavel": "",
+              "status": "Pendente",
+              "prazo": "",
+              "demanda": "",
+              "retorno": "",
+              "data_resolucao": ""
+            }
+          ]
+        }
+      }
     }
   }
 }

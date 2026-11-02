@@ -4055,5 +4055,58 @@
       "horario_inicial": "16:00",
       "horario_final": "17:00"
     }
+  },
+  {
+    "timestamp": "2026-10-29T16:23:06.770Z",
+    "action": "edit",
+    "user": "iandra.joice",
+    "detalhes": {
+      "antes": {
+        "usuario": "iandra.joice",
+        "local": "Auditorio",
+        "pauta": "REUNIÃO COMISSÃO NSP",
+        "responsavel": "NQSP - Nucleo de Qualidade e Seguranca do Paciente - HRMJ",
+        "data": "2026-11-03",
+        "horario_inicial": "14:00",
+        "horario_final": "16:00"
+      },
+      "depois": {
+        "usuario": "iandra.joice",
+        "local": "Auditório",
+        "pauta": "REUNIÃO COMISSÃO NSP",
+        "responsavel": "Agência Transfusional - HRMJ",
+        "data": "2026-11-04",
+        "horario_inicial": "14:00",
+        "horario_final": "16:00"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-10-29T16:26:23.712Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "local": "Auditório",
+      "pauta": "REUNIÃO AVALIADORES INTERNOS",
+      "responsavel": "NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ",
+      "data": "2026-11-09",
+      "horario_inicial": "10:00",
+      "horario_final": "11:00"
+    }
+  },
+  {
+    "timestamp": "2026-10-29T16:29:48.312Z",
+    "action": "create",
+    "user": "iandra.joice",
+    "detalhes": {
+      "usuario": "iandra.joice",
+      "local": "Auditório",
+      "pauta": "COMISSÃO DRG",
+      "responsavel": "Diretoria Técnica - HRMJ",
+      "data": "2026-11-09",
+      "horario_inicial": "14:00",
+      "horario_final": "15:00"
+    }
   }
 ]

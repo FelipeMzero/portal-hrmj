@@ -602,10 +602,11 @@
   {
     "id": "1793275784369",
     "dataAbertura": "2026-10-29T12:09:44.369Z",
-    "status": "aberto",
+    "status": "fechado",
     "duracao": 30,
     "expires_at": "2026-10-29T12:39:44.369Z",
     "responsavel": "Felipe Monteiro Picanço",
-    "local": ""
+    "local": "",
+    "dataFechamento": "2026-10-29T12:39:44.369Z"
   }
 ]
