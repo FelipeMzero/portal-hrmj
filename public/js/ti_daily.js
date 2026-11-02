@@ -1,5 +1,30 @@
 const tiDaily = {
   estrutura: null,
+  tempChart: null,
+
+  toastTimeout: null,
+  showToast: function(msg, type = 'info') {
+    const el = document.getElementById('ti-toast');
+    const textEl = document.getElementById('ti-toast-text');
+    if (!el || !textEl) return;
+
+    if (this.toastTimeout) clearTimeout(this.toastTimeout);
+
+    el.className = 'toast-' + type;
+    textEl.textContent = msg;
+
+    const iconEl = el.querySelector('i');
+    if (iconEl) {
+      if (type === 'success') iconEl.className = 'fas fa-circle-check';
+      else if (type === 'error') iconEl.className = 'fas fa-circle-exclamation';
+      else iconEl.className = 'fas fa-circle-info';
+    }
+
+    el.classList.add('show');
+    this.toastTimeout = setTimeout(() => {
+      el.classList.remove('show');
+    }, 3800);
+  },
 
   detectarDataTurno: function() {
     let hoje;
@@ -18,6 +43,56 @@ const tiDaily = {
     return { data: hoje, turno: 'entrada' };
   },
 
+  setHoje: function() {
+    const dt = this.detectarDataTurno();
+    const el = document.getElementById('daily-data');
+    if (el) {
+      el.value = dt.data;
+      this.carregar();
+    }
+  },
+
+  filtroMesAtual: function() {
+    const dt = this.detectarDataTurno();
+    const [ano, mes] = dt.data.split('-');
+    const lastDay = new Date(parseInt(ano, 10), parseInt(mes, 10), 0).getDate();
+    const elIni = document.getElementById('filtro-inicio');
+    const elFim = document.getElementById('filtro-fim');
+    if (elIni) elIni.value = `${ano}-${mes}-01`;
+    if (elFim) elFim.value = `${ano}-${mes}-${String(lastDay).padStart(2, '0')}`;
+    const elMes = document.getElementById('cal-mes');
+    if (elMes) {
+      elMes.value = `${ano}-${mes}`;
+      this.carregarCalendario();
+    }
+    this.dashCarregar();
+  },
+
+  filtroMesPassado: function() {
+    const dt = this.detectarDataTurno();
+    const [anoStr, mesStr] = dt.data.split('-');
+    const prev = new Date(parseInt(anoStr, 10), parseInt(mesStr, 10) - 2, 1);
+    const prevAno = prev.getFullYear();
+    const prevMes = String(prev.getMonth() + 1).padStart(2, '0');
+    const lastDay = new Date(prevAno, prev.getMonth() + 1, 0).getDate();
+    const elIni = document.getElementById('filtro-inicio');
+    const elFim = document.getElementById('filtro-fim');
+    if (elIni) elIni.value = `${prevAno}-${prevMes}-01`;
+    if (elFim) elFim.value = `${prevAno}-${prevMes}-${String(lastDay).padStart(2, '0')}`;
+    const elMes = document.getElementById('cal-mes');
+    if (elMes) {
+      elMes.value = `${prevAno}-${prevMes}`;
+      this.carregarCalendario();
+    }
+    this.dashCarregar();
+  },
+
+  exportarExcel: function() {
+    const elIni = document.getElementById('filtro-inicio')?.value || '';
+    const elFim = document.getElementById('filtro-fim')?.value || '';
+    window.location.href = `/ti/daily/export/excel?inicio=${encodeURIComponent(elIni)}&fim=${encodeURIComponent(elFim)}`;
+  },
+
   init: function() {
     const dt = this.detectarDataTurno();
     const elInicio = document.getElementById('filtro-inicio');
@@ -30,6 +105,10 @@ const tiDaily = {
     const elMes = document.getElementById('cal-mes');
     if (elMes) elMes.value = dt.data.substring(0, 7);
 
+    // Check if initial tab was specified via URL param or admin route
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetTab = urlParams.get('tab') || (window.location.pathname.includes('/adm/daily') ? 'dash' : 'form');
+
     const self = this;
     $.get('/ti/daily/api/estrutura', function(data) {
       self.estrutura = data;
@@ -40,15 +119,23 @@ const tiDaily = {
         self.carregar();
       }
       self.dashCarregar();
+
+      if (targetTab && targetTab !== 'form') {
+        self.tab(targetTab);
+      }
+    }).fail(function() {
+      self.showToast('Erro ao carregar estrutura do Daily Check', 'error');
     });
   },
 
   tab: function(nome) {
     document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
     document.querySelectorAll('.tab-daily').forEach(function(t) { t.classList.remove('active'); });
-    var btn = document.querySelector('.tab-btn[data-tab="' + nome + '"]');
+    
+    const btn = document.querySelector('.tab-btn[data-tab="' + nome + '"]');
     if (btn) btn.classList.add('active');
-    var pane = document.getElementById('tab-' + nome);
+    
+    const pane = document.getElementById('tab-' + nome);
     if (pane) {
       pane.classList.add('active');
       if (nome === 'dash') this.dashCarregar();
@@ -63,50 +150,218 @@ const tiDaily = {
   },
 
   carregar: function() {
-    const data = document.getElementById('daily-data').value;
+    const data = document.getElementById('daily-data')?.value;
     if (!data) return;
     const turno = this.getTurno();
     const self = this;
+
+    const container = document.getElementById('daily-container');
+    if (container) {
+      container.style.opacity = '0.5';
+    }
+
     $.get('/ti/daily/api/get', { data: data, turno: turno }, function(res) {
+      if (container) container.style.opacity = '1';
       self.renderForm(res.respostas || {});
+      self.atualizarSlaPill(data, res.hora || res.hora_registro);
+    }).fail(function() {
+      if (container) container.style.opacity = '1';
+      self.showToast('Erro ao carregar dados do dia', 'error');
     });
+  },
+
+  atualizarSlaPill: function(dataStr, horaStr) {
+    const pill = document.getElementById('status-sla-pill');
+    if (!pill) return;
+
+    if (!horaStr) {
+      pill.innerHTML = '<i class="fas fa-clock"></i> Limite SLA: 08:30 AM (Pendente)';
+      pill.style.background = '#fef2f2';
+      pill.style.color = '#991b1b';
+      pill.style.borderColor = '#fca5a5';
+      return;
+    }
+
+    const hr = parseInt(horaStr.split(':')[0], 10);
+    const min = parseInt(horaStr.split(':')[1], 10);
+    const atrasado = (hr > 8 || (hr === 8 && min > 30));
+
+    if (atrasado) {
+      pill.innerHTML = '<i class="fas fa-triangle-exclamation"></i> Registrado às ' + horaStr + ' (Com Atraso)';
+      pill.style.background = '#fffbeb';
+      pill.style.color = '#92400e';
+      pill.style.borderColor = '#fde68a';
+    } else {
+      pill.innerHTML = '<i class="fas fa-circle-check"></i> Registrado às ' + horaStr + ' (No Prazo SLA)';
+      pill.style.background = '#f0fdf4';
+      pill.style.color = '#166534';
+      pill.style.borderColor = '#86efac';
+    }
   },
 
   renderForm: function(respostas) {
     const container = document.getElementById('daily-container');
+    if (!container) return;
     container.innerHTML = '';
     const self = this;
 
-    if (!this.estrutura) return;
+    if (!this.estrutura || !Array.isArray(this.estrutura)) return;
 
-    this.estrutura.forEach(function(bloco) {
-      let html = '<div class="daily-bloco">';
-      html += '<div class="daily-bloco-header"><i class="fas ' + bloco.icone + '"></i> ' + bloco.bloco + '</div>';
-      html += '<div class="daily-bloco-body">';
+    // Bento Grid Container
+    let gridHtml = '<div class="daily-grid">';
+
+    this.estrutura.forEach(function(bloco, index) {
+      // Determine grid span based on content
+      let colClass = 'grid-col-6';
+      if (bloco.bloco.includes('Infraestrutura') || bloco.bloco.includes('Storage')) {
+        colClass = 'grid-col-12';
+      } else if (bloco.bloco.includes('Tratativa') || bloco.bloco.includes('Ação Corretiva')) {
+        colClass = 'grid-col-12';
+      }
+
+      let blocoCard = '<div class="daily-bloco ' + colClass + '" data-bloco-index="' + index + '">';
+      blocoCard += '<div class="daily-bloco-header">';
+      blocoCard += '  <div class="bloco-title-wrap">';
+      blocoCard += '    <i class="fas ' + bloco.icone + '"></i>';
+      blocoCard += '    <span>' + bloco.bloco + '</span>';
+      blocoCard += '  </div>';
+      blocoCard += '  <span class="bloco-badge">Etapa ' + (index + 1) + '</span>';
+      blocoCard += '</div>';
+      
+      blocoCard += '<div class="daily-bloco-body">';
 
       const temDados = Object.keys(respostas).length > 0;
-      bloco.perguntas.forEach(function(p) {
-        const valor = respostas[p.id] || '';
-        html += self.renderPergunta(p, valor, temDados);
-      });
 
-      html += '</div></div>';
-      container.insertAdjacentHTML('beforeend', html);
+      // Group storage / Veeam inputs if in Infrastructure block
+      if (bloco.bloco.includes('Infraestrutura Virtual')) {
+        blocoCard += self.renderBlocoInfra(bloco.perguntas, respostas, temDados);
+      } else if (bloco.bloco.includes('Backup')) {
+        blocoCard += self.renderBlocoBackup(bloco.perguntas, respostas, temDados);
+      } else {
+        bloco.perguntas.forEach(function(p) {
+          const valor = respostas[p.id] || '';
+          blocoCard += self.renderPergunta(p, valor, temDados);
+        });
+      }
+
+      blocoCard += '</div></div>';
+      gridHtml += blocoCard;
     });
 
+    gridHtml += '</div>';
+    container.innerHTML = gridHtml;
+
     this.applyReveal();
+    this.atualizarCalculoBackup();
+  },
+
+  renderBlocoInfra: function(perguntas, respostas, temDados) {
+    const likertP = perguntas.find(p => p.tipo === 'likert');
+    const numPs = perguntas.filter(p => p.tipo === 'numero');
+
+    let html = '';
+    if (likertP) {
+      const valor = respostas[likertP.id] || '';
+      html += this.renderPergunta(likertP, valor, temDados);
+    }
+
+    html += '<div style="margin-top:10px;">';
+    html += '<div style="font-size:0.78rem;font-weight:800;color:#1e293b;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;">';
+    html += '  <span><i class="fas fa-server" style="color:var(--gold);"></i> Capacidade Storage & Máquinas Virtuais (Proxmox)</span>';
+    html += '  <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.72rem;" onclick="tiDaily.coletarProxmox()"><i class="fas fa-rotate"></i> Atualizar do PVE</button>';
+    html += '</div>';
+
+    html += '<div class="telemetry-mini-grid">';
+    const self = this;
+    numPs.forEach(function(p) {
+      const valor = respostas[p.id] || '';
+      var defaultVal = '';
+      var numClean = (valor !== null && valor !== undefined && valor !== '') ? Math.abs(parseFloat(valor) || 0) : defaultVal;
+      
+      html += '<div class="telemetry-field-box">';
+      html += '<label>' + p.texto + '</label>';
+      html += '<input type="number" step="0.1" min="0" oninput="if(this.value < 0) this.value = 0" class="daily-resposta form-control" data-id="' + p.id + '" value="' + numClean + '" placeholder="' + (p.placeholder || '0') + '">';
+      html += '</div>';
+    });
+    html += '</div></div>';
+
+    return html;
+  },
+
+  renderBlocoBackup: function(perguntas, respostas, temDados) {
+    let html = '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px;">';
+    html += '  <span style="font-size:0.80rem;font-weight:700;color:var(--text-muted);"><i class="fas fa-shield-halved" style="color:var(--green);"></i> Rotinas diárias automatizadas via Veeam Backup & Replication</span>';
+    html += '  <div id="backup-rate-display" class="backup-calc-badge"><i class="fas fa-calculator"></i> Sucesso: <strong>100%</strong></div>';
+    html += '</div>';
+
+    html += '<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:14px;">';
+    const self = this;
+    perguntas.forEach(function(p) {
+      const valor = respostas[p.id] || '';
+      var defaultVal = '';
+      if (!temDados && (valor === null || valor === undefined || valor === '')) {
+        if (p.id === '6' || p.id === '7') defaultVal = '2';
+        else if (p.id === '15') defaultVal = '0';
+      }
+      var numClean = (valor !== null && valor !== undefined && valor !== '') ? Math.abs(parseFloat(valor) || 0) : defaultVal;
+
+      html += '<div class="daily-pergunta" data-id="' + p.id + '">';
+      html += '<label class="daily-label">' + p.texto + ' <span class="daily-required">*</span></label>';
+      html += '<input type="number" step="1" min="0" oninput="tiDaily.atualizarCalculoBackup()" class="daily-resposta form-control" data-id="' + p.id + '" value="' + numClean + '" placeholder="' + (p.placeholder || '') + '">';
+      html += '</div>';
+    });
+    html += '</div>';
+
+    return html;
+  },
+
+  atualizarCalculoBackup: function() {
+    const elTotal = document.querySelector('.daily-resposta[data-id="6"]');
+    const elSucc = document.querySelector('.daily-resposta[data-id="7"]');
+    const elFail = document.querySelector('.daily-resposta[data-id="15"]');
+    const badge = document.getElementById('backup-rate-display');
+    if (!badge || !elTotal || !elSucc) return;
+
+    const t = parseFloat(elTotal.value) || 0;
+    const s = parseFloat(elSucc.value) || 0;
+    const f = parseFloat(elFail?.value) || 0;
+
+    if (t <= 0) {
+      badge.innerHTML = '<i class="fas fa-calculator"></i> Sucesso: <strong>-</strong>';
+      badge.style.background = 'var(--gold-surface)';
+      badge.style.color = '#78350f';
+      return;
+    }
+
+    const pct = Math.round((s / t * 100));
+    if (pct >= 100 && f === 0) {
+      badge.innerHTML = '<i class="fas fa-circle-check"></i> Sucesso: <strong>' + pct + '%</strong> (Tudo OK)';
+      badge.style.background = 'var(--green-bg)';
+      badge.style.color = 'var(--green)';
+      badge.style.borderColor = 'var(--green-border)';
+    } else if (pct >= 75) {
+      badge.innerHTML = '<i class="fas fa-triangle-exclamation"></i> Sucesso: <strong>' + pct + '%</strong> (Avisos)';
+      badge.style.background = 'var(--amber-bg)';
+      badge.style.color = 'var(--amber)';
+      badge.style.borderColor = 'var(--amber-border)';
+    } else {
+      badge.innerHTML = '<i class="fas fa-circle-xmark"></i> Sucesso: <strong>' + pct + '%</strong> (Falhas Detectadas)';
+      badge.style.background = 'var(--red-bg)';
+      badge.style.color = 'var(--red)';
+      badge.style.borderColor = 'var(--red-border)';
+    }
   },
 
   renderPergunta: function(p, valor, temDados) {
     let html = '<div class="daily-pergunta" data-id="' + p.id + '">';
-    html += '<label class="daily-label">' + p.texto + ' <span class="daily-required">*</span></label>';
+    html += '<label class="daily-label"><span>' + p.texto + ' <span class="daily-required">*</span></span></label>';
 
     switch (p.tipo) {
       case 'tecnico':
         html += '<select class="daily-resposta form-control" data-id="' + p.id + '">';
-        html += '<option value="">Selecione o técnico...</option>';
+        html += '<option value="">Selecione o técnico responsável...</option>';
         var nomePadrao = (!temDados && typeof TI_DAILY_NOME !== 'undefined') ? TI_DAILY_NOME : '';
-        ['FELIPE MONTEIRO', 'CHRISTIAN NARCISO', 'MARCOS PRINTES'].forEach(function(t) {
+        ['FELIPE MONTEIRO', 'CHRISTIAN NARCISO', 'MARCOS PRINTES', 'MARCUS FERREIRA'].forEach(function(t) {
           var sel = valor === t || (nomePadrao && !valor && t === nomePadrao);
           html += '<option value="' + t + '"' + (sel ? ' selected' : '') + '>' + t + '</option>';
         });
@@ -114,12 +369,7 @@ const tiDaily = {
         break;
 
       case 'numero':
-        var defaultVal = '';
-        if (!temDados && (valor === null || valor === undefined || valor === '')) {
-          if (p.id === '6' || p.id === '7') defaultVal = '2';
-          else if (p.id === '15') defaultVal = '0';
-        }
-        var numClean = (valor !== null && valor !== undefined && valor !== '') ? Math.abs(parseFloat(valor) || 0) : defaultVal;
+        var numClean = (valor !== null && valor !== undefined && valor !== '') ? Math.abs(parseFloat(valor) || 0) : '';
         html += '<input type="number" step="0.1" min="0" oninput="if(this.value < 0) this.value = 0" class="daily-resposta form-control" data-id="' + p.id + '" value="' + numClean + '" placeholder="' + (p.placeholder || '') + '">';
         break;
 
@@ -127,47 +377,30 @@ const tiDaily = {
         html += '<div class="daily-likert" data-id="' + p.id + '">';
         var opcoes = [
           {v: 1, label: 'Crítico', icone: 'fa-circle-exclamation', cor: '#dc2626'},
-          {v: 2, label: 'Ruim', icone: 'fa-circle-xmark', cor: '#f97316'},
-          {v: 3, label: 'Regular', icone: 'fa-circle-minus', cor: '#eab308'},
-          {v: 4, label: 'Bom', icone: 'fa-circle-check', cor: '#22c55e'},
-          {v: 5, label: 'Excelente', icone: 'fa-circle-check', cor: '#16a34a'}
+          {v: 2, label: 'Ruim', icone: 'fa-circle-xmark', cor: '#ea580c'},
+          {v: 3, label: 'Regular', icone: 'fa-circle-minus', cor: '#d97706'},
+          {v: 4, label: 'Bom', icone: 'fa-circle-check', cor: '#16a34a'},
+          {v: 5, label: 'Excelente', icone: 'fa-circle-check', cor: '#15803d'}
         ];
         opcoes.forEach(function(o) {
           var selected = String(valor) === String(o.v);
           html += '<button type="button" class="daily-likert-btn' + (selected ? ' active' : '') + '" data-valor="' + o.v + '" data-cor="' + o.cor + '" style="' + (selected ? 'background:' + o.cor + ';color:#fff;border-color:' + o.cor + ';' : '') + '">';
-          html += '<i class="fas ' + o.icone + '"></i>';
-          html += '<span>' + o.label + '</span>';
+          html += '<i class="fas ' + o.icone + '" style="' + (selected ? 'color:#fff;' : '') + '"></i>';
+          html += '<span style="' + (selected ? 'color:#fff;' : '') + '">' + o.label + '</span>';
           html += '</button>';
         });
         html += '</div>';
         break;
 
       case 'texto_longo':
-        html += '<textarea class="daily-resposta form-control" data-id="' + p.id + '" rows="3" placeholder="' + (p.placeholder || '') + '">' + valor + '</textarea>';
-        break;
-
-      case 'status_backup':
-        html += '<select class="daily-resposta form-control" data-id="' + p.id + '">';
-        html += '<option value="">Selecione...</option>';
-        html += '<option value="🟢 100% Sucesso (Todos os Jobs concluídos)"' + (valor === '🟢 100% Sucesso (Todos os Jobs concluídos)' ? ' selected' : '') + '>🟢 100% Sucesso</option>';
-        html += '<option value="🟡 Sucesso com Avisos (Warnings)"' + (valor === '🟡 Sucesso com Avisos (Warnings)' ? ' selected' : '') + '>🟡 Sucesso com Avisos</option>';
-        html += '<option value="🔴 Falha em um ou mais Jobs"' + (valor === '🔴 Falha em um ou mais Jobs' ? ' selected' : '') + '>🔴 Falha em um ou mais Jobs</option>';
-        html += '</select>';
-        break;
-
-      case 'sucesso_falha':
-        html += '<select class="daily-resposta form-control" data-id="' + p.id + '">';
-        html += '<option value="">Selecione...</option>';
-        html += '<option value="🟢 Sucesso"' + (valor === '🟢 Sucesso' ? ' selected' : '') + '>🟢 Sucesso</option>';
-        html += '<option value="🔴 Falha"' + (valor === '🔴 Falha' ? ' selected' : '') + '>🔴 Falha</option>';
-        html += '</select>';
+        html += '<textarea class="daily-resposta form-control" data-id="' + p.id + '" rows="3" placeholder="' + (p.placeholder || 'Insira observações relevantes da rotina...') + '">' + valor + '</textarea>';
         break;
 
       case 'anomalia':
         html += '<select class="daily-resposta form-control" data-id="' + p.id + '" onchange="tiDaily.toggleChamado(this)">';
-        html += '<option value="">Selecione...</option>';
-        html += '<option value="🟢 Não (Tudo OK)"' + (valor === '🟢 Não (Tudo OK)' ? ' selected' : '') + '>🟢 Não (Tudo OK)</option>';
-        html += '<option value="🔴 Sim (Exige abertura de chamado)"' + (valor === '🔴 Sim (Exige abertura de chamado)' ? ' selected' : '') + '>🔴 Sim (Exige abertura de chamado)</option>';
+        html += '<option value="">Selecione a situação...</option>';
+        html += '<option value="🟢 Não (Tudo OK)"' + (valor === '🟢 Não (Tudo OK)' || (!valor && !temDados) ? ' selected' : '') + '>🟢 Não (Tudo OK — Rotina em conformidade)</option>';
+        html += '<option value="🔴 Sim (Exige abertura de chamado)"' + (valor && valor.startsWith('🔴') ? ' selected' : '') + '>🔴 Sim (Exige abertura de chamado no GLPI)</option>';
         html += '</select>';
         break;
 
@@ -181,10 +414,13 @@ const tiDaily = {
 
   toggleChamado: function(el) {
     const blocos = document.querySelectorAll('.daily-bloco');
-    const blocoChamado = blocos[blocos.length - 1];
+    if (blocos.length < 2) return;
+    const blocoChamado = blocos[blocos.length - 1]; // Last block is "Descrição da Ação Corretiva"
     if (!blocoChamado) return;
+
     if (el.value && el.value.startsWith('🔴')) {
-      blocoChamado.style.display = 'block';
+      blocoChamado.style.display = 'flex';
+      blocoChamado.style.border = '2px solid var(--gold)';
     } else {
       blocoChamado.style.display = 'none';
     }
@@ -200,12 +436,20 @@ const tiDaily = {
           b.style.background = '';
           b.style.color = '';
           b.style.borderColor = '';
+          const icon = b.querySelector('i');
+          if (icon) icon.style.color = '';
+          const span = b.querySelector('span');
+          if (span) span.style.color = '';
         });
         this.classList.add('active');
-        const cor = this.dataset.cor || '#16a34a';
+        const cor = this.dataset.cor || '#15803d';
         this.style.background = cor;
         this.style.color = '#fff';
         this.style.borderColor = cor;
+        const icon = this.querySelector('i');
+        if (icon) icon.style.color = '#fff';
+        const span = this.querySelector('span');
+        if (span) span.style.color = '#fff';
       });
     });
 
@@ -216,18 +460,20 @@ const tiDaily = {
   },
 
   coletarProxmox: function() {
-    const btn = document.querySelector('button[onclick="tiDaily.coletarProxmox()"]');
-    if(btn) {
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Coletando...';
-      btn.disabled = true;
-    }
+    const btns = document.querySelectorAll('button[onclick="tiDaily.coletarProxmox()"]');
+    btns.forEach(b => {
+      b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Conectando PVE...';
+      b.disabled = true;
+    });
+
+    const self = this;
     $.get('/ti/daily/api/proxmox', function(res) {
-      if(res.error) {
-        alert(res.error);
+      if (res.error) {
+        self.showToast(res.error, 'error');
       } else {
         const setVal = (id, val) => {
           const el = document.querySelector('.daily-resposta[data-id="' + id + '"]');
-          if(el) el.value = val;
+          if (el) el.value = val;
         };
         setVal('30', res.pve1_local.total);
         setVal('31', res.pve1_local.used);
@@ -245,25 +491,25 @@ const tiDaily = {
         setVal('43', res.pve2_cpu);
         setVal('44', res.vmsLigadas);
         setVal('45', res.vmsDesligadas);
-        alert('Informações do Proxmox coletadas com sucesso!');
+        
+        self.showToast('Telemetria Proxmox coletada com sucesso!', 'success');
       }
-      if(btn) {
-        btn.innerHTML = '<i class="fas fa-server"></i> Coletar Proxmox';
-        btn.disabled = false;
-      }
+      btns.forEach(b => {
+        b.innerHTML = '<i class="fas fa-bolt"></i> Coletar Proxmox ao Vivo';
+        b.disabled = false;
+      });
     }).fail(function() {
-      alert('Erro de comunicação com servidor ou Proxmox.');
-      if(btn) {
-        btn.innerHTML = '<i class="fas fa-server"></i> Coletar Proxmox';
-        btn.disabled = false;
-      }
+      self.showToast('Erro de conexão SSH ao nó Proxmox 10.172.0.30', 'error');
+      btns.forEach(b => {
+        b.innerHTML = '<i class="fas fa-bolt"></i> Coletar Proxmox ao Vivo';
+        b.disabled = false;
+      });
     });
   },
 
-
   salvar: function() {
-    const data = document.getElementById('daily-data').value;
-    if (!data) { alert('Selecione uma data.'); return; }
+    const data = document.getElementById('daily-data')?.value;
+    if (!data) { this.showToast('Selecione uma data para o registro.', 'error'); return; }
     const turno = this.getTurno();
 
     const respostas = {};
@@ -281,18 +527,25 @@ const tiDaily = {
       }
     });
 
-    if (!respostas['1']) { alert('Selecione o Técnico Responsável.'); return; }
-    if (!respostas['2']) { alert('Informe a temperatura da sala.'); return; }
-    if (!respostas['3']) { alert('Informe o status dos ares condicionados.'); return; }
-    if (!respostas['5']) { alert('Informe o monitoramento da infraestrutura.'); return; }
-    if (!respostas['30'] || !respostas['31']) { alert('Informe o storage PVE1 (Local) (total e ocupado).'); return; }
-    if (!respostas['32'] || !respostas['33']) { alert('Informe o storage PVE2 (Local) (total e ocupado).'); return; }
-    if (!respostas['34'] || !respostas['35']) { alert('Informe o storage hrmj-migration (total e ocupado).'); return; }
-    if (!respostas['36'] || !respostas['37']) { alert('Informe o storage hrmj-vm (total e ocupado).'); return; }
-    if (!respostas['6']) { alert('Informe o total de jobs executados.'); return; }
-    if (!respostas['7']) { alert('Informe o total de jobs com sucesso.'); return; }
-    if (!respostas['8']) { alert('Informe a disponibilidade dos serviços.'); return; }
-    if (!respostas['9']) { alert('Informe se houve anomalia.'); return; }
+    // Validations
+    if (!respostas['1']) { this.showToast('Selecione o Técnico Responsável.', 'error'); return; }
+    if (!respostas['2']) { this.showToast('Informe a temperatura ambiente da sala de servidores.', 'error'); return; }
+    if (!respostas['3']) { this.showToast('Informe o status dos ares condicionados.', 'error'); return; }
+    if (!respostas['5']) { this.showToast('Informe a avaliação de monitoramento da infraestrutura.', 'error'); return; }
+    if (!respostas['30'] || !respostas['31']) { this.showToast('Informe os dados de Storage PVE1 Local (total e ocupado).', 'error'); return; }
+    if (!respostas['32'] || !respostas['33']) { this.showToast('Informe os dados de Storage PVE2 Local (total e ocupado).', 'error'); return; }
+    if (!respostas['34'] || !respostas['35']) { this.showToast('Informe os dados de Storage hrmj-migration.', 'error'); return; }
+    if (!respostas['36'] || !respostas['37']) { this.showToast('Informe os dados de Storage hrmj-vm.', 'error'); return; }
+    if (!respostas['6']) { this.showToast('Informe o total de jobs Veeam executados.', 'error'); return; }
+    if (!respostas['7']) { this.showToast('Informe o total de jobs Veeam com sucesso.', 'error'); return; }
+    if (!respostas['8']) { this.showToast('Informe a disponibilidade geral dos serviços.', 'error'); return; }
+    if (!respostas['9']) { this.showToast('Informe se houve identificação de anomalia.', 'error'); return; }
+
+    const saveBtn = document.querySelector('button[onclick="tiDaily.salvar()"]');
+    if (saveBtn) {
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Gravando...';
+      saveBtn.disabled = true;
+    }
 
     const self = this;
     $.ajax({
@@ -301,15 +554,27 @@ const tiDaily = {
       contentType: 'application/json',
       data: JSON.stringify({ data: data, turno: turno, respostas: respostas }),
       success: function(res) {
+        if (saveBtn) {
+          saveBtn.innerHTML = '<i class="fas fa-circle-check"></i> Salvar Daily Check';
+          saveBtn.disabled = false;
+        }
+
         if (res.success) {
-          alert('Daily Check (' + turno + ') salvo com sucesso!');
+          self.showToast('Daily Check (' + turno + ') salvo com sucesso!', 'success');
           self.carregar();
           self.dashCarregar();
+          self.carregarCalendario();
         } else {
-          alert('Erro: ' + (res.error || 'Falha ao salvar'));
+          self.showToast('Erro: ' + (res.error || 'Falha ao salvar'), 'error');
         }
       },
-      error: function() { alert('Erro de conexão.'); }
+      error: function() {
+        if (saveBtn) {
+          saveBtn.innerHTML = '<i class="fas fa-circle-check"></i> Salvar Daily Check';
+          saveBtn.disabled = false;
+        }
+        self.showToast('Erro de conexão ao salvar Daily Check.', 'error');
+      }
     });
   },
 
@@ -318,7 +583,7 @@ const tiDaily = {
     if (!elInicio) return;
     const self = this;
     
-    // Update title with the month name
+    // Update title with month name
     try {
       const dataFiltro = new Date(elInicio.value + "T12:00:00");
       const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
@@ -326,7 +591,7 @@ const tiDaily = {
       const ano = dataFiltro.getFullYear();
       const tituloEl = document.getElementById('dash-titulo-mes');
       if (tituloEl) {
-        tituloEl.innerHTML = '<i class="fas fa-history"></i> Registros de ' + mesNome + ' de ' + ano;
+        tituloEl.innerHTML = '<i class="fas fa-clock-rotate-left"></i> Registros de ' + mesNome + ' de ' + ano;
       }
 
       // Sync calendar input
@@ -343,52 +608,94 @@ const tiDaily = {
   },
 
   renderDashboard: function(data) {
-    document.getElementById('dash-total').textContent = data.total_checkins || 0;
-    document.getElementById('dash-anomalias').textContent = data.anomalias || 0;
-    document.getElementById('dash-backup-succ').textContent = (data.pct_backup_sucesso || 0) + '%';
-    document.getElementById('dash-total-jobs').textContent = data.total_jobs_exec || 0;
-    document.getElementById('dash-job-succ').textContent = (data.pct_job_sucesso || 0) + '%';
+    // Basic KPIs
+    const elTotal = document.getElementById('dash-total');
+    if (elTotal) elTotal.textContent = data.total_checkins || 0;
+    
+    const elAnom = document.getElementById('dash-anomalias');
+    if (elAnom) elAnom.textContent = data.anomalias || 0;
 
-    // Storage cards
-    var storageContainer = document.getElementById('dash-storage-cards');
+    const elBkSucc = document.getElementById('dash-backup-succ');
+    if (elBkSucc) elBkSucc.textContent = (data.pct_backup_sucesso || 0) + '%';
+
+    const elTotJobs = document.getElementById('dash-total-jobs');
+    if (elTotJobs) elTotJobs.textContent = data.total_jobs_exec || 0;
+
+    const elJobSucc = document.getElementById('dash-job-succ');
+    if (elJobSucc) elJobSucc.textContent = (data.pct_job_sucesso || 0) + '%';
+
+    // Calculate SLA Rate from ultimos
+    let onTimeCount = 0;
+    const ultimos = data.ultimos || [];
+    ultimos.forEach(u => {
+      if (!u.atrasado) onTimeCount++;
+    });
+    const slaRate = ultimos.length > 0 ? Math.round((onTimeCount / ultimos.length) * 100) : 100;
+    const elSla = document.getElementById('dash-sla-rate');
+    if (elSla) {
+      elSla.textContent = slaRate + '%';
+      if (slaRate < 80) elSla.className = 'num red';
+      else if (slaRate < 95) elSla.className = 'num gold';
+      else elSla.className = 'num green';
+    }
+
+    const elCount = document.getElementById('dash-table-count');
+    if (elCount) elCount.textContent = ultimos.length + ' registro(s) encontrado(s)';
+
+    // Proxmox Storage Cards
+    const storageContainer = document.getElementById('dash-storage-cards');
     if (storageContainer) {
       storageContainer.innerHTML = '';
-      var devs = data.storage_devices || [];
+      const devs = data.storage_devices || [];
       if (devs.length === 0) {
-        storageContainer.innerHTML = '<div class="storage-card empty">Nenhum dado de storage informado</div>';
+        storageContainer.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8;">Nenhum registro de storage encontrado no período selecionado.</div>';
       } else {
         devs.forEach(function(d) {
-          var cor = '#22c55e';
-          if (d.pct_ocupado >= 85) cor = '#dc2626';
-          else if (d.pct_ocupado >= 70) cor = '#f97316';
+          let cor = '#16a34a';
+          let badgeStatus = 'Normal';
+          let badgeBg = '#dcfce7';
+          let badgeColor = '#15803d';
 
-          var html = '<div class="storage-card">';
-          html += '<div class="storage-card-name">' + d.nome + '</div>';
-          html += '<div class="storage-card-bar-wrap">';
-          html += '<div class="storage-card-bar" style="width:' + d.pct_ocupado + '%;background:' + cor + ';"></div>';
-          html += '</div>';
-          html += '<div class="storage-card-info">';
-          html += '<span class="storage-ocupado">' + d.ocupado.toFixed(1) + ' GB / ' + d.total.toFixed(1) + ' GB</span>';
-          html += '<span class="storage-pct" style="color:' + cor + ';">' + d.pct_ocupado + '% ocupado</span>';
-          html += '</div>';
+          if (d.pct_ocupado >= 85) {
+            cor = '#dc2626';
+            badgeStatus = 'Crítico';
+            badgeBg = '#fee2e2';
+            badgeColor = '#b91c1c';
+          } else if (d.pct_ocupado >= 70) {
+            cor = '#d97706';
+            badgeStatus = 'Atenção';
+            badgeBg = '#fef3c7';
+            badgeColor = '#b45309';
+          }
+
+          let html = '<div class="storage-card">';
+          html += '  <div class="storage-card-header">';
+          html += '    <span class="storage-card-name"><i class="fas fa-hard-drive"></i> ' + d.nome + '</span>';
+          html += '    <span style="font-size:0.72rem;font-weight:800;background:' + badgeBg + ';color:' + badgeColor + ';padding:2px 8px;border-radius:99px;">' + badgeStatus + '</span>';
+          html += '  </div>';
+          html += '  <div class="storage-card-bar-wrap">';
+          html += '    <div class="storage-card-bar" style="width:' + d.pct_ocupado + '%;background:' + cor + ';"></div>';
+          html += '  </div>';
+          html += '  <div class="storage-card-info">';
+          html += '    <span class="storage-ocupado">' + d.ocupado.toFixed(1) + ' GB de ' + d.total.toFixed(1) + ' GB (' + d.pct_livre + '% livre)</span>';
+          html += '    <span class="storage-pct" style="color:' + cor + ';background:' + cor + '15;">' + d.pct_ocupado + '% ocupado</span>';
+          html += '  </div>';
           html += '</div>';
           storageContainer.insertAdjacentHTML('beforeend', html);
         });
       }
     }
 
-    // Tabela de últimos
+    // Historical Table
     const tbody = document.getElementById('dash-ultimos-body');
     if (tbody) {
       tbody.innerHTML = '';
-      if (data.ultimos && data.ultimos.length > 0) {
-        data.ultimos.forEach(function(u) {
-          const turnoLabel = '🟢 Entrada (Matutino)';
+      if (ultimos && ultimos.length > 0) {
+        ultimos.forEach(function(u) {
           const anomaliaClass = u.anomalia && u.anomalia.startsWith('🔴') ? 'dash-anom-sim' : 'dash-anom-nao';
-          const anomaliaIcon = u.anomalia && u.anomalia.startsWith('🔴') ? 'fa-circle-exclamation' : 'fa-circle-check';
+          const anomaliaIcon = u.anomalia && u.anomalia.startsWith('🔴') ? 'fa-triangle-exclamation' : 'fa-circle-check';
 
           const likertLabels = {'1': 'Crítico', '2': 'Ruim', '3': 'Regular', '4': 'Bom', '5': 'Excelente'};
-
           const acLabel = likertLabels[u.ac] || u.ac || '-';
           const monLabel = likertLabels[u.monitoramento] || u.monitoramento || '-';
           const servLabel = likertLabels[u.servicos] || u.servicos || '-';
@@ -402,9 +709,9 @@ const tiDaily = {
             var cor = '#16a34a';
             if (pct >= 85) cor = '#dc2626';
             else if (pct >= 70) cor = '#d97706';
-            return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.78rem;margin-bottom:3px;">' +
+            return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:0.75rem;margin-bottom:2px;">' +
                    '<span style="font-weight:700;color:#475569;">' + label + ':</span>' +
-                   '<span style="font-weight:800;color:' + cor + ';background:' + cor + '15;padding:2px 6px;border-radius:4px;border:1px solid ' + cor + '30;">' + Math.round(o) + ' / ' + Math.round(t) + ' GB (' + pct + '%)</span>' +
+                   '<span style="font-weight:800;color:' + cor + ';background:' + cor + '12;padding:1px 6px;border-radius:4px;border:1px solid ' + cor + '25;">' + Math.round(o) + ' / ' + Math.round(t) + ' GB (' + pct + '%)</span>' +
                    '</div>';
           }
 
@@ -417,50 +724,65 @@ const tiDaily = {
           const hrReg = u.hora_registro || '08:15';
           const isAtrasado = u.atrasado;
           const statusHorarioBadge = isAtrasado
-            ? '<span style="background:#fee2e2;color:#991b1b;font-weight:800;font-size:0.72rem;padding:3px 8px;border-radius:6px;border:1px solid #fca5a5;white-space:nowrap;">🔴 > 08:30 (Atrasado)</span>'
-            : '<span style="background:#dcfce7;color:#166534;font-weight:800;font-size:0.72rem;padding:3px 8px;border-radius:6px;border:1px solid #86efac;white-space:nowrap;">🟢 OK (&le; 08:30)</span>';
+            ? '<span style="background:var(--amber-bg);color:var(--amber);font-weight:800;font-size:0.72rem;padding:3px 8px;border-radius:6px;border:1px solid var(--amber-border);white-space:nowrap;"><i class="fas fa-clock"></i> > 08:30 (Atrasado)</span>'
+            : '<span style="background:var(--green-bg);color:var(--green);font-weight:800;font-size:0.72rem;padding:3px 8px;border-radius:6px;border:1px solid var(--green-border);white-space:nowrap;"><i class="fas fa-circle-check"></i> ≤ 08:30 (No Prazo)</span>';
 
           const backupJobsText = (u.total_jobs ? u.total_jobs : '0') + ' exec | ' +
                                  '<span style="color:#16a34a;font-weight:800;">' + (u.jobs_sucesso ? u.jobs_sucesso : '0') + ' sucesso</span>' +
                                  (u.jobs_falha && parseInt(u.jobs_falha) > 0 ? ' | <span style="color:#dc2626;font-weight:800;">' + u.jobs_falha + ' falha</span>' : '');
 
+          const tecNome = u.tecnico || '-';
+          const tecInitials = tecNome.split(' ').map(n => n[0]).join('').substring(0, 2);
+
           tbody.insertAdjacentHTML('beforeend',
             '<tr>' +
             '<td>' +
-              '<div style="font-weight:800;color:#0f172a;font-size:0.88rem;">' + u.data.split('-').reverse().join('/') + ' <strong style="color:#0284c7;margin-left:4px;">' + hrReg + '</strong></div>' +
+              '<div style="font-weight:800;color:var(--primary-dark);font-size:0.88rem;">' + u.data.split('-').reverse().join('/') + ' <span style="color:var(--gold);font-weight:800;margin-left:4px;">' + hrReg + '</span></div>' +
               '<div style="margin-top:4px;">' + statusHorarioBadge + '</div>' +
             '</td>' +
             '<td>' +
-              '<div style="font-weight:800;color:#0f172a;">' + (u.tecnico || '-') + '</div>' +
-              '<div style="font-size:0.75rem;color:#475569;font-weight:700;margin-top:2px;">' + turnoLabel + '</div>' +
+              '<div style="display:flex;align-items:center;gap:8px;">' +
+              '  <div style="width:28px;height:28px;border-radius:50%;background:var(--primary-surface);border:1px solid rgba(74,14,23,0.15);color:var(--primary);font-size:0.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;">' + tecInitials + '</div>' +
+              '  <div><div style="font-weight:800;color:#0f172a;">' + tecNome + '</div>' +
+              '  <div style="font-size:0.72rem;color:#64748b;font-weight:600;">Plantão Matutino</div></div>' +
+              '</div>' +
             '</td>' +
             '<td>' +
               '<div style="font-weight:800;color:#16a34a;"><i class="fas fa-temperature-three-quarters"></i> ' + (u.temp || '-') + '°C</div>' +
               '<div style="font-size:0.75rem;color:#64748b;margin-top:2px;">AC: ' + acLabel + '</div>' +
             '</td>' +
             '<td>' +
-              '<div style="font-size:0.8rem;font-weight:700;color:#0f172a;">Infra: ' + monLabel + '</div>' +
-              '<div style="font-size:0.75rem;color:#64748b;margin-top:2px;">Serviços: ' + servLabel + '</div>' +
+              '<div style="font-size:0.80rem;font-weight:700;color:#0f172a;">Infra: ' + monLabel + '</div>' +
+              '<div style="font-size:0.74rem;color:#64748b;margin-top:2px;">Serviços: ' + servLabel + '</div>' +
             '</td>' +
-            '<td style="min-width:210px;">' + stHtml + '</td>' +
-            '<td><div style="font-weight:700;font-size:0.8rem;">' + backupJobsText + '</div></td>' +
+            '<td style="min-width:200px;">' + stHtml + '</td>' +
+            '<td><div style="font-weight:700;font-size:0.80rem;">' + backupJobsText + '</div></td>' +
             '<td>' +
-              '<div class="' + anomaliaClass + '" style="font-size:0.82rem;font-weight:800;"><i class="fas ' + anomaliaIcon + '"></i> ' + (u.anomalia && u.anomalia.startsWith('🔴') ? 'Sim' : 'Não (Tudo OK)') + '</div>' +
-              (u.chamado ? '<div style="font-size:0.74rem;color:#dc2626;font-weight:800;margin-top:3px;">GLPI: ' + u.chamado + '</div>' : '') +
+              '<div style="font-size:0.80rem;font-weight:800;color:' + (u.anomalia && u.anomalia.startsWith('🔴') ? '#dc2626' : '#16a34a') + ';display:flex;align-items:center;gap:5px;">' +
+              '  <i class="fas ' + anomaliaIcon + '"></i> ' + (u.anomalia && u.anomalia.startsWith('🔴') ? 'Sim' : 'Tudo OK') +
+              '</div>' +
+              (u.chamado ? '<div style="font-size:0.74rem;color:#dc2626;font-weight:800;margin-top:4px;background:#fee2e2;padding:2px 6px;border-radius:4px;display:inline-block;">GLPI: #' + u.chamado + '</div>' : '') +
             '</td>' +
             '</tr>'
           );
         });
       } else {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty-table">Nenhum registro no período.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;color:#94a3b8;">Nenhum registro encontrado no período selecionado.</td></tr>';
       }
     }
 
+    // Climatização Line Chart
     if (typeof Chart !== 'undefined') {
       if (this.tempChart) { this.tempChart.destroy(); }
       const canvas = document.getElementById('tempChart');
       if (canvas && data.temperaturas && data.temperaturas.length > 0) {
         const ctx = canvas.getContext('2d');
+        
+        // Gradient fill for chart
+        const gradient = ctx.createLinearGradient(0, 0, 0, 240);
+        gradient.addColorStop(0, 'rgba(74, 14, 23, 0.22)');
+        gradient.addColorStop(1, 'rgba(74, 14, 23, 0.00)');
+
         this.tempChart = new Chart(ctx, {
           type: 'line',
           data: {
@@ -468,37 +790,48 @@ const tiDaily = {
             datasets: [{
               label: 'Temperatura (°C)',
               data: data.temperaturas.map(function(t) { return t.temp; }),
-              borderColor: '#1e8449',
-              backgroundColor: 'rgba(30,132,73,0.1)',
-              borderWidth: 2,
-              tension: 0.3,
+              borderColor: '#4a0e17',
+              backgroundColor: gradient,
+              borderWidth: 2.5,
+              tension: 0.35,
               fill: true,
-              pointRadius: 3,
-              pointBackgroundColor: '#1e8449'
+              pointRadius: 4,
+              pointBackgroundColor: '#c69214',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 2,
+              pointHoverRadius: 6
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            animation: {
-              duration: 0,
-              onComplete: function() {
-                var c = document.getElementById('tempChart');
-                if(c){
-                  var img = document.getElementById('tempChartImg');
-                  if (!img) {
-                    img = document.createElement('img');
-                    img.id = 'tempChartImg';
-                    img.className = 'print-only-chart';
-                    c.parentNode.insertBefore(img, c);
-                  }
-                  img.src = c.toDataURL('image/png');
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0f172a',
+                titleFont: { family: 'Outfit', size: 12, weight: 'bold' },
+                bodyFont: { family: 'Outfit', size: 12 },
+                padding: 10,
+                cornerRadius: 8,
+                callbacks: {
+                  label: function(ctx) { return 'Temperatura: ' + ctx.raw + ' °C'; }
                 }
               }
             },
-            plugins: { legend: { display: false } },
             scales: {
-              y: { beginAtZero: false, title: { display: true, text: '°C' } }
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: 'Outfit', size: 10 }, color: '#64748b' }
+              },
+              y: {
+                beginAtZero: false,
+                grid: { color: '#f1f5f9' },
+                ticks: {
+                  font: { family: 'Outfit', size: 10 },
+                  color: '#64748b',
+                  callback: function(v) { return v + '°C'; }
+                }
+              }
             }
           }
         });
@@ -523,12 +856,12 @@ const tiDaily = {
     const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     diasSemana.forEach(function(d) {
       grid.insertAdjacentHTML('beforeend',
-        '<div style="text-align:center;font-size:0.75rem;font-weight:800;color:#64748b;background:#f8fafc;padding:6px 0;border-radius:6px;text-transform:uppercase;letter-spacing:0.05em;">' + d + '</div>'
+        '<div style="text-align:center;font-size:0.75rem;font-weight:800;color:var(--primary);background:var(--primary-surface);padding:8px 0;border-radius:var(--radius-sm);text-transform:uppercase;letter-spacing:0.05em;border:1px solid rgba(74,14,23,0.08);">' + d + '</div>'
       );
     });
 
     if (!mapa || Object.keys(mapa).length === 0) {
-      grid.insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1;text-align:center;padding:16px;color:#94a3b8;">Nenhum dado de conformidade.</div>');
+      grid.insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1;text-align:center;padding:24px;color:#94a3b8;">Nenhum dado de conformidade registrado para este mês.</div>');
       return;
     }
 
@@ -539,7 +872,7 @@ const tiDaily = {
     const firstDate = new Date(sortedDates[0] + 'T00:00:00');
     const startDayOfWeek = firstDate.getDay();
     for (let i = 0; i < startDayOfWeek; i++) {
-      grid.insertAdjacentHTML('beforeend', '<div></div>');
+      grid.insertAdjacentHTML('beforeend', '<div style="background:transparent;border:none;"></div>');
     }
 
     sortedDates.forEach(function(dStr) {
@@ -549,37 +882,47 @@ const tiDaily = {
       let horaStr = '';
 
       if (item.status === 'ok') {
-        bg = '#f0fdf4';
-        border = '#86efac';
-        color = '#166534';
-        icon = '<i class="fas fa-circle-check" style="color:#16a34a;"></i>';
-        statusLabel = 'Realizado no Prazo';
+        bg = 'var(--green-bg)';
+        border = 'var(--green-border)';
+        color = 'var(--green)';
+        icon = '<i class="fas fa-circle-check" style="color:var(--green);font-size:0.85rem;"></i>';
+        statusLabel = 'Realizado no Prazo (≤ 08:30)';
         horaStr = item.hora || '08:15';
       } else if (item.status === 'atrasado') {
-        bg = '#fffbeb';
-        border = '#fde68a';
-        color = '#92400e';
-        icon = '<i class="fas fa-clock" style="color:#d97706;"></i>';
-        statusLabel = 'Realizado com Atraso';
+        bg = 'var(--amber-bg)';
+        border = 'var(--amber-border)';
+        color = 'var(--amber)';
+        icon = '<i class="fas fa-clock" style="color:var(--amber);font-size:0.85rem;"></i>';
+        statusLabel = 'Realizado com Atraso (> 08:30)';
         horaStr = item.hora || '10:20';
       } else if (item.status === 'pendente') {
-        bg = '#fef2f2';
-        border = '#fca5a5';
-        color = '#991b1b';
-        icon = '<i class="fas fa-triangle-exclamation" style="color:#dc2626;"></i>';
+        bg = 'var(--red-bg)';
+        border = 'var(--red-border)';
+        color = 'var(--red)';
+        icon = '<i class="fas fa-circle-xmark" style="color:var(--red);font-size:0.85rem;"></i>';
         statusLabel = 'Não Realizado (Pendente)';
+      } else if (item.status === 'futuro') {
+        bg = '#ffffff';
+        border = '#e2e8f0';
+        color = '#94a3b8';
+        icon = '<i class="fas fa-calendar" style="color:#cbd5e1;font-size:0.80rem;"></i>';
+        statusLabel = 'Dia Futuro';
       }
 
-      let html = '<div class="cal-day-cell" onclick="tiDaily.selecionarDia(\'' + dStr + '\')" style="min-height:60px;border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid ' + border + ';background:' + bg + ';color:' + color + ';cursor:pointer;transition:all 0.2s;" title="' + dStr.split('-').reverse().join('/') + ' - ' + statusLabel + '">';
+      let html = '<div class="cal-day-cell" onclick="tiDaily.selecionarDia(\'' + dStr + '\')" style="border-color:' + border + ';background:' + bg + ';color:' + color + ';" title="' + dStr.split('-').reverse().join('/') + ' · ' + statusLabel + '">';
       html += '<div style="display:flex;justify-content:space-between;align-items:center;">';
-      html += '<span style="font-weight:800;font-size:0.85rem;">' + dayNum + '</span>';
-      html += icon;
+      html += '  <span style="font-weight:900;font-size:0.92rem;color:' + (item.status === 'futuro' ? '#94a3b8' : '#0f172a') + ';">' + dayNum + '</span>';
+      html += '  ' + icon;
       html += '</div>';
 
       if (horaStr) {
-        html += '<div style="font-size:0.7rem;font-weight:800;text-align:right;opacity:0.9;">' + horaStr + '</div>';
+        html += '<div style="font-size:0.72rem;font-weight:800;text-align:right;opacity:0.95;"><i class="fas fa-clock" style="font-size:0.65rem;"></i> ' + horaStr + '</div>';
+        if (item.tecnico) {
+          const tecFirst = item.tecnico.split(' ')[0];
+          html += '<div style="font-size:0.65rem;font-weight:700;color:#475569;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + tecFirst + '</div>';
+        }
       } else if (item.status === 'pendente') {
-        html += '<div style="font-size:0.65rem;font-weight:800;color:#dc2626;text-align:right;">FALTA</div>';
+        html += '<div style="font-size:0.65rem;font-weight:800;color:var(--red);text-align:right;">FALTA</div>';
       }
 
       html += '</div>';
@@ -588,8 +931,9 @@ const tiDaily = {
   },
 
   selecionarDia: function(dStr) {
-    if (document.getElementById('daily-data')) {
-      document.getElementById('daily-data').value = dStr;
+    const el = document.getElementById('daily-data');
+    if (el) {
+      el.value = dStr;
       this.tab('form');
     }
   }
@@ -601,25 +945,4 @@ function DashCarregar() { tiDaily.dashCarregar(); }
 
 $(document).ready(function() {
   tiDaily.init();
-});
-
-const originalBeforePrint = window.onbeforeprint;
-window.addEventListener('beforeprint', () => {
-    try {
-        const chart = window.myTempChart;
-        if (chart) {
-            const base64 = chart.toBase64Image('image/png', 1);
-            let img = document.getElementById('tempChartImg');
-            if (!img) {
-                img = document.createElement('img');
-                img.id = 'tempChartImg';
-                img.className = 'print-only-chart';
-                const canvas = document.getElementById('tempChart');
-                canvas.parentNode.insertBefore(img, canvas);
-            }
-            img.src = base64;
-        }
-    } catch(e) {
-        console.error('Erro no beforeprint do chart:', e);
-    }
 });
