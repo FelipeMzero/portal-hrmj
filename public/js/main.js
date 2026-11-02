@@ -94,167 +94,310 @@ function mostrarSlide(n) {
     }, { passive: true });
 })();
 
-let painelSemanalAberto = false;
-let diaSelecionado = 0;
+// ═══════════════════════════════════════════════════════════════
+// GESTÃO E EXIBIÇÃO DO CARDÁPIO REMODELADO (HRMJ)
+// ═══════════════════════════════════════════════════════════════
+let diaCardapioAtivo = new Date().getDate();
+let refeicaoCardapioAtiva = (new Date().getHours() >= 14) ? 'jantar' : 'almoco';
+let calendarioMensalAberto = false;
 
-const DIAS_SEMANA = [
-    { sigla: 'DOM', nome: 'Domingo' },
-    { sigla: 'SEG', nome: 'Segunda' },
-    { sigla: 'TER', nome: 'Terça' },
-    { sigla: 'QUA', nome: 'Quarta' },
-    { sigla: 'QUI', nome: 'Quinta' },
-    { sigla: 'SEX', nome: 'Sexta' },
-    { sigla: 'SAB', nome: 'Sábado' },
-];
+const DIAS_SEMANA_NOMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const DIAS_SEMANA_SIGLAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
-function abrirCardapio() {
-    const conteudo = document.getElementById('conteudoCardapio');
-    if (conteudo) conteudo.innerHTML = formatarCardapio(
-        typeof textoBrutoCardapio !== 'undefined' ? textoBrutoCardapio : ''
-    );
-    painelSemanalAberto = false;
-    const painel = document.getElementById('painelSemanal');
-    const btn = document.getElementById('btnPrevia');
-    if (painel) painel.classList.remove('aberto');
-    if (btn) btn.classList.remove('ativo');
-    showModal('modalCardapio');
-}
+/**
+ * Normaliza qualquer formato de cardápio para o padrão estruturado
+ */
+function normalizarCardapio(raw) {
+    if (!raw) return { almoco: {}, jantar: {}, observacoes: [] };
 
-function fecharCardapio() {
-    hideModal('modalCardapio');
-    painelSemanalAberto = false;
-}
-
-function togglePreviaSemanal() {
-    const painel = document.getElementById('painelSemanal');
-    const btn = document.getElementById('btnPrevia');
-    if (!painel) return;
-
-    painelSemanalAberto = !painelSemanalAberto;
-    painel.classList.toggle('aberto', painelSemanalAberto);
-    btn.classList.toggle('ativo', painelSemanalAberto);
-
-    if (painelSemanalAberto) {
-        const hoje = new Date().getDate();
-        diaSelecionado = hoje;
-        renderizarDiasNav();
-        renderizarDiaConteudo(diaSelecionado);
-    }
-}
-
-function renderCardapio() {
-    const conteudo = document.getElementById('conteudoCardapio');
-    if (conteudo) conteudo.innerHTML = formatarCardapio(
-        typeof textoBrutoCardapio !== 'undefined' ? textoBrutoCardapio : ''
-    );
-}
-
-function renderPreviaSemanal() {
-    togglePreviaSemanal();
-}
-
-function initCardapio() {
-    const btnCardapio = document.getElementById('btnCardapio');
-    if (btnCardapio) btnCardapio.addEventListener('click', abrirCardapio);
-}
-
-function getDiasDoMes() {
-    const data = new Date();
-    const ano = data.getFullYear();
-    const mes = data.getMonth();
-    const diasNoMes = new Date(ano, mes + 1, 0).getDate();
-    const dias = [];
-    const nomesSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-    for (let i = 1; i <= diasNoMes; i++) {
-        const d = new Date(ano, mes, i);
-        dias.push({
-            dia: i,
-            sigla: nomesSemana[d.getDay()],
-            nome: `Dia ${String(i).padStart(2, '0')}`
-        });
-    }
-    return dias;
-}
-
-function renderizarDiasNav() {
-    const nav = document.getElementById('diasNav');
-    const hoje = new Date().getDate();
-    if (!nav) return;
-
-    const dados = (typeof previaSemanal !== 'undefined') ? previaSemanal : {};
-    const diasDoMes = getDiasDoMes();
-
-    nav.innerHTML = diasDoMes.map(d => {
-        const temConteudo = dados[d.dia] && dados[d.dia].trim() !== '';
-        const ehHoje = d.dia === hoje;
-        const ativo = d.dia === diaSelecionado ? 'ativo' : '';
-        return '<button class="dia-btn ' + ativo + '" onclick="selecionarDia(' + d.dia + ')">' +
-            '<span class="dia-sigla">' + d.sigla + '</span>' +
-            d.nome +
-            '<span class="dia-status">' + (ehHoje ? '\u00B7 hoje' : temConteudo ? '\u00B7 ok' : '') + '</span>' +
-            '</button>';
-    }).join('');
-}
-
-function selecionarDia(idx) {
-    diaSelecionado = idx;
-    renderizarDiasNav();
-    renderizarDiaConteudo(idx);
-}
-
-function renderizarDiaConteudo(idx) {
-    const container = document.getElementById('diaConteudo');
-    if (!container) return;
-
-    const dados = (typeof previaSemanal !== 'undefined') ? previaSemanal : {};
-    const texto = dados[idx] ? dados[idx].trim() : '';
-
-    if (!texto) {
-        container.innerHTML = '<div class="dia-vazio">' +
-            '<i class="fas fa-calendar-xmark"></i>' +
-            '<span>Sem card\u00E1pio cadastrado para o Dia ' + String(idx).padStart(2, '0') + '.</span>' +
-            '</div>';
-        return;
+    if (typeof raw === 'object' && (raw.almoco || raw.jantar)) {
+        return {
+            almoco: {
+                prato_principal: Array.isArray(raw.almoco?.prato_principal) ? raw.almoco.prato_principal : [],
+                acompanhamento: Array.isArray(raw.almoco?.acompanhamento) ? raw.almoco.acompanhamento : [],
+                salada: Array.isArray(raw.almoco?.salada) ? raw.almoco.salada : [],
+                sobremesa: Array.isArray(raw.almoco?.sobremesa) ? raw.almoco.sobremesa : [],
+                suco: Array.isArray(raw.almoco?.suco) ? raw.almoco.suco : []
+            },
+            jantar: {
+                prato_principal: Array.isArray(raw.jantar?.prato_principal) ? raw.jantar.prato_principal : [],
+                acompanhamento: Array.isArray(raw.jantar?.acompanhamento) ? raw.jantar.acompanhamento : [],
+                salada: Array.isArray(raw.jantar?.salada) ? raw.jantar.salada : [],
+                sobremesa: Array.isArray(raw.jantar?.sobremesa) ? raw.jantar.sobremesa : [],
+                suco: Array.isArray(raw.jantar?.suco) ? raw.jantar.suco : []
+            },
+            observacoes: Array.isArray(raw.observacoes) ? raw.observacoes : []
+        };
     }
 
-    container.innerHTML = formatarCardapio(texto);
-}
+    if (typeof raw === 'string') {
+        const text = raw.trim();
+        if (!text) return { almoco: {}, jantar: {}, observacoes: [] };
 
-function formatarCardapio(texto) {
-    if (!texto || texto.trim() === '' || texto.includes('n\u00E3o dispon\u00EDvel') || texto.includes('indispon\u00EDvel')) {
-        return '<p style="text-align:center;padding:24px;color:#999;">' + (texto || 'Card\u00E1pio indispon\u00EDvel no momento.') + '</p>';
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let curRef = 'almoco';
+        let curSec = 'prato_principal';
+        const res = {
+            almoco: { prato_principal: [], acompanhamento: [], salada: [], sobremesa: [], suco: [] },
+            jantar: { prato_principal: [], acompanhamento: [], salada: [], sobremesa: [], suco: [] },
+            observacoes: []
+        };
+
+        for (let line of lines) {
+            const clean = line.replace(/^[^a-zA-Z0-9áéíóúÁÉÍÓÚâêîôûÂÊÎÔÛãõÃÕçÇ#]+\s*/, '').trim();
+            if (!clean) continue;
+            const lower = clean.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+            if (/^almoco:?$/i.test(lower)) { curRef = 'almoco'; curSec = 'prato_principal'; continue; }
+            if (/^jantar:?$/i.test(lower)) { curRef = 'jantar'; curSec = 'prato_principal'; continue; }
+            if (/^(observacoes|observacao|avisos?|regras?|horarios?):?$/i.test(lower)) { curRef = 'observacoes'; continue; }
+
+            if (curRef === 'observacoes') {
+                res.observacoes.push(clean);
+                continue;
+            }
+
+            if (/^(prato principal|proteina|carnes?):?$/i.test(lower)) { curSec = 'prato_principal'; continue; }
+            if (/^(acompanhamento|acompanhamentos|guarnicao|guarnicoes):?$/i.test(lower)) { curSec = 'acompanhamento'; continue; }
+            if (/^(salada|saladas):?$/i.test(lower)) { curSec = 'salada'; continue; }
+            if (/^(sobremesa|sobremesas):?$/i.test(lower)) { curSec = 'sobremesa'; continue; }
+            if (/^(suco|sucos|bebida|bebidas):?$/i.test(lower)) { curSec = 'suco'; continue; }
+
+            if (lower.startsWith('salada')) {
+                res[curRef].salada.push(clean);
+            } else if (lower.startsWith('suco')) {
+                res[curRef].suco.push(clean.replace(/^suco:?\s*-?\s*/i, ''));
+            } else if (lower.startsWith('sobremesa')) {
+                res[curRef].sobremesa.push(clean.replace(/^sobremesa:?\s*-?\s*/i, ''));
+            } else {
+                res[curRef][curSec].push(clean);
+            }
+        }
+        return res;
     }
 
-    const ICONS = {
-        almo\u00E7o: 'fa-bowl-food', almoco: 'fa-bowl-food',
-        jantar: 'fa-moon', lanche: 'fa-cookie-bite',
-        caf\u00E9: 'fa-mug-hot', cafe: 'fa-mug-hot',
-        sobremesa: 'fa-ice-cream', sopa: 'fa-fire-burner',
-        desjejum: 'fa-sun', ceia: 'fa-star',
-    };
+    return { almoco: {}, jantar: {}, observacoes: [] };
+}
 
-    const linhas = texto.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
-    let html = '';
+/**
+ * Retorna os dados do cardápio de um dia específico
+ */
+function obterDadosCardapioDia(dia) {
+    const dados = (typeof previaSemanal !== 'undefined' && previaSemanal) ? previaSemanal : {};
+    const hojeNum = new Date().getDate();
 
-    for (let i = 0; i < linhas.length; i++) {
-        const linha = linhas[i];
-        const lower = linha.toLowerCase();
+    if (dados[String(dia)]) {
+        return normalizarCardapio(dados[String(dia)]);
+    }
 
-        if (lower.includes('almo\u00E7o') || lower.includes('almoco') ||
-            lower.includes('jantar') || lower.includes('dia ')) {
-            const iconKey = Object.keys(ICONS).find(function (k) { return lower.includes(k); }) || 'utensils';
-            const icon = ICONS[iconKey] || 'fa-utensils';
-            html += '<div class="cardapio-section-title"><i class="fas ' + icon + '"></i> ' + linha + '</div>';
-        } else if (linha.endsWith(':') || ['PRATO PRINCIPAL', 'ACOMPANHAMENTO', 'SOBREMESA', 'PROTE\u00CDNA', 'GUARNI\u00C7\u00C3O'].includes(linha.toUpperCase())) {
-            html += '<div class="cardapio-section-title" style="color:var(--vinho,#8a1b3d);font-size:0.78rem;margin-top:10px;">' + linha + '</div>';
-        } else if (/^[\u2022\-\*]/.test(linha)) {
-            html += '<div class="cardapio-item">' + linha.replace(/^[\u2022\-\*]\s*/, '') + '</div>';
-        } else {
-            html += '<div class="cardapio-item">' + linha + '</div>';
+    if (dia === hojeNum) {
+        if (typeof cardapioHojeParsed !== 'undefined' && cardapioHojeParsed) {
+            return normalizarCardapio(cardapioHojeParsed);
+        }
+        if (typeof textoBrutoCardapio !== 'undefined' && textoBrutoCardapio) {
+            return normalizarCardapio(textoBrutoCardapio);
         }
     }
 
-    return html || '<p style="color:#999;text-align:center;padding:16px;">Sem itens cadastrados.</p>';
+    return normalizarCardapio(null);
+}
+
+/**
+ * Abre o Modal Moderno do Cardápio
+ */
+function abrirCardapio(diaOpcional) {
+    const hoje = new Date().getDate();
+    diaCardapioAtivo = diaOpcional !== undefined ? Number(diaOpcional) : hoje;
+    refeicaoCardapioAtiva = (new Date().getHours() >= 14) ? 'jantar' : 'almoco';
+    calendarioMensalAberto = false;
+
+    const calPanel = document.getElementById('modalCalMensalPanel');
+    const btnToggle = document.getElementById('btnToggleMesModal');
+    if (calPanel) calPanel.classList.remove('aberto');
+    if (btnToggle) btnToggle.classList.remove('active');
+
+    renderizarSemanaNav();
+    renderizarCalendarioMensalModal();
+    renderizarConteudoModalCardapio();
+
+    showModal('modalCardapio');
+}
+
+/**
+ * Fecha o Modal do Cardápio
+ */
+function fecharCardapio() {
+    hideModal('modalCardapio');
+    calendarioMensalAberto = false;
+}
+
+/**
+ * Alterna a exibição do calendário mensal completo no topo do modal
+ */
+function toggleCalendarioMensalModal() {
+    calendarioMensalAberto = !calendarioMensalAberto;
+    const calPanel = document.getElementById('modalCalMensalPanel');
+    const btnToggle = document.getElementById('btnToggleMesModal');
+    if (calPanel) calPanel.classList.toggle('aberto', calendarioMensalAberto);
+    if (btnToggle) btnToggle.classList.toggle('active', calendarioMensalAberto);
+}
+
+/**
+ * Seleciona um dia para visualização no modal
+ */
+function selecionarDiaCardapio(dia) {
+    diaCardapioAtivo = Number(dia);
+    renderizarSemanaNav();
+    renderizarCalendarioMensalModal();
+    renderizarConteudoModalCardapio();
+}
+
+/**
+ * Alterna entre Almoço e Jantar no modal
+ */
+function trocarRefeicaoModal(refeicao) {
+    refeicaoCardapioAtiva = refeicao;
+    const btnAlmoco = document.getElementById('btnTabAlmoco');
+    const btnJantar = document.getElementById('btnTabJantar');
+
+    if (btnAlmoco) btnAlmoco.classList.toggle('active', refeicao === 'almoco');
+    if (btnJantar) btnJantar.classList.toggle('active', refeicao === 'jantar');
+
+    renderizarConteudoModalCardapio();
+}
+
+/**
+ * Renderiza a barra horizontal de dias da semana
+ */
+function renderizarSemanaNav() {
+    const nav = document.getElementById('modalSemanaNav');
+    if (!nav) return;
+
+    const hoje = new Date();
+    const hojeDia = hoje.getDate();
+    const ano = hoje.getFullYear();
+    const mes = hoje.getMonth();
+    const totalDiasNoMes = new Date(ano, mes + 1, 0).getDate();
+
+    // Determina a janela de 7 dias ao redor do dia ativo (ou semana corrente)
+    let inicio = Math.max(1, diaCardapioAtivo - 3);
+    let fim = Math.min(totalDiasNoMes, inicio + 6);
+    if (fim - inicio < 6 && totalDiasNoMes >= 7) {
+        inicio = Math.max(1, fim - 6);
+    }
+
+    const html = [];
+    for (let d = inicio; d <= fim; d++) {
+        const dataObj = new Date(ano, mes, d);
+        const sigla = DIAS_SEMANA_SIGLAS[dataObj.getDay()];
+        const isHoje = d === hojeDia;
+        const isActive = d === diaCardapioAtivo;
+
+        const dadosDia = obterDadosCardapioDia(d);
+        const temCardapio = (dadosDia.almoco?.prato_principal?.length || dadosDia.jantar?.prato_principal?.length);
+
+        html.push(`
+            <button type="button" class="dia-pill-btn ${isActive ? 'active' : ''}" onclick="selecionarDiaCardapio(${d})" title="${d} de ${MESES[mes]}">
+                ${isHoje ? '<span class="dia-badge-hoje">HOJE</span>' : ''}
+                <span class="dia-sigla">${sigla}</span>
+                <span class="dia-num">${String(d).padStart(2, '0')}</span>
+                ${temCardapio ? '<span class="dia-ok-dot" title="Cardápio disponível"></span>' : ''}
+            </button>
+        `);
+    }
+
+    nav.innerHTML = html.join('');
+}
+
+/**
+ * Renderiza a grade mensal de 1 a 31 no painel colapsável
+ */
+function renderizarCalendarioMensalModal() {
+    const grid = document.getElementById('modalCalGrid');
+    if (!grid) return;
+
+    const hoje = new Date();
+    const ano = hoje.getFullYear();
+    const mes = hoje.getMonth();
+    const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
+    const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+
+    let html = '';
+    for (let i = 0; i < primeiroDiaSemana; i++) {
+        html += '<div style="visibility:hidden;"></div>';
+    }
+
+    for (let dia = 1; dia <= diasNoMes; dia++) {
+        const dadosDia = obterDadosCardapioDia(dia);
+        const temCardapio = (dadosDia.almoco?.prato_principal?.length || dadosDia.jantar?.prato_principal?.length);
+        const isActive = dia === diaCardapioAtivo;
+
+        html += `
+            <div class="modal-cal-cell ${isActive ? 'active' : ''}" onclick="selecionarDiaCardapio(${dia}); toggleCalendarioMensalModal();" title="Dia ${dia}">
+                <span>${dia}</span>
+                ${temCardapio ? '<span class="dot-cadastrado"></span>' : ''}
+            </div>
+        `;
+    }
+
+    grid.innerHTML = html;
+}
+
+/**
+ * Renderiza os cards de alimentos do dia e refeição selecionados
+ */
+function renderizarConteudoModalCardapio() {
+    const dados = obterDadosCardapioDia(diaCardapioAtivo);
+    const refData = dados[refeicaoCardapioAtiva] || {};
+
+    const pratos = refData.prato_principal || [];
+    const acomp = refData.acompanhamento || [];
+    const saladas = refData.salada || [];
+    const sobremesas = [...(refData.sobremesa || []), ...(refData.suco || [])];
+
+    const alertVazio = document.getElementById('modalCardapioVazioAlert');
+    const cardsGrid = document.getElementById('modalCardapioCardsGrid');
+
+    const temItens = pratos.length > 0 || acomp.length > 0;
+
+    if (!temItens) {
+        if (alertVazio) alertVazio.style.display = 'block';
+        if (cardsGrid) cardsGrid.style.display = 'none';
+    } else {
+        if (alertVazio) alertVazio.style.display = 'none';
+        if (cardsGrid) cardsGrid.style.display = 'grid';
+
+        // Preenche cada caixa
+        renderizarCaixaItens('modalBoxPratoPrincipal', pratos, 'Nenhum prato principal informado');
+        renderizarCaixaItens('modalBoxAcompanhamento', acomp, 'Arroz e Feijão tradicional');
+        renderizarCaixaItens('modalBoxSalada', saladas, 'Salada mista da estação');
+        renderizarCaixaItens('modalBoxSobremesa', sobremesas, 'Fruta da época e suco');
+    }
+
+    // Observações
+    const obsEl = document.getElementById('modalBoxObservacoes');
+    if (obsEl) {
+        const obsList = dados.observacoes || [];
+        if (obsList.length) {
+            obsEl.textContent = obsList.join(' · ');
+        } else {
+            obsEl.textContent = 'Assinar a lista de refeição antes de se servir. Almoço das 12h00 às 14h00 | Jantar das 19h00 às 20h30.';
+        }
+    }
+}
+
+function renderizarCaixaItens(containerId, items, placeholder) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    if (!items || !items.length) {
+        container.innerHTML = `<span style="color:#94a3b8; font-size:0.8rem; font-style:italic;">${placeholder}</span>`;
+        return;
+    }
+
+    container.innerHTML = items.map(item => `
+        <div class="cat-item-pill">${item}</div>
+    `).join('');
 }
 
 const NOMES_MESES = [

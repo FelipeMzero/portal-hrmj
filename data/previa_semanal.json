@@ -1,0 +1,55 @@
+{
+  "2": {
+    "almoco": {
+      "prato_principal": [
+        "Frango na chapa",
+        "Guisado de carne com legumes"
+      ],
+      "acompanhamento": [
+        "Arroz",
+        "Feijão preto",
+        "Farofa"
+      ],
+      "salada": [
+        "Salada crua - acelga / tomate / abacaxi"
+      ],
+      "sobremesa": [
+        "Melão"
+      ],
+      "suco": [
+        "Abacaxi"
+      ]
+    },
+    "jantar": {
+      "prato_principal": [
+        "Bolonhesa",
+        "Suíno assado com ervas finas"
+      ],
+      "acompanhamento": [
+        "Arroz",
+        "Macarrão",
+        "Farofa"
+      ],
+      "salada": [
+        "Salada crua - acelga / tomate / abacaxi"
+      ],
+      "sobremesa": [
+        "Melão"
+      ],
+      "suco": [
+        "Abacaxi"
+      ]
+    },
+    "observacoes": [
+      "Assinar a lista de refeição antes de se servir.",
+      "Almoço - 12h00min até às 14h00min",
+      "Jantar - 19h00min até às 20:30h",
+      "#juntossomosmais"
+    ],
+    "horarios": {
+      "almoco": "12:00 às 14:00",
+      "jantar": "19:00 às 20:30"
+    },
+    "raw": "ALMOÇO\n\nPRATO PRINCIPAL:\n•Frango na chapa\n•Guisado de carne com legumes\n\nACOMPANHAMENTO:\n•Arroz\n•Feijão preto\n•Farofa\n\nSALADA:\n•Salada crua - acelga / tomate / abacaxi\n\nSOBREMESA:\n•Melão\n\nSUCO:\n•Abacaxi\n\n➡️ Jantar\n\nPRATO PRINCIPAL:\n•Bolonhesa\n•Suíno assado com ervas finas\n\nACOMPANHAMENTO:\n•Arroz\n•Macarrão\n•Farofa\n\nSALADA:\n•Salada crua - acelga / tomate / abacaxi\n\nSOBREMESA:\n•Melão\n\nSUCO:\n•Abacaxi\n\nObservações:\n•Assinar a lista de refeição antes de se servir.\n•Almoço - 12h00min até às 14h00min\n•Jantar - 19h00min até às 20:30h\n•#juntossomosmais"
+  }
+}

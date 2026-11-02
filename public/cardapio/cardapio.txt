@@ -1,38 +1,45 @@
-ALMOÇO
-
-PRATO PRINCIPAL:
-•Frango na chapa 
-•Guisado de carne com legumes
-
-ACOMPANHAMENTO:
-•Arroz
-•Feijão preto
-•Farofa
-•Salada crua - acelga / tomate / abacaxi
-
-SOBREMESA
-•Melão
-•Suco - Abacaxi 
-
- ➡️ Jantar
-
-PRATO PRINCIPAL:
-•Bolonhesa
-•Suíno assado com ervas finas
-
-ACOMPANHAMENTO:
-•Arroz 
-•Macarrão
-•Farofa
-•Salada crua - acelga / tomate / abacaxi
-
-SOBREMESA:
-•Melão 
-•Suco - Abacaxi 
-
-Observações:
-•Assinar a lista de refeição antes de se servir.
-•Horários
-🟢 Almoço - 12h00min até às 14h00min 
-🟡 Jantar - 19h00min até às 20:30h
-#juntossomosmais
+ALMOÇO
+
+PRATO PRINCIPAL:
+•Frango na chapa
+•Guisado de carne com legumes
+
+ACOMPANHAMENTO:
+•Arroz
+•Feijão preto
+•Farofa
+
+SALADA:
+•Salada crua - acelga / tomate / abacaxi
+
+SOBREMESA:
+•Melão
+
+SUCO:
+•Abacaxi
+
+➡️ Jantar
+
+PRATO PRINCIPAL:
+•Bolonhesa
+•Suíno assado com ervas finas
+
+ACOMPANHAMENTO:
+•Arroz
+•Macarrão
+•Farofa
+
+SALADA:
+•Salada crua - acelga / tomate / abacaxi
+
+SOBREMESA:
+•Melão
+
+SUCO:
+•Abacaxi
+
+Observações:
+•Assinar a lista de refeição antes de se servir.
+•Almoço - 12h00min até às 14h00min
+•Jantar - 19h00min até às 20:30h
+•#juntossomosmais

@@ -578,36 +578,24 @@ function getActiveHuddleSession() {
   return sessions.find(s => s.status === 'aberto') || null;
 }
 
-const CARDAPIO_PATH = path.join(__dirname, '..', 'public', 'cardapio', 'cardapio.txt');
-const PREVIA_PATH = path.join(DATA_DIR, 'previa_semanal.json');
+const cardapioManager = require('../utils/cardapioManager');
+const CARDAPIO_PATH = cardapioManager.CARDAPIO_PATH;
+const PREVIA_PATH = cardapioManager.PREVIA_PATH;
 
 function getCardapioTexto() {
-  try { return fs.readFileSync(CARDAPIO_PATH, 'utf8'); } catch { return ''; }
+  return cardapioManager.getCardapioTexto();
 }
 
 function getPreviaSemanal() {
-  try { return JSON.parse(fs.readFileSync(PREVIA_PATH, 'utf8')); } catch { return {}; }
+  return cardapioManager.getPreviaSemanal();
 }
 
 function getDiaAtualMensal() {
-  const data = new Date();
-  const dia = data.getDate();
-  const mes = data.getMonth();
-  const ano = data.getFullYear();
-  const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
-  const diaSemana = diasSemana[data.getDay()];
-  return { 
-    json_key: String(dia), 
-    nome: `${diaSemana}, ${dia}/${String(mes + 1).padStart(2, '0')}`, 
-    sigla: `DIA ${dia}` 
-  };
+  return cardapioManager.getDiaAtualMensal();
 }
 
 function getCardapioHoje() {
-  const d = getDiaAtualMensal();
-  const p = getPreviaSemanal();
-  const t = (p[d.json_key] || '').trim();
-  return t || getCardapioTexto();
+  return cardapioManager.getCardapioHoje();
 }
 
 function requireAuth(req, res, next) {
@@ -1292,6 +1280,9 @@ router.get('/', (req, res) => {
   const videos = meta.videos;
   const cardapioTexto = getCardapioTexto();
   const cardapioHoje = getCardapioHoje();
+  const cardapioHojeParsed = cardapioManager.getCardapioHojeParsed();
+  const statusRefeitorio = cardapioManager.getStatusRefeitorio();
+  const diaHoje = cardapioManager.getDiaAtualMensal();
   const portalCards = getPortalCards();
 
   const clientIp = (req.headers['x-forwarded-for']
@@ -1309,6 +1300,9 @@ router.get('/', (req, res) => {
     videos,
     cardapioTexto,
     cardapioHoje,
+    cardapioHojeParsed,
+    statusRefeitorio,
+    diaHoje,
     portalCards,
     clientIp,
     dataExtenso,
@@ -2066,14 +2060,19 @@ router.all(['/deletar_foto/:filename', '/treinamentos/deletar_foto/:filename', '
 // ROTAS DO MÓDULO REFEITÓRIO / CARDÁPIO SEMANAL
 // ═══════════════════════════════════════════════════════════════
 router.get(['/refeitorio', '/refeitorio/admin', '/adm/refeitorio'], requireModuleAuth('refeitorio'), (req, res) => {
-  const cardapioTexto = getCardapioTexto();
-  const previaSemanal = getPreviaSemanal();
-  const diaHoje = getDiaAtualMensal();
-  const cardapioHoje = getCardapioHoje();
+  const cardapioTexto = cardapioManager.getCardapioTexto();
+  const previaSemanal = cardapioManager.getPreviaSemanal();
+  const diaHoje = cardapioManager.getDiaAtualMensal();
+  const cardapioHoje = cardapioManager.getCardapioHoje();
+  const cardapioHojeParsed = cardapioManager.getCardapioHojeParsed();
+  const statusRefeitorio = cardapioManager.getStatusRefeitorio();
   const canEdit = req.session.refeitorio_can_edit !== false;
+
   res.render('home/refeitorio', {
     cardapioTexto,
     cardapioHoje,
+    cardapioHojeParsed,
+    statusRefeitorio,
     previaSemanal,
     cardapio: previaSemanal,
     diaHoje,
@@ -2089,35 +2088,72 @@ router.get(['/refeitorio', '/refeitorio/admin', '/adm/refeitorio'], requireModul
 
 // JSON API para consulta pública ou integração do Cardápio
 router.get(['/api/refeitorio', '/refeitorio/api', '/api/cardapio'], (req, res) => {
-  const cardapioTexto = getCardapioTexto();
-  const previaSemanal = getPreviaSemanal();
-  const diaHoje = getDiaAtualMensal();
-  const cardapioHoje = getCardapioHoje();
+  const cardapioTexto = cardapioManager.getCardapioTexto();
+  const previaSemanal = cardapioManager.getPreviaSemanal();
+  const diaHoje = cardapioManager.getDiaAtualMensal();
+  const cardapioHoje = cardapioManager.getCardapioHoje();
+  const cardapioHojeParsed = cardapioManager.getCardapioHojeParsed();
+  const statusRefeitorio = cardapioManager.getStatusRefeitorio();
+
   res.json({
     success: true,
     cardapioHoje,
+    cardapioHojeParsed,
+    statusRefeitorio,
     cardapioTexto,
     previaSemanal,
     diaHoje
   });
 });
 
-// Salvar Prévia Semanal
+// AJAX API: Salvar Cardápio de um dia específico
+router.post(['/refeitorio/api/salvar_dia', '/api/refeitorio/salvar_dia'], requireModuleAuth('refeitorio'), (req, res) => {
+  if (req.session.refeitorio_can_edit === false) {
+    return res.status(403).json({ success: false, error: 'Modo Somente Visualização. Sem permissão de edição.' });
+  }
+
+  const { dia, dados } = req.body;
+  if (!dia || Number(dia) < 1 || Number(dia) > 31) {
+    return res.status(400).json({ success: false, error: 'Dia inválido fornecido.' });
+  }
+
+  try {
+    const parsed = cardapioManager.salvarDia(dia, dados);
+    return res.json({
+      success: true,
+      message: `Cardápio do Dia ${dia} salvo com sucesso!`,
+      dia: Number(dia),
+      cardapio: parsed
+    });
+  } catch (err) {
+    console.error('[CardapioAPI] Erro ao salvar dia:', err);
+    return res.status(500).json({ success: false, error: 'Erro interno ao salvar cardápio do dia.' });
+  }
+});
+
+// Salvar Prévia Semanal / Mensal Completa
 router.post(['/salvar_previa_semanal', '/refeitorio/salvar_previa_semanal', '/refeitorio/previa'], requireModuleAuth('refeitorio'), (req, res) => {
   if (req.session.refeitorio_can_edit === false) {
+    if (req.xhr || req.headers.accept?.includes('json')) {
+      return res.status(403).json({ success: false, error: 'Modo Somente Visualização.' });
+    }
     req.session.error = 'Modo Somente Visualização. Você não possui permissão para editar o cardápio.';
     return res.redirect('/refeitorio/admin');
   }
 
   try {
-    const dados = {};
-    for (let i = 1; i <= 31; i++) {
-      dados[String(i)] = (req.body[`dia_${i}`] || req.body[String(i)] || '').trim().slice(0, 5000);
+    const dados = req.body.dias || req.body;
+    cardapioManager.salvarPreviaCompleta(dados);
+
+    if (req.xhr || req.headers.accept?.includes('json')) {
+      return res.json({ success: true, message: 'Cardápio mensal salvo com sucesso.' });
     }
-    writeJSON(PREVIA_PATH, dados);
     req.session.success = 'Cardápio mensal salvo com sucesso.';
   } catch (e) {
     console.error('Erro ao salvar prévia semanal:', e);
+    if (req.xhr || req.headers.accept?.includes('json')) {
+      return res.status(500).json({ success: false, error: 'Erro ao salvar prévia semanal.' });
+    }
     req.session.error = 'Erro ao salvar prévia semanal.';
   }
   res.redirect('/refeitorio/admin');
@@ -2126,18 +2162,28 @@ router.post(['/salvar_previa_semanal', '/refeitorio/salvar_previa_semanal', '/re
 // Salvar Cardápio do Dia / Texto Geral
 router.post(['/salvar_cardapio', '/refeitorio/salvar_cardapio', '/refeitorio/salvar', '/refeitorio/cardapio'], requireModuleAuth('refeitorio'), (req, res) => {
   if (req.session.refeitorio_can_edit === false) {
+    if (req.xhr || req.headers.accept?.includes('json')) {
+      return res.status(403).json({ success: false, error: 'Modo Somente Visualização.' });
+    }
     req.session.error = 'Modo Somente Visualização. Você não possui permissão para editar o cardápio.';
     return res.redirect('/refeitorio/admin');
   }
 
-  const conteudo = req.body.conteudo_cardapio || req.body.cardapio || req.body.conteudo || '';
+  const conteudo = req.body.conteudo_cardapio || req.body.cardapio || req.body.conteudo || req.body.raw || '';
+  const diaAlvo = req.body.dia || new Date().getDate();
+
   try {
-    const dir = path.dirname(CARDAPIO_PATH);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(CARDAPIO_PATH, conteudo, 'utf8');
+    cardapioManager.salvarDia(diaAlvo, conteudo);
+
+    if (req.xhr || req.headers.accept?.includes('json')) {
+      return res.json({ success: true, message: 'Cardápio salvo com sucesso.' });
+    }
     req.session.success = 'Cardápio salvo com sucesso.';
   } catch (e) {
     console.error('Erro ao salvar cardápio:', e);
+    if (req.xhr || req.headers.accept?.includes('json')) {
+      return res.status(500).json({ success: false, error: 'Erro ao salvar cardápio.' });
+    }
     req.session.error = 'Erro ao salvar cardápio.';
   }
   res.redirect('/refeitorio/admin');

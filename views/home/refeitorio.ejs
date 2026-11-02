@@ -1,259 +1,1426 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestão do Refeitório — IMS</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --orange: #d4600a; --orange-deep: #a04608; --orange-light: #e8834e; --orange-glow: rgba(212,96,10,0.16); --orange-faint: rgba(212,96,10,0.05);
-            --bg: #faf6f2; --card: #ffffff; --text: #261810; --muted: #7a6050; --light: #c0a898;
-            --border: rgba(212,96,10,0.12); --border-s: rgba(212,96,10,0.26);
-            --shadow-sm: 0 2px 8px rgba(160,70,8,0.08); --shadow-md: 0 6px 24px rgba(160,70,8,0.12);
-            --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 28px;
-            --t: all 0.28s cubic-bezier(0.4,0,0.2,1);
-        }
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
-        body {
-            font-family: 'Outfit', 'Segoe UI', sans-serif;
-            background: var(--bg); color: var(--text); min-height: 100vh; padding: 32px 20px 64px;
-            background-image: radial-gradient(ellipse 700px 500px at 100% 0%, rgba(212,96,10,0.06) 0%, transparent 60%);
-            background-attachment: fixed;
-        }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-thumb { background: var(--orange-light); border-radius: 99px; }
-        .admin-container { max-width: 760px; margin: 0 auto; }
-        .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; animation: fadeSlideUp 0.45s ease both; }
-        .page-id { display: flex; align-items: center; gap: 14px; }
-        .page-icon { width: 48px; height: 48px; background: linear-gradient(135deg, var(--orange-deep), var(--orange)); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem; box-shadow: 0 4px 16px var(--orange-glow); }
-        .page-id h1 { font-weight: 800; font-size: 1.25rem; color: var(--text); }
-        .page-id p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-        .btn-back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 9px 18px; border: 1.5px solid var(--border); border-radius: 99px; transition: var(--t); }
-        .btn-back:hover { color: var(--orange); border-color: var(--border-s); background: var(--orange-faint); }
-        .alert { display: flex; align-items: center; gap: 10px; padding: 13px 16px; border-radius: var(--radius-sm); margin-bottom: 20px; font-size: 0.85rem; font-weight: 500; animation: fadeSlideUp 0.4s ease both; }
-        .alert-success { background: #f0fff4; color: #1a7a40; border: 1px solid #b0edc8; }
-        .alert-danger { background: #fff0f0; color: #c0392b; border: 1px solid #ffd0d0; }
-        .editor-card { background: var(--card); border-radius: var(--radius-xl); border: 1px solid var(--border); box-shadow: var(--shadow-md); overflow: hidden; animation: fadeSlideUp 0.5s 0.05s ease both; }
-        .editor-header { background: linear-gradient(135deg, var(--orange-deep), var(--orange)); padding: 20px 26px; display: flex; align-items: center; gap: 12px; color: white; }
-        .editor-header i { font-size: 1.1rem; opacity: 0.8; }
-        .editor-header div h3 { font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em; }
-        .editor-header div p { font-size: 0.78rem; color: rgba(255,255,255,0.65); margin-top: 2px; }
-        .editor-body { padding: 24px 26px 26px; }
-        textarea { width: 100%; height: 340px; padding: 16px; border: 1.5px solid var(--border); border-radius: var(--radius-md); font-family: 'DM Mono', 'Courier New', monospace; font-size: 0.88rem; line-height: 1.7; resize: vertical; background: var(--bg); color: var(--text); transition: var(--t); outline: none; }
-        textarea:focus { border-color: var(--orange); box-shadow: 0 0 0 4px var(--orange-glow); background: white; }
-        textarea::placeholder { color: var(--light); }
-        .btn-salvar { width: 100%; margin-top: 16px; padding: 14px; background: linear-gradient(135deg, var(--orange-deep), var(--orange)); color: white; border: none; border-radius: var(--radius-md); font-weight: 700; font-size: 0.88rem; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: var(--t); box-shadow: 0 4px 14px var(--orange-glow); }
-        .btn-salvar:hover { background: linear-gradient(135deg, var(--orange), var(--orange-light)); transform: translateY(-1px); box-shadow: 0 8px 24px var(--orange-glow); }
-        .tip-card { margin-top: 20px; padding: 16px 18px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; gap: 12px; font-size: 0.82rem; color: var(--muted); animation: fadeSlideUp 0.55s 0.12s ease both; line-height: 1.55; }
-        .tip-card i { color: var(--orange); font-size: 1rem; margin-top: 1px; flex-shrink: 0; }
-        .tip-card strong { color: var(--orange); }
-        .semanal-section { margin-top: 32px; animation: fadeSlideUp 0.6s 0.15s ease both; }
-        .semanal-section-header { margin-bottom: 20px; }
-        .semanal-section-title { display: flex; align-items: flex-start; gap: 14px; }
-        .semanal-section-title i { font-size: 1.4rem; color: var(--orange); margin-top: 3px; flex-shrink: 0; }
-        .semanal-section-title h2 { font-weight: 800; font-size: 1.1rem; color: var(--text); }
-        .semanal-section-title p { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
-        .dias-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-bottom: 20px; }
-        .dia-editor-card { background: var(--card); border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden; transition: var(--t); }
-        .dia-editor-card:hover { box-shadow: var(--shadow-md); border-color: var(--border-s); }
-        .dia-editor-header { background: linear-gradient(135deg, var(--orange-deep), var(--orange)); padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
-        .dia-badge { background: rgba(255,255,255,0.2); color: white; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.3); }
-        .dia-nome { font-weight: 700; font-size: 0.88rem; color: white; }
-        .dia-textarea { width: 100%; height: 160px; padding: 14px 16px; border: none; border-top: 1px solid var(--border); font-family: 'DM Mono', 'Courier New', monospace; font-size: 0.82rem; line-height: 1.65; resize: vertical; background: #fffdf9; color: var(--text); outline: none; transition: var(--t); }
-        .dia-textarea:focus { background: white; box-shadow: inset 0 0 0 2px var(--orange); }
-        .btn-salvar-semanal { background: linear-gradient(135deg, #5c3a1e, var(--orange-deep)); margin-top: 0; }
-        .btn-salvar-semanal:hover { background: linear-gradient(135deg, var(--orange-deep), var(--orange)); }
-        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-        @media (max-width: 580px) {
-            body { padding: 22px 16px 48px; }
-            .top-bar { flex-direction: column; align-items: flex-start; gap: 14px; }
-            .editor-header, .editor-body { padding-left: 18px; padding-right: 18px; }
-            .dias-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+  <title>Gestão do Cardápio — Refeitório HRMJ</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --vinho-deep: #6b1d29;
+      --vinho: #9c384f;
+      --vinho-glow: rgba(156, 56, 79, 0.18);
+      --vinho-faint: rgba(156, 56, 79, 0.05);
+      --dourado: #fde047;
+      --dourado-glow: rgba(250, 204, 21, 0.28);
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: rgba(156, 56, 79, 0.14);
+      --border-s: rgba(156, 56, 79, 0.28);
+      --success: #16a34a;
+      --warning: #d97706;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(107, 29, 41, 0.06);
+      --shadow-md: 0 8px 28px rgba(107, 29, 41, 0.10);
+      --transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* Header Institucional */
+    .admin-header {
+      background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho) 100%);
+      color: white;
+      padding: 18px 24px;
+      box-shadow: 0 4px 20px rgba(107, 29, 41, 0.25);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .admin-header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .header-icon-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      color: var(--dourado);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+    .header-title-box h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .header-title-box p {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.82);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-header-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      text-decoration: none;
+      transition: var(--transition);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: white;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .btn-header-link:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+    .btn-header-danger {
+      background: rgba(220, 38, 38, 0.25);
+      border-color: rgba(220, 38, 38, 0.45);
+    }
+    .btn-header-danger:hover {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    /* Container Principal */
+    .admin-main-wrap {
+      max-width: 1400px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    /* Barra de Indicadores e Estatísticas */
+    .status-ribbon-bar {
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .status-ribbon-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid #e2e8f0;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .stat-pill strong {
+      color: var(--vinho-deep);
+      font-weight: 800;
+    }
+    .live-refeitorio-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+
+    /* Layout em 2 Colunas */
+    .cardapio-grid-layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .cardapio-grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Coluna Esquerda: Calendário */
+    .calendar-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .calendar-head {
+      background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho) 100%);
+      color: white;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .calendar-month-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-today-pill {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-today-pill:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .calendar-weekdays-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding: 12px 14px 6px;
+      border-bottom: 1px solid #f1f5f9;
+      text-transform: uppercase;
+    }
+    .calendar-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      padding: 12px 14px;
+    }
+    .cal-day-cell {
+      aspect-ratio: 1;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      background: #ffffff;
+      transition: var(--transition);
+      user-select: none;
+    }
+    .cal-day-cell:hover {
+      border-color: var(--vinho);
+      background: var(--vinho-faint);
+      transform: translateY(-1px);
+    }
+    .cal-day-cell.active {
+      background: linear-gradient(135deg, var(--vinho-deep), var(--vinho));
+      color: white;
+      border-color: var(--vinho-deep);
+      box-shadow: 0 4px 14px var(--vinho-glow);
+    }
+    .cal-day-cell.empty {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .cal-day-cell .num {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+    .cal-day-cell .indicator-ok {
+      position: absolute;
+      bottom: 4px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+    .cal-day-cell.active .indicator-ok {
+      background: var(--dourado);
+    }
+    .cal-day-cell .badge-hoje-tag {
+      position: absolute;
+      top: 2px;
+      font-size: 0.55rem;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: #fde047;
+      color: #713f12;
+      line-height: 1;
+    }
+    .calendar-actions-footer {
+      padding: 14px 16px;
+      background: #f8fafc;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-cal-action {
+      background: white;
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+    .btn-cal-action:hover {
+      border-color: var(--vinho);
+      color: var(--vinho-deep);
+      background: var(--vinho-faint);
+    }
+
+    /* Coluna Direita: Editor Híbrido */
+    .editor-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .editor-top-bar {
+      padding: 16px 22px;
+      background: #ffffff;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .editor-day-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--vinho-deep);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .editor-day-title .badge-hoje {
+      background: #fef08a;
+      color: #854d0e;
+      border: 1px solid #fde047;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Abas de Edição (Estruturado / Colar / Preview) */
+    .editor-tab-nav {
+      display: flex;
+      background: #f1f5f9;
+      border-radius: 99px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .btn-editor-tab {
+      background: transparent;
+      border: none;
+      padding: 7px 16px;
+      border-radius: 99px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+    .btn-editor-tab:hover {
+      color: var(--vinho-deep);
+    }
+    .btn-editor-tab.active {
+      background: white;
+      color: var(--vinho-deep);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .editor-body-panel {
+      padding: 22px;
+    }
+
+    /* Aba 1: Formulário Estruturado */
+    .refeicoes-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 820px) {
+      .refeicoes-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .refeicao-form-block {
+      background: #fafaf9;
+      border-radius: var(--radius-md);
+      border: 1px solid #e7e5e4;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .refeicao-form-block.almoco-block {
+      border-top: 3px solid #d97706;
+    }
+    .refeicao-form-block.jantar-block {
+      border-top: 3px solid #6366f1;
+    }
+    .refeicao-header-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .almoco-block .refeicao-header-title { color: #b45309; }
+    .jantar-block .refeicao-header-title { color: #4338ca; }
+
+    .form-group-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-group-item label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .form-group-item input,
+    .form-group-item textarea {
+      width: 100%;
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: white;
+      transition: var(--transition);
+      outline: none;
+    }
+    .form-group-item textarea {
+      resize: vertical;
+      min-height: 60px;
+      line-height: 1.45;
+    }
+    .form-group-item input:focus,
+    .form-group-item textarea:focus {
+      border-color: var(--vinho);
+      box-shadow: 0 0 0 3px var(--vinho-glow);
+    }
+
+    /* Aba 2: Colar Rápido */
+    .paste-box-card {
+      background: #fafaf9;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .paste-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .paste-box-header h4 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .paste-box-header p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .paste-textarea {
+      width: 100%;
+      height: 280px;
+      padding: 14px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      resize: vertical;
+      background: white;
+      outline: none;
+      transition: var(--transition);
+    }
+    .paste-textarea:focus {
+      border-color: var(--vinho);
+      box-shadow: 0 0 0 3px var(--vinho-glow);
+    }
+    .btn-parse-sync {
+      align-self: flex-start;
+      background: linear-gradient(135deg, var(--vinho-deep), var(--vinho));
+      color: white;
+      border: none;
+      border-radius: 99px;
+      padding: 10px 22px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+      box-shadow: 0 4px 14px var(--vinho-glow);
+    }
+    .btn-parse-sync:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px var(--vinho-glow);
+    }
+
+    /* Aba 3: Pré-visualização ao Vivo */
+    .preview-cardapio-wrap {
+      background: #f8fafc;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      padding: 20px;
+    }
+    .preview-refeicoes-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 768px) {
+      .preview-refeicoes-container {
+        grid-template-columns: 1fr;
+      }
+    }
+    .preview-box {
+      background: white;
+      border-radius: var(--radius-sm);
+      border: 1px solid #e2e8f0;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .preview-box h5 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--vinho-deep);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .preview-section-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--vinho);
+      margin: 10px 0 4px;
+    }
+    .preview-item-row {
+      font-size: 0.84rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 0;
+    }
+    .preview-item-row::before {
+      content: '•';
+      color: var(--vinho);
+      font-weight: 900;
+    }
+
+    /* Rodapé de Ações do Editor */
+    .editor-bottom-bar {
+      padding: 16px 22px;
+      background: #f8fafc;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .editor-status-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .editor-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-save-day {
+      background: linear-gradient(135deg, var(--vinho-deep), var(--vinho));
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 24px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+      box-shadow: 0 4px 14px var(--vinho-glow);
+    }
+    .btn-save-day:hover {
+      background: linear-gradient(135deg, #531620, var(--vinho-deep));
+      transform: translateY(-1px);
+    }
+    .btn-save-month {
+      background: white;
+      color: var(--vinho-deep);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+    .btn-save-month:hover {
+      background: var(--vinho-faint);
+      border-color: var(--vinho);
+    }
+
+    /* Toast Notification */
+    #adminToast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: white;
+      background: #1e293b;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #adminToast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    #adminToast.success { background: #15803d; }
+    #adminToast.error { background: #b91c1c; }
+  </style>
 </head>
 <body>
-<div class="admin-container">
-    <div class="top-bar">
-        <div class="page-id">
-            <div class="page-icon"><i class="fas fa-utensils"></i></div>
-            <div>
-                <h1>Gerenciar Cardápio</h1>
-                <p>Edite o cardápio exibido no portal interno</p>
-            </div>
-        </div>
-        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <a href="/adm" class="btn-back"><i class="fas fa-arrow-left"></i> Voltar ao Painel</a>
-            <a href="/logout/refeitorio" class="btn-back" style="color: #dc2626; border-color: rgba(220,38,38,0.3); background: #fff5f5;" title="Encerrar sessão e voltar ao login"><i class="fas fa-right-from-bracket"></i> Sair</a>
-        </div>
-    </div>
 
-    <% if (typeof success !== 'undefined' && success) { %><div class="alert alert-success"><i class="fas fa-circle-check"></i> <%= success %></div><% } %>
-    <% if (typeof error !== 'undefined' && error) { %><div class="alert alert-danger"><i class="fas fa-circle-check"></i> <%= error %></div><% } %>
-
-    <% if (typeof canEdit !== 'undefined' && !canEdit) { %>
-    <div style="background: #eff6ff; color: #1e40af; border: 1.5px solid #bfdbfe; padding: 14px 18px; border-radius: var(--radius-md); margin-bottom: 22px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-sm);">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <i class="fas fa-eye" style="font-size: 1.3rem; color: #2563eb;"></i>
-            <div>
-                <strong style="font-size: 0.95rem; color: #1e3a8a;">Modo Somente Visualização</strong>
-                <p style="font-size: 0.82rem; margin-top: 2px; color: #3b82f6;">Você possui perfil de visualizador concedido na <strong>Gerência ADM</strong>. Os campos estão desabilitados para alteração.</p>
-            </div>
+  <!-- Header Institucional HRMJ -->
+  <header class="admin-header">
+    <div class="admin-header-inner">
+      <div class="header-brand">
+        <div class="header-icon-badge">
+          <i class="fas fa-utensils"></i>
         </div>
-        <span style="background: #dbeafe; color: #1d4ed8; font-size: 0.76rem; font-weight: 800; padding: 5px 12px; border-radius: 99px; text-transform: uppercase; letter-spacing: 0.04em;">Visualizador</span>
+        <div class="header-title-box">
+          <h1>Gestão do Cardápio — Refeitório HRMJ</h1>
+          <p>Instituto Mais Saúde · Alimentação & Nutrição Hospitalar</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="/" target="_blank" class="btn-header-link" title="Visualizar Portal dos Colaboradores">
+          <i class="fas fa-eye"></i> <span>Ver no Portal</span>
+        </a>
+        <a href="/adm" class="btn-header-link" title="Voltar ao Painel Geral de Administração">
+          <i class="fas fa-arrow-left"></i> <span>Painel ADM</span>
+        </a>
+        <a href="/logout/refeitorio" class="btn-header-link btn-header-danger" title="Encerrar Sessão">
+          <i class="fas fa-right-from-bracket"></i> <span>Sair</span>
+        </a>
+      </div>
     </div>
+  </header>
+
+  <!-- Container Principal -->
+  <main class="admin-main-wrap">
+
+    <!-- Mensagens de Alerta (se houver) -->
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div style="background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; padding:12px 18px; border-radius:12px; margin-bottom:16px; font-weight:600; font-size:0.85rem; display:flex; align-items:center; gap:8px;">
+        <i class="fas fa-circle-check"></i> <%= success %>
+      </div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div style="background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; padding:12px 18px; border-radius:12px; margin-bottom:16px; font-weight:600; font-size:0.85rem; display:flex; align-items:center; gap:8px;">
+        <i class="fas fa-circle-exclamation"></i> <%= error %>
+      </div>
     <% } %>
 
-    <div class="editor-card">
-        <div class="editor-header">
-            <i class="fas fa-pen-to-square"></i>
-            <div>
-                <h3>Editor de Cardápio</h3>
-                <p>Edite o cardápio do dia e salve</p>
+    <!-- Alerta de Modo Visualizador -->
+    <% if (typeof canEdit !== 'undefined' && !canEdit) { %>
+      <div style="background:#eff6ff; color:#1e40af; border:1.5px solid #bfdbfe; padding:14px 18px; border-radius:var(--radius-md); margin-bottom:18px; display:flex; align-items:center; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <i class="fas fa-eye" style="font-size:1.3rem; color:#2563eb;"></i>
+          <div>
+            <strong style="font-size:0.92rem;">Modo Somente Visualização</strong>
+            <p style="font-size:0.8rem; margin-top:2px; color:#3b82f6;">Você possui perfil de visualizador concedido na Gerência ADM. As alterações não serão salvas.</p>
+          </div>
+        </div>
+        <span style="background:#dbeafe; color:#1d4ed8; font-size:0.72rem; font-weight:800; padding:4px 12px; border-radius:99px; text-transform:uppercase;">Visualizador</span>
+      </div>
+    <% } %>
+
+    <!-- Barra de Indicadores do Mês -->
+    <div class="status-ribbon-bar">
+      <div class="status-ribbon-info">
+        <div class="stat-pill">
+          <i class="fas fa-calendar" style="color:var(--vinho);"></i>
+          <span>Mês Vigente: <strong><%= diaHoje.mesNome %> <%= diaHoje.ano %></strong></span>
+        </div>
+        <div class="stat-pill" id="statDiasCount">
+          <i class="fas fa-clipboard-check" style="color:#16a34a;"></i>
+          <span>Carregando dados...</span>
+        </div>
+      </div>
+      <div class="live-refeitorio-badge" id="liveStatusBadge">
+        <span class="pulse-dot"></span>
+        <span><%= statusRefeitorio.label %> · <%= statusRefeitorio.horario %></span>
+      </div>
+    </div>
+
+    <!-- Layout Grid (Calendário + Editor Híbrido) -->
+    <div class="cardapio-grid-layout">
+
+      <!-- Coluna Esquerda: Calendário de Seleção do Mês -->
+      <aside class="calendar-card">
+        <div class="calendar-head">
+          <div class="calendar-month-title">
+            <i class="fas fa-calendar-days"></i>
+            <span><%= diaHoje.mesNome %> <%= diaHoje.ano %></span>
+          </div>
+          <button type="button" class="btn-today-pill" onclick="selecionarDia(<%= diaHoje.dia %>)">Hoje</button>
+        </div>
+        <div class="calendar-weekdays-row">
+          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+        </div>
+        <div class="calendar-days-grid" id="calendarDaysGrid">
+          <!-- Gerado via JavaScript -->
+        </div>
+        <div class="calendar-actions-footer">
+          <button type="button" class="btn-cal-action" onclick="copiarDoDiaAnterior()">
+            <i class="fas fa-copy"></i> Copiar do dia anterior
+          </button>
+          <button type="button" class="btn-cal-action" onclick="limparDiaAtual()" style="color:#b91c1c;">
+            <i class="fas fa-trash-can"></i> Limpar dia selecionado
+          </button>
+        </div>
+      </aside>
+
+      <!-- Coluna Direita: Editor Híbrido -->
+      <section class="editor-card">
+        <div class="editor-top-bar">
+          <div class="editor-day-title" id="editorDayHeading">
+            <i class="fas fa-bowl-food"></i>
+            <span id="editorDayLabel">Dia <%= diaHoje.dia %></span>
+            <span class="badge-hoje" id="badgeHoje" style="display:<%= diaHoje.dia === diaHoje.dia ? 'inline-block' : 'none' %>;">Hoje</span>
+          </div>
+
+          <!-- Abas de Edição -->
+          <div class="editor-tab-nav">
+            <button type="button" class="btn-editor-tab active" id="tabBtnEstruturado" onclick="trocarModoEditor('estruturado')">
+              <i class="fas fa-list-check"></i> <span>Estruturado</span>
+            </button>
+            <button type="button" class="btn-editor-tab" id="tabBtnColar" onclick="trocarModoEditor('colar')">
+              <i class="fas fa-paste"></i> <span>Colar Texto</span>
+            </button>
+            <button type="button" class="btn-editor-tab" id="tabBtnPreview" onclick="trocarModoEditor('preview')">
+              <i class="fas fa-eye"></i> <span>Prévia ao Vivo</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-body-panel">
+          <!-- MODO 1: FORMULÁRIO ESTRUTURADO -->
+          <div id="modoEstruturado">
+            <div class="refeicoes-form-grid">
+              
+              <!-- Bloco ALMOÇO -->
+              <div class="refeicao-form-block almoco-block">
+                <div class="refeicao-header-title">
+                  <i class="fas fa-sun" style="font-size:1.15rem;"></i>
+                  <span>Almoço (12h00 às 14h00)</span>
+                </div>
+
+                <div class="form-group-item">
+                  <label><i class="fas fa-drumstick-bite"></i> Pratos Principais (1 por linha)</label>
+                  <textarea id="almoco_prato" rows="2" placeholder="Ex.: Frango na chapa&#10;Guisado de carne com legumes" oninput="sincronizarParaDados()"></textarea>
+                </div>
+
+                <div class="form-group-item">
+                  <label><i class="fas fa-bowl-rice"></i> Acompanhamentos (1 por linha)</label>
+                  <textarea id="almoco_acomp" rows="2" placeholder="Ex.: Arroz branco&#10;Feijão preto&#10;Farofa" oninput="sincronizarParaDados()"></textarea>
+                </div>
+
+                <div class="form-group-item">
+                  <label><i class="fas fa-leaf"></i> Saladas</label>
+                  <input type="text" id="almoco_salada" placeholder="Ex.: Salada crua - acelga / tomate / abacaxi" oninput="sincronizarParaDados()">
+                </div>
+
+                <div class="form-group-item">
+                  <label><i class="fas fa-apple-whole"></i> Sobremesa</label>
+                  <input type="text" id="almoco_sobremesa" placeholder="Ex.: Melão" oninput="sincronizarParaDados()">
+                </div>
+
+                <div class="form-group-item">
+                  <label><i class="fas fa-glass-water"></i> Suco / Bebida</label>
+                  <input type="text" id="almoco_suco" placeholder="Ex.: Suco de Abacaxi" oninput="sincronizarParaDados()">
+                </div>
+              </div>
+
+              <!-- Bloco JANTAR -->
+              <div class="refeicao-form-block jantar-block">
+                <div class="refeicao-header-title">
+                  <i class="fas fa-moon" style="font-size:1.15rem;"></i>
+                  <span>Jantar (19h00 às 20h30)</span>
+                </div>
+
+                <div class="form-group-item">
+                  <label><i class="fas fa-drumstick-bite"></i> Pratos Principais (1 por linha)</label>
+                  <textarea id="jantar_prato" rows="2" placeholder="Ex.: Bolonhesa&#10;Suíno assado com ervas finas" oninput="sincronizarParaDados()"></textarea>
+                </div>
+
+                <div class="form-group-item">
+                  <label><i class="fas fa-bowl-rice"></i> Acompanhamentos (1 por linha)</label>
+                  <textarea id="jantar_acomp" rows="2" placeholder="Ex.: Arroz branco&#10;Macarrão&#10;Farofa" oninput="sincronizarParaDados()"></textarea>
+                </div>
+
+                <div class="form-group-item">
+                  <label><i class="fas fa-leaf"></i> Saladas</label>
+                  <input type="text" id="jantar_salada" placeholder="Ex.: Salada crua - acelga / tomate / abacaxi" oninput="sincronizarParaDados()">
+                </div>
+
+                <div class="form-group-item">
+                  <label><i class="fas fa-apple-whole"></i> Sobremesa</label>
+                  <input type="text" id="jantar_sobremesa" placeholder="Ex.: Melão" oninput="sincronizarParaDados()">
+                </div>
+
+                <div class="form-group-item">
+                  <label><i class="fas fa-glass-water"></i> Suco / Bebida</label>
+                  <input type="text" id="jantar_suco" placeholder="Ex.: Suco de Abacaxi" oninput="sincronizarParaDados()">
+                </div>
+              </div>
+
             </div>
-        </div>
-        <div class="editor-body">
-            <form action="/salvar_cardapio" method="POST">
-                <textarea name="conteudo_cardapio" id="editorPrincipal" spellcheck="false" <%= (typeof canEdit !== 'undefined' && !canEdit) ? 'readonly style="background:#f8fafc; cursor:not-allowed;"' : '' %>
-                    placeholder="Almoço:&#10;&bull; Arroz branco&#10;&bull; Feijão carioca&#10;&bull; Frango grelhado&#10;&#10;Jantar:&#10;&bull; ..."><%= typeof cardapioTexto === 'string' ? cardapioTexto : (cardapioTexto && cardapioTexto.conteudo_cardapio ? cardapioTexto.conteudo_cardapio : '') %></textarea>
-                <% if (typeof canEdit === 'undefined' || canEdit) { %>
-                <button type="submit" class="btn-salvar"><i class="fas fa-floppy-disk"></i> Salvar Cardápio</button>
-                <% } else { %>
-                <button type="button" class="btn-salvar" disabled style="opacity: 0.55; cursor: not-allowed; background: #94a3b8;"><i class="fas fa-lock"></i> Salvar Bloqueado (Somente Leitura)</button>
-                <% } %>
-            </form>
-        </div>
-    </div>
 
-    <div class="tip-card">
-        <i class="fas fa-lightbulb"></i>
-        <div><strong>Dica:</strong> O portal detecta automaticamente seções como "Almoço:" e "Jantar:" e formata os itens abaixo delas. Mantenha cada refeição em uma linha de título seguida dos itens com "•" ou "-".</div>
-    </div>
+            <!-- Observações Gerais & Horários -->
+            <div style="margin-top:16px;">
+              <div class="form-group-item">
+                <label><i class="fas fa-circle-info"></i> Observações & Regras do Refeitório (1 por linha)</label>
+                <textarea id="geral_observacoes" rows="2" placeholder="Ex.: Assinar a lista de refeição antes de se servir.&#10;Almoço: 12h às 14h · Jantar: 19h às 20h30" oninput="sincronizarParaDados()"></textarea>
+              </div>
+            </div>
+          </div>
 
-    <style>
-        .cal-layout { display: flex; gap: 20px; margin-top: 20px; align-items: flex-start; }
-        @media (max-width: 768px) { .cal-layout { flex-direction: column; } }
-        .cal-main-card { flex: 2; background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); padding: 20px; }
-        .cal-sidebar { flex: 1; min-width: 300px; background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; }
-        .cal-sidebar-header { background: linear-gradient(135deg, var(--orange-deep), var(--orange)); padding: 16px; color: white; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
-        .cal-sidebar-header h3 { font-weight: 800; font-size: 1.1rem; }
-        .cal-sidebar-body { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-        .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: 800; font-size: 0.75rem; color: var(--muted); margin-bottom: 10px; }
-        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-        .cal-day { aspect-ratio: 1; border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; background: #fff; position: relative; }
-        .cal-day:hover { border-color: var(--orange); background: var(--orange-faint); }
-        .cal-day.active { background: var(--orange); color: white; border-color: var(--orange-deep); font-weight: 800; box-shadow: 0 4px 12px var(--orange-glow); }
-        .cal-day.empty { visibility: hidden; }
-        .cal-day-num { font-size: 1.1rem; font-weight: 700; }
-        .cal-day-ok { position: absolute; bottom: 4px; width: 6px; height: 6px; border-radius: 50%; background: #16a34a; }
-        .dia-editor { display: none; }
-        .dia-editor.active { display: block; }
-        .cal-month-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-weight: 800; font-size: 1.2rem; color: var(--orange-deep); text-transform: uppercase; }
-    </style>
-
-    <div class="semanal-section">
-        <div class="semanal-section-header" style="margin-bottom: 0;">
-            <div class="semanal-section-title">
-                <i class="fas fa-calendar-days"></i>
+          <!-- MODO 2: COLAR TEXTO RÁPIDO -->
+          <div id="modoColar" style="display:none;">
+            <div class="paste-box-card">
+              <div class="paste-box-header">
                 <div>
-                    <h2>Cardápio Mensal</h2>
-                    <p>Clique no dia do mês no calendário ao lado para cadastrar o almoço e jantar.</p>
+                  <h4><i class="fas fa-bolt" style="color:var(--vinho);"></i> Colar Mensagem Rápida</h4>
+                  <p>Cole o texto recebido via WhatsApp ou E-mail da nutrição. O sistema detecta automaticamente Almoço, Jantar e Acompanhamentos.</p>
                 </div>
+              </div>
+              <textarea id="pasteTextarea" class="paste-textarea" placeholder="Cole o texto aqui...&#10;&#10;ALMOÇO&#10;PRATO PRINCIPAL:&#10;•Frango na chapa&#10;•Guisado de carne&#10;&#10;ACOMPANHAMENTO:&#10;•Arroz&#10;•Feijão preto..."></textarea>
+              <button type="button" class="btn-parse-sync" onclick="processarTextoColado()">
+                <i class="fas fa-wand-magic-sparkles"></i> Analisar e Preencher Formulário
+              </button>
             </div>
+          </div>
+
+          <!-- MODO 3: PRÉ-VISUALIZAÇÃO AO VIVO -->
+          <div id="modoPreview" style="display:none;">
+            <div class="preview-cardapio-wrap">
+              <div class="preview-refeicoes-container">
+                <div class="preview-box">
+                  <h5><i class="fas fa-sun" style="color:#d97706;"></i> Almoço (12h às 14h)</h5>
+                  <div class="preview-section-title">Prato Principal</div>
+                  <div id="prev_almoco_prato"></div>
+                  <div class="preview-section-title">Acompanhamentos</div>
+                  <div id="prev_almoco_acomp"></div>
+                  <div class="preview-section-title">Salada</div>
+                  <div id="prev_almoco_salada"></div>
+                  <div class="preview-section-title">Sobremesa & Suco</div>
+                  <div id="prev_almoco_extra"></div>
+                </div>
+
+                <div class="preview-box">
+                  <h5><i class="fas fa-moon" style="color:#4f46e5;"></i> Jantar (19h às 20h30)</h5>
+                  <div class="preview-section-title">Prato Principal</div>
+                  <div id="prev_jantar_prato"></div>
+                  <div class="preview-section-title">Acompanhamentos</div>
+                  <div id="prev_jantar_acomp"></div>
+                  <div class="preview-section-title">Salada</div>
+                  <div id="prev_jantar_salada"></div>
+                  <div class="preview-section-title">Sobremesa & Suco</div>
+                  <div id="prev_jantar_extra"></div>
+                </div>
+              </div>
+              <div style="margin-top:14px; padding:10px 14px; background:white; border-radius:8px; border:1px solid #e2e8f0; font-size:0.8rem; color:var(--text-muted);" id="prev_observacoes"></div>
+            </div>
+          </div>
         </div>
-        
-        <form action="/salvar_previa_semanal" method="POST" id="formMensal">
-            <div class="cal-layout">
-                <div class="cal-main-card">
-                    <div class="cal-month-header" id="calMonthDisplay">MÊS ATUAL</div>
-                    <div class="cal-weekdays">
-                        <div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SÁB</div>
-                    </div>
-                    <div class="cal-grid" id="calGrid"></div>
-                </div>
 
-                <div class="cal-sidebar">
-                    <div class="cal-sidebar-header">
-                        <h3 id="sidebarTitle">Dia 01</h3>
-                    </div>
-                    <div class="cal-sidebar-body">
-                        <% for (var i = 1; i <= 31; i++) { %>
-                            <div class="dia-editor" id="editor_dia_<%= i %>">
-                                <label style="font-weight: 700; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; display: block;">Cardápio do Dia <%= i %>:</label>
-                                <textarea name="dia_<%= i %>" id="text_dia_<%= i %>" class="dia-textarea" spellcheck="false" <%= (typeof canEdit !== 'undefined' && !canEdit) ? 'readonly style="border: 1px solid var(--border); border-radius: 8px; width: 100%; height: 260px; padding: 12px; resize: vertical; background: #f8fafc; cursor: not-allowed;"' : 'style="border: 1px solid var(--border); border-radius: 8px; width: 100%; height: 260px; padding: 12px; resize: vertical;"' %> placeholder="Almoço:&#10;&bull; Arroz&#10;&bull; Feijão&#10;&#10;Jantar:&#10;&bull; ..."><%= (typeof previaSemanal !== 'undefined' && previaSemanal && previaSemanal['' + i]) ? previaSemanal['' + i] : ((typeof cardapio !== 'undefined' && cardapio && cardapio['' + i]) ? cardapio['' + i] : '') %></textarea>
-                            </div>
-                        <% } %>
-                        <% if (typeof canEdit === 'undefined' || canEdit) { %>
-                        <button type="submit" class="btn-salvar" style="margin-top: 10px;"><i class="fas fa-floppy-disk"></i> Salvar Tudo</button>
-                        <% } else { %>
-                        <button type="button" class="btn-salvar" disabled style="margin-top: 10px; opacity: 0.55; cursor: not-allowed; background: #94a3b8;"><i class="fas fa-lock"></i> Salvar Bloqueado (Somente Leitura)</button>
-                        <% } %>
-                    </div>
-                </div>
-            </div>
-        </form>
+        <!-- Rodapé do Editor -->
+        <div class="editor-bottom-bar">
+          <div class="editor-status-text">
+            <i class="fas fa-keyboard"></i>
+            <span>Atalho rápido: pressione <strong>Ctrl + S</strong> para salvar a qualquer momento.</span>
+          </div>
+          <div class="editor-btn-group">
+            <button type="button" class="btn-save-month" onclick="salvarMesInteiro()" title="Salvar todas as alterações do mês">
+              <i class="fas fa-calendar-check"></i> Salvar Mês Completo
+            </button>
+            <button type="button" class="btn-save-day" onclick="salvarDiaAtual()" id="btnSaveDay">
+              <i class="fas fa-floppy-disk"></i> Salvar Cardápio deste Dia
+            </button>
+          </div>
+        </div>
+      </section>
+
     </div>
+  </main>
 
-    <script>
-        const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-        const hoje = new Date();
-        let diaSelecionado = hoje.getDate();
-        
-        function renderCalendario() {
-            document.getElementById('calMonthDisplay').innerText = meses[hoje.getMonth()] + ' ' + hoje.getFullYear();
-            const grid = document.getElementById('calGrid');
-            grid.innerHTML = '';
-            
-            const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1).getDay();
-            const diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
-            
-            for (let i = 0; i < primeiroDia; i++) {
-                grid.innerHTML += '<div class="cal-day empty"></div>';
-            }
-            
-            for (let dia = 1; dia <= diasNoMes; dia++) {
-                const temConteudo = document.getElementById('text_dia_' + dia).value.trim() !== '';
-                const active = dia === diaSelecionado ? 'active' : '';
-                const dot = temConteudo ? '<div class="cal-day-ok"></div>' : '';
-                grid.innerHTML += `<div class="cal-day ${active}" onclick="selecionarDia(${dia})">
-                    <span class="cal-day-num">${dia}</span>${dot}
-                </div>`;
-            }
+  <!-- Toast Flutuante -->
+  <div id="adminToast">
+    <i class="fas fa-circle-check"></i>
+    <span id="toastMsg">Salvo com sucesso!</span>
+  </div>
+
+  <script>
+    // Dados carregados do servidor
+    const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    const DIAS_SEMANA = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+    
+    const hojeData = new Date();
+    const diaHojeNum = hojeData.getDate();
+    let diaAtivo = diaHojeNum;
+
+    // Repositório de dados em memória do mês (dia 1 a 31)
+    let dadosMes = <%- JSON.stringify(previaSemanal || {}) %>;
+    const canEdit = <%= typeof canEdit !== 'undefined' ? canEdit : true %>;
+
+    // Normalizar dados iniciais
+    for (let d = 1; d <= 31; d++) {
+      const k = String(d);
+      if (dadosMes[k]) {
+        if (typeof dadosMes[k] === 'string') {
+          dadosMes[k] = parseCardapioTexto(dadosMes[k]);
+        }
+      } else {
+        dadosMes[k] = criarCardapioVazio();
+      }
+    }
+
+    // Se hoje não tiver cardápio estruturado, inicializa com o que veio
+    const cardapioHojeServer = <%- JSON.stringify(cardapioHojeParsed || null) %>;
+    if (cardapioHojeServer && !temItens(dadosMes[String(diaHojeNum)])) {
+      dadosMes[String(diaHojeNum)] = cardapioHojeServer;
+    }
+
+    function criarCardapioVazio() {
+      return {
+        almoco: { prato_principal: [], acompanhamento: [], salada: [], sobremesa: [], suco: [] },
+        jantar: { prato_principal: [], acompanhamento: [], salada: [], sobremesa: [], suco: [] },
+        observacoes: [
+          'Assinar a lista de refeição antes de se servir.',
+          'Almoço: 12h00 às 14h00 | Jantar: 19h00 às 20h30'
+        ]
+      };
+    }
+
+    function temItens(obj) {
+      if (!obj) return false;
+      const a = obj.almoco?.prato_principal?.length || obj.almoco?.acompanhamento?.length;
+      const j = obj.jantar?.prato_principal?.length || obj.jantar?.acompanhamento?.length;
+      return !!(a || j);
+    }
+
+    // Renderizar Calendário
+    function renderCalendario() {
+      const grid = document.getElementById('calendarDaysGrid');
+      grid.innerHTML = '';
+
+      const ano = hojeData.getFullYear();
+      const mes = hojeData.getMonth();
+      const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
+      const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+
+      let preenchidosCount = 0;
+
+      for (let i = 0; i < primeiroDiaSemana; i++) {
+        grid.innerHTML += '<div class="cal-day-cell empty"></div>';
+      }
+
+      for (let dia = 1; dia <= diasNoMes; dia++) {
+        const item = dadosMes[String(dia)];
+        const cadastrado = temItens(item);
+        if (cadastrado) preenchidosCount++;
+
+        const isHoje = dia === diaHojeNum;
+        const isActive = dia === diaAtivo;
+
+        let classes = 'cal-day-cell';
+        if (isActive) classes += ' active';
+
+        grid.innerHTML += `
+          <div class="${classes}" onclick="selecionarDia(${dia})">
+            ${isHoje ? '<span class="badge-hoje-tag">HOJE</span>' : ''}
+            <span class="num">${dia}</span>
+            ${cadastrado ? '<span class="indicator-ok"></span>' : ''}
+          </div>
+        `;
+      }
+
+      const statEl = document.getElementById('statDiasCount');
+      if (statEl) {
+        statEl.innerHTML = `<i class="fas fa-clipboard-check" style="color:#16a34a;"></i> <span><strong>${preenchidosCount} de ${diasNoMes}</strong> dias cadastrados</span>`;
+      }
+    }
+
+    // Selecionar Dia
+    function selecionarDia(dia) {
+      diaAtivo = dia;
+      const dataAlvo = new Date(hojeData.getFullYear(), hojeData.getMonth(), dia);
+      const diaSemanaNome = DIAS_SEMANA[dataAlvo.getDay()];
+
+      const label = document.getElementById('editorDayLabel');
+      if (label) label.textContent = `Dia ${String(dia).padStart(2, '0')} — ${diaSemanaNome}, ${String(dia).padStart(2, '0')}/${String(hojeData.getMonth() + 1).padStart(2, '0')}`;
+
+      const badgeHoje = document.getElementById('badgeHoje');
+      if (badgeHoje) badgeHoje.style.display = (dia === diaHojeNum) ? 'inline-block' : 'none';
+
+      carregarDiaNoFormulario(dia);
+      renderCalendario();
+      atualizarPreview();
+    }
+
+    // Carregar dados no formulário
+    function carregarDiaNoFormulario(dia) {
+      const data = dadosMes[String(dia)] || criarCardapioVazio();
+
+      // Almoço
+      document.getElementById('almoco_prato').value = (data.almoco?.prato_principal || []).join('\n');
+      document.getElementById('almoco_acomp').value = (data.almoco?.acompanhamento || []).join('\n');
+      document.getElementById('almoco_salada').value = (data.almoco?.salada || []).join(', ');
+      document.getElementById('almoco_sobremesa').value = (data.almoco?.sobremesa || []).join(', ');
+      document.getElementById('almoco_suco').value = (data.almoco?.suco || []).join(', ');
+
+      // Jantar
+      document.getElementById('jantar_prato').value = (data.jantar?.prato_principal || []).join('\n');
+      document.getElementById('jantar_acomp').value = (data.jantar?.acompanhamento || []).join('\n');
+      document.getElementById('jantar_salada').value = (data.jantar?.salada || []).join(', ');
+      document.getElementById('jantar_sobremesa').value = (data.jantar?.sobremesa || []).join(', ');
+      document.getElementById('jantar_suco').value = (data.jantar?.suco || []).join(', ');
+
+      // Observações
+      document.getElementById('geral_observacoes').value = (data.observacoes || []).join('\n');
+
+      // Texto para colar
+      document.getElementById('pasteTextarea').value = serializarCardapioParaTexto(data);
+    }
+
+    // Sincronizar campos do formulário para o objeto em memória
+    function sincronizarParaDados() {
+      const diaStr = String(diaAtivo);
+      dadosMes[diaStr] = {
+        almoco: {
+          prato_principal: toLines('almoco_prato'),
+          acompanhamento: toLines('almoco_acomp'),
+          salada: toComma('almoco_salada'),
+          sobremesa: toComma('almoco_sobremesa'),
+          suco: toComma('almoco_suco')
+        },
+        jantar: {
+          prato_principal: toLines('jantar_prato'),
+          acompanhamento: toLines('jantar_acomp'),
+          salada: toComma('jantar_salada'),
+          sobremesa: toComma('jantar_sobremesa'),
+          suco: toComma('jantar_suco')
+        },
+        observacoes: toLines('geral_observacoes')
+      };
+
+      atualizarPreview();
+      renderCalendario();
+    }
+
+    function toLines(id) {
+      const el = document.getElementById(id);
+      if (!el) return [];
+      return el.value.split('\n').map(l => l.replace(/^[•\-\*]\s*/, '').trim()).filter(Boolean);
+    }
+
+    function toComma(id) {
+      const el = document.getElementById(id);
+      if (!el) return [];
+      return el.value.split(',').map(l => l.trim()).filter(Boolean);
+    }
+
+    // Atualizar Prévia ao Vivo
+    function atualizarPreview() {
+      const d = dadosMes[String(diaAtivo)] || criarCardapioVazio();
+
+      renderList('prev_almoco_prato', d.almoco?.prato_principal);
+      renderList('prev_almoco_acomp', d.almoco?.acompanhamento);
+      renderList('prev_almoco_salada', d.almoco?.salada);
+      renderList('prev_almoco_extra', [...(d.almoco?.sobremesa || []), ...(d.almoco?.suco || [])]);
+
+      renderList('prev_jantar_prato', d.jantar?.prato_principal);
+      renderList('prev_jantar_acomp', d.jantar?.acompanhamento);
+      renderList('prev_jantar_salada', d.jantar?.salada);
+      renderList('prev_jantar_extra', [...(d.jantar?.sobremesa || []), ...(d.jantar?.suco || [])]);
+
+      const obsEl = document.getElementById('prev_observacoes');
+      if (obsEl) {
+        obsEl.innerHTML = '<strong>Observações:</strong> ' + ((d.observacoes || []).join(' · ') || 'Assinar a lista de refeição antes de se servir.');
+      }
+    }
+
+    function renderList(targetId, arr) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      if (!arr || !arr.length) {
+        el.innerHTML = '<span style="color:#94a3b8; font-size:0.78rem;">Não informado</span>';
+        return;
+      }
+      el.innerHTML = arr.map(i => `<div class="preview-item-row">${i}</div>`).join('');
+    }
+
+    // Trocar modo do editor (Estruturado, Colar, Preview)
+    function trocarModoEditor(modo) {
+      document.getElementById('modoEstruturado').style.display = modo === 'estruturado' ? 'block' : 'none';
+      document.getElementById('modoColar').style.display = modo === 'colar' ? 'block' : 'none';
+      document.getElementById('modoPreview').style.display = modo === 'preview' ? 'block' : 'none';
+
+      document.getElementById('tabBtnEstruturado').classList.toggle('active', modo === 'estruturado');
+      document.getElementById('tabBtnColar').classList.toggle('active', modo === 'colar');
+      document.getElementById('tabBtnPreview').classList.toggle('active', modo === 'preview');
+
+      if (modo === 'colar') {
+        document.getElementById('pasteTextarea').value = serializarCardapioParaTexto(dadosMes[String(diaAtivo)]);
+      }
+      if (modo === 'preview') {
+        atualizarPreview();
+      }
+    }
+
+    // Parser do texto colado
+    function parseCardapioTexto(raw) {
+      if (!raw || typeof raw !== 'string') return criarCardapioVazio();
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let currentRef = 'almoco';
+      let currentSec = 'prato_principal';
+
+      const res = criarCardapioVazio();
+
+      for (let line of lines) {
+        const clean = line.replace(/^[^a-zA-Z0-9áéíóúÁÉÍÓÚâêîôûÂÊÎÔÛãõÃÕçÇ#]+\s*/, '').trim();
+        if (!clean) continue;
+        const lower = clean.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+        if (/^almoco:?$/i.test(lower)) { currentRef = 'almoco'; currentSec = 'prato_principal'; continue; }
+        if (/^jantar:?$/i.test(lower)) { currentRef = 'jantar'; currentSec = 'prato_principal'; continue; }
+        if (/^(observacoes|observacao|avisos?|regras?|horarios?):?$/i.test(lower)) { currentRef = 'observacoes'; continue; }
+
+        if (currentRef === 'observacoes') {
+          res.observacoes.push(clean);
+          continue;
         }
 
-        function selecionarDia(dia) {
-            diaSelecionado = dia;
-            for (let i = 1; i <= 31; i++) {
-                const el = document.getElementById('editor_dia_' + i);
-                if (el) el.classList.remove('active');
-            }
-            const activeEl = document.getElementById('editor_dia_' + dia);
-            if (activeEl) activeEl.classList.add('active');
-            document.getElementById('sidebarTitle').innerText = 'Dia ' + String(dia).padStart(2, '0');
-            renderCalendario();
-        }
+        if (/^(prato principal|proteina|carnes?):?$/i.test(lower)) { currentSec = 'prato_principal'; continue; }
+        if (/^(acompanhamento|acompanhamentos|guarnicao|guarnicoes):?$/i.test(lower)) { currentSec = 'acompanhamento'; continue; }
+        if (/^(salada|saladas):?$/i.test(lower)) { currentSec = 'salada'; continue; }
+        if (/^(sobremesa|sobremesas):?$/i.test(lower)) { currentSec = 'sobremesa'; continue; }
+        if (/^(suco|sucos|bebida|bebidas):?$/i.test(lower)) { currentSec = 'suco'; continue; }
 
-        // Atualizar pontinhos verdes dinamicamente ao digitar
-        for (let i = 1; i <= 31; i++) {
-            const txt = document.getElementById('text_dia_' + i);
-            if (txt) {
-                txt.addEventListener('input', () => {
-                    renderCalendario();
-                });
-            }
+        if (lower.startsWith('salada')) {
+          res[currentRef].salada.push(clean);
+        } else if (lower.startsWith('suco')) {
+          res[currentRef].suco.push(clean.replace(/^suco:?\s*-?\s*/i, ''));
+        } else if (lower.startsWith('sobremesa')) {
+          res[currentRef].sobremesa.push(clean.replace(/^sobremesa:?\s*-?\s*/i, ''));
+        } else {
+          res[currentRef][currentSec].push(clean);
         }
+      }
 
-        // Init
-        selecionarDia(diaSelecionado);
-    </script>
-</div>
-<script>
-document.getElementById('editorPrincipal').addEventListener('input', function() {});
-</script>
+      return res;
+    }
+
+    function serializarCardapioParaTexto(data) {
+      if (!data) return '';
+      let out = 'ALMOÇO\n\n';
+      if (data.almoco?.prato_principal?.length) out += 'PRATO PRINCIPAL:\n' + data.almoco.prato_principal.map(p => `•${p}`).join('\n') + '\n\n';
+      if (data.almoco?.acompanhamento?.length) out += 'ACOMPANHAMENTO:\n' + data.almoco.acompanhamento.map(p => `•${p}`).join('\n') + '\n\n';
+      if (data.almoco?.salada?.length) out += 'SALADA:\n' + data.almoco.salada.map(p => `•${p}`).join('\n') + '\n\n';
+      if (data.almoco?.sobremesa?.length) out += 'SOBREMESA:\n' + data.almoco.sobremesa.map(p => `•${p}`).join('\n') + '\n\n';
+      if (data.almoco?.suco?.length) out += 'SUCO:\n' + data.almoco.suco.map(p => `•${p}`).join('\n') + '\n\n';
+
+      out += '➡️ Jantar\n\n';
+      if (data.jantar?.prato_principal?.length) out += 'PRATO PRINCIPAL:\n' + data.jantar.prato_principal.map(p => `•${p}`).join('\n') + '\n\n';
+      if (data.jantar?.acompanhamento?.length) out += 'ACOMPANHAMENTO:\n' + data.jantar.acompanhamento.map(p => `•${p}`).join('\n') + '\n\n';
+      if (data.jantar?.salada?.length) out += 'SALADA:\n' + data.jantar.salada.map(p => `•${p}`).join('\n') + '\n\n';
+      if (data.jantar?.sobremesa?.length) out += 'SOBREMESA:\n' + data.jantar.sobremesa.map(p => `•${p}`).join('\n') + '\n\n';
+      if (data.jantar?.suco?.length) out += 'SUCO:\n' + data.jantar.suco.map(p => `•${p}`).join('\n') + '\n\n';
+
+      if (data.observacoes?.length) {
+        out += 'Observações:\n' + data.observacoes.map(p => `•${p}`).join('\n') + '\n';
+      }
+      return out.trim();
+    }
+
+    function processarTextoColado() {
+      const raw = document.getElementById('pasteTextarea').value;
+      if (!raw.trim()) {
+        showToast('Nenhum texto para analisar.', 'error');
+        return;
+      }
+      const parsed = parseCardapioTexto(raw);
+      dadosMes[String(diaAtivo)] = parsed;
+      carregarDiaNoFormulario(diaAtivo);
+      trocarModoEditor('estruturado');
+      showToast('Texto analisado e formulário preenchido com sucesso!', 'success');
+    }
+
+    // Copiar do dia anterior
+    function copiarDoDiaAnterior() {
+      if (diaAtivo <= 1) {
+        showToast('Não há dia anterior neste mês.', 'error');
+        return;
+      }
+      const anterior = dadosMes[String(diaAtivo - 1)];
+      if (!temItens(anterior)) {
+        showToast(`O Dia ${diaAtivo - 1} está vazio.`, 'error');
+        return;
+      }
+      dadosMes[String(diaAtivo)] = JSON.parse(JSON.stringify(anterior));
+      carregarDiaNoFormulario(diaAtivo);
+      renderCalendario();
+      showToast(`Cardápio copiado do Dia ${diaAtivo - 1}!`, 'success');
+    }
+
+    // Limpar dia atual
+    function limparDiaAtual() {
+      if (!confirm(`Deseja limpar todos os itens do Dia ${diaAtivo}?`)) return;
+      dadosMes[String(diaAtivo)] = criarCardapioVazio();
+      carregarDiaNoFormulario(diaAtivo);
+      renderCalendario();
+      showToast(`Dia ${diaAtivo} limpo.`, 'success');
+    }
+
+    // SALVAR DIA ATUAL VIA AJAX (sem recarregar página)
+    async function salvarDiaAtual() {
+      if (!canEdit) {
+        showToast('Modo somente leitura. Ação não permitida.', 'error');
+        return;
+      }
+
+      sincronizarParaDados();
+      const btn = document.getElementById('btnSaveDay');
+      const originalHTML = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
+      btn.disabled = true;
+
+      try {
+        const payload = {
+          dia: diaAtivo,
+          dados: dadosMes[String(diaAtivo)]
+        };
+
+        const res = await fetch('/refeitorio/api/salvar_dia', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Cardápio do Dia ${diaAtivo} salvo com sucesso!`, 'success');
+        } else {
+          showToast(data.error || 'Erro ao salvar o dia.', 'error');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Falha na comunicação com o servidor.', 'error');
+      } finally {
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+        renderCalendario();
+      }
+    }
+
+    // SALVAR MÊS INTEIRO
+    async function salvarMesInteiro() {
+      if (!canEdit) {
+        showToast('Modo somente leitura.', 'error');
+        return;
+      }
+      sincronizarParaDados();
+
+      try {
+        const res = await fetch('/salvar_previa_semanal', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ dias: dadosMes })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('Cardápio do mês inteiro salvo com sucesso!', 'success');
+        } else {
+          showToast(data.error || 'Erro ao salvar.', 'error');
+        }
+      } catch (err) {
+        showToast('Erro ao salvar mês inteiro.', 'error');
+      }
+    }
+
+    // Notificação Toast
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('adminToast');
+      const msgEl = document.getElementById('toastMsg');
+      toast.className = type + ' show';
+      msgEl.textContent = msg;
+      setTimeout(() => {
+        toast.className = '';
+      }, 3500);
+    }
+
+    // Atalho de Teclado Ctrl+S
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        salvarDiaAtual();
+      }
+    });
+
+    // Inicialização
+    selecionarDia(diaAtivo);
+  </script>
 </body>
 </html>
-
