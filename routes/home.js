@@ -1416,6 +1416,32 @@ router.get('/', (req, res) => {
   });
 });
 
+// ═══════════════════════════════════════════════════════════════
+// REDIRECIONAMENTOS AMIGÁVEIS E ATALHOS DO PORTAL
+// ═══════════════════════════════════════════════════════════════
+router.get(['/cardapio', '/cardapio/'], (req, res) => res.redirect('/?view=cardapio'));
+router.get('/ramais', (req, res) => res.redirect('/?view=ramais'));
+router.get(['/comunicados', '/informaticos', '/informativos'], (req, res) => res.redirect('/?view=comunicados'));
+router.get('/sistemas', (req, res) => res.redirect('/?view=sistemas'));
+router.get(['/campanhas', '/campanhas/view'], (req, res) => res.redirect('/?view=campanhas'));
+router.get('/aniversariantes', (req, res) => res.redirect('/?view=aniversariantes'));
+
+// APIs públicas de consulta do portal
+router.get('/api/campanhas', (req, res) => {
+  const campanhas = campanhasManager.getCampanhas().filter(c => c.ativo !== false && c.status !== 'Inativa');
+  res.json({ success: true, campanhas });
+});
+
+router.get('/api/sistemas', (req, res) => {
+  const cards = getPortalCards().filter(c => c.ativo !== false && c.status === 'Ativo');
+  res.json({ success: true, sistemas: cards });
+});
+
+router.get('/api/aniversariantes', (req, res) => {
+  const aniversariantes = readJSON(getDataFile('aniversariantes.json'), []);
+  res.json({ success: true, aniversariantes });
+});
+
 router.get('/documentos', (req, res) => {
   const documentos = readJSON(getDataFile('documentos.json'));
   const categorias = readJSON(getDataFile('documentos_categorias.json'));
@@ -2373,7 +2399,7 @@ router.post(['/treinamentos/excluir_historico/:filename', '/avisos/excluir_histo
 // ═══════════════════════════════════════════════════════════════
 // ROTAS DO MÓDULO REFEITÓRIO / CARDÁPIO SEMANAL
 // ═══════════════════════════════════════════════════════════════
-router.get(['/refeitorio', '/refeitorio/admin', '/adm/refeitorio'], requireModuleAuth('refeitorio'), (req, res) => {
+router.get(['/refeitorio', '/refeitorio/admin', '/adm/refeitorio', '/adm/cardapio', '/cardapio/admin'], requireModuleAuth('refeitorio'), (req, res) => {
   const cardapioTexto = cardapioManager.getCardapioTexto();
   const previaSemanal = cardapioManager.getPreviaSemanal();
   const diaHoje = cardapioManager.getDiaAtualMensal();
@@ -4719,7 +4745,7 @@ router.get('/cipa/resultados', (req, res) => {
 //   VOTAÇÃO — METAS DE SEGURANÇA (port from Flask app.py)
 // ═══════════════════════════════════════════════════════════
 
-router.get('/votacao', (req, res) => {
+router.get(['/votacao', '/votacao/login'], (req, res) => {
   if (!req.session.vote_user && req.session.user?.username) {
     req.session.vote_user = req.session.user.username.toLowerCase();
   }

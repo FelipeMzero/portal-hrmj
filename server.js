@@ -42,6 +42,9 @@ app.use(session({
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
+// Rota direta de cardapio antes do static para evitar 301 de diretorio
+app.get(['/cardapio', '/cardapio/'], (req, res) => res.redirect('/?view=cardapio'));
+
 // Static files
 app.use(express.static(path.join(__dirname, 'public')));
 
