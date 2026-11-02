@@ -390,18 +390,19 @@
       overflow: hidden;
       margin-bottom: 28px;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 28px;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
       padding: 34px 38px;
       min-height: 350px;
-      align-items: center;
+      align-items: stretch;
     }
 
-    @media (max-width: 1100px) {
+    @media (max-width: 1024px) {
       .hero-banner-retangular {
         grid-template-columns: 1fr;
-        padding: 28px 24px;
+        padding: 26px 20px;
         min-height: auto;
+        gap: 22px;
       }
     }
 
@@ -421,7 +422,36 @@
       z-index: 2;
       display: flex;
       flex-direction: column;
+      justify-content: center;
       gap: 12px;
+    }
+
+    .btn-portal-institucional {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      padding: 8px 18px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-decoration: none;
+      width: fit-content;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+      transition: all 0.25s ease;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-portal-institucional:hover {
+      background: #ffffff;
+      color: #6b1d29;
+      border-color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
     }
 
     .hero-badge-pill {
@@ -551,31 +581,34 @@
       transform: translateY(-1px);
     }
 
-    /* Carrossel de Metas de Segurança no Lado Direito do Hero */
+    /* Carrossel de Campanhas & Metas Meio Opaco no Lado Direito do Hero */
     .hero-metas-showcase {
       position: relative;
       z-index: 2;
-      background: rgba(255,255,255,0.12);
-      backdrop-filter: blur(8px);
-      border: 1.5px solid rgba(255,255,255,0.25);
-      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      transition: transform 0.25s, box-shadow 0.25s;
+      height: 100%;
+      min-height: 270px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .hero-metas-showcase:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 16px 36px rgba(0,0,0,0.35);
-      border-color: rgba(255,255,255,0.45);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      border-color: rgba(255, 255, 255, 0.45);
     }
 
     .hero-metas-head {
       padding: 10px 16px;
-      background: rgba(0,0,0,0.35);
+      background: rgba(0, 0, 0, 0.38);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -584,11 +617,13 @@
       color: white;
       text-transform: uppercase;
       letter-spacing: 0.05em;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .hero-metas-slide-box {
       position: relative;
-      height: 200px;
+      flex: 1;
+      min-height: 210px;
       background: #0f172a;
       display: flex;
       align-items: center;
@@ -600,17 +635,19 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: opacity 0.3s ease, transform 0.4s ease;
+      opacity: 0.88; /* Meio opaco conforme solicitado pelo usuário */
+      transition: opacity 0.35s ease, transform 0.4s ease;
     }
 
     .hero-metas-showcase:hover .hero-metas-img {
-      transform: scale(1.03);
+      opacity: 1; /* Transparência suave ganha foco total ao passar o mouse */
+      transform: scale(1.02);
     }
 
     .hero-metas-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, transparent 40%, rgba(15,23,42,0.92) 100%);
+      background: linear-gradient(180deg, transparent 35%, rgba(15,23,42,0.92) 100%);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -994,13 +1031,22 @@
         <section class="hero-banner-retangular reveal">
           <i class="fas fa-hospital hero-bg-watermark" aria-hidden="true"></i>
           
-          <!-- Lado Esquerdo: Boas-vindas e Barra de Pesquisa Global -->
+          <!-- Lado Esquerdo (Metade): Portal de Serviços Internos, Nome e Portal Institucional -->
           <div class="hero-left-content">
             <span class="hero-badge-pill">
               <i class="fas fa-hospital-user"></i> Portal de Serviços Internos
             </span>
             <h1 class="hero-main-title">Hospital Regional Menino Jesus — HRMJ</h1>
             <p class="hero-sub-title">Instituto Mais Saúde · Excelência, Segurança e Qualidade Assistencial</p>
+
+            <!-- Botão Portal Institucional -->
+            <div style="margin: 2px 0 4px;">
+              <a href="https://www.institutomaissaude.org.br/" target="_blank" class="btn-portal-institucional">
+                <i class="fas fa-landmark"></i>
+                <span>Portal Institucional</span>
+                <i class="fas fa-arrow-up-right-from-square" style="font-size:0.75rem; opacity:0.85;"></i>
+              </a>
+            </div>
 
             <!-- Barra de Pesquisa Global de Sistemas Integrada -->
             <div class="hero-search-container">
@@ -1017,25 +1063,22 @@
               <button type="button" onclick="filtrarSistemasPorTag('Huddle')">Huddle</button>
               <button type="button" onclick="filtrarSistemasPorTag('Contracheque')">Contracheque</button>
               <button type="button" onclick="filtrarSistemasPorTag('Ramais')">Ramais</button>
-              <a href="https://www.institutomaissaude.org.br/" target="_blank" style="text-decoration:none; margin-left:auto;">
-                <button type="button" style="background:rgba(255,255,255,0.22);"><i class="fas fa-external-link-alt"></i> Portal Mais Saúde</button>
-              </a>
             </div>
           </div>
 
-          <!-- Lado Direito: Carrossel das Fotos das Metas de Segurança do Paciente -->
+          <!-- Lado Direito (Metade): Campanhas & Metas de Segurança (Meio Opaco) -->
           <div class="hero-metas-showcase" onclick="abrirModalCampanhas(heroSlideIndex)" title="Clique para ampliar arte da campanha" onmouseenter="heroHovered = true;" onmouseleave="heroHovered = false;">
             <div class="hero-metas-head">
-              <span><i class="fas fa-shield-halved" style="color:#fde047;"></i> Metas de Segurança do Paciente</span>
+              <span><i class="fas fa-bullhorn" style="color:#fde047;"></i> Campanhas &amp; Metas de Segurança</span>
               <span id="heroSlideCounter">1 / 6</span>
             </div>
             <div class="hero-metas-slide-box">
               <button type="button" class="hero-metas-nav-btn prev" onclick="event.stopPropagation(); mudarHeroSlide(-1);" title="Anterior">&#10094;</button>
-              <img id="imgHeroSlide" src="/images/campanhas/meta6.png" alt="Meta de Segurança" class="hero-metas-img" onerror="this.src='/images/hrmj.png'">
+              <img id="imgHeroSlide" src="/images/campanhas/meta1.svg" alt="Campanha Institucional" class="hero-metas-img" onerror="this.src='/images/hrmj.png'">
               <button type="button" class="hero-metas-nav-btn next" onclick="event.stopPropagation(); mudarHeroSlide(1);" title="Próximo">&#10095;</button>
               <div class="hero-metas-overlay">
                 <span class="hero-metas-overlay-badge" id="heroSlideBadge">Segurança do Paciente</span>
-                <span class="hero-metas-overlay-title" id="heroSlideTitle">Meta 6 — Prevenção de Quedas e Lesão por Pressão</span>
+                <span class="hero-metas-overlay-title" id="heroSlideTitle">Meta 1 — Identificação Correta do Paciente</span>
               </div>
             </div>
             <div class="hero-metas-dots" id="heroMetasDots"></div>
@@ -1701,7 +1744,8 @@
     let indexCampanhaAtual = 0;
 
     function abrirModalCampanhas(idx = 0) {
-      if (!window.CAMPANHAS_LIST || !window.CAMPANHAS_LIST.length) return;
+      const lista = (window.CAMPANHAS_LIST && window.CAMPANHAS_LIST.length) ? window.CAMPANHAS_LIST : (typeof DEFAULT_HERO_SLIDES !== 'undefined' ? DEFAULT_HERO_SLIDES : []);
+      if (!lista || !lista.length) return;
       indexCampanhaAtual = idx;
       mostrarSlideCampanha(indexCampanhaAtual);
       const modal = document.getElementById('modalCampanhas');
@@ -1714,22 +1758,24 @@
     }
 
     function mudarSlideCampanha(delta) {
-      if (!window.CAMPANHAS_LIST || !window.CAMPANHAS_LIST.length) return;
+      const lista = (window.CAMPANHAS_LIST && window.CAMPANHAS_LIST.length) ? window.CAMPANHAS_LIST : (typeof DEFAULT_HERO_SLIDES !== 'undefined' ? DEFAULT_HERO_SLIDES : []);
+      if (!lista || !lista.length) return;
       indexCampanhaAtual += delta;
-      if (indexCampanhaAtual >= window.CAMPANHAS_LIST.length) indexCampanhaAtual = 0;
-      if (indexCampanhaAtual < 0) indexCampanhaAtual = window.CAMPANHAS_LIST.length - 1;
+      if (indexCampanhaAtual >= lista.length) indexCampanhaAtual = 0;
+      if (indexCampanhaAtual < 0) indexCampanhaAtual = lista.length - 1;
       mostrarSlideCampanha(indexCampanhaAtual);
     }
 
     function mostrarSlideCampanha(idx) {
-      const camp = (window.CAMPANHAS_LIST || [])[idx];
+      const lista = (window.CAMPANHAS_LIST && window.CAMPANHAS_LIST.length) ? window.CAMPANHAS_LIST : (typeof DEFAULT_HERO_SLIDES !== 'undefined' ? DEFAULT_HERO_SLIDES : []);
+      const camp = lista[idx];
       if (!camp) return;
       const img = document.getElementById('imgCampanha');
       const titulo = document.getElementById('campanhaModalTitulo');
       const counter = document.getElementById('campanhaModalCounter');
 
       if (titulo) titulo.innerHTML = `<i class="fas fa-images"></i> ${camp.titulo || 'Campanha Institucional'}`;
-      if (counter) counter.innerText = `${idx + 1} / ${window.CAMPANHAS_LIST.length}`;
+      if (counter) counter.innerText = `${idx + 1} / ${lista.length}`;
       if (img) {
         img.style.opacity = '0.3';
         img.src = camp.imagem || '/images/hrmj.png';
@@ -1847,12 +1893,12 @@
     // CARROSSEL DAS METAS DE SEGURANÇA DO PACIENTE NO BANNER HERO
     // ═══════════════════════════════════════════════════════════════
     const DEFAULT_HERO_SLIDES = [
-      { titulo: 'Meta 6 — Prevenção de Quedas e Lesão por Pressão', imagem: '/images/campanhas/meta6.svg', badge: 'Segurança do Paciente' },
-      { titulo: 'Meta 5 — Práticas de Higiene das Mãos', imagem: '/images/campanhas/meta5.svg', badge: 'Segurança do Paciente' },
-      { titulo: 'Meta 4 — Cirurgia Segura e Timeout Cirúrgico', imagem: '/images/campanhas/meta4.svg', badge: 'Segurança do Paciente' },
-      { titulo: 'Meta 3 — Segurança na Prescrição e Administração de Medicamentos', imagem: '/images/campanhas/meta3.svg', badge: 'Segurança do Paciente' },
+      { titulo: 'Meta 1 — Identificação Correta do Paciente', imagem: '/images/campanhas/meta1.svg', badge: 'Segurança do Paciente' },
       { titulo: 'Meta 2 — Comunicação Efetiva entre Equipes', imagem: '/images/campanhas/meta2.svg', badge: 'Segurança do Paciente' },
-      { titulo: 'Meta 1 — Identificação Correta do Paciente', imagem: '/images/campanhas/meta1.svg', badge: 'Segurança do Paciente' }
+      { titulo: 'Meta 3 — Segurança na Prescrição e Administração de Medicamentos', imagem: '/images/campanhas/meta3.svg', badge: 'Segurança do Paciente' },
+      { titulo: 'Meta 4 — Cirurgia Segura e Timeout Cirúrgico', imagem: '/images/campanhas/meta4.svg', badge: 'Segurança do Paciente' },
+      { titulo: 'Meta 5 — Práticas de Higiene das Mãos', imagem: '/images/campanhas/meta5.svg', badge: 'Segurança do Paciente' },
+      { titulo: 'Meta 6 — Prevenção de Quedas e Lesão por Pressão', imagem: '/images/campanhas/meta6.svg', badge: 'Segurança do Paciente' }
     ];
 
     let heroSlideIndex = 0;

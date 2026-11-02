@@ -4,12 +4,12 @@ const path = require('path');
 const CAMPANHAS_PATH = path.join(__dirname, '..', 'data', 'campanhas_institucionais.json');
 
 const DEFAULT_CAMPANHAS = [
-  { id: 'camp-1', titulo: 'Meta 6 — Prevenção de Quedas e Lesão por Pressão', imagem: '/images/campanhas/meta6.svg', status: 'Ativa', ativo: true, criadoEm: '2026-10-15T08:00:00.000Z' },
-  { id: 'camp-2', titulo: 'Meta 5 — Práticas de Higiene das Mãos', imagem: '/images/campanhas/meta5.svg', status: 'Ativa', ativo: true, criadoEm: '2026-10-16T08:00:00.000Z' },
-  { id: 'camp-3', titulo: 'Meta 4 — Cirurgia Segura e Timeout Cirúrgico', imagem: '/images/campanhas/meta4.svg', status: 'Ativa', ativo: true, criadoEm: '2026-10-17T08:00:00.000Z' },
-  { id: 'camp-4', titulo: 'Meta 3 — Segurança na Prescrição e Administração de Medicamentos', imagem: '/images/campanhas/meta3.svg', status: 'Ativa', ativo: true, criadoEm: '2026-10-18T08:00:00.000Z' },
-  { id: 'camp-5', titulo: 'Meta 2 — Comunicação Efetiva entre Equipes', imagem: '/images/campanhas/meta2.svg', status: 'Ativa', ativo: true, criadoEm: '2026-10-19T08:00:00.000Z' },
-  { id: 'camp-6', titulo: 'Meta 1 — Identificação Correta do Paciente', imagem: '/images/campanhas/meta1.svg', status: 'Ativa', ativo: true, criadoEm: '2026-10-20T08:00:00.000Z' }
+  { id: 'camp-1', titulo: 'Meta 1 — Identificação Correta do Paciente', imagem: '/images/campanhas/meta1.svg', status: 'Ativa', ativo: true, criadoEm: '2026-10-15T08:00:00.000Z' },
+  { id: 'camp-2', titulo: 'Meta 2 — Comunicação Efetiva entre Equipes', imagem: '/images/campanhas/meta2.svg', status: 'Ativa', ativo: true, criadoEm: '2026-10-16T08:00:00.000Z' },
+  { id: 'camp-3', titulo: 'Meta 3 — Segurança na Prescrição e Administração de Medicamentos', imagem: '/images/campanhas/meta3.svg', status: 'Ativa', ativo: true, criadoEm: '2026-10-17T08:00:00.000Z' },
+  { id: 'camp-4', titulo: 'Meta 4 — Cirurgia Segura e Timeout Cirúrgico', imagem: '/images/campanhas/meta4.svg', status: 'Ativa', ativo: true, criadoEm: '2026-10-18T08:00:00.000Z' },
+  { id: 'camp-5', titulo: 'Meta 5 — Práticas de Higiene das Mãos', imagem: '/images/campanhas/meta5.svg', status: 'Ativa', ativo: true, criadoEm: '2026-10-19T08:00:00.000Z' },
+  { id: 'camp-6', titulo: 'Meta 6 — Prevenção de Quedas e Lesão por Pressão', imagem: '/images/campanhas/meta6.svg', status: 'Ativa', ativo: true, criadoEm: '2026-10-20T08:00:00.000Z' }
 ];
 
 function getCampanhas() {
