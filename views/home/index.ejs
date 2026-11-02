@@ -80,7 +80,7 @@
       align-items: start;
     }
 
-    /* Barra Lateral Fixa à Esquerda - Ocupa cerca de 18% a 20% da largura, sem rolamento interno */
+    /* Barra Lateral Fixa à Esquerda - Ocupa do topo ao fim da tela, sem rolamento interno indesejado */
     .portal-sidebar {
       background: #ffffff;
       border-radius: 18px;
@@ -89,26 +89,42 @@
       padding: 22px 18px;
       position: sticky;
       top: 86px;
+      height: calc(100vh - 104px);
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      justify-content: space-between;
+      gap: 16px;
       z-index: 80;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .portal-sidebar::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
     }
 
-    /* Efeito Dinâmico de Scroll dos Cards */
+    /* Efeito Dinâmico de Scroll dos Cards: Fade-in suave de Baixo para Cima */
     .scroll-reveal {
       opacity: 0;
-      transform: translateY(32px);
-      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(34px);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform, opacity;
     }
     .scroll-reveal.in-view {
       opacity: 1;
       transform: translateY(0);
     }
-    .scroll-reveal.passed-view {
-      opacity: 0.25;
-      transform: translateY(-24px) scale(0.985);
+
+    /* Efeito cascata para os cards na grade de 3 colunas ao rolar a página */
+    .sistemas-grid-3col .card-sistema-retangular:nth-child(3n+1) {
+      transition-delay: 0.03s;
+    }
+    .sistemas-grid-3col .card-sistema-retangular:nth-child(3n+2) {
+      transition-delay: 0.11s;
+    }
+    .sistemas-grid-3col .card-sistema-retangular:nth-child(3n+3) {
+      transition-delay: 0.19s;
     }
 
     .sidebar-nav-title {
@@ -966,55 +982,59 @@
   <!-- Grid Principal: Barra Lateral + Área de Conteúdo Lateral -->
   <div class="portal-main-grid">
 
-    <!-- Barra Lateral (Navegação Principal) -->
+    <!-- Barra Lateral (Navegação Principal) - Ocupa do topo ao fim da tela -->
     <aside class="portal-sidebar">
-      <div class="sidebar-nav-title"><i class="fas fa-compass"></i> Navegação Principal</div>
-      <ul class="sidebar-menu-list">
-        <li class="sidebar-menu-item active" id="menu-item-inicio">
-          <button type="button" onclick="trocarTab('inicio')"><i class="fas fa-house"></i> Início</button>
-        </li>
-        <li class="sidebar-menu-item" id="menu-item-sistemas">
-          <button type="button" onclick="trocarTab('sistemas')"><i class="fas fa-table-cells"></i> Sistemas</button>
-        </li>
-        <li class="sidebar-menu-item" id="menu-item-ramais">
-          <button type="button" onclick="trocarTab('ramais')"><i class="fas fa-phone-volume"></i> Pesquisa de Ramais</button>
-        </li>
-        <li class="sidebar-menu-item">
-          <button type="button" onclick="abrirDiagnosticoRede()"><i class="fas fa-desktop"></i> Minha estação & Conexão</button>
-        </li>
-        <li class="sidebar-menu-item" id="menu-item-comunicados">
-          <button type="button" onclick="trocarTab('comunicados')"><i class="fas fa-bullhorn"></i> Comunicados</button>
-        </li>
-      </ul>
+      <div class="sidebar-top-section" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="sidebar-nav-title"><i class="fas fa-compass"></i> Navegação Principal</div>
+        <ul class="sidebar-menu-list">
+          <li class="sidebar-menu-item active" id="menu-item-inicio">
+            <button type="button" onclick="trocarTab('inicio')"><i class="fas fa-house"></i> Início</button>
+          </li>
+          <li class="sidebar-menu-item" id="menu-item-sistemas">
+            <button type="button" onclick="trocarTab('sistemas')"><i class="fas fa-table-cells"></i> Sistemas</button>
+          </li>
+          <li class="sidebar-menu-item" id="menu-item-ramais">
+            <button type="button" onclick="trocarTab('ramais')"><i class="fas fa-phone-volume"></i> Pesquisa de Ramais</button>
+          </li>
+          <li class="sidebar-menu-item">
+            <button type="button" onclick="abrirDiagnosticoRede()"><i class="fas fa-desktop"></i> Minha estação & Conexão</button>
+          </li>
+          <li class="sidebar-menu-item" id="menu-item-comunicados">
+            <button type="button" onclick="trocarTab('comunicados')"><i class="fas fa-bullhorn"></i> Comunicados</button>
+          </li>
+        </ul>
+      </div>
 
-      <!-- Widget de Busca de Ramais -->
-      <div class="widget-ramais-box">
-        <h4><i class="fas fa-phone"></i> Busca de Ramais</h4>
-        <div class="widget-input-wrap">
-          <i class="fas fa-search"></i>
-          <input type="text" id="sidebarBuscaRamal" placeholder="Ex.: ti, 6629, felipe..." oninput="filtrarSidebarRamal()">
-        </div>
-        <div class="quick-result-card" id="sidebarRamalCard">
-          <div class="quick-result-num">
-            <i class="fas fa-phone-volume"></i>
-            <span id="quickRamalNum">6629</span>
+      <div class="sidebar-bottom-section" style="display:flex; flex-direction:column; gap:14px; margin-top:auto;">
+        <!-- Widget de Busca de Ramais -->
+        <div class="widget-ramais-box">
+          <h4><i class="fas fa-phone"></i> Busca de Ramais</h4>
+          <div class="widget-input-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" id="sidebarBuscaRamal" placeholder="Ex.: ti, 6629, felipe..." oninput="filtrarSidebarRamal()">
           </div>
-          <div class="quick-result-desc" id="quickRamalSetor">TECNOLOGIA DA INFORMAÇÃO (TI)</div>
-          <div class="quick-result-sub" id="quickRamalResp">Prédio Administrativo · Coordenação de TI</div>
+          <div class="quick-result-card" id="sidebarRamalCard">
+            <div class="quick-result-num">
+              <i class="fas fa-phone-volume"></i>
+              <span id="quickRamalNum">6629</span>
+            </div>
+            <div class="quick-result-desc" id="quickRamalSetor">TECNOLOGIA DA INFORMAÇÃO (TI)</div>
+            <div class="quick-result-sub" id="quickRamalResp">Prédio Administrativo · Coordenação de TI</div>
+          </div>
         </div>
-      </div>
 
-      <!-- Card de Suporte GLPI -->
-      <div class="card-suporte-ti">
-        <h5><i class="fas fa-headset"></i> Precisa de suporte?</h5>
-        <p>Abra um chamado para a equipe de TI.</p>
-        <a href="http://glpi.hrmj.pa.org" target="_blank" class="btn-acessar-suporte">
-          Acessar suporte GLPI <i class="fas fa-arrow-up-right-from-square"></i>
-        </a>
-      </div>
+        <!-- Card de Suporte GLPI -->
+        <div class="card-suporte-ti">
+          <h5><i class="fas fa-headset"></i> Precisa de suporte?</h5>
+          <p>Abra um chamado para a equipe de TI.</p>
+          <a href="http://glpi.hrmj.pa.org" target="_blank" class="btn-acessar-suporte">
+            Acessar suporte GLPI <i class="fas fa-arrow-up-right-from-square"></i>
+          </a>
+        </div>
 
-      <div class="sidebar-footer-label">
-        <i class="fas fa-shield-halved"></i> Ambiente Interno HRMJ
+        <div class="sidebar-footer-label">
+          <i class="fas fa-shield-halved"></i> Ambiente Interno HRMJ
+        </div>
       </div>
     </aside>
 
@@ -2006,6 +2026,7 @@
 
         if (matchQuery && matchCat) {
           card.style.display = 'flex';
+          card.classList.add('in-view');
           visibleCount++;
         } else {
           card.style.display = 'none';
@@ -2059,10 +2080,10 @@
       filtrarSistemasGlobal('');
     }
 
-    // Scroll Reveal Dinâmico dos Cards no Início
+    // Scroll Reveal Dinâmico dos Cards no Início: Fade-in suave de Baixo para Cima
     function initScrollReveal() {
       const targets = document.querySelectorAll(
-        '#view-inicio .dash-card, #view-inicio .section-area-dash, #view-inicio .section-area-systems, #view-inicio .hero-banner-retangular, #view-inicio .sistemas-section-area, #view-inicio .card-sistema-retangular'
+        '#view-inicio .hero-banner-retangular, #view-inicio .sistemas-section-area, #view-inicio .card-sistema-retangular, #view-inicio .section-area-dash, #view-inicio .dash-card'
       );
       if (!('IntersectionObserver' in window)) {
         targets.forEach(el => el.classList.add('in-view'));
@@ -2074,20 +2095,16 @@
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             entry.target.classList.add('in-view');
-            entry.target.classList.remove('passed-view');
           } else {
-            if (entry.boundingClientRect.top < 0) {
+            // Se o elemento saiu por baixo da viewport (ainda não alcançado ou usuário rolou para cima)
+            if (entry.boundingClientRect.top > (window.innerHeight || document.documentElement.clientHeight)) {
               entry.target.classList.remove('in-view');
-              entry.target.classList.add('passed-view');
-            } else {
-              entry.target.classList.remove('in-view');
-              entry.target.classList.remove('passed-view');
             }
           }
         });
       }, {
-        threshold: 0.08,
-        rootMargin: '0px 0px -20px 0px'
+        threshold: 0.05,
+        rootMargin: '0px 0px -25px 0px'
       });
 
       targets.forEach(el => observer.observe(el));
