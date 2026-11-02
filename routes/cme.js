@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const ExcelJS = require('exceljs');
 const adClient = require('../utils/adClient');
+const dbAdapter = require('../utils/dbAdapter');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const CME_HORARIOS_PATH = path.join(DATA_DIR, 'cme_horarios.json');
@@ -19,25 +20,13 @@ const AD_PORT = parseInt(process.env.AD_PORT, 10) || 636;
 const AD_DOMAIN = 'hrmj.pa.org';
 const SEARCH_BASE = 'OU=HRMJ,DC=hrmj,DC=pa,DC=org';
 
-// Helper: JSON I/O
-function readJSON(filePath) {
-  try {
-    if (!fs.existsSync(filePath)) return null;
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  } catch (err) {
-    console.error(`Erro ao ler JSON ${filePath}:`, err.message);
-    return null;
-  }
+// Helper: JSON I/O via dbAdapter
+function readJSON(filePath, defaultValue = null) {
+  return dbAdapter.readJSON(filePath, defaultValue);
 }
 
 function writeJSON(filePath, data) {
-  try {
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
-    return true;
-  } catch (err) {
-    console.error(`Erro ao gravar JSON ${filePath}:`, err.message);
-    return false;
-  }
+  return dbAdapter.writeJSON(filePath, data);
 }
 
 // Helper: Local Time (America/Santarem / UTC-3)

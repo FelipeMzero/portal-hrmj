@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { parse } = require('csv-parse/sync');
 const ExcelJS = require('exceljs');
+const dbAdapter = require('../utils/dbAdapter');
 
 const NQSP_DIR = path.join(__dirname, '..', 'public', 'images', 'nqsp');
 const NQSP_NC_DIR = path.join(NQSP_DIR, 'nc');
@@ -15,13 +16,12 @@ const DATA_DIR = path.join(__dirname, '..', 'data');
 
 [NQSP_DIR, NQSP_NC_DIR, NQSP_EA_DIR].forEach(d => { if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true }); });
 
-function readJSON(filePath) {
-  try { if (!fs.existsSync(filePath)) return null; return JSON.parse(fs.readFileSync(filePath, 'utf8')); }
-  catch { return null; }
+function readJSON(filePath, defaultValue = null) {
+  return dbAdapter.readJSON(filePath, defaultValue);
 }
 
 function writeJSON(filePath, data) {
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+  return dbAdapter.writeJSON(filePath, data);
 }
 
 function getNqspMeta(tipo) {

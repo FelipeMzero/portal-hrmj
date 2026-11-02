@@ -1,6 +1,7 @@
 const path = require('path');
 const fs = require('fs');
 const ExcelJS = require('exceljs');
+const dbAdapter = require('./dbAdapter');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const ESCALAS_DIR = path.join(DATA_DIR, 'escalas');
@@ -23,19 +24,12 @@ const FERIADOS_NACIONAIS = {
   '12-25': 'Natal'
 };
 
-function readJSON(filePath) {
-  try {
-    if (!fs.existsSync(filePath)) return null;
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  } catch (e) {
-    return null;
-  }
+function readJSON(filePath, defaultValue = null) {
+  return dbAdapter.readJSON(filePath, defaultValue);
 }
 
 function writeJSON(filePath, data) {
-  const dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+  return dbAdapter.writeJSON(filePath, data);
 }
 
 function generateDays(year, month) {

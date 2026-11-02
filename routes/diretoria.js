@@ -7,6 +7,7 @@ const { stringify } = require('csv-stringify/sync');
 const adClient = require('../utils/adClient');
 const ExcelJS = require('exceljs');
 const { registrarAcao, lerHistorico } = require('./historico');
+const dbAdapter = require('../utils/dbAdapter');
 
 const CSV_FILE = path.join(__dirname, '..', 'data', 'reservas.csv');
 const CAMPOS_CSV = ['usuario', 'pauta', 'responsavel', 'data', 'horario_inicial', 'horario_final'];
@@ -56,15 +57,14 @@ function parseDate(s) {
 }
 
 function lerReservas() {
-  if (!fs.existsSync(CSV_FILE)) return [];
-  const raw = fs.readFileSync(CSV_FILE, 'utf-8').trim();
+  const raw = (dbAdapter.readCSV(CSV_FILE) || '').trim();
   if (!raw) return [];
   return parse(raw, { columns: true, skip_empty_lines: true, relax_column_count: true });
 }
 
 function escreverReservas(reservas) {
   const data = stringify(reservas, { header: true, columns: CAMPOS_CSV });
-  fs.writeFileSync(CSV_FILE, data, 'utf-8');
+  dbAdapter.writeCSV(CSV_FILE, data);
 }
 
 function limparReservasAntigas() {

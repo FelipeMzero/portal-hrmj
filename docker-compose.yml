@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: portalhrmj_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-hrmj}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-portalhrmj2026}
+      POSTGRES_DB: ${DB_NAME:-portal_hrmj}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-hrmj} -d ${DB_NAME:-portal_hrmj}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: portalhrmj_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 9000
+      DATABASE_URL: postgresql://${DB_USER:-hrmj}:${DB_PASSWORD:-portalhrmj2026}@db:5432/${DB_NAME:-portal_hrmj}?schema=public
+      AD_SERVER: ${AD_SERVER:-10.172.0.28}
+      AD_PORT: ${AD_PORT:-636}
+      NODE_TLS_REJECT_UNAUTHORIZED: "0"
+      TZ: America/Sao_Paulo
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./public/images:/app/public/images
+      - ./public/videos:/app/public/videos
+
+  studio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: portalhrmj_prisma_studio
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    command: npx prisma studio --port 5555 --browser none
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-hrmj}:${DB_PASSWORD:-portalhrmj2026}@db:5432/${DB_NAME:-portal_hrmj}?schema=public
+    ports:
+      - "5555:5555"
+    profiles:
+      - tools
+
+volumes:
+  pgdata:
+    driver: local

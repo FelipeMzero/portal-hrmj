@@ -1,0 +1,15 @@
+node_modules/
+npm-debug.log
+.git
+.gitignore
+.env
+.DS_Store
+*.log
+logs/
+scratch/
+data/archive/
+data/dell_chelist/
+data/*.bak*
+*.bin
+public/videos/*
+!public/videos/.gitkeep

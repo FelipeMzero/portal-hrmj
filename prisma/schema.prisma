@@ -1,0 +1,236 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ── Generic DataStore (garante integridade de todos os JSONs originais) ───────
+model DataStore {
+  key       String   @id
+  data      Json
+  updatedAt DateTime @updatedAt
+
+  @@map("data_stores")
+}
+
+// ── Sessões Express no Banco (substitui SQLite sessions.db) ───────────────────
+model Session {
+  sid       String   @id
+  sess      Json
+  expire    DateTime
+
+  @@index([expire])
+  @@map("sessions")
+}
+
+// ── Usuários e Permissões ─────────────────────────────────────────────────────
+model PortalUser {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  nome      String?
+  email     String?
+  setor     String?
+  role      String   @default("user")
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@map("portal_users")
+}
+
+model UsuarioAutorizado {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  nome      String?
+  cargo     String?
+  setor     String?
+  tipo      String?  @default("auditor")
+  ativo     Boolean  @default(true)
+  criadoEm  DateTime @default(now())
+
+  @@map("usuarios_autorizados")
+}
+
+// ── Reservas (Auditório e Espaços) ────────────────────────────────────────────
+model Reserva {
+  id             Int      @id @default(autoincrement())
+  usuario        String
+  pauta          String
+  responsavel    String
+  data           String
+  horarioInicial String   @map("horario_inicial")
+  horarioFinal   String   @map("horario_final")
+  status         String   @default("ativo")
+  createdAt      DateTime @default(now())
+
+  @@index([data])
+  @@map("reservas")
+}
+
+model ReservaEspaco {
+  id             Int      @id @default(autoincrement())
+  usuario        String
+  local          String
+  pauta          String
+  responsavel    String
+  data           String
+  horarioInicial String   @map("horario_inicial")
+  horarioFinal   String   @map("horario_final")
+  status         String   @default("ativo")
+  createdAt      DateTime @default(now())
+
+  @@index([data, local])
+  @@map("reservas_espacos")
+}
+
+model HistoricoReserva {
+  id             Int      @id @default(autoincrement())
+  tipo           String   // 'auditorio' | 'diretoria'
+  usuario        String?
+  local          String?
+  pauta          String?
+  responsavel    String?
+  data           String?
+  horarioInicial String?  @map("horario_inicial")
+  horarioFinal   String?  @map("horario_final")
+  acao           String?  // 'criacao' | 'cancelamento' | 'edicao'
+  motivo         String?
+  modificadoPor  String?  @map("modificado_por")
+  criadoEm       DateTime @default(now()) @map("criado_em")
+
+  @@map("historico_reservas")
+}
+
+// ── Checklists e Auditorias ───────────────────────────────────────────────────
+model ChecklistAuditLog {
+  id          Int      @id @default(autoincrement())
+  auditId     String?  @map("audit_id")
+  setor       String
+  auditor     String?
+  auditorNome String?  @map("auditor_nome")
+  data        String?
+  hora        String?
+  score       Float?
+  status      String?
+  meta        String?
+  payload     Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([setor, data])
+  @@map("checklist_audit_logs")
+}
+
+model ChecklistDupla {
+  id        Int      @id @default(autoincrement())
+  setor     String
+  auditor1  String
+  auditor2  String
+  turno     String?
+  ativo     Boolean  @default(true)
+  data      String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("checklist_duplas")
+}
+
+model ChecklistIpSession {
+  id          Int      @id @default(autoincrement())
+  ip          String   @unique
+  sessionData Json     @map("session_data")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("checklist_ip_sessions")
+}
+
+// ── TI Daily e Huddle ─────────────────────────────────────────────────────────
+model TiDailyEntry {
+  id            Int      @id @default(autoincrement())
+  data          String   @unique
+  criadoPor     String?  @map("criado_por")
+  horaRegistro  String?  @map("hora_registro")
+  atrasado      Boolean  @default(false)
+  respostas     Json
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("ti_daily_entries")
+}
+
+model HuddlePauta {
+  id          Int      @id @default(autoincrement())
+  data        String
+  setor       String?
+  assunto     String?
+  responsavel String?
+  prioridade  String?
+  status      String?  @default("pendente")
+  observacoes Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([data])
+  @@map("huddle_pautas")
+}
+
+model HuddleSession {
+  id        Int      @id @default(autoincrement())
+  data      String   @unique
+  presentes Json
+  status    String?  @default("concluido")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("huddle_sessions")
+}
+
+// ── Estoque TI ────────────────────────────────────────────────────────────────
+model EstoqueItem {
+  id         Int      @id @default(autoincrement())
+  codigo     String?
+  nome       String
+  categoria  String?
+  quantidade Int      @default(0)
+  minimo     Int      @default(0)
+  unidade    String?  @default("un")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("estoque_itens")
+}
+
+model EstoqueGasto {
+  id            Int      @id @default(autoincrement())
+  item          String
+  quantidade    Int
+  setor         String
+  solicitante   String
+  data          String
+  justificativa String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("estoque_gastos")
+}
+
+// ── Trilha do Conhecimento ────────────────────────────────────────────────────
+model TrilhaRanking {
+  id             Int      @id @default(autoincrement())
+  usuario        String   @unique
+  pontuacaoTotal Int      @default(0) @map("pontuacao_total")
+  tempoTotal     Int?     @map("tempo_total")
+  nivel          String?
+  medalhas       Json?
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("trilha_ranking")
+}
+
+model TrilhaHistory {
+  id        Int      @id @default(autoincrement())
+  usuario   String
+  fase      String?
+  acao      String?
+  detalhes  Json?
+  data      DateTime @default(now())
+
+  @@index([usuario])
+  @@map("trilha_history")
+}

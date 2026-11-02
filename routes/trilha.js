@@ -3,31 +3,18 @@ const router = express.Router();
 const path = require('path');
 const fs = require('fs');
 const adSearch = require('../utils/adSearch');
+const dbAdapter = require('../utils/dbAdapter');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const TRILHA_HISTORY_PATH = path.join(DATA_DIR, 'trilha_history.json');
 const TRILHA_RANKING_PATH = path.join(DATA_DIR, 'trilha_ranking.json');
 
 function readJSON(filePath, defaultVal = []) {
-  try {
-    if (fs.existsSync(filePath)) {
-      return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    }
-  } catch (e) {
-    console.error(`Erro ao ler ${filePath}:`, e.message);
-  }
-  return defaultVal;
+  return dbAdapter.readJSON(filePath, defaultVal);
 }
 
 function writeJSON(filePath, data) {
-  try {
-    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
-    return true;
-  } catch (e) {
-    console.error(`Erro ao salvar ${filePath}:`, e.message);
-    return false;
-  }
+  return dbAdapter.writeJSON(filePath, data);
 }
 
 // 6 Metas Internacionais de Segurança do Paciente (OMS / Ministério da Saúde)

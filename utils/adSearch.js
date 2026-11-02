@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const dbAdapter = require('./dbAdapter');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const CACHE_FILE = path.join(DATA_DIR, 'ad_users_cache.json');
@@ -96,36 +97,29 @@ function deduplicateUsers(list) {
   return unique;
 }
 
-// Read cache or fallback to initial built-in hospital users
+// Read cache or fallback to initial built-in hospital users via dbAdapter
 function loadCachedUsers() {
-  let users = [];
-  try {
-    if (fs.existsSync(CACHE_FILE)) {
-      users = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8'));
-      if (Array.isArray(users) && users.length > 0) {
-        return deduplicateUsers(users);
-      }
-    }
-  } catch (err) {
-    console.error('Erro ao ler ad_users_cache.json:', err.message);
+  let users = dbAdapter.readJSON(CACHE_FILE, []);
+  if (Array.isArray(users) && users.length > 0) {
+    return deduplicateUsers(users);
   }
 
-  // Fallback: seed from aniversariantes.json, huddle.json, ti_daily.json
+  // Fallback: seed from aniversariantes, huddle, ti_daily
   const rawList = [];
 
   try {
-    const aniv = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'aniversariantes.json'), 'utf8'));
+    const aniv = dbAdapter.readJSON(path.join(DATA_DIR, 'aniversariantes.json'), []);
     aniv.forEach(u => rawList.push({ name: u.nome, username: '', department: u.setor || '' }));
   } catch (e) {}
 
   try {
-    const huddle = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'huddle.json'), 'utf8'));
+    const huddle = dbAdapter.readJSON(path.join(DATA_DIR, 'huddle.json'), []);
     const recs = Array.isArray(huddle) ? huddle : (huddle.records || []);
     recs.forEach(r => rawList.push({ name: r.nome || r.name, username: r.usuario || r.username, department: r.setor || r.department || '' }));
   } catch (e) {}
 
   try {
-    const daily = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'ti_daily.json'), 'utf8'));
+    const daily = dbAdapter.readJSON(path.join(DATA_DIR, 'ti_daily.json'), []);
     const recs = Array.isArray(daily) ? daily : (daily.records || []);
     recs.forEach(r => rawList.push({ name: r.responsavel || r.nome, username: r.usuario, department: 'TI' }));
   } catch (e) {}
@@ -136,13 +130,8 @@ function loadCachedUsers() {
 }
 
 function saveCachedUsers(users) {
-  try {
-    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-    const cleanUsers = deduplicateUsers(users);
-    fs.writeFileSync(CACHE_FILE, JSON.stringify(cleanUsers, null, 2), 'utf8');
-  } catch (err) {
-    console.error('Erro ao salvar ad_users_cache.json:', err.message);
-  }
+  const cleanUsers = deduplicateUsers(users);
+  dbAdapter.writeJSON(CACHE_FILE, cleanUsers);
 }
 
 // Approximate search function

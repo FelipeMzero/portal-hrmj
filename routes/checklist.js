@@ -6,6 +6,7 @@ const ExcelJS = require('exceljs');
 const { stringify } = require('csv-stringify/sync');
 const adSearch = require('../utils/adSearch');
 const adClient = require('../utils/adClient');
+const dbAdapter = require('../utils/dbAdapter');
 
 // ── Constants & Configurations ────────────────────────────────────────────────
 const AD_SERVER = process.env.AD_SERVER || '10.172.0.28';
@@ -42,21 +43,11 @@ const CHECKLIST_IP_SESSIONS_PATH = path.join(DATA_DIR, 'checklist_ip_sessions.js
 
 // ── Helper Functions ──────────────────────────────────────────────────────────
 function readJSON(filePath, defaultValue = null) {
-  try {
-    if (!fs.existsSync(filePath)) return defaultValue;
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  } catch (err) {
-    return defaultValue;
-  }
+  return dbAdapter.readJSON(filePath, defaultValue);
 }
 
 function writeJSON(filePath, data) {
-  try {
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
-    return true;
-  } catch (err) {
-    return false;
-  }
+  return dbAdapter.writeJSON(filePath, data);
 }
 
 function getChecklistMetas()        { return readJSON(CHECKLIST_METAS_PATH, []); }

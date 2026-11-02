@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const ExcelJS = require('exceljs');
 const adClient = require('../utils/adClient');
+const dbAdapter = require('../utils/dbAdapter');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const IMAGES_DIR = path.join(__dirname, '..', 'public', 'images');
@@ -76,22 +77,11 @@ const TI_DAILY_PATH = path.join(DATA_DIR, 'ti_daily.json');
 const PORTAL_CARDS_PATH = path.join(DATA_DIR, 'portal_cards.json');
 
 function getPortalCards() {
-  try {
-    if (fs.existsSync(PORTAL_CARDS_PATH)) {
-      return JSON.parse(fs.readFileSync(PORTAL_CARDS_PATH, 'utf8'));
-    }
-  } catch (e) {
-    console.error('Erro ao ler portal_cards.json:', e);
-  }
-  return [];
+  return dbAdapter.readJSON(PORTAL_CARDS_PATH, []);
 }
 
 function savePortalCards(data) {
-  try {
-    fs.writeFileSync(PORTAL_CARDS_PATH, JSON.stringify(data, null, 2), 'utf8');
-  } catch (e) {
-    console.error('Erro ao salvar portal_cards.json:', e);
-  }
+  return dbAdapter.writeJSON(PORTAL_CARDS_PATH, data);
 }
 
 const TI_DAILY_ESTRUTURA = [
@@ -177,18 +167,11 @@ const TI_DAILY_TECNICOS = {
 const TI_DAILY_VIEWERS = ['felipe.picanco', 'marcus.ferreira', 'admin', 'ti', 'pedro.santos', 'gerencia.adm'];
 
 function getTiDaily() {
-  try {
-    if (fs.existsSync(TI_DAILY_PATH)) {
-      return JSON.parse(fs.readFileSync(TI_DAILY_PATH, 'utf8'));
-    }
-  } catch (e) {}
-  return { dias: {} };
+  return dbAdapter.readJSON(TI_DAILY_PATH, { dias: {} });
 }
 
 function saveTiDaily(data) {
-  try {
-    fs.writeFileSync(TI_DAILY_PATH, JSON.stringify(data, null, 2), 'utf8');
-  } catch (e) {}
+  return dbAdapter.writeJSON(TI_DAILY_PATH, data);
 }
 
 const HUDDLE_PAUTA_AREAS = [
@@ -316,18 +299,11 @@ const HUDDLE_PAUTA_AREAS = [
 const HUDDLE_PAUTA_PATH = path.join(DATA_DIR, 'huddle_pauta.json');
 
 function getHuddlePauta() {
-  try {
-    if (fs.existsSync(HUDDLE_PAUTA_PATH)) {
-      return JSON.parse(fs.readFileSync(HUDDLE_PAUTA_PATH, 'utf8'));
-    }
-  } catch (e) {}
-  return { pautas: {} };
+  return dbAdapter.readJSON(HUDDLE_PAUTA_PATH, { pautas: {} });
 }
 
 function saveHuddlePauta(data) {
-  try {
-    fs.writeFileSync(HUDDLE_PAUTA_PATH, JSON.stringify(data, null, 2), 'utf8');
-  } catch (e) {}
+  return dbAdapter.writeJSON(HUDDLE_PAUTA_PATH, data);
 }
 
 const VALID_GAMES = [
@@ -336,20 +312,12 @@ const VALID_GAMES = [
   'palavras-cruzadas', 'heroi-seguranca', 'super-mario', 'super-bomberman'
 ];
 
-function readJSON(filePath) {
-  try {
-    if (!fs.existsSync(filePath)) return [];
-    const data = fs.readFileSync(filePath, 'utf8');
-    return JSON.parse(data);
-  } catch {
-    return [];
-  }
+function readJSON(filePath, defaultValue = []) {
+  return dbAdapter.readJSON(filePath, defaultValue);
 }
 
 function writeJSON(filePath, data) {
-  const dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+  return dbAdapter.writeJSON(filePath, data);
 }
 
 function getDataFile(filename) {
@@ -827,18 +795,16 @@ function requireHuddleSessionManage(req, res, next) {
 }
 
 function getVotosData() {
-  try { if (fs.existsSync(VOTOS_DATA_PATH)) return JSON.parse(fs.readFileSync(VOTOS_DATA_PATH, 'utf8')); } catch {}
-  return { status: 'open', votes: [], teams: [] };
+  return dbAdapter.readJSON(VOTOS_DATA_PATH, { status: 'open', votes: [], teams: [] });
 }
 function saveVotosData(data) {
-  try { fs.writeFileSync(VOTOS_DATA_PATH, JSON.stringify(data, null, 2), 'utf8'); } catch {}
+  return dbAdapter.writeJSON(VOTOS_DATA_PATH, data);
 }
 function getCipaData() {
-  try { if (fs.existsSync(CIPA_DATA_PATH)) return JSON.parse(fs.readFileSync(CIPA_DATA_PATH, 'utf8')); } catch {}
-  return { status: 'open', candidates: [], voters: [], votes: [] };
+  return dbAdapter.readJSON(CIPA_DATA_PATH, { status: 'open', candidates: [], voters: [], votes: [] });
 }
 function saveCipaData(data) {
-  try { fs.writeFileSync(CIPA_DATA_PATH, JSON.stringify(data, null, 2), 'utf8'); } catch {}
+  return dbAdapter.writeJSON(CIPA_DATA_PATH, data);
 }
 function hashUsername(u) {
   const crypto = require('crypto');
@@ -849,17 +815,12 @@ function isCipaAdmin(username) {
   return VOTING_ADMINS.includes(username);
 }
 function getPlantaoData() {
-  try {
-    if (fs.existsSync(PLANTAO_DATA_PATH)) {
-      const data = JSON.parse(fs.readFileSync(PLANTAO_DATA_PATH, 'utf8'));
-      if ('active' in data) return data;
-      return { active: { notes: '', alerts: '', systems: [] }, history: [], tasks: [], last_handover: null };
-    }
-  } catch {}
+  const data = dbAdapter.readJSON(PLANTAO_DATA_PATH, null);
+  if (data && 'active' in data) return data;
   return { active: { notes: '', alerts: '', systems: [{ name: 'Internet', status: 'ok' }, { name: 'Servidores', status: 'ok' }, { name: 'GLPI', status: 'ok' }, { name: 'Zabbix', status: 'ok' }, { name: 'Telefonia', status: 'ok' }, { name: 'PACS/DICOM', status: 'ok' }] }, history: [], tasks: [], last_handover: null };
 }
 function savePlantaoData(data) {
-  try { fs.writeFileSync(PLANTAO_DATA_PATH, JSON.stringify(data, null, 2), 'utf8'); } catch {}
+  return dbAdapter.writeJSON(PLANTAO_DATA_PATH, data);
 }
 
 const VIDEO_META_PATH = path.join(DATA_DIR, 'videos_meta.json');

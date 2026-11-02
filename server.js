@@ -1,3 +1,4 @@
+require('dotenv').config();
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 process.env.TZ = 'America/Sao_Paulo';
 
@@ -9,6 +10,9 @@ const bodyParser = require('body-parser');
 const multer = require('multer');
 const morgan = require('morgan');
 
+const dbAdapter = require('./utils/dbAdapter');
+const PrismaSessionStore = require('./utils/prismaSessionStore');
+
 const app = express();
 const PORT = process.env.PORT || 9000;
 
@@ -19,11 +23,9 @@ const AD_DOMAIN = 'hrmj.pa.org';
 const SEARCH_BASE = 'OU=HRMJ,DC=hrmj,DC=pa,DC=org';
 const AD_REQUIRED_GROUP = 'CN=TI,OU=TI,OU=ADM,OU=Users,OU=HRMJ,DC=hrmj,DC=pa,DC=org';
 
-const SqliteSessionStore = require('./utils/sqliteSessionStore');
-
-// Session middleware com persistência em SQLite e validade estendida (30 dias)
+// Session middleware com persistência em PostgreSQL via Prisma
 app.use(session({
-  store: new SqliteSessionStore(),
+  store: new PrismaSessionStore(),
   secret: 'hrmj_portal_2026_secret_key',
   resave: false,
   saveUninitialized: false,
@@ -150,6 +152,11 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).redirect('/');
 });
 
-app.listen(PORT, () => {
-  console.log(`Servidor rodando na porta ${PORT}`);
-});
+async function startServer() {
+  await dbAdapter.init();
+  app.listen(PORT, () => {
+    console.log(`Servidor rodando na porta ${PORT}`);
+  });
+}
+
+startServer();
