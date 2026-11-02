@@ -2,9 +2,13 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#3b0713" />
   <title>Safety Huddle — Login & Presença Diária | HRMJ</title>
   <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -34,6 +38,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -51,7 +56,11 @@
         radial-gradient(circle 500px at 50% 50%, rgba(198, 146, 20, 0.08) 0%, transparent 70%);
       position: relative;
       overflow-x: hidden;
-      padding: 28px 16px;
+      padding-top: max(24px, env(safe-area-inset-top));
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      -webkit-text-size-adjust: 100%;
     }
 
     /* Ambient micro-grid */
@@ -95,6 +104,7 @@
       z-index: 2;
       width: 100%;
       max-width: 450px;
+      margin: 0 auto;
       animation: enterCard 0.5s var(--ease) both;
     }
 
@@ -106,7 +116,7 @@
     /* Top Brand */
     .brand-top {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .brand-logo-img {
@@ -114,7 +124,7 @@
       width: auto;
       object-fit: contain;
       filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       transition: transform 0.25s var(--ease);
     }
     .brand-logo-img:hover {
@@ -135,6 +145,7 @@
       padding: 6px 16px;
       border-radius: 99px;
       backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
     }
     .badge-governance .pulse-dot {
@@ -164,7 +175,7 @@
 
     .card-header {
       background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho-main) 60%, var(--vinho-card) 100%);
-      padding: 34px 30px 28px;
+      padding: 32px 28px 26px;
       text-align: center;
       color: #fff;
       position: relative;
@@ -184,28 +195,18 @@
       pointer-events: none;
     }
 
-    .card-header::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 10%;
-      right: 10%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-    }
-
     .header-icon-wrap {
-      width: 66px;
-      height: 66px;
+      width: 64px;
+      height: 64px;
       background: rgba(255, 255, 255, 0.1);
       border: 1.5px solid rgba(223, 168, 42, 0.55);
       border-radius: 20px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.65rem;
+      font-size: 1.6rem;
       color: #fff;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow:
         0 8px 24px rgba(0, 0, 0, 0.3),
         inset 0 1px 0 rgba(255, 255, 255, 0.25);
@@ -216,13 +217,9 @@
       color: #dfa82a;
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
     }
-    .card-header:hover .header-icon-wrap {
-      transform: translateY(-2px) scale(1.04);
-      border-color: #dfa82a;
-    }
 
     .card-header h1 {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 900;
       letter-spacing: 0.05em;
       color: #ffffff;
@@ -240,21 +237,20 @@
       color: #3b0713;
       padding: 3px 8px;
       border-radius: 6px;
-      vertical-align: middle;
       letter-spacing: 0.04em;
     }
 
     .card-header p {
       font-size: 0.84rem;
-      color: rgba(255, 255, 255, 0.82);
-      line-height: 1.5;
-      max-width: 340px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.45;
+      max-width: 330px;
       margin: 0 auto;
       font-family: 'DM Sans', sans-serif;
     }
 
     .card-body {
-      padding: 32px 32px 34px;
+      padding: 28px 28px 30px;
     }
 
     /* Alert */
@@ -262,10 +258,10 @@
       display: flex;
       align-items: flex-start;
       gap: 12px;
-      padding: 14px 16px;
+      padding: 13px 15px;
       border-radius: 14px;
       font-size: 0.86rem;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       background: #fef2f2;
       color: #991b1b;
       border: 1.5px solid #fecaca;
@@ -287,7 +283,7 @@
 
     /* Form Fields */
     .form-group {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .form-group label {
@@ -317,21 +313,24 @@
 
     .form-control {
       width: 100%;
-      padding: 14px 44px 14px 44px;
+      height: 50px;
+      padding: 12px 44px 12px 44px;
       background: #f8fafc;
       border: 1.5px solid var(--border-color);
       border-radius: 14px;
       font-family: 'Outfit', sans-serif;
-      font-size: 0.95rem;
+      font-size: 16px; /* Prevents iOS auto-zoom on iPhone */
       font-weight: 500;
       color: var(--text-dark);
       outline: none;
       transition: all 0.22s var(--ease);
+      -webkit-appearance: none;
     }
 
     .form-control::placeholder {
       color: #94a3b8;
       font-weight: 400;
+      font-size: 0.92rem;
     }
 
     .form-control:focus {
@@ -346,29 +345,30 @@
 
     .btn-toggle-eye {
       position: absolute;
-      right: 12px;
+      right: 8px;
+      width: 44px;
+      height: 44px;
       background: none;
       border: none;
       color: #94a3b8;
       cursor: pointer;
-      padding: 8px;
-      font-size: 0.95rem;
+      font-size: 1rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: color 0.2s ease, transform 0.2s ease;
-      border-radius: 8px;
+      transition: color 0.2s ease;
+      border-radius: 10px;
     }
-    .btn-toggle-eye:hover {
+    .btn-toggle-eye:hover, .btn-toggle-eye:active {
       color: var(--vinho-main);
-      transform: scale(1.1);
     }
 
     /* Submit Button */
     .btn-submit {
       width: 100%;
+      height: 52px;
       margin-top: 10px;
-      padding: 15px 20px;
+      padding: 0 20px;
       background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho-main) 65%, var(--vinho-card) 100%);
       color: #ffffff;
       border: none;
@@ -389,27 +389,10 @@
       overflow: hidden;
     }
 
-    .btn-submit::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(223, 168, 42, 0.25), transparent);
-      transition: left 0.6s ease;
-    }
-    .btn-submit:hover::before {
-      left: 100%;
-    }
-
-    .btn-submit:hover {
+    .btn-submit:hover, .btn-submit:active {
       transform: translateY(-2px);
       box-shadow: 0 12px 30px rgba(93, 18, 31, 0.5);
       filter: brightness(1.06);
-    }
-    .btn-submit:active {
-      transform: translateY(0);
     }
 
     .btn-submit i {
@@ -422,8 +405,8 @@
 
     /* Session Info Pill */
     .session-info-pill {
-      margin-top: 22px;
-      padding: 12px 14px;
+      margin-top: 20px;
+      padding: 11px 14px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
@@ -440,6 +423,7 @@
     .session-info-pill i {
       color: var(--emerald);
       font-size: 0.92rem;
+      flex-shrink: 0;
     }
 
     /* Navigation links below card */
@@ -448,49 +432,91 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      margin-top: 24px;
+      margin-top: 22px;
     }
 
     .back-link {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      min-height: 44px;
       gap: 9px;
-      color: rgba(255, 255, 255, 0.72);
+      color: rgba(255, 255, 255, 0.8);
       text-decoration: none;
       font-size: 0.85rem;
       font-weight: 600;
       transition: all 0.2s ease;
-      padding: 6px 14px;
+      padding: 6px 16px;
       border-radius: 99px;
     }
-    .back-link:hover {
+    .back-link:hover, .back-link:active {
       color: #ffffff;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.1);
       transform: translateX(-3px);
     }
 
     .admin-shortcut {
       display: inline-flex;
       align-items: center;
+      min-height: 38px;
       gap: 6px;
-      color: rgba(223, 168, 42, 0.85);
+      color: rgba(223, 168, 42, 0.9);
       text-decoration: none;
       font-size: 0.78rem;
       font-weight: 700;
       transition: all 0.2s ease;
     }
-    .admin-shortcut:hover {
+    .admin-shortcut:hover, .admin-shortcut:active {
       color: #dfa82a;
       text-decoration: underline;
     }
 
+    /* iPhone & Small Screen Responsive Adjustments */
     @media (max-width: 480px) {
-      body { padding: 18px 12px; }
-      .page-wrap { max-width: 100%; }
-      .card-header { padding: 26px 20px 22px; }
-      .card-body { padding: 24px 20px 28px; }
-      .card-header h1 { font-size: 1.25rem; }
+      .page-wrap {
+        max-width: 100%;
+        padding: 0 4px;
+      }
+      .brand-logo-img {
+        height: 44px;
+      }
+      .badge-governance {
+        font-size: 0.68rem;
+        padding: 5px 12px;
+        letter-spacing: 0.04em;
+      }
+      .card-header {
+        padding: 24px 18px 20px;
+      }
+      .card-header h1 {
+        font-size: 1.25rem;
+      }
+      .card-header p {
+        font-size: 0.8rem;
+      }
+      .card-body {
+        padding: 22px 18px 24px;
+      }
+      .form-control {
+        font-size: 16px !important;
+      }
+      .btn-submit {
+        height: 50px;
+        font-size: 0.9rem;
+      }
+      .session-info-pill {
+        font-size: 0.72rem;
+        padding: 10px 12px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .card-header h1 {
+        font-size: 1.15rem;
+      }
+      .card-body {
+        padding: 18px 14px 20px;
+      }
     }
   </style>
 </head>
@@ -546,7 +572,10 @@
                      placeholder="ex.: nome.sobrenome"
                      required
                      autofocus
-                     autocomplete="username">
+                     autocomplete="username"
+                     autocapitalize="none"
+                     autocorrect="off"
+                     spellcheck="false">
             </div>
           </div>
 

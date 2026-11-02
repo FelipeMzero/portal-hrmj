@@ -770,9 +770,11 @@
           alert(res.error);
           return;
         }
-        $('#pauta-save-indicator').html(`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Pauta Salva com Sucesso!`);
+        const msgSuccess = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Pauta Salva com Sucesso!`;
+        const msgDefault = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Dados Atualizados`;
+        $('#pauta-save-indicator, #pauta-save-indicator-mob').html(msgSuccess);
         setTimeout(() => {
-          $('#pauta-save-indicator').html(`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Dados Atualizados`);
+          $('#pauta-save-indicator, #pauta-save-indicator-mob').html(msgDefault);
         }, 3000);
         const canDash = window.huddlePermissions ? window.huddlePermissions.canViewPendencias : !!document.getElementById('tab-dashboard');
         if (canDash && typeof DashCarregar === 'function') {

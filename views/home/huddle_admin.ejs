@@ -2,9 +2,13 @@
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#3b0713">
   <title>Safety Huddle Admin — Painel Executivo de Governança | HRMJ</title>
   <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/favicon.png">
   
   <!-- Typography & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -362,6 +366,20 @@
         <i class="fa-solid fa-spinner fa-spin" style="font-size:2rem;color:var(--primary-main);margin-bottom:12px;display:block;"></i>
         Carregando estrutura e dados da pauta diária...
       </div>
+    </div>
+
+    <!-- Sticky Mobile Save Bar (Visível em Celulares e iPhones) -->
+    <div class="mobile-sticky-save-bar">
+      <div class="mobile-save-info" style="display: flex; align-items: center; gap: 6px;">
+        <span id="pauta-save-indicator-mob" class="save-status-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Dados Atualizados
+        </span>
+      </div>
+      <button class="btn-ctrl btn-ctrl-success btn-mobile-save" onclick="PautaSalvar()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Salvar Pauta
+      </button>
     </div>
   </section>
 

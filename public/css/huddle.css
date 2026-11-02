@@ -27,8 +27,13 @@ body {
   align-items: center;
   justify-content: center;
   padding: 20px;
+  padding-top: max(20px, env(safe-area-inset-top));
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
   position: relative;
   overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 .bg-circle {
@@ -376,7 +381,14 @@ body {
 .admin-link:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); color: var(--vinho); }
 
 @media (max-width: 480px) {
-  body { padding: 12px; justify-content: flex-start; padding-top: 24px; }
+  body {
+    padding: 12px;
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    justify-content: flex-start;
+  }
   .page-wrapper { max-width: 100%; }
   .brand-bar { font-size: 0.6rem; margin-bottom: 10px; }
   .card { border-radius: 20px; }
