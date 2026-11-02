@@ -639,9 +639,12 @@
         <span class="badge-admin-tag">Acessos & Permissões</span>
       </div>
     </div>
-    <div class="header-user">
-      <i class="fas fa-user-shield" style="color:#f59e0b;"></i>
-      <span><%= typeof user !== 'undefined' && user ? (user.displayName || user.username || '').toUpperCase() : 'ADMIN TI' %></span>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div class="header-user">
+        <i class="fas fa-user-shield" style="color:#f59e0b;"></i>
+        <span><%= typeof user !== 'undefined' && user ? (user.displayName || user.username || '').toUpperCase() : 'ADMIN TI' %></span>
+      </div>
+      <a href="/logout" class="btn-back" style="background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); color: #fecaca;" title="Encerrar sessão e voltar ao login"><i class="fas fa-right-from-bracket"></i> Sair</a>
     </div>
   </header>
 

@@ -11,7 +11,15 @@
       'admaniversario': 'Gestão de Aniversariantes',
       'videosadmin': 'Administração de Vídeos',
       'estoque': 'Gestão de Estoque TI',
-      'nqsp': 'Administração NQSP'
+      'nqsp': 'Administração NQSP',
+      'cards': 'Gerenciamento de Cards do Portal',
+      'escala': 'Gestão de Escala TI',
+      'plantao': 'Passagem de Plantão TI',
+      'documentos': 'Gestão de Documentos Institucionais',
+      'huddle': 'Daily Huddle — Segurança do Paciente',
+      'checklist': 'Checklist de Segurança Cirúrgica',
+      'cme': 'Central de Material e Esterilização (CME)',
+      'gerencia': 'Gerência ADM — Controle Central de Acessos'
     };
     var isModuleRoute = typeof route !== 'undefined' && route && routeTitles[route];
     var displayTitle = isModuleRoute ? routeTitles[route] : 'Acesso Administrativo TI';
@@ -132,6 +140,11 @@
           </div>
           <button type="submit" class="btn-login"><i class="fas fa-arrow-right-to-bracket"></i> Entrar</button>
         </form>
+
+        <div style="margin-top: 18px; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 0.74rem; color: #64748b; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <i class="fas fa-clock" style="color: #d97706; font-size: 0.85rem;"></i>
+          <span>Sessão temporária ativa por <strong>10 minutos</strong> de inatividade.</span>
+        </div>
       </div>
     </div>
     <a href="/" class="back-to-portal"><i class="fas fa-arrow-left"></i> Voltar ao portal</a>

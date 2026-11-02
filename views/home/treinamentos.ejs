@@ -483,7 +483,10 @@ function formatarDataSimples(dataIso) {
                 <p>Módulo autorizado para as equipes de <strong>TI</strong> e <strong>NEP</strong></p>
             </div>
         </div>
-        <a href="/adm" class="btn-back"><i class="fas fa-arrow-left"></i> Painel Geral</a>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <a href="/adm" class="btn-back"><i class="fas fa-arrow-left"></i> Painel Geral</a>
+            <a href="/logout/treinamentos" class="btn-back" style="color: #dc2626; border-color: rgba(220,38,38,0.3); background: #fff5f5;" title="Encerrar sessão e voltar ao login"><i class="fas fa-right-from-bracket"></i> Sair</a>
+        </div>
     </div>
 
     <% if (typeof success !== 'undefined' && success) { %>

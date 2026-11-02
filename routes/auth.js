@@ -101,7 +101,14 @@ const ROUTE_GROUPS = {
   videosadmin: [AD_GROUP_TI],
   estoque: [AD_GROUP_ALMOXARIFADO, AD_GROUP_SUPRIMENTOS, AD_GROUP_CAF, AD_GROUP_TI],
   nqsp: [AD_GROUP_QUALIDADE, AD_GROUP_NQSP, AD_GROUP_SAME, AD_GROUP_SAU, AD_GROUP_TI],
-  cards: [AD_GROUP_TI]
+  cards: [AD_GROUP_TI],
+  escala: [AD_GROUP_TI],
+  plantao: [AD_GROUP_TI],
+  documentos: [AD_GROUP_QUALIDADE, AD_GROUP_DIR, AD_GROUP_TI],
+  huddle: [AD_GROUP_TI],
+  checklist: [AD_GROUP_TI],
+  cme: [AD_GROUP_CME_ENF, AD_GROUP_CME_TEC, AD_GROUP_TI],
+  gerencia: [AD_GROUP_TI]
 };
 
 const cleanU = (u) => {
@@ -465,14 +472,21 @@ router.post(['/login', '/auth/login'], async (req, res) => {
   }
 });
 
-// Logout routes
+// Logout routes - redireciona de volta para a tela de login mantendo o contexto
 router.get(['/logout', '/auth/logout'], (req, res) => {
-  req.session.destroy(() => res.redirect('/'));
+  const returnTo = req.query.returnTo || (req.session && req.session.returnTo);
+  req.session.destroy(() => {
+    res.clearCookie('connect.sid');
+    if (returnTo && returnTo.startsWith('/')) {
+      return res.redirect(returnTo);
+    }
+    return res.redirect('/login');
+  });
 });
 
 // Admin aliases
-router.get(['/admin/login', '/auth/admin/login'], (req, res) => res.redirect('/login'));
-router.get(['/admin/logout', '/auth/admin/logout'], (req, res) => res.redirect('/logout'));
+router.get(['/admin/login', '/auth/admin/login', '/ti/login'], (req, res) => res.redirect('/login'));
+router.get(['/admin/logout', '/auth/admin/logout', '/ti/logout'], (req, res) => res.redirect('/logout'));
 
 // Module login/logout (/login/:route and /auth/login/:route)
 router.get(['/login/:route', '/auth/login/:route'], (req, res) => {
@@ -490,7 +504,14 @@ router.get(['/login/:route', '/auth/login/:route'], (req, res) => {
     videosadmin: '/videosadmin',
     estoque: '/adm/estoque',
     nqsp: '/nqsp/admin',
-    cards: '/adm/cards'
+    cards: '/adm/cards',
+    escala: '/adm/escala',
+    plantao: '/adm/plantao',
+    documentos: '/adm/documentos',
+    huddle: '/huddle/admin',
+    checklist: '/checklist/admin',
+    cme: '/cme/admin',
+    gerencia: '/adm/gerencia'
   };
 
   if (req.session[`auth_${route}`] || req.session.is_admin) {
@@ -521,7 +542,14 @@ router.post(['/login/:route', '/auth/login/:route'], async (req, res) => {
     videosadmin: '/videosadmin',
     estoque: '/adm/estoque',
     nqsp: '/nqsp/admin',
-    cards: '/adm/cards'
+    cards: '/adm/cards',
+    escala: '/adm/escala',
+    plantao: '/adm/plantao',
+    documentos: '/adm/documentos',
+    huddle: '/huddle/admin',
+    checklist: '/checklist/admin',
+    cme: '/cme/admin',
+    gerencia: '/adm/gerencia'
   };
   const dest = destMap[route] || `/${route}`;
 
@@ -602,21 +630,75 @@ router.post(['/login/:route', '/auth/login/:route'], async (req, res) => {
   }
 });
 
-// Direct alias for Treinamentos login and logout
-router.get('/treinamentos/login', (req, res) => res.redirect('/login/treinamentos'));
-router.get('/treinamentos/logout', (req, res) => res.redirect('/logout/treinamentos'));
+// Aliases diretos para login e logout de módulos
+router.get(['/treinamentos/login', '/adm/treinamentos/login'], (req, res) => res.redirect('/login/treinamentos'));
+router.get(['/treinamentos/logout', '/adm/treinamentos/logout'], (req, res) => res.redirect('/logout/treinamentos'));
+
+router.get(['/refeitorio/login', '/adm/refeitorio/login'], (req, res) => res.redirect('/login/refeitorio'));
+router.get(['/refeitorio/logout', '/adm/refeitorio/logout'], (req, res) => res.redirect('/logout/refeitorio'));
+
+router.get(['/gerencia/login', '/adm/gerencia/login'], (req, res) => res.redirect('/login/gerencia'));
+router.get(['/gerencia/logout', '/adm/gerencia/logout'], (req, res) => res.redirect('/logout/gerencia'));
+
+router.get(['/admaniversario/login', '/adm/admaniversario/login'], (req, res) => res.redirect('/login/admaniversario'));
+router.get(['/admaniversario/logout', '/adm/admaniversario/logout'], (req, res) => res.redirect('/logout/admaniversario'));
+
+router.get(['/videosadmin/login', '/adm/videos/login'], (req, res) => res.redirect('/login/videosadmin'));
+router.get(['/videosadmin/logout', '/adm/videos/logout'], (req, res) => res.redirect('/logout/videosadmin'));
+
+router.get(['/estoque/login', '/adm/estoque/login'], (req, res) => res.redirect('/login/estoque'));
+router.get(['/estoque/logout', '/adm/estoque/logout'], (req, res) => res.redirect('/logout/estoque'));
+
+router.get(['/nqsp/login', '/adm/nqsp/login'], (req, res) => res.redirect('/login/nqsp'));
+router.get(['/nqsp/logout', '/adm/nqsp/logout', '/nqsp/admin/logout'], (req, res) => res.redirect('/logout/nqsp'));
+
+router.get(['/cards/login', '/adm/cards/login'], (req, res) => res.redirect('/login/cards'));
+router.get(['/cards/logout', '/adm/cards/logout'], (req, res) => res.redirect('/logout/cards'));
+
+router.get(['/escala/login', '/adm/escala/login'], (req, res) => res.redirect('/login/escala'));
+router.get(['/escala/logout', '/adm/escala/logout'], (req, res) => res.redirect('/logout/escala'));
+
+router.get(['/plantao/login', '/adm/plantao/login'], (req, res) => res.redirect('/login/plantao'));
+router.get(['/plantao/logout', '/adm/plantao/logout'], (req, res) => res.redirect('/logout/plantao'));
+
+router.get(['/documentos/login', '/adm/documentos/login'], (req, res) => res.redirect('/login/documentos'));
+router.get(['/documentos/logout', '/adm/documentos/logout'], (req, res) => res.redirect('/logout/documentos'));
 
 router.get(['/logout/:route', '/auth/logout/:route'], (req, res) => {
   const { route } = req.params;
 
   if (req.session) {
     req.session[`auth_${route}`] = false;
+    delete req.session[`auth_${route}`];
+    delete req.session[`${route}_can_edit`];
+    delete req.session[`${route}_role`];
     if (route === 'treinamentos') {
       req.session.auth_treinamentos = false;
+      delete req.session.treinamentos_can_edit;
+      delete req.session.treinamentos_role;
+    }
+    if (route === 'refeitorio') {
+      req.session.auth_refeitorio = false;
+      delete req.session.refeitorio_can_edit;
+      delete req.session.refeitorio_role;
+    }
+    if (route === 'huddle') {
+      req.session.auth_huddle = false;
+      req.session.huddle_user = null;
+      req.session.huddle_name = null;
+    }
+    if (route === 'admaniversario') {
+      req.session.auth_admaniversario = false;
+    }
+    if (route === 'estoque') {
+      req.session.auth_estoque = false;
+    }
+    if (route === 'nqsp') {
+      req.session.auth_nqsp = false;
     }
   }
 
-  req.session.success = 'Logout realizado com sucesso.';
+  req.session.success = 'Logout realizado com sucesso. Faça login novamente quando desejar.';
   res.redirect(`/login/${route}`);
 });
 

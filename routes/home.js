@@ -520,7 +520,7 @@ function requireModuleAuth(moduleName) {
     }
 
     req.session.returnTo = req.originalUrl;
-    req.session.error = `Faça login com sua conta corporativa para acessar o módulo de ${moduleName}.`;
+    req.session.error = `Sessão expirada ou não autenticada (limite de 10 min de inatividade). Faça login com sua conta corporativa para acessar o módulo de ${moduleName}.`;
     return res.redirect(`/login/${moduleName}`);
   };
 }
@@ -1050,7 +1050,10 @@ function requireAdmin(req, res, next) {
   }
 
   req.session.error = 'Acesso negado. Você não possui permissão para acessar esta página administrativa.';
-  res.redirect('/');
+  if (modId) {
+    return res.redirect(`/login/${modId}`);
+  }
+  res.redirect('/login');
 }
 
 router.get('/', (req, res) => {
@@ -2066,7 +2069,8 @@ router.get('/huddle/logout', (req, res) => {
   req.session.huddle_user = null;
   req.session.huddle_name = null;
   req.session.huddle_memberOf = null;
-  res.redirect('/');
+  req.session.auth_huddle = false;
+  res.redirect('/huddle/login');
 });
 
 router.post(['/huddle/confirmar', '/huddle/checkin'], (req, res) => {

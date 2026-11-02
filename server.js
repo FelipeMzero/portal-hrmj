@@ -34,7 +34,7 @@ app.use(session({
   cookie: {
     secure: false,
     httpOnly: true,
-    maxAge: 30 * 24 * 60 * 60 * 1000 // 30 dias
+    maxAge: 10 * 60 * 1000 // 10 minutos (sessão segura temporária)
   }
 }));
 

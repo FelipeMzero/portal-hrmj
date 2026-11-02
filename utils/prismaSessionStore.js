@@ -4,7 +4,7 @@ const prisma = require('./prisma');
 class PrismaSessionStore extends expressSession.Store {
   constructor() {
     super();
-    // Limpeza de sessões expiradas a cada hora
+    // Limpeza de sessões expiradas a cada 5 minutos
     setInterval(async () => {
       try {
         await prisma.session.deleteMany({
@@ -17,7 +17,7 @@ class PrismaSessionStore extends expressSession.Store {
       } catch (e) {
         // Ignora erros temporários de conexão durante limpeza de rotina
       }
-    }, 60 * 60 * 1000);
+    }, 5 * 60 * 1000);
   }
 
   async get(sid, callback) {
@@ -42,7 +42,7 @@ class PrismaSessionStore extends expressSession.Store {
       if (sess && sess.cookie && sess.cookie.expires) {
         expire = new Date(sess.cookie.expires);
       } else {
-        expire = new Date(Date.now() + (30 * 24 * 60 * 60 * 1000)); // 30 dias padrão
+        expire = new Date(Date.now() + (10 * 60 * 1000)); // 10 minutos padrão
       }
 
       await prisma.session.upsert({
