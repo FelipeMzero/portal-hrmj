@@ -1743,7 +1743,7 @@ router.get(['/adm/campanhas', '/campanhas/admin'], requireAdmin, (req, res) => {
 });
 
 router.post('/adm/campanhas/adicionar', requireAdmin, (req, res) => {
-  const { titulo, status } = req.body;
+  const { titulo, status, ordem } = req.body;
   if (!titulo || !titulo.trim()) {
     req.session.error = 'O título interno da campanha é obrigatório.';
     return res.redirect('/adm/campanhas');
@@ -1760,7 +1760,8 @@ router.post('/adm/campanhas/adicionar', requireAdmin, (req, res) => {
     titulo: titulo.trim(),
     imagem,
     status: status || 'Ativa',
-    ativo: status !== 'Inativa'
+    ativo: status !== 'Inativa',
+    ordem: ordem ? Number(ordem) : undefined
   });
 
   auditLogger.logAction(req.session.user, 'CAMPANHAS', 'Cadastrar Campanha', `Campanha "${nova.titulo}" cadastrada`);
@@ -1779,7 +1780,7 @@ router.get('/adm/campanhas/api/:id', requireAdmin, (req, res) => {
 
 router.post(['/adm/campanhas/editar/:id', '/adm/campanhas/atualizar/:id'], requireAdmin, (req, res) => {
   const { id } = req.params;
-  const { titulo, status } = req.body;
+  const { titulo, status, ordem } = req.body;
   const campExistente = campanhasManager.getCampanhaById(id);
 
   if (!campExistente) {
@@ -1813,7 +1814,8 @@ router.post(['/adm/campanhas/editar/:id', '/adm/campanhas/atualizar/:id'], requi
     titulo: titulo.trim(),
     imagem,
     status: statusFinal,
-    ativo: statusFinal !== 'Inativa'
+    ativo: statusFinal !== 'Inativa',
+    ordem: (ordem !== undefined && ordem !== '') ? Number(ordem) : campExistente.ordem
   });
 
   auditLogger.logAction(req.session.user, 'CAMPANHAS', 'Editar Campanha', `Campanha "${atualizada.titulo}" (ID ${id}) editada com sucesso`);
@@ -1824,6 +1826,34 @@ router.post(['/adm/campanhas/editar/:id', '/adm/campanhas/atualizar/:id'], requi
 
   req.session.success = `Campanha "${atualizada.titulo}" atualizada com sucesso!`;
   res.redirect('/adm/campanhas');
+});
+
+router.post(['/adm/campanhas/mover/:id/:direcao', '/adm/campanhas/api/mover/:id/:direcao'], requireAdmin, (req, res) => {
+  const { id, direcao } = req.params;
+  const lista = campanhasManager.moverCampanha(id, direcao);
+  if (!lista) {
+    if (req.xhr || req.headers.accept?.includes('json')) {
+      return res.status(404).json({ success: false, error: 'Campanha não encontrada.' });
+    }
+    req.session.error = 'Campanha não encontrada.';
+    return res.redirect('/adm/campanhas');
+  }
+  auditLogger.logAction(req.session.user, 'CAMPANHAS', 'Mover Campanha', `Campanha ${id} movida ${direcao}`);
+  if (req.xhr || req.headers.accept?.includes('json')) {
+    return res.json({ success: true, campanhas: lista });
+  }
+  req.session.success = 'Ordem das campanhas atualizada!';
+  res.redirect('/adm/campanhas');
+});
+
+router.post(['/adm/campanhas/reordenar', '/adm/campanhas/api/reordenar'], requireAdmin, (req, res) => {
+  const ordemIds = req.body.ordemIds || req.body.ids;
+  if (!Array.isArray(ordemIds)) {
+    return res.status(400).json({ success: false, error: 'Formato inválido de IDs.' });
+  }
+  const lista = campanhasManager.reordenarCampanhas(ordemIds);
+  auditLogger.logAction(req.session.user, 'CAMPANHAS', 'Reordenar Campanhas', 'Nova ordenação de campanhas salva');
+  res.json({ success: true, campanhas: lista });
 });
 
 router.post(['/adm/campanhas/toggle/:id', '/adm/campanhas/api/toggle/:id'], requireAdmin, (req, res) => {

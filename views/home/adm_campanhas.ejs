@@ -208,6 +208,11 @@
           </div>
 
           <div class="form-group">
+            <label for="ordem">Ordem de exibição no portal</label>
+            <input type="number" id="ordem" name="ordem" class="form-control" value="<%= campanhas.length + 1 %>" min="1" placeholder="1, 2, 3...">
+          </div>
+
+          <div class="form-group">
             <label for="imagemFile">Imagem da campanha</label>
             <div class="file-dropzone" onclick="document.getElementById('imagemFile').click()">
               <div id="newImgPreviewBox" style="display:none; margin-bottom:10px;">
@@ -243,6 +248,7 @@
           <table class="data-table">
             <thead>
               <tr>
+                <th style="text-align:center; width:90px;">Ordem</th>
                 <th>Campanha</th>
                 <th>Prévia</th>
                 <th style="text-align:center;">Status</th>
@@ -252,13 +258,24 @@
             <tbody>
               <% if (campanhas.length === 0) { %>
                 <tr>
-                  <td colspan="4" style="text-align:center;padding:36px;color:var(--text-muted);">
+                  <td colspan="5" style="text-align:center;padding:36px;color:var(--text-muted);">
                     Nenhuma campanha cadastrada no momento.
                   </td>
                 </tr>
               <% } %>
-              <% campanhas.forEach(camp => { %>
+              <% campanhas.forEach((camp, idx) => { %>
                 <tr>
+                  <td style="text-align:center;">
+                    <div style="display:flex; align-items:center; justify-content:center; gap:4px;">
+                      <form action="/adm/campanhas/mover/<%= camp.id %>/up" method="POST" style="display:inline;">
+                        <button type="submit" class="btn-table-action" style="padding:4px 7px; font-size:0.75rem;" title="Mover para cima" <%= idx === 0 ? 'disabled style=\"opacity:0.3;cursor:not-allowed;padding:4px 7px;\"' : '' %>>▲</button>
+                      </form>
+                      <span style="font-weight:800; font-size:0.86rem; color:var(--navy-deep); min-width:24px;">#<%= camp.ordem || idx + 1 %></span>
+                      <form action="/adm/campanhas/mover/<%= camp.id %>/down" method="POST" style="display:inline;">
+                        <button type="submit" class="btn-table-action" style="padding:4px 7px; font-size:0.75rem;" title="Mover para baixo" <%= idx === campanhas.length - 1 ? 'disabled style=\"opacity:0.3;cursor:not-allowed;padding:4px 7px;\"' : '' %>>▼</button>
+                      </form>
+                    </div>
+                  </td>
                   <td>
                     <strong><%= camp.titulo %></strong>
                     <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">ID <%= camp.id %></div>
@@ -314,6 +331,11 @@
           </div>
 
           <div class="form-group">
+            <label for="editOrdem">Ordem de exibição no portal</label>
+            <input type="number" id="editOrdem" name="ordem" class="form-control" min="1" placeholder="1, 2, 3...">
+          </div>
+
+          <div class="form-group">
             <label>Arte / Foto Atual</label>
             <div style="display:flex; align-items:center; gap:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
               <img id="editImgPreview" src="" alt="Arte atual" style="width:130px; height:75px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1; box-shadow:0 2px 6px rgba(0,0,0,0.06);" onerror="this.src='/images/hrmj.png'">
@@ -366,6 +388,7 @@
       form.action = '/adm/campanhas/editar/' + camp.id;
 
       document.getElementById('editTitulo').value = camp.titulo || '';
+      document.getElementById('editOrdem').value = camp.ordem || '';
       document.getElementById('editStatus').value = (camp.status === 'Inativa' || camp.ativo === false) ? 'Inativa' : 'Ativa';
 
       const imgPreview = document.getElementById('editImgPreview');

@@ -1,2 +1,397 @@
-﻿<!DOCTYPE html><html lang="pt-br">
-  <link rel="icon" type="image/png" href="/assets/favicon.png"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>CIPA — Login</title><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Outfit',sans-serif;background:linear-gradient(135deg,#0f5c33 0%,#1a6b3c 50%,#38b870 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.login-card{background:#fff;border-radius:16px;padding:40px;width:100%;max-width:400px;box-shadow:0 24px 64px rgba(0,0,0,0.3)}.login-card h1{font-size:1.3rem;font-weight:800;color:#1a1e2e;margin-bottom:6px;text-align:center}.login-card p{font-size:0.85rem;color:#5a7a68;margin-bottom:24px;text-align:center}.form-group{margin-bottom:16px}.form-group label{display:block;font-size:0.68rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#5a7a68;margin-bottom:5px}.form-group input{width:100%;padding:12px 14px;border:1.5px solid rgba(26,107,60,0.1);border-radius:10px;font-family:'Outfit',sans-serif;font-size:0.9rem;outline:none;transition:all 0.25s}.form-group input:focus{border-color:#38b870;box-shadow:0 0 0 3px rgba(56,184,112,0.1)}.btn{width:100%;padding:13px;background:linear-gradient(135deg,#0f5c33,#1a6b3c);color:#fff;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;transition:all 0.25s;margin-top:8px}.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.error{background:#fef2f2;color:#dc2626;padding:10px 14px;border-radius:8px;font-size:0.82rem;margin-bottom:16px}</style></head><body><div class="login-card"><h1><i class="fas fa-users" style="color:#1a6b3c"></i> CIPA</h1><p>Faça login com suas credenciais de rede</p><% if (locals.error) { %><div class="error"><i class="fas fa-exclamation-circle"></i> <%= error %></div><% } %><form method="POST" action="/cipa/login"><div class="form-group"><label>Usuário</label><input type="text" name="username" placeholder="seu.usuario" required autofocus></div><div class="form-group"><label>Senha</label><input type="password" name="password" placeholder="••••••••" required></div><button type="submit" class="btn"><i class="fas fa-arrow-right"></i> Entrar</button></form></div></body></html>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIPA — Login Eleições | HRMJ</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cipa-deep: #0f3d24;
+      --cipa-main: #166534;
+      --cipa-light: #22c55e;
+      --cipa-glow: rgba(34, 197, 94, 0.28);
+      --bg: #071f12;
+      --card-bg: #ffffff;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --radius-card: 24px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse 900px 700px at 15% 15%, rgba(22, 101, 52, 0.45) 0%, transparent 60%),
+        radial-gradient(ellipse 700px 600px at 85% 85%, rgba(15, 61, 36, 0.65) 0%, transparent 60%);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      z-index: 2;
+      animation: enterCard 0.45s var(--ease) both;
+    }
+
+    @keyframes enterCard {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand-top {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .brand-logo-img {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+      opacity: 0.96;
+      margin-bottom: 12px;
+      transition: transform 0.25s ease;
+    }
+    .brand-logo-img:hover { transform: scale(1.03); }
+
+    .badge-security-corp {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 99px;
+      backdrop-filter: blur(8px);
+    }
+    .badge-security-corp i { color: #4ade80; }
+
+    .login-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      position: relative;
+    }
+
+    .login-header {
+      background: linear-gradient(135deg, var(--cipa-deep) 0%, var(--cipa-main) 65%, var(--cipa-light) 100%);
+      padding: 30px 28px 26px;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-header::after {
+      content: '';
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      top: -40px;
+      right: -40px;
+      pointer-events: none;
+    }
+
+    .module-icon-circle {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .login-header h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .login-header p {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.82);
+      line-height: 1.45;
+    }
+
+    .login-body {
+      padding: 28px 30px 32px;
+    }
+
+    .alert-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      margin-bottom: 18px;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .alert-error i { margin-top: 2px; flex-shrink: 0; }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon-left {
+      position: absolute;
+      left: 14px;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      pointer-events: none;
+      transition: color 0.2s ease;
+    }
+
+    .form-control-input {
+      width: 100%;
+      padding: 13px 44px 13px 42px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text-dark);
+      outline: none;
+      transition: all 0.22s var(--ease);
+    }
+
+    .form-control-input::placeholder { color: #94a3b8; }
+
+    .form-control-input:focus {
+      background: #ffffff;
+      border-color: var(--cipa-light);
+      box-shadow: 0 0 0 4px var(--cipa-glow);
+    }
+
+    .input-wrapper:focus-within .input-icon-left {
+      color: var(--cipa-main);
+    }
+
+    .btn-toggle-eye {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 6px;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s ease;
+    }
+    .btn-toggle-eye:hover { color: var(--cipa-main); }
+
+    .btn-submit-login {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--cipa-deep) 0%, var(--cipa-main) 70%, var(--cipa-light) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(22, 101, 52, 0.35);
+      transition: all 0.25s var(--ease);
+    }
+
+    .btn-submit-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(22, 101, 52, 0.45);
+      filter: brightness(1.05);
+    }
+
+    .session-info-pill {
+      margin-top: 18px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .session-info-pill i { color: #16a34a; font-size: 0.85rem; }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 22px;
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: color 0.2s ease, transform 0.2s ease;
+      width: 100%;
+    }
+    .back-link:hover {
+      color: #ffffff;
+      transform: translateX(-2px);
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 16px 12px; }
+      .login-container { max-width: 100%; }
+      .login-header { padding: 24px 20px 20px; }
+      .login-body { padding: 22px 20px 26px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-container">
+    <div class="brand-top">
+      <img src="/images/hrmj.png" alt="HRMJ" class="brand-logo-img"><br>
+      <span class="badge-security-corp">
+        <i class="fas fa-shield-halved"></i> Gestão CIPA — HRMJ
+      </span>
+    </div>
+
+    <div class="login-card">
+      <div class="login-header">
+        <div class="module-icon-circle">
+          <i class="fas fa-users"></i>
+        </div>
+        <h1>Comissão Interna (CIPA)</h1>
+        <p>Comissão Interna de Prevenção de Acidentes e Assédio</p>
+      </div>
+
+      <div class="login-body">
+        <% if (locals.error) { %>
+          <div class="alert-error">
+            <i class="fas fa-circle-exclamation"></i>
+            <span><%= error %></span>
+          </div>
+        <% } %>
+
+        <form action="/cipa/login" method="POST" autocomplete="on">
+          <div class="form-group">
+            <label for="username">Usuário de Rede (AD)</label>
+            <div class="input-wrapper">
+              <i class="fas fa-user input-icon-left"></i>
+              <input type="text" id="username" name="username" class="form-control-input" placeholder="seu.usuario" required autofocus autocomplete="username">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Senha Corporativa</label>
+            <div class="input-wrapper">
+              <i class="fas fa-lock input-icon-left"></i>
+              <input type="password" id="password" name="password" class="form-control-input" placeholder="••••••••" required autocomplete="current-password">
+              <button type="button" class="btn-toggle-eye" onclick="togglePasswordVisibility('password', this)" title="Exibir/Ocultar senha">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit-login">
+            <span>Acessar CIPA</span>
+            <i class="fas fa-arrow-right-to-bracket"></i>
+          </button>
+        </form>
+
+        <div class="session-info-pill">
+          <i class="fas fa-shield-halved"></i>
+          <span>Autenticação integrada ao Active Directory HRMJ</span>
+        </div>
+      </div>
+    </div>
+
+    <a href="/" class="back-link">
+      <i class="fas fa-arrow-left"></i>
+      <span>Voltar ao Portal Principal HRMJ</span>
+    </a>
+  </div>
+
+  <script>
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -4,164 +4,400 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login — AD Manager — HRMJ</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap');
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --vinho-deep: #4a0e1b;
+      --vinho-main: #6b1d29;
+      --vinho-light: #9c384f;
+      --vinho-glow: rgba(156, 56, 79, 0.28);
+      --bg: #1f060b;
+      --card-bg: #ffffff;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --radius-card: 24px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
     body {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      font-family: 'DM Sans', sans-serif;
-      background: linear-gradient(135deg, #5c1028 0%, #8a1b3d 55%, #a82040 100%);
-      padding: 20px; position: relative; overflow: hidden;
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse 900px 700px at 15% 15%, rgba(156, 56, 79, 0.38) 0%, transparent 60%),
+        radial-gradient(ellipse 700px 600px at 85% 85%, rgba(74, 14, 27, 0.6) 0%, transparent 60%);
+      position: relative;
+      overflow-x: hidden;
     }
+
     body::before {
-      content: ''; position: fixed; width: 650px; height: 650px;
-      top: -220px; right: -180px; border-radius: 50%;
-      background: rgba(255,255,255,.04); pointer-events: none;
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
     }
-    body::after {
-      content: ''; position: fixed; width: 420px; height: 420px;
-      bottom: -160px; left: -120px; border-radius: 50%;
-      background: rgba(92,16,40,.35); pointer-events: none;
+
+    .login-container {
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      z-index: 2;
+      animation: enterCard 0.45s var(--ease) both;
     }
-    .login-wrapper { width: 100%; max-width: 430px; animation: fadeUp .5s cubic-bezier(.4,0,.2,1) both; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+
+    @keyframes enterCard {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand-top {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .brand-logo-img {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+      opacity: 0.96;
+      margin-bottom: 12px;
+      transition: transform 0.25s ease;
+    }
+    .brand-logo-img:hover { transform: scale(1.03); }
+
+    .badge-security-corp {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 99px;
+      backdrop-filter: blur(8px);
+    }
+    .badge-security-corp i { color: #fbbf24; }
+
     .login-card {
-      background: #ffffff; border-radius: 24px; padding: 42px 40px 40px;
-      box-shadow: 0 32px 72px rgba(92,16,40,.35), 0 4px 16px rgba(0,0,0,.08);
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      position: relative;
     }
-    .login-logo { text-align: center; margin-bottom: 22px; }
-    .ims-lockup { display: inline-flex; align-items: center; gap: 11px; margin-bottom: 14px; }
-    .ims-wordmark { line-height: 1.05; text-align: left; }
-    .ims-wordmark .w-instituto {
-      font-family: 'Outfit', sans-serif; font-size: .55rem; font-weight: 700;
-      letter-spacing: .18em; text-transform: uppercase; color: #8a1b3d; display: block;
+
+    .login-header {
+      background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho-main) 60%, var(--vinho-light) 100%);
+      padding: 30px 28px 26px;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
     }
-    .ims-wordmark .w-mais {
-      font-family: 'Outfit', sans-serif; font-size: 1.18rem; font-weight: 800;
-      color: #5c1028; display: block; letter-spacing: -.01em;
+
+    .login-header::after {
+      content: '';
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      top: -40px;
+      right: -40px;
+      pointer-events: none;
     }
-    .ims-wordmark .w-saude {
-      font-family: 'Outfit', sans-serif; font-size: .62rem; font-weight: 600;
-      letter-spacing: .10em; text-transform: uppercase; color: #8a1b3d; display: block;
+
+    .module-icon-circle {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
     }
-    .ims-sep { width: 1.5px; height: 34px; background: rgba(138,27,61,.22); flex-shrink: 0; }
-    .ims-appname {
-      font-family: 'Outfit', sans-serif; font-size: 1.08rem; font-weight: 700;
-      color: #5c1028; letter-spacing: -.01em; white-space: nowrap;
+
+    .login-header h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+      color: #ffffff;
+      line-height: 1.3;
     }
-    .login-logo p { font-size: .84rem; color: #7a6875; font-weight: 500; }
-    .divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(138,27,61,.15), transparent); margin: 22px 0 26px; }
-    .field-label {
-      font-family: 'Outfit', sans-serif; font-size: .68rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 1px; color: #7a6875;
-      margin-bottom: 8px; display: block;
+
+    .login-header p {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.45;
     }
-    .input-wrap {
-      display: flex; align-items: center; background: #f0eff4;
-      border: 1.5px solid rgba(138,27,61,.16); border-radius: 12px;
-      padding: 0 16px; transition: border-color .22s, box-shadow .22s, background .22s; margin-bottom: 20px;
+
+    .login-body {
+      padding: 28px 30px 32px;
     }
-    .input-wrap:focus-within { border-color: #8a1b3d; box-shadow: 0 0 0 4px rgba(138,27,61,.13); background: #fff; }
-    .input-wrap .ico { color: #b8a8b2; font-size: .9rem; flex-shrink: 0; width: 18px; text-align: center; }
-    .input-wrap input {
-      flex: 1; border: none; background: transparent; padding: 13px 12px;
-      font-family: 'DM Sans', sans-serif; font-size: .92rem; color: #1c1018; outline: none;
+
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      margin-bottom: 18px;
+      line-height: 1.4;
     }
-    .input-wrap input::placeholder { color: #b8a8b2; }
-    .btn-eye {
-      background: none; border: none; color: #b8a8b2; padding: 0;
-      cursor: pointer; font-size: .9rem; flex-shrink: 0; transition: color .2s;
+
+    .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+
+    .form-group {
+      margin-bottom: 18px;
     }
-    .btn-eye:hover { color: #8a1b3d; }
-    .btn-entrar {
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      width: 100%; padding: 15px;
-      background: linear-gradient(135deg, #5c1028 0%, #8a1b3d 100%); color: #fff;
-      border: none; border-radius: 12px; font-family: 'Outfit', sans-serif; font-weight: 700;
-      font-size: .92rem; letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
-      transition: all .28s cubic-bezier(.4,0,.2,1);
-      box-shadow: 0 4px 18px rgba(138,27,61,.38); margin-top: 6px;
+
+    .form-group label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #475569;
+      margin-bottom: 8px;
     }
-    .btn-entrar:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(138,27,61,.48); filter: brightness(1.08); }
-    .alert-box {
-      border-radius: 10px; padding: 11px 14px; font-size: .855rem;
-      margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
     }
-    .alert-danger { background: #fee2e2; color: #dc2626; border-left: 4px solid #dc2626; }
-    .alert-warning { background: #fef3c7; color: #d97706; border-left: 4px solid #d97706; }
-    .alert-success { background: #dcfce7; color: #16a34a; border-left: 4px solid #16a34a; }
-    .login-footer { text-align: center; margin-top: 22px; }
-    .login-footer p {
-      font-family: 'Outfit', sans-serif; font-size: .67rem; font-weight: 600;
-      letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.44); margin-bottom: 10px;
+
+    .input-icon-left {
+      position: absolute;
+      left: 14px;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      pointer-events: none;
+      transition: color 0.2s ease;
     }
-    .badge-restrito {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(255,255,255,.09); border: 1.5px solid rgba(255,255,255,.18);
-      color: rgba(255,255,255,.62); border-radius: 99px; padding: 6px 16px;
-      font-family: 'Outfit', sans-serif; font-size: .67rem; font-weight: 700;
-      letter-spacing: .08em; text-transform: uppercase;
+
+    .form-control-input {
+      width: 100%;
+      padding: 13px 44px 13px 42px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text-dark);
+      outline: none;
+      transition: all 0.22s var(--ease);
+    }
+
+    .form-control-input::placeholder { color: #94a3b8; }
+
+    .form-control-input:focus {
+      background: #ffffff;
+      border-color: var(--vinho-light);
+      box-shadow: 0 0 0 4px var(--vinho-glow);
+    }
+
+    .input-wrapper:focus-within .input-icon-left {
+      color: var(--vinho-main);
+    }
+
+    .btn-toggle-eye {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 6px;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s ease;
+    }
+    .btn-toggle-eye:hover { color: var(--vinho-main); }
+
+    .btn-submit-login {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho-main) 70%, var(--vinho-light) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(107, 29, 41, 0.35);
+      transition: all 0.25s var(--ease);
+    }
+
+    .btn-submit-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(107, 29, 41, 0.45);
+      filter: brightness(1.05);
+    }
+
+    .session-info-pill {
+      margin-top: 18px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .session-info-pill i { color: #d97706; font-size: 0.85rem; }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 22px;
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: color 0.2s ease, transform 0.2s ease;
+      width: 100%;
+    }
+    .back-link:hover {
+      color: #ffffff;
+      transform: translateX(-2px);
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 16px 12px; }
+      .login-container { max-width: 100%; }
+      .login-header { padding: 24px 20px 20px; }
+      .login-body { padding: 22px 20px 26px; }
     }
   </style>
 </head>
 <body>
-<div class="login-wrapper">
-  <div class="login-card">
-    <div class="login-logo">
-      <div class="ims-lockup">
-        <div class="ims-wordmark">
-          <span class="w-instituto">Instituto</span>
-          <span class="w-mais">Mais</span>
-          <span class="w-saude">Saúde</span>
-        </div>
-        <div class="ims-sep"></div>
-        <span class="ims-appname"><i class="fas fa-lock me-1"></i> AD Manager</span>
-      </div>
-      <p>Hospital Regional Menino Jesus — HRMJ</p>
+
+  <div class="login-container">
+    <div class="brand-top">
+      <img src="/images/hrmj.png" alt="HRMJ" class="brand-logo-img"><br>
+      <span class="badge-security-corp">
+        <i class="fas fa-shield-halved"></i> Gestão de Contas & Domínio
+      </span>
     </div>
-    <div class="divider"></div>
 
-    <% if (typeof error !== 'undefined' && error) { %>
-    <div class="alert-box alert-danger"><i class="fas fa-exclamation-circle"></i> <%= error %></div>
-    <% } %>
-    <% if (typeof success !== 'undefined' && success) { %>
-    <div class="alert-box alert-success"><i class="fas fa-check-circle"></i> <%= success %></div>
-    <% } %>
+    <div class="login-card">
+      <div class="login-header">
+        <div class="module-icon-circle">
+          <i class="fas fa-users-gear"></i>
+        </div>
+        <h1>AD Manager — RSATWeb</h1>
+        <p>Gerenciamento de usuários, grupos e computadores do Domínio HRMJ</p>
+      </div>
 
-    <form method="POST" action="/rsatweb/login">
-      <label class="field-label">Usuário de Rede</label>
-      <div class="input-wrap">
-        <i class="fas fa-user ico"></i>
-        <input type="text" name="username" placeholder="nome.sobrenome" required autofocus>
+      <div class="login-body">
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert alert-danger">
+            <i class="fas fa-circle-exclamation"></i>
+            <span><%= error %></span>
+          </div>
+        <% } %>
+        <% if (typeof success !== 'undefined' && success) { %>
+          <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span><%= success %></span>
+          </div>
+        <% } %>
+
+        <form action="/rsatweb/login" method="POST" autocomplete="on">
+          <div class="form-group">
+            <label for="username">Usuário de Rede (AD)</label>
+            <div class="input-wrapper">
+              <i class="fas fa-user input-icon-left"></i>
+              <input type="text" id="username" name="username" class="form-control-input" placeholder="ex.: nome.sobrenome" required autofocus autocomplete="username">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="pwField">Senha do Domínio</label>
+            <div class="input-wrapper">
+              <i class="fas fa-lock input-icon-left"></i>
+              <input type="password" id="pwField" name="password" class="form-control-input" placeholder="••••••••" required autocomplete="current-password">
+              <button type="button" class="btn-toggle-eye" onclick="togglePasswordVisibility('pwField', this)" title="Exibir/Ocultar senha">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit-login">
+            <span>Acessar AD Manager</span>
+            <i class="fas fa-arrow-right-to-bracket"></i>
+          </button>
+        </form>
+
+        <div class="session-info-pill">
+          <i class="fas fa-clock"></i>
+          <span>Autenticação com privilégios de Operador/Admin de Domínio</span>
+        </div>
       </div>
-      <label class="field-label">Senha do Domínio</label>
-      <div class="input-wrap">
-        <i class="fas fa-lock ico"></i>
-        <input type="password" name="password" id="pwField" placeholder="••••••••" required>
-        <button class="btn-eye" type="button" onclick="togglePw()" tabindex="-1">
-          <i class="fas fa-eye" id="pwIcon"></i>
-        </button>
-      </div>
-      <button type="submit" class="btn-entrar"><i class="fas fa-sign-in-alt"></i> Entrar</button>
-    </form>
+    </div>
+
+    <a href="/" class="back-link">
+      <i class="fas fa-arrow-left"></i>
+      <span>Voltar ao Portal Principal HRMJ</span>
+    </a>
   </div>
-  <div class="login-footer">
-    <p>&copy; 2026 &mdash; Suporte de TI &mdash; HRMJ</p>
-    <span class="badge-restrito"><i class="fas fa-shield-halved"></i> Acesso Restrito</span>
-    <p class="mt-2"><a href="/" style="color:rgba(255,255,255,.44);text-decoration:none;"><i class="fas fa-arrow-left me-1"></i> Voltar ao Portal</a></p>
-  </div>
-</div>
-<script>
-  function togglePw() {
-    const f = document.getElementById('pwField');
-    const i = document.getElementById('pwIcon');
-    f.type = f.type === 'password' ? 'text' : 'password';
-    i.className = f.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
-  }
-</script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye';
+      }
+    }
+  </script>
 </body>
 </html>
