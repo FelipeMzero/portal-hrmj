@@ -1650,6 +1650,8 @@
               <button type="button" onclick="filtrarSistemasPorTag('Tasy')">Tasy</button>
               <button type="button" onclick="filtrarSistemasPorTag('GLPI')">GLPI</button>
               <button type="button" onclick="filtrarSistemasPorTag('Huddle')">Huddle</button>
+              <button type="button" onclick="abrirImagemTreinamento()" title="Consultar informativos e comunicados"><i class="fas fa-bullhorn"></i> Informativos</button>
+              <button type="button" onclick="abrirCardapio()" title="Consultar cardápio do refeitório"><i class="fas fa-utensils"></i> Cardápio</button>
               <button type="button" onclick="filtrarSistemasPorTag('Contracheque')">Contracheque</button>
               <button type="button" onclick="filtrarSistemasPorTag('Ramais')">Ramais</button>
             </div>
@@ -1730,6 +1732,8 @@
             { id: 'card-tasy', nome: 'Tasy Hospitalar', url: 'https://tasy.sistemasims.org.br/', icone: 'fas fa-hospital-user', categoria: 'Assistenciais', tipo_alvo: '_blank', ativo: true },
             { id: 'card-huddle', nome: 'Presença SAFETY HUDDLE', url: '/huddle', icone: 'fas fa-users-rays', categoria: 'Assistenciais', tipo_alvo: '_self', ativo: true },
             { id: 'card-trilha-seguranca', nome: 'Trilha da Segurança do Paciente', url: '/trilha', icone: 'fas fa-gamepad', categoria: 'Assistenciais', tipo_alvo: '_self', ativo: true },
+            { id: 'card-informativos', nome: 'Informativos & Avisos', url: 'javascript:abrirImagemTreinamento()', icone: 'fas fa-bullhorn', categoria: 'Apoio', keywords: 'informativos avisos comunicados mural nep treinamento informaticos', descricao: 'Mural oficial de avisos institucionais, campanhas e comunicados do HRMJ.', tipo_alvo: '_self', ativo: true },
+            { id: 'card-cardapio', nome: 'Cardápio de Hoje', url: 'javascript:abrirCardapio()', icone: 'fas fa-utensils', categoria: 'Apoio', keywords: 'cardapio refeitório almoco refeicao jantar', descricao: 'Consulta das refeições diárias e cardápio semanal do refeitório.', tipo_alvo: '_self', ativo: true },
             { id: 'card-videos', nome: 'Vídeos Institucionais', url: '/videos', icone: 'fas fa-film', categoria: 'Institucional', tipo_alvo: '_self', ativo: true },
             { id: 'card-contracheque', nome: 'Contracheque Online', url: 'https://extranetrh.com/', icone: 'fas fa-receipt', categoria: 'Administrativos', tipo_alvo: '_blank', ativo: true },
             { id: 'card-relogio-ponto', nome: 'Relógio de Ponto', url: 'https://www.rhid.com.br/v2/#/login', icone: 'fas fa-user-clock', categoria: 'Administrativos', tipo_alvo: '_blank', ativo: true },
@@ -1773,6 +1777,9 @@
             </button>
             <button type="button" class="btn-cat-chip" onclick="filtrarSistemasCategoria('Suporte & TI', this)">
               <i class="fas fa-headset"></i> Suporte & TI
+            </button>
+            <button type="button" class="btn-cat-chip" onclick="filtrarSistemasCategoria('Apoio & Geral', this)">
+              <i class="fas fa-bullhorn"></i> Apoio & Informativos
             </button>
             <button type="button" class="btn-cat-chip" onclick="filtrarSistemasCategoria('Acesso Externo', this)">
               <i class="fas fa-globe"></i> Acesso Externo

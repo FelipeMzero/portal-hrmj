@@ -169,6 +169,21 @@ const DEFAULT_PORTAL_CARDS = [
     ativo: true
   },
   {
+    id: 'sistema-informativos',
+    slug: 'informativos',
+    nome: 'Informativos & Avisos',
+    descricao: 'Mural oficial de avisos institucionais, campanhas e comunicados do HRMJ.',
+    categoria: 'Apoio',
+    url: 'javascript:abrirImagemTreinamento()',
+    icone: 'fas fa-bullhorn',
+    cor: 'amber',
+    keywords: 'informativos, avisos, comunicados, mural, nep, treinamento, informaticos, noticias',
+    tipo_alvo: '_self',
+    ordem: 5,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
     id: 'sistema-huddle',
     slug: 'safety-huddle',
     nome: 'Safety Huddle',
@@ -295,6 +310,80 @@ function getPortalCards() {
         keywords: 'videos, comunicacao, institucional, tutoriais, informativos',
         tipo_alvo: '_self',
         ordem: 8,
+        status: 'Ativo',
+        ativo: true
+      });
+      modified = true;
+    }
+
+    // Informativos & Avisos Institucionais
+    const informativosCard = cards.find(c => c.url === 'javascript:abrirImagemTreinamento()' || c.id === 'card-informativos' || c.id === 'sistema-informativos' || c.slug === 'informativos');
+    if (informativosCard) {
+      if (!informativosCard.ativo || informativosCard.status !== 'Ativo') {
+        informativosCard.ativo = true;
+        informativosCard.status = 'Ativo';
+        modified = true;
+      }
+      if (informativosCard.url !== 'javascript:abrirImagemTreinamento()') {
+        informativosCard.url = 'javascript:abrirImagemTreinamento()';
+        modified = true;
+      }
+      if (!informativosCard.icone || !informativosCard.icone.startsWith('fa')) {
+        informativosCard.icone = 'fas fa-bullhorn';
+        modified = true;
+      }
+      if (!informativosCard.keywords || !informativosCard.keywords.includes('informaticos')) {
+        informativosCard.keywords = 'informativos, avisos, comunicados, mural, nep, treinamento, informaticos, noticias';
+        modified = true;
+      }
+    } else {
+      cards.push({
+        id: 'card-informativos',
+        slug: 'informativos',
+        nome: 'Informativos & Avisos',
+        descricao: 'Mural de comunicados oficiais, campanhas e avisos institucionais do HRMJ.',
+        categoria: 'Apoio',
+        url: 'javascript:abrirImagemTreinamento()',
+        icone: 'fas fa-bullhorn',
+        cor: 'amber',
+        keywords: 'informativos, avisos, comunicados, mural, nep, treinamento, informaticos, noticias',
+        tipo_alvo: '_self',
+        ordem: 9,
+        status: 'Ativo',
+        ativo: true
+      });
+      modified = true;
+    }
+
+    // Cardápio de Hoje
+    const cardapioCard = cards.find(c => c.url === 'javascript:abrirCardapio()' || c.id === 'sistema-cardapio' || c.id === 'card-cardapio' || c.slug === 'cardapio-refeitorio');
+    if (cardapioCard) {
+      if (!cardapioCard.ativo || cardapioCard.status !== 'Ativo') {
+        cardapioCard.ativo = true;
+        cardapioCard.status = 'Ativo';
+        modified = true;
+      }
+      if (cardapioCard.url !== 'javascript:abrirCardapio()') {
+        cardapioCard.url = 'javascript:abrirCardapio()';
+        modified = true;
+      }
+      if (!cardapioCard.icone || !cardapioCard.icone.startsWith('fa')) {
+        cardapioCard.icone = 'fas fa-utensils';
+        modified = true;
+      }
+    } else {
+      cards.push({
+        id: 'card-cardapio',
+        slug: 'cardapio-refeitorio',
+        nome: 'Cardápio de Hoje',
+        descricao: 'Consulta das refeições diárias e cardápio semanal do refeitório.',
+        categoria: 'Apoio',
+        url: 'javascript:abrirCardapio()',
+        icone: 'fas fa-utensils',
+        cor: 'red',
+        keywords: 'almoco, jantar, refeicao, comida, refeitório, snd',
+        tipo_alvo: '_self',
+        ordem: 10,
         status: 'Ativo',
         ativo: true
       });
