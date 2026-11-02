@@ -49,7 +49,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: npx prisma studio --port 5555 --browser none
+    command: npx prisma studio --port 5555 --hostname 0.0.0.0 --browser none
     environment:
       DATABASE_URL: postgresql://${DB_USER:-hrmj}:${DB_PASSWORD:-portalhrmj2026}@db:5432/${DB_NAME:-portal_hrmj}?schema=public
     ports:

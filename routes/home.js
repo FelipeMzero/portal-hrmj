@@ -1223,6 +1223,12 @@ router.get('/adm/gerencia/api/dados', requireAdmin, (req, res) => {
   return res.json(permissionsManager.getModulesOverview());
 });
 
+// Redirecionamento amigável para o Prisma Studio (Banco de Dados PostgreSQL)
+router.get(['/prisma', '/studio', '/adm/prisma', '/ti/prisma'], (req, res) => {
+  const host = (req.hostname && req.hostname !== 'localhost') ? req.hostname : '10.172.0.60';
+  return res.redirect(`http://${host}:5555`);
+});
+
 // ═══════════════════════════════════════════════════════════════
 // ROTAS DO GERENCIADOR DE CARDS & LINKS DO PORTAL (MENU TI)
 // ═══════════════════════════════════════════════════════════════

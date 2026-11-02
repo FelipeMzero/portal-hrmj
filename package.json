@@ -5,7 +5,11 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "studio": "prisma studio --port 5555 --hostname 0.0.0.0 --browser none",
+    "prisma:studio": "prisma studio --port 5555 --hostname 0.0.0.0 --browser none",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
