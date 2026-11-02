@@ -80,26 +80,20 @@
       align-items: start;
     }
 
-    /* Barra Lateral Fixa na Tela */
+    /* Barra Lateral Fixa à Esquerda - Ocupa cerca de 18% a 20% da largura, sem rolamento interno */
     .portal-sidebar {
       background: #ffffff;
       border-radius: 18px;
       border: 1px solid rgba(156,56,79,0.14);
       box-shadow: 0 4px 20px rgba(107,29,41,0.06);
-      padding: 20px 16px;
+      padding: 22px 18px;
       position: sticky;
       top: 86px;
-      max-height: calc(100vh - 100px);
-      overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(156,56,79,0.25) transparent;
       display: flex;
       flex-direction: column;
       gap: 18px;
       z-index: 80;
     }
-    .portal-sidebar::-webkit-scrollbar { width: 4px; }
-    .portal-sidebar::-webkit-scrollbar-thumb { background: rgba(156,56,79,0.25); border-radius: 99px; }
 
     /* Efeito Dinâmico de Scroll dos Cards */
     .scroll-reveal {
@@ -384,6 +378,522 @@
       box-shadow: 0 2px 8px rgba(107,29,41,0.25);
     }
 
+    /* ═══════════════════════════════════════════════════════════════
+       BANNER HERO RETANGULAR EXPANDIDO COM CARROSSEL DAS METAS
+       ═══════════════════════════════════════════════════════════════ */
+    .hero-banner-retangular {
+      background: linear-gradient(135deg, #4f121c 0%, #751e2e 45%, #9c384f 100%);
+      border-radius: 22px;
+      box-shadow: 0 12px 36px rgba(107,29,41,0.22);
+      border: 1px solid rgba(255,255,255,0.14);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 28px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      padding: 34px 38px;
+      min-height: 350px;
+      align-items: center;
+    }
+
+    @media (max-width: 1100px) {
+      .hero-banner-retangular {
+        grid-template-columns: 1fr;
+        padding: 28px 24px;
+        min-height: auto;
+      }
+    }
+
+    .hero-bg-watermark {
+      position: absolute;
+      top: -20px;
+      left: -20px;
+      font-size: 240px;
+      color: white;
+      opacity: 0.035;
+      pointer-events: none;
+      transform: rotate(-12deg);
+    }
+
+    .hero-left-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hero-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: white;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 99px;
+      width: fit-content;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .hero-main-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 1.95rem;
+      line-height: 1.15;
+      color: white;
+      margin: 0;
+      letter-spacing: -0.01em;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    .hero-sub-title {
+      font-size: 0.92rem;
+      color: rgba(255,255,255,0.92);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .hero-search-container {
+      position: relative;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .hero-search-input {
+      width: 100%;
+      padding: 13px 44px 13px 46px;
+      background: rgba(255,255,255,0.96);
+      border: 2px solid rgba(255,255,255,0.8);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: #1e293b;
+      outline: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      transition: all 0.25s;
+    }
+
+    .hero-search-input:focus {
+      background: #ffffff;
+      border-color: #fde047;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+    }
+
+    .hero-search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.05rem;
+      color: #6b1d29;
+      pointer-events: none;
+    }
+
+    .hero-search-clear {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #e2e8f0;
+      border: none;
+      color: #475569;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .hero-search-clear:hover {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+
+    .hero-quick-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .hero-quick-chips .chip-label {
+      font-size: 0.74rem;
+      color: rgba(255,255,255,0.8);
+      font-weight: 700;
+    }
+
+    .hero-quick-chips button {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: white;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .hero-quick-chips button:hover {
+      background: rgba(255,255,255,0.32);
+      transform: translateY(-1px);
+    }
+
+    /* Carrossel de Metas de Segurança no Lado Direito do Hero */
+    .hero-metas-showcase {
+      position: relative;
+      z-index: 2;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255,255,255,0.25);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .hero-metas-showcase:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.35);
+      border-color: rgba(255,255,255,0.45);
+    }
+
+    .hero-metas-head {
+      padding: 10px 16px;
+      background: rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hero-metas-slide-box {
+      position: relative;
+      height: 200px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-metas-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.3s ease, transform 0.4s ease;
+    }
+
+    .hero-metas-showcase:hover .hero-metas-img {
+      transform: scale(1.03);
+    }
+
+    .hero-metas-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(15,23,42,0.92) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px 16px;
+      color: white;
+      pointer-events: none;
+    }
+
+    .hero-metas-overlay-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      background: #0284c7;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 99px;
+      width: fit-content;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-metas-overlay-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: white;
+      line-height: 1.3;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+
+    .hero-metas-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.55);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      z-index: 5;
+    }
+
+    .hero-metas-nav-btn:hover {
+      background: rgba(0,0,0,0.85);
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .hero-metas-nav-btn.prev { left: 10px; }
+    .hero-metas-nav-btn.next { right: 10px; }
+
+    .hero-metas-dots {
+      padding: 8px 12px;
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .hero-metas-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .hero-metas-dot.active {
+      width: 20px;
+      border-radius: 99px;
+      background: #fde047;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       GRADE DE SISTEMAS EM 3 COLUNAS COM CARDS RETANGULARES AMPLOS
+       ═══════════════════════════════════════════════════════════════ */
+    .sistemas-section-area {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid rgba(156,56,79,0.12);
+      box-shadow: 0 4px 20px rgba(107,29,41,0.04);
+      padding: 26px 28px;
+      margin-bottom: 28px;
+    }
+
+    .sistemas-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .sistemas-filter-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-cat-chip {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 15px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .btn-cat-chip:hover {
+      background: #fdf2f4;
+      border-color: #fca5a5;
+      color: #6b1d29;
+    }
+
+    .btn-cat-chip.active {
+      background: linear-gradient(135deg, #6b1d29, #9c384f);
+      border-color: #6b1d29;
+      color: white;
+      box-shadow: 0 4px 12px rgba(107,29,41,0.22);
+    }
+
+    /* Grade de 3 Colunas Exatamente como Especificado */
+    .sistemas-grid-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      width: 100%;
+    }
+
+    @media (max-width: 1200px) {
+      .sistemas-grid-3col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sistemas-grid-3col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Card Retangular Amplo de Sistema */
+    .card-sistema-retangular {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid rgba(156,56,79,0.12);
+      box-shadow: 0 3px 14px rgba(0,0,0,0.035);
+      padding: 22px 24px;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+    }
+
+    .card-sistema-retangular:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(107,29,41,0.12);
+      border-color: rgba(156,56,79,0.32);
+    }
+
+    .card-sistema-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card-sistema-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .card-sistema-retangular:hover .card-sistema-icon-wrap {
+      transform: scale(1.08);
+    }
+
+    .card-sistema-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .card-sistema-body {
+      margin-top: 12px;
+      position: relative;
+      z-index: 2;
+      flex: 1;
+    }
+
+    .card-sistema-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 0 0 4px;
+      line-height: 1.3;
+      transition: color 0.2s;
+    }
+
+    .card-sistema-retangular:hover .card-sistema-title {
+      color: #6b1d29;
+    }
+
+    .card-sistema-desc {
+      font-size: 0.81rem;
+      color: #64748b;
+      line-height: 1.45;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-sistema-footer {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #9c384f;
+    }
+
+    /* Marca d'Água Translúcida ao Fundo à Direita */
+    .card-sistema-watermark {
+      position: absolute;
+      right: 12px;
+      bottom: -6px;
+      font-size: 72px;
+      color: #6b1d29;
+      opacity: 0.045;
+      pointer-events: none;
+      z-index: 1;
+      transition: all 0.3s ease;
+      transform: rotate(-6deg);
+    }
+
+    .card-sistema-retangular:hover .card-sistema-watermark {
+      opacity: 0.11;
+      transform: scale(1.1) rotate(-2deg);
+    }
+
     @media (max-width: 1024px) {
       .portal-main-grid {
         grid-template-columns: 1fr;
@@ -478,18 +988,202 @@
            ABA 1: INÍCIO (Visão Completa do Portal com Cardápio Original)
            ═══════════════════════════════════════════════════════════════ -->
       <div id="view-inicio" class="tab-view-content">
-        <!-- Hero Institucional -->
-        <section class="hero-section reveal">
-          <div class="institute-card-center-small">
-            <i class="fas fa-hospital" style="position:absolute; top:20px; left:20px; font-size:80px; opacity:0.07; transform:rotate(-15deg); color:white;"></i>
-            <i class="fas fa-hand-holding-medical" style="position:absolute; bottom:20px; left:20px; font-size:70px; opacity:0.06; transform:rotate(10deg); color:white;"></i>
-            <div class="institute-content">
-              <h2 style="font-size:0.75rem; opacity:0.8; margin-bottom:4px; color:rgba(255,255,255,0.9);">Portal de Serviços Internos</h2>
-              <h1 style="font-family:'Outfit'; font-weight:700; font-size:1.8rem; letter-spacing:-0.01em; margin-bottom:12px; line-height:1.1; color:white;">Hospital Regional Menino Jesus — HRMJ</h1>
-              <p style="font-size:0.92rem; opacity:0.95; color:rgba(255,255,255,0.9);">Instituto Mais Saúde · Excelência, Segurança e Qualidade Assistencial</p>
-              <a href="https://www.institutomaissaude.org.br/" target="_blank" class="btn-institute">Portal Institucional <i class="fas fa-external-link-alt"></i></a>
+        <!-- ═══════════════════════════════════════════════════════════════
+             BANNER DE DESTAQUE RETANGULAR EXPANDIDO (HERO INSTITUCIONAL)
+             ═══════════════════════════════════════════════════════════════ -->
+        <section class="hero-banner-retangular reveal">
+          <i class="fas fa-hospital hero-bg-watermark" aria-hidden="true"></i>
+          
+          <!-- Lado Esquerdo: Boas-vindas e Barra de Pesquisa Global -->
+          <div class="hero-left-content">
+            <span class="hero-badge-pill">
+              <i class="fas fa-hospital-user"></i> Portal de Serviços Internos
+            </span>
+            <h1 class="hero-main-title">Hospital Regional Menino Jesus — HRMJ</h1>
+            <p class="hero-sub-title">Instituto Mais Saúde · Excelência, Segurança e Qualidade Assistencial</p>
+
+            <!-- Barra de Pesquisa Global de Sistemas Integrada -->
+            <div class="hero-search-container">
+              <i class="fas fa-search hero-search-icon"></i>
+              <input type="text" id="globalHeroSearch" class="hero-search-input" placeholder="Buscar sistema ou serviço... (Ex.: Tasy, GLPI, Huddle, Contracheque)" oninput="filtrarSistemasGlobal(this.value)">
+              <button type="button" id="btnClearHeroSearch" class="hero-search-clear" onclick="limparBuscaGlobal()" style="display:none;" title="Limpar busca">✕</button>
             </div>
-            <div style="margin-top:30px; opacity:0.5; animation: bounce 2s infinite;"><i class="fas fa-chevron-down"></i></div>
+
+            <!-- Chips de Acesso Rápido -->
+            <div class="hero-quick-chips">
+              <span class="chip-label">Acesso rápido:</span>
+              <button type="button" onclick="filtrarSistemasPorTag('Tasy')">Tasy</button>
+              <button type="button" onclick="filtrarSistemasPorTag('GLPI')">GLPI</button>
+              <button type="button" onclick="filtrarSistemasPorTag('Huddle')">Huddle</button>
+              <button type="button" onclick="filtrarSistemasPorTag('Contracheque')">Contracheque</button>
+              <button type="button" onclick="filtrarSistemasPorTag('Ramais')">Ramais</button>
+              <a href="https://www.institutomaissaude.org.br/" target="_blank" style="text-decoration:none; margin-left:auto;">
+                <button type="button" style="background:rgba(255,255,255,0.22);"><i class="fas fa-external-link-alt"></i> Portal Mais Saúde</button>
+              </a>
+            </div>
+          </div>
+
+          <!-- Lado Direito: Carrossel das Fotos das Metas de Segurança do Paciente -->
+          <div class="hero-metas-showcase" onclick="abrirModalCampanhas(heroSlideIndex)" title="Clique para ampliar arte da campanha" onmouseenter="heroHovered = true;" onmouseleave="heroHovered = false;">
+            <div class="hero-metas-head">
+              <span><i class="fas fa-shield-halved" style="color:#fde047;"></i> Metas de Segurança do Paciente</span>
+              <span id="heroSlideCounter">1 / 6</span>
+            </div>
+            <div class="hero-metas-slide-box">
+              <button type="button" class="hero-metas-nav-btn prev" onclick="event.stopPropagation(); mudarHeroSlide(-1);" title="Anterior">&#10094;</button>
+              <img id="imgHeroSlide" src="/images/campanhas/meta6.png" alt="Meta de Segurança" class="hero-metas-img" onerror="this.src='/images/hrmj.png'">
+              <button type="button" class="hero-metas-nav-btn next" onclick="event.stopPropagation(); mudarHeroSlide(1);" title="Próximo">&#10095;</button>
+              <div class="hero-metas-overlay">
+                <span class="hero-metas-overlay-badge" id="heroSlideBadge">Segurança do Paciente</span>
+                <span class="hero-metas-overlay-title" id="heroSlideTitle">Meta 6 — Prevenção de Quedas e Lesão por Pressão</span>
+              </div>
+            </div>
+            <div class="hero-metas-dots" id="heroMetasDots"></div>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             ÁREA DE CONTEÚDO PRINCIPAL (ACESSO RÁPIDO - GRADE 3 COLUNAS)
+             ═══════════════════════════════════════════════════════════════ -->
+        <%
+          const defaultDescricoes = {
+            'card-contracheque': 'Emissão de holerites, informes de rendimentos e comprovantes de pagamento.',
+            'card-avaliacao-reacao': 'Formulário de avaliação institucional dos treinamentos e eventos.',
+            'card-checklist-seguranca': 'Auditoria clínica diária das metas internacionais de segurança do paciente.',
+            'card-trilha-seguranca': 'Gamificação educativa sobre protocolos e segurança clínica da OMS.',
+            'card-relogio-ponto': 'Acesso ao espelho de ponto eletrônico, batidas e registros de jornada RHID.',
+            'card-glpi-interno': 'Abertura e acompanhamento de chamados e suporte técnico de TI.',
+            'card-ser-nir': 'Sistema Estadual de Regulação e gerenciamento de leitos do Pará.',
+            'card-autentique': 'Assinatura digital de contratos, termos e documentos institucionais.',
+            'card-tasy': 'Prontuário eletrônico do paciente, prescrição médica e evolução clínica.',
+            'card-laudos-mobilemed': 'Visualização e emissão de laudos de telemedicina e diagnóstico por imagem.',
+            'card-drg': 'Gestão clínica, tempo de permanência e complexidade hospitalar.',
+            'card-neovero': 'Gestão e manutenção do parque de equipamentos da Engenharia Clínica.',
+            'card-outlook': 'Acesso corporativo ao e-mail institucional e calendário Microsoft 365.',
+            'card-auditorio': 'Agendamento de reuniões, treinamentos e eventos no auditório e salas.',
+            'card-diretoria': 'Agendamento da sala de reuniões e conferências da Diretoria.',
+            'card-interact': 'Gestão estratégica da qualidade, planos de ação e indicadores hospitalares.',
+            'card-dashboard-nqsp': 'Painel de indicadores de desempenho assistencial e metas de qualidade.',
+            'card-telefonia': 'Consulta rápida de telefonia e ramais dos setores do hospital.',
+            'card-huddle': 'Registro diário de presença e alinhamento assistencial das lideranças.',
+            'card-links-mon': 'Status em tempo real de links de internet e comunicação de dados.',
+            'card-cme': 'Rastreabilidade e controle do processamento de materiais esterilizados.',
+            'card-cadsus': 'Cadastro Nacional de Usuários do SUS e emissão do Cartão Nacional de Saúde.',
+            'card-glpi-externo': 'Acesso externo à central de chamados e suporte de infraestrutura.',
+            'card-videos': 'Galeria audiovisual com tutoriais, pronunciamentos e informativos em vídeo.'
+          };
+
+          function categorizarCard(c) {
+            const cat = (c.categoria || '').toLowerCase();
+            const nome = (c.nome || '').toLowerCase();
+            if (cat.includes('extern')) return 'Acesso Externo';
+            if (cat.includes('assist') || nome.includes('tasy') || nome.includes('cme') || nome.includes('cadsus') || nome.includes('laudo') || nome.includes('leito') || nome.includes('huddle') || nome.includes('trilha') || nome.includes('checklist')) return 'Assistencial';
+            if (cat.includes('admin') || nome.includes('ponto') || nome.includes('contra') || nome.includes('autentique') || nome.includes('outlook') || nome.includes('reserva') || nome.includes('auditorio') || nome.includes('diretoria')) return 'Administrativo';
+            if (cat.includes('quali') || cat.includes('nqsp') || nome.includes('drg') || nome.includes('interact') || nome.includes('avalia') || nome.includes('dashboard')) return 'Qualidade & NQSP';
+            if (cat.includes('ti') || cat.includes('suporte') || nome.includes('glpi') || nome.includes('link') || nome.includes('telefonia') || nome.includes('ramal')) return 'Suporte & TI';
+            return 'Apoio & Geral';
+          }
+
+          function obterCoresCard(catNormalizada) {
+            if (catNormalizada === 'Assistencial') return { bg: '#ecfdf5', text: '#059669', border: '#a7f3d0' };
+            if (catNormalizada === 'Administrativo') return { bg: '#eff6ff', text: '#2563eb', border: '#bfdbfe' };
+            if (catNormalizada === 'Qualidade & NQSP') return { bg: '#fffbeb', text: '#d97706', border: '#fde68a' };
+            if (catNormalizada === 'Suporte & TI') return { bg: '#f5f3ff', text: '#7c3aed', border: '#ddd6fe' };
+            if (catNormalizada === 'Acesso Externo') return { bg: '#f8fafc', text: '#475569', border: '#cbd5e1' };
+            return { bg: '#fdf2f4', text: '#9c384f', border: '#fecdd3' };
+          }
+
+          const rawCards = (typeof portalCards !== 'undefined' && Array.isArray(portalCards) && portalCards.length > 0) ? portalCards : [
+            { id: 'card-glpi-interno', nome: 'GLPI Interno', url: 'http://glpi.hrmj.pa.org', icone: 'fas fa-headset', categoria: 'Suporte de TI', tipo_alvo: '_blank', ativo: true },
+            { id: 'card-tasy', nome: 'Tasy Hospitalar', url: 'https://tasy.sistemasims.org.br/', icone: 'fas fa-hospital-user', categoria: 'Assistenciais', tipo_alvo: '_blank', ativo: true },
+            { id: 'card-huddle', nome: 'Presença SAFETY HUDDLE', url: '/huddle', icone: 'fas fa-users-rays', categoria: 'Assistenciais', tipo_alvo: '_self', ativo: true },
+            { id: 'card-trilha-seguranca', nome: 'Trilha da Segurança do Paciente', url: '/trilha', icone: 'fas fa-gamepad', categoria: 'Assistenciais', tipo_alvo: '_self', ativo: true },
+            { id: 'card-videos', nome: 'Vídeos Institucionais', url: '/videos', icone: 'fas fa-film', categoria: 'Institucional', tipo_alvo: '_self', ativo: true },
+            { id: 'card-contracheque', nome: 'Contracheque Online', url: 'https://extranetrh.com/', icone: 'fas fa-receipt', categoria: 'Administrativos', tipo_alvo: '_blank', ativo: true },
+            { id: 'card-relogio-ponto', nome: 'Relógio de Ponto', url: 'https://www.rhid.com.br/v2/#/login', icone: 'fas fa-user-clock', categoria: 'Administrativos', tipo_alvo: '_blank', ativo: true },
+            { id: 'card-ser-nir', nome: 'Ser - NIR', url: 'https://para.regulacaosaude.com.br/ser/', icone: 'fas fa-bed-pulse', categoria: 'Assistenciais', tipo_alvo: '_blank', ativo: true },
+            { id: 'card-laudos-mobilemed', nome: 'Laudos Mobilemed', url: 'https://laudos.mobilemed.com.br', icone: 'fas fa-x-ray', categoria: 'Assistenciais', tipo_alvo: '_blank', ativo: true }
+          ];
+
+          const cardsAtivos = rawCards.filter(c => c.ativo !== false && c.status !== 'Inativo');
+        %>
+
+        <section class="sistemas-section-area reveal" id="secaoSistemasPrincipal">
+          <div class="sistemas-filter-bar">
+            <div>
+              <h2 style="font-size:1.25rem; font-weight:800; color:var(--vinho-deep); display:flex; align-items:center; gap:10px; margin:0;">
+                <i class="fas fa-border-all" style="color:#9c384f;"></i> Sistemas e Acesso Rápido
+              </h2>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin:4px 0 0;">
+                Acesso aos sistemas clínicos, administrativos, de gestão e ferramentas institucionais.
+              </p>
+            </div>
+
+            <!-- Contador de Sistemas -->
+            <span id="contadorSistemasGrid" style="font-size:0.78rem; font-weight:800; color:#64748b; background:#f1f5f9; padding:5px 14px; border-radius:99px; border:1px solid #e2e8f0;">
+              <%= cardsAtivos.length %> sistemas disponíveis
+            </span>
+          </div>
+
+          <!-- Filtros por Categoria -->
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+            <button type="button" class="btn-cat-chip active" onclick="filtrarSistemasCategoria('todos', this)">
+              <i class="fas fa-layer-group"></i> Todos (<%= cardsAtivos.length %>)
+            </button>
+            <button type="button" class="btn-cat-chip" onclick="filtrarSistemasCategoria('Assistencial', this)">
+              <i class="fas fa-heart-pulse"></i> Assistencial
+            </button>
+            <button type="button" class="btn-cat-chip" onclick="filtrarSistemasCategoria('Administrativo', this)">
+              <i class="fas fa-briefcase"></i> Administrativo
+            </button>
+            <button type="button" class="btn-cat-chip" onclick="filtrarSistemasCategoria('Qualidade & NQSP', this)">
+              <i class="fas fa-shield-heart"></i> Qualidade & NQSP
+            </button>
+            <button type="button" class="btn-cat-chip" onclick="filtrarSistemasCategoria('Suporte & TI', this)">
+              <i class="fas fa-headset"></i> Suporte & TI
+            </button>
+            <button type="button" class="btn-cat-chip" onclick="filtrarSistemasCategoria('Acesso Externo', this)">
+              <i class="fas fa-globe"></i> Acesso Externo
+            </button>
+          </div>
+
+          <!-- Grade de 3 Colunas de Cards Retangulares Amplos -->
+          <div class="sistemas-grid-3col" id="gridSistemasPrincipal">
+            <% cardsAtivos.forEach(c => { 
+              const catNorm = categorizarCard(c);
+              const cores = obterCoresCard(catNorm);
+              const desc = c.descricao || defaultDescricoes[c.id] || 'Acesso rápido ao sistema institucional.';
+              const iconClass = (c.icone && c.icone.startsWith('fa')) ? c.icone : 'fas fa-arrow-up-right-from-square';
+              const searchString = ((c.nome || '') + ' ' + (c.descricao || '') + ' ' + (c.keywords || '') + ' ' + catNorm + ' ' + (c.categoria || '')).toLowerCase();
+            %>
+              <a href="<%= c.url %>" target="<%= c.tipo_alvo || '_blank' %>" class="card-sistema-retangular item-card-sistema" data-search="<%= searchString %>" data-categoria="<%= catNorm %>">
+                <i class="<%= iconClass %> card-sistema-watermark" aria-hidden="true"></i>
+                <div>
+                  <div class="card-sistema-header">
+                    <div class="card-sistema-icon-wrap" style="background:<%= cores.bg %>; color:<%= cores.text %>; border:1px solid <%= cores.border %>;">
+                      <i class="<%= iconClass %>"></i>
+                    </div>
+                    <span class="card-sistema-badge" style="background:<%= cores.bg %>; color:<%= cores.text %>; border-color:<%= cores.border %>;">
+                      <%= catNorm %>
+                    </span>
+                  </div>
+                  <div class="card-sistema-body">
+                    <h3 class="card-sistema-title"><%= c.nome %></h3>
+                    <p class="card-sistema-desc"><%= desc %></p>
+                  </div>
+                </div>
+                <div class="card-sistema-footer">
+                  <span>Acessar sistema</span>
+                  <i class="fas <%= c.tipo_alvo === '_self' ? 'fa-arrow-right' : 'fa-arrow-up-right-from-square' %>"></i>
+                </div>
+              </a>
+            <% }) %>
+          </div>
+
+          <div id="noSistemasFound" style="display:none; text-align:center; padding:40px 20px; color:#64748b;">
+            <i class="fas fa-search" style="font-size:2rem; opacity:0.3; margin-bottom:10px; display:block;"></i>
+            <strong>Nenhum sistema encontrado para os critérios pesquisados.</strong>
+            <p style="font-size:0.82rem; margin-top:4px;">Tente buscar por outro termo ou limpe os filtros de categoria.</p>
           </div>
         </section>
 
@@ -647,51 +1341,6 @@
             <button class="btn-veja" tabindex="-1">Assistir <i class="fas fa-play"></i></button>
           </a>
         </section>
-
-        <!-- Sistemas Institucionais & Acesso Rápido -->
-        <% 
-          const allCards = (typeof portalCards !== 'undefined' && Array.isArray(portalCards) && portalCards.length > 0) ? portalCards : [
-            { id: 'card-glpi-interno', nome: 'GLPI Interno', url: 'http://glpi.hrmj.pa.org', icone: 'fas fa-headset', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
-            { id: 'card-tasy', nome: 'Tasy Hospitalar', url: 'https://tasy.sistemasims.org.br/', icone: 'fas fa-hospital-user', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
-            { id: 'card-huddle', nome: 'Safety Huddle', url: '/huddle', icone: 'fas fa-shield-halved', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
-            { id: 'card-trilha-seguranca', nome: 'Trilha da Segurança do Paciente', url: '/trilha', icone: 'fas fa-gamepad', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
-            { id: 'card-videos', nome: 'Vídeos Institucionais', url: '/videos', icone: 'fas fa-film', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
-            { id: 'card-contracheque', nome: 'Contracheque Online', url: 'https://extranetrh.com/', icone: 'fas fa-receipt', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
-            { id: 'card-relogio-ponto', nome: 'Relógio de Ponto', url: 'https://www.rhid.com.br/v2/#/login', icone: 'fas fa-user-clock', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
-            { id: 'card-ser-nir', nome: 'Ser - NIR', url: 'https://para.regulacaosaude.com.br/ser/', icone: 'fas fa-bed-pulse', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
-            { id: 'card-laudos-mobilemed', nome: 'Laudos Mobilemed', url: 'https://laudos.mobilemed.com.br', icone: 'fas fa-x-ray', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true }
-          ];
-
-          const activeCards = allCards.filter(c => c.ativo !== false && c.status !== 'Inativo');
-          const mainSystemsCards = activeCards.filter(c => c.categoria !== 'Acesso Externo');
-          const externalCards = activeCards.filter(c => c.categoria === 'Acesso Externo');
-        %>
-
-        <% if (mainSystemsCards.length > 0) { %>
-          <section class="section-area-systems reveal" style="margin-top:28px;">
-            <div class="section-label"><i class="fas fa-border-all"></i> Sistemas e Acesso Rápido</div>
-            <div class="links-grid">
-              <% mainSystemsCards.forEach(c => { %>
-                <a href="<%= c.url %>" target="<%= c.tipo_alvo || '_blank' %>" class="link-item">
-                  <i class="<%= c.icone && c.icone.startsWith('fa') ? c.icone : 'fas fa-link' %>"></i><span><%= c.nome %></span>
-                </a>
-              <% }) %>
-            </div>
-          </section>
-        <% } %>
-
-        <% if (externalCards.length > 0) { %>
-          <section class="section-area-systems" style="margin-top:28px;">
-            <div class="section-label"><i class="fas fa-globe"></i> Acesso Externo</div>
-            <div class="links-grid">
-              <% externalCards.forEach(c => { %>
-                <a href="<%= c.url %>" target="<%= c.tipo_alvo || '_blank' %>" class="link-item">
-                  <i class="<%= c.icone && c.icone.startsWith('fa') ? c.icone : 'fas fa-globe' %>"></i><span><%= c.nome %></span>
-                </a>
-              <% }) %>
-            </div>
-          </section>
-        <% } %>
       </div>
 
       <!-- ═══════════════════════════════════════════════════════════════
@@ -708,20 +1357,40 @@
           </button>
         </div>
 
-        <div style="background:white; border-radius:16px; padding:24px; border:1px solid rgba(156,56,79,0.12); box-shadow:0 4px 16px rgba(0,0,0,0.04); margin-bottom:24px;">
+        <div class="sistemas-section-area">
           <div style="position:relative; margin-bottom:20px;">
-            <i class="fas fa-search" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#94a3b8;"></i>
-            <input type="text" id="tabSistemasSearch" placeholder="Filtrar sistemas por nome, palavra-chave ou categoria..." oninput="filtrarTabSistemas()" style="width:100%; padding:11px 14px 11px 40px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:0.9rem; outline:none; font-family:inherit;">
+            <i class="fas fa-search" style="position:absolute; left:16px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:1rem;"></i>
+            <input type="text" id="tabSistemasSearch" placeholder="Filtrar sistemas por nome, palavra-chave ou categoria..." oninput="filtrarTabSistemas()" style="width:100%; padding:12px 16px 12px 46px; border:1.5px solid #e2e8f0; border-radius:12px; font-size:0.92rem; outline:none; font-family:inherit; background:#f8fafc;">
           </div>
 
-          <div class="links-grid" id="tabSistemasGrid">
-            <% activeCards.forEach(c => { %>
-              <a href="<%= c.url %>" target="<%= c.tipo_alvo || '_blank' %>" class="link-item item-tab-sistema" data-search="<%= ((c.nome || '') + ' ' + (c.categoria || '') + ' ' + (c.keywords || '')).toLowerCase() %>">
-                <i class="<%= c.icone && c.icone.startsWith('fa') ? c.icone : 'fas fa-link' %>"></i>
-                <span><%= c.nome %></span>
-                <% if (c.categoria) { %>
-                  <small style="font-size:0.68rem; color:#64748b; margin-top:2px; font-weight:600;"><%= c.categoria %></small>
-                <% } %>
+          <div class="sistemas-grid-3col" id="tabSistemasGrid">
+            <% cardsAtivos.forEach(c => { 
+              const catNorm = categorizarCard(c);
+              const cores = obterCoresCard(catNorm);
+              const desc = c.descricao || defaultDescricoes[c.id] || 'Acesso rápido ao sistema institucional.';
+              const iconClass = (c.icone && c.icone.startsWith('fa')) ? c.icone : 'fas fa-arrow-up-right-from-square';
+              const searchString = ((c.nome || '') + ' ' + (c.descricao || '') + ' ' + (c.keywords || '') + ' ' + catNorm + ' ' + (c.categoria || '')).toLowerCase();
+            %>
+              <a href="<%= c.url %>" target="<%= c.tipo_alvo || '_blank' %>" class="card-sistema-retangular item-tab-sistema" data-search="<%= searchString %>">
+                <i class="<%= iconClass %> card-sistema-watermark" aria-hidden="true"></i>
+                <div>
+                  <div class="card-sistema-header">
+                    <div class="card-sistema-icon-wrap" style="background:<%= cores.bg %>; color:<%= cores.text %>; border:1px solid <%= cores.border %>;">
+                      <i class="<%= iconClass %>"></i>
+                    </div>
+                    <span class="card-sistema-badge" style="background:<%= cores.bg %>; color:<%= cores.text %>; border-color:<%= cores.border %>;">
+                      <%= catNorm %>
+                    </span>
+                  </div>
+                  <div class="card-sistema-body">
+                    <h3 class="card-sistema-title"><%= c.nome %></h3>
+                    <p class="card-sistema-desc"><%= desc %></p>
+                  </div>
+                </div>
+                <div class="card-sistema-footer">
+                  <span>Acessar sistema</span>
+                  <i class="fas <%= c.tipo_alvo === '_self' ? 'fa-arrow-right' : 'fa-arrow-up-right-from-square' %>"></i>
+                </div>
               </a>
             <% }) %>
           </div>
@@ -1174,10 +1843,180 @@
       if (countEl) countEl.innerText = visibleCount + ' ramal(is) encontrado(s)';
     }
 
+    // ═══════════════════════════════════════════════════════════════
+    // CARROSSEL DAS METAS DE SEGURANÇA DO PACIENTE NO BANNER HERO
+    // ═══════════════════════════════════════════════════════════════
+    const DEFAULT_HERO_SLIDES = [
+      { titulo: 'Meta 6 — Prevenção de Quedas e Lesão por Pressão', imagem: '/images/campanhas/meta6.svg', badge: 'Segurança do Paciente' },
+      { titulo: 'Meta 5 — Práticas de Higiene das Mãos', imagem: '/images/campanhas/meta5.svg', badge: 'Segurança do Paciente' },
+      { titulo: 'Meta 4 — Cirurgia Segura e Timeout Cirúrgico', imagem: '/images/campanhas/meta4.svg', badge: 'Segurança do Paciente' },
+      { titulo: 'Meta 3 — Segurança na Prescrição e Administração de Medicamentos', imagem: '/images/campanhas/meta3.svg', badge: 'Segurança do Paciente' },
+      { titulo: 'Meta 2 — Comunicação Efetiva entre Equipes', imagem: '/images/campanhas/meta2.svg', badge: 'Segurança do Paciente' },
+      { titulo: 'Meta 1 — Identificação Correta do Paciente', imagem: '/images/campanhas/meta1.svg', badge: 'Segurança do Paciente' }
+    ];
+
+    let heroSlideIndex = 0;
+    let heroHovered = false;
+    let heroAutoplayTimer = null;
+
+    function obterHeroSlides() {
+      if (window.CAMPANHAS_LIST && Array.isArray(window.CAMPANHAS_LIST) && window.CAMPANHAS_LIST.length > 0) {
+        return window.CAMPANHAS_LIST.map(c => ({
+          titulo: c.titulo || 'Meta de Segurança do Paciente',
+          imagem: c.imagem || '/images/hrmj.png',
+          badge: c.categoria || 'Segurança do Paciente'
+        }));
+      }
+      return DEFAULT_HERO_SLIDES;
+    }
+
+    function atualizarHeroSlide(idx) {
+      const slides = obterHeroSlides();
+      if (!slides.length) return;
+      heroSlideIndex = ((idx % slides.length) + slides.length) % slides.length;
+      const slide = slides[heroSlideIndex];
+
+      const imgEl = document.getElementById('imgHeroSlide');
+      const counterEl = document.getElementById('heroSlideCounter');
+      const titleEl = document.getElementById('heroSlideTitle');
+      const badgeEl = document.getElementById('heroSlideBadge');
+
+      if (imgEl) {
+        imgEl.style.opacity = '0.35';
+        imgEl.src = slide.imagem;
+        imgEl.onload = () => { imgEl.style.opacity = '1'; };
+        imgEl.onerror = () => { imgEl.src = '/images/hrmj.png'; imgEl.style.opacity = '1'; };
+      }
+      if (counterEl) counterEl.textContent = (heroSlideIndex + 1) + ' / ' + slides.length;
+      if (titleEl) titleEl.textContent = slide.titulo;
+      if (badgeEl) badgeEl.textContent = slide.badge || 'Segurança do Paciente';
+
+      const dots = document.querySelectorAll('.hero-metas-dot');
+      dots.forEach((dot, dIdx) => {
+        dot.classList.toggle('active', dIdx === heroSlideIndex);
+      });
+    }
+
+    function mudarHeroSlide(delta) {
+      atualizarHeroSlide(heroSlideIndex + delta);
+      reiniciarHeroAutoplay();
+    }
+
+    function irParaHeroSlide(idx) {
+      atualizarHeroSlide(idx);
+      reiniciarHeroAutoplay();
+    }
+
+    function reiniciarHeroAutoplay() {
+      if (heroAutoplayTimer) clearInterval(heroAutoplayTimer);
+      heroAutoplayTimer = setInterval(() => {
+        if (!heroHovered) {
+          mudarHeroSlide(1);
+        }
+      }, 5000);
+    }
+
+    function initHeroMetasCarrossel() {
+      const slides = obterHeroSlides();
+      const dotsContainer = document.getElementById('heroMetasDots');
+      if (dotsContainer && slides.length > 1) {
+        dotsContainer.innerHTML = '';
+        slides.forEach((_, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'hero-metas-dot' + (idx === 0 ? ' active' : '');
+          dot.title = 'Ir para slide ' + (idx + 1);
+          dot.onclick = (e) => {
+            e.stopPropagation();
+            irParaHeroSlide(idx);
+          };
+          dotsContainer.appendChild(dot);
+        });
+      }
+      atualizarHeroSlide(0);
+      reiniciarHeroAutoplay();
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // BUSCA GLOBAL E FILTRAGEM POR CATEGORIA DOS SISTEMAS
+    // ═══════════════════════════════════════════════════════════════
+    let categoriaAtualSistemas = 'todos';
+
+    function filtrarSistemasGlobal(termo) {
+      const inputEl = document.getElementById('globalHeroSearch');
+      const query = (termo !== undefined ? termo : (inputEl ? inputEl.value : '')).toLowerCase().trim();
+      const btnClear = document.getElementById('btnClearHeroSearch');
+      if (btnClear) btnClear.style.display = query ? 'block' : 'none';
+
+      const cards = document.querySelectorAll('#gridSistemasPrincipal .item-card-sistema');
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const searchData = (card.getAttribute('data-search') || '').toLowerCase();
+        const catData = (card.getAttribute('data-categoria') || '').toLowerCase();
+
+        const matchQuery = !query || searchData.includes(query);
+        const matchCat = categoriaAtualSistemas === 'todos' || catData === categoriaAtualSistemas.toLowerCase();
+
+        if (matchQuery && matchCat) {
+          card.style.display = 'flex';
+          visibleCount++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      const contadorEl = document.getElementById('contadorSistemasGrid');
+      if (contadorEl) {
+        if (query || categoriaAtualSistemas !== 'todos') {
+          contadorEl.textContent = `${visibleCount} sistema(s) encontrado(s)`;
+        } else {
+          contadorEl.textContent = `${cards.length} sistemas disponíveis`;
+        }
+      }
+
+      const noFoundEl = document.getElementById('noSistemasFound');
+      if (noFoundEl) {
+        noFoundEl.style.display = visibleCount === 0 ? 'block' : 'none';
+      }
+    }
+
+    function filtrarSistemasCategoria(cat, btn) {
+      categoriaAtualSistemas = cat || 'todos';
+      document.querySelectorAll('.btn-cat-chip').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      filtrarSistemasGlobal();
+    }
+
+    function filtrarSistemasPorTag(tag) {
+      if (tag.toLowerCase() === 'ramais') {
+        trocarTab('ramais');
+        return;
+      }
+      trocarTab('inicio');
+      const input = document.getElementById('globalHeroSearch');
+      if (input) {
+        input.value = tag;
+        input.focus();
+      }
+      filtrarSistemasGlobal(tag);
+      const sec = document.getElementById('secaoSistemasPrincipal');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function limparBuscaGlobal() {
+      const input = document.getElementById('globalHeroSearch');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      filtrarSistemasGlobal('');
+    }
+
     // Scroll Reveal Dinâmico dos Cards no Início
     function initScrollReveal() {
       const targets = document.querySelectorAll(
-        '#view-inicio .dash-card, #view-inicio .section-area-dash, #view-inicio .section-area-systems, #view-inicio .hero-section'
+        '#view-inicio .dash-card, #view-inicio .section-area-dash, #view-inicio .section-area-systems, #view-inicio .hero-banner-retangular, #view-inicio .sistemas-section-area, #view-inicio .card-sistema-retangular'
       );
       if (!('IntersectionObserver' in window)) {
         targets.forEach(el => el.classList.add('in-view'));
@@ -1208,7 +2047,10 @@
       targets.forEach(el => observer.observe(el));
     }
 
-    window.addEventListener('DOMContentLoaded', initScrollReveal);
+    window.addEventListener('DOMContentLoaded', () => {
+      initScrollReveal();
+      initHeroMetasCarrossel();
+    });
   </script>
 
   <script>

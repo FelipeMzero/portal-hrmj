@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b0d14"/>
+      <stop offset="50%" stop-color="#701a75"/>
+      <stop offset="100%" stop-color="#c026d3"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.16)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.06)"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="450" fill="url(#bgGrad)"/>
+  
+  <!-- Decorative circles -->
+  <circle cx="750" cy="50" r="180" fill="#e879f9" opacity="0.12"/>
+  <circle cx="50" cy="400" r="150" fill="#ffffff" opacity="0.05"/>
+  <circle cx="700" cy="380" r="110" fill="#e879f9" opacity="0.1"/>
+
+  <!-- Top bar / Institutional identity -->
+  <rect x="40" y="32" width="720" height="46" rx="10" fill="rgba(0,0,0,0.2)"/>
+  <text x="60" y="60" font-family="'Outfit', 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="15" fill="#fde047" letter-spacing="1">HOSPITAL REGIONAL MENINO JESUS · HRMJ</text>
+  <text x="735" y="60" text-anchor="end" font-family="'Outfit', 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="13" fill="#ffffff" opacity="0.9">INSTITUTO MAIS SAÚDE</text>
+
+  <!-- Central Card -->
+  <rect x="40" y="96" width="720" height="300" rx="18" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" filter="url(#shadow)"/>
+
+  <!-- Meta Badge -->
+  <rect x="68" y="124" width="160" height="34" rx="17" fill="#e879f9" opacity="0.95"/>
+  <text x="148" y="146" text-anchor="middle" font-family="'Outfit', 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="13" fill="#1e293b" letter-spacing="0.5">META 3 INTERNACIONAL</text>
+
+  <!-- Title -->
+  <text x="68" y="200" font-family="'Outfit', 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="28" fill="#ffffff">Meta 3: Segurança na Prescrição e Medicamentos</text>
+
+  <!-- Description -->
+  <text x="68" y="240" font-family="'Outfit', 'Segoe UI', Arial, sans-serif" font-weight="500" font-size="17" fill="rgba(255,255,255,0.92)">Dupla checagem de medicamentos de alta vigilância e cumprimento dos 9 Certos.</text>
+
+  <!-- Highlights Pill -->
+  <rect x="68" y="278" width="520" height="44" rx="10" fill="rgba(0,0,0,0.28)" stroke="#e879f9" stroke-width="1.2"/>
+  <text x="86" y="306" font-family="'Outfit', 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="15" fill="#fef08a">Alta Vigilância · Dupla Checagem Assistencial · 9 Certos</text>
+
+  <!-- Big Decorative Number / Icon Watermark on Right -->
+  <text x="690" y="295" text-anchor="end" font-family="'Outfit', 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="150" fill="#ffffff" opacity="0.12">3</text>
+
+  <!-- Footer Quality & Safety note -->
+  <text x="68" y="366" font-family="'Outfit', 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="13" fill="rgba(255,255,255,0.75)">
+    Núcleo de Qualidade e Segurança do Paciente (NQSP) · Segurança em Primeiro Lugar
+  </text>
+</svg>
