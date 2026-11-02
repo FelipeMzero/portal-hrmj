@@ -492,6 +492,10 @@ router.get(['/admin/logout', '/auth/admin/logout', '/ti/logout'], (req, res) => 
 router.get(['/login/:route', '/auth/login/:route'], (req, res) => {
   const { route } = req.params;
 
+  if (route === 'huddle') {
+    return res.redirect('/huddle/login');
+  }
+
   if (!ROUTE_GROUPS[route]) {
     req.session.error = 'Rota inválida.';
     return res.redirect('/login');
@@ -664,6 +668,9 @@ router.get(['/plantao/logout', '/adm/plantao/logout'], (req, res) => res.redirec
 router.get(['/documentos/login', '/adm/documentos/login'], (req, res) => res.redirect('/login/documentos'));
 router.get(['/documentos/logout', '/adm/documentos/logout'], (req, res) => res.redirect('/logout/documentos'));
 
+router.get(['/adm/huddle/login'], (req, res) => res.redirect('/huddle/login'));
+router.get(['/adm/huddle/logout'], (req, res) => res.redirect('/huddle/logout'));
+
 router.get(['/logout/:route', '/auth/logout/:route'], (req, res) => {
   const { route } = req.params;
 
@@ -699,6 +706,9 @@ router.get(['/logout/:route', '/auth/logout/:route'], (req, res) => {
   }
 
   req.session.success = 'Logout realizado com sucesso. Faça login novamente quando desejar.';
+  if (route === 'huddle') {
+    return res.redirect('/huddle/login');
+  }
   res.redirect(`/login/${route}`);
 });
 

@@ -705,7 +705,7 @@ function requireHuddleAdmin(req, res, next) {
   if (isHuddleAdmin(req)) return next();
   req.session.returnTo = '/huddle/admin';
   req.session.error = 'Faça login para acessar esta página.';
-  res.redirect('/auth/login');
+  res.redirect('/huddle/login');
 }
 
 function getHuddlePermissions(req) {
@@ -834,7 +834,7 @@ function requireHuddlePendencias(req, res, next) {
   if (!isHuddleAdmin(req)) {
     req.session.returnTo = '/huddle/admin';
     req.session.error = 'Faça login para acessar esta página.';
-    return res.redirect('/auth/login');
+    return res.redirect('/huddle/login');
   }
   const perms = getHuddlePermissions(req);
   if (perms.canViewPendencias) return next();
@@ -845,7 +845,7 @@ function requireHuddlePresencas(req, res, next) {
   if (!isHuddleAdmin(req)) {
     req.session.returnTo = '/huddle/admin';
     req.session.error = 'Faça login para acessar esta página.';
-    return res.redirect('/auth/login');
+    return res.redirect('/huddle/login');
   }
   const perms = getHuddlePermissions(req);
   if (perms.canViewPresencas) return next();
@@ -856,7 +856,7 @@ function requireHuddleSessionManage(req, res, next) {
   if (!isHuddleAdmin(req)) {
     req.session.returnTo = '/huddle/admin';
     req.session.error = 'Faça login para acessar esta página.';
-    return res.redirect('/auth/login');
+    return res.redirect('/huddle/login');
   }
   const perms = getHuddlePermissions(req);
   if (perms.canManageSessions) return next();
@@ -1964,6 +1964,20 @@ router.get('/api/game_config', (req, res) => {
   res.json(gameConfig);
 });
 
+router.get('/huddle/login', (req, res) => {
+  if (req.session.huddle_user) {
+    if (req.session.returnTo && req.session.returnTo.startsWith('/huddle')) {
+      const dest = req.session.returnTo;
+      delete req.session.returnTo;
+      return res.redirect(dest);
+    }
+    return res.redirect('/huddle');
+  }
+  const error = req.session.error || null;
+  delete req.session.error;
+  res.render('home/huddle_login', { error });
+});
+
 router.get('/huddle', (req, res) => {
   if (!req.session.huddle_user && req.session.user?.username) {
     req.session.huddle_user = req.session.user.username;
@@ -1971,7 +1985,7 @@ router.get('/huddle', (req, res) => {
     req.session.huddle_memberOf = req.session.user.memberOf || [];
   }
   if (!req.session.huddle_user) {
-    return res.render('home/huddle_login', { error: req.session.error || null });
+    return res.redirect('/huddle/login');
   }
   delete req.session.error;
 
@@ -2006,7 +2020,7 @@ router.get('/huddle', (req, res) => {
   });
 });
 
-router.post('/huddle', async (req, res) => {
+router.post(['/huddle', '/huddle/login'], async (req, res) => {
   const { username, password } = req.body;
   if (!username || !password) {
     return res.render('home/huddle_login', { error: 'Preencha usuário e senha.' });
@@ -2043,6 +2057,7 @@ router.post('/huddle', async (req, res) => {
     req.session.huddle_user = cleanU;
     req.session.huddle_name = displayName;
     req.session.huddle_memberOf = memberOfList;
+    req.session.auth_huddle = true;
     req.session.user = {
       username: cleanU,
       displayName,
@@ -2058,12 +2073,16 @@ router.post('/huddle', async (req, res) => {
       req.session.is_admin = true;
     }
 
+    if (req.session.returnTo && req.session.returnTo.startsWith('/huddle')) {
+      const dest = req.session.returnTo;
+      delete req.session.returnTo;
+      return res.redirect(dest);
+    }
     return res.redirect('/huddle');
   }
 
   return res.render('home/huddle_login', { error: 'Erro de autenticação.' });
 });
-
 
 router.get('/huddle/logout', (req, res) => {
   req.session.huddle_user = null;
