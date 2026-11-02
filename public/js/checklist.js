@@ -332,8 +332,196 @@ const ChecklistBrowserStorage = {
         this._safeSet(localStorage, key, JSON.stringify(list));
       }
     } catch (e) {}
+  },
+
+  // ── Fila de Auditorias Offline (Proteção Total Contra Quedas de Internet) ──
+  getOfflineQueueKey() {
+    return 'hrmj_checklist_offline_queue';
+  },
+
+  getOfflineQueue() {
+    try {
+      const raw = this._safeGet(localStorage, this.getOfflineQueueKey());
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  },
+
+  addToOfflineQueue(payload) {
+    try {
+      const queue = this.getOfflineQueue();
+      const item = {
+        id: 'off_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+        queuedAt: new Date().toISOString(),
+        payload: payload,
+        setor: payload.setor || '',
+        paciente: payload.paciente_nome || payload.paciente_prontuario || '',
+        totalRespostas: Object.keys(payload.respostas || {}).length
+      };
+      queue.unshift(item);
+      this._safeSet(localStorage, this.getOfflineQueueKey(), JSON.stringify(queue));
+      this.updateOfflineQueueBadge();
+      return item;
+    } catch (e) {
+      console.error('[ChecklistStorage] Erro ao adicionar à fila offline:', e);
+      return null;
+    }
+  },
+
+  removeFromOfflineQueue(id) {
+    try {
+      const queue = this.getOfflineQueue().filter(item => item.id !== id);
+      this._safeSet(localStorage, this.getOfflineQueueKey(), JSON.stringify(queue));
+      this.updateOfflineQueueBadge();
+    } catch (e) {}
+  },
+
+  clearOfflineQueue() {
+    try {
+      this._safeRemove(localStorage, this.getOfflineQueueKey());
+      this.updateOfflineQueueBadge();
+    } catch (e) {}
+  },
+
+  updateOfflineQueueBadge() {
+    try {
+      const queue = this.getOfflineQueue();
+      const banner = document.getElementById('offlineQueueBanner');
+      const title = document.getElementById('offlineQueueTitle');
+      const desc = document.getElementById('offlineQueueDesc');
+      if (!banner) return;
+      if (queue.length > 0) {
+        banner.style.display = 'flex';
+        if (title) title.textContent = `${queue.length} Auditoria(s) salva(s) no cache aguardando conexão`;
+        if (desc) {
+          const setores = queue.map(q => q.setor).filter(Boolean).join(', ');
+          desc.textContent = `Setor(es) registrado(s): ${setores}. O envio será concluído assim que a internet estabilizar.`;
+        }
+      } else {
+        banner.style.display = 'none';
+      }
+    } catch (e) {}
   }
 };
+
+// ── Sincronização em Segundo Plano da Fila Offline ────────────────────────
+let isSyncingOfflineQueue = false;
+
+async function syncOfflineQueue() {
+  if (isSyncingOfflineQueue || !navigator.onLine) return;
+  const queue = ChecklistBrowserStorage.getOfflineQueue();
+  if (!queue || queue.length === 0) {
+    ChecklistBrowserStorage.updateOfflineQueueBadge();
+    return;
+  }
+
+  isSyncingOfflineQueue = true;
+  console.log(`[ChecklistSync] Sincronizando ${queue.length} auditoria(s) salvas no cache offline...`);
+
+  let syncedCount = 0;
+  for (const item of [...queue]) {
+    try {
+      const res = await fetch(`${BASE_URL}/salvar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(item.payload)
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        ChecklistBrowserStorage.removeFromOfflineQueue(item.id);
+        syncedCount++;
+        console.log(`[ChecklistSync] Auditoria offline no setor "${item.setor}" sincronizada com sucesso.`);
+      } else {
+        console.warn(`[ChecklistSync] Resposta ao sincronizar item offline:`, data.error);
+        if (data.error && data.error.includes('encerrado')) {
+          break;
+        }
+      }
+    } catch (err) {
+      console.warn(`[ChecklistSync] Falha temporária na sincronização:`, err);
+      break;
+    }
+  }
+
+  isSyncingOfflineQueue = false;
+  ChecklistBrowserStorage.updateOfflineQueueBadge();
+
+  if (syncedCount > 0) {
+    if (typeof AudioEngine !== 'undefined') AudioEngine.playSuccessChime();
+    toastSuccess(`${syncedCount} auditoria(s) do cache local sincronizada(s) com sucesso com o servidor!`);
+    setTimeout(() => {
+      window.location.reload();
+    }, 1600);
+  }
+}
+
+window.syncOfflineQueueManually = function() {
+  if (!navigator.onLine) {
+    showAlert('Você ainda está sem conexão com a internet. Todos os dados permanecem 100% seguros no cache deste dispositivo.', false);
+    return;
+  }
+  toastSuccess('Sincronizando auditorias em cache com o servidor...');
+  syncOfflineQueue();
+};
+
+// ── Monitoramento Contínuo de Conexão com a Internet ────────────────────────
+function updateNetworkStatusUI(isOnline) {
+  const badge = document.getElementById('networkStatusBadge');
+  const text = document.getElementById('networkStatusText');
+  const offlineAlert = document.getElementById('networkOfflineAlert');
+
+  if (badge) {
+    badge.className = isOnline ? 'chk-network-pill online' : 'chk-network-pill offline';
+  }
+  if (text) {
+    text.textContent = isOnline ? 'Online' : 'Offline (Cache Ativo)';
+  }
+  if (offlineAlert) {
+    offlineAlert.style.display = isOnline ? 'none' : 'flex';
+  }
+
+  if (isOnline) {
+    setAutoSaveStatus('saved', 'Conectado · Sincronização automática ativa');
+  } else {
+    setAutoSaveStatus('saved', 'Modo Offline · 100% Salvo no Cache do Navegador');
+  }
+}
+
+function setupConnectivityMonitoring() {
+  updateNetworkStatusUI(navigator.onLine);
+  ChecklistBrowserStorage.updateOfflineQueueBadge();
+
+  window.addEventListener('online', () => {
+    console.log('[Checklist] Conexão detectada (Online)');
+    updateNetworkStatusUI(true);
+    toastSuccess('Conexão com a internet restabelecida! Sincronizando dados...');
+    syncOfflineQueue();
+  });
+
+  window.addEventListener('offline', () => {
+    console.log('[Checklist] Queda de internet detectada (Offline)');
+    updateNetworkStatusUI(false);
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'warning',
+        title: 'Queda de conexão detectada! Modo Offline ativo. Todas as respostas continuam sendo salvas no cache do seu aparelho.',
+        showConfirmButton: false,
+        timer: 5000,
+        timerProgressBar: true
+      });
+    }
+  });
+
+  // Checagem periódica a cada 25 segundos
+  setInterval(() => {
+    if (navigator.onLine) {
+      syncOfflineQueue();
+    }
+  }, 25000);
+}
 
 // ── Gestão de Auto-Save Instantâneo & Rascunho Local Seguro ─────────────────
 let autoSaveDebounceTimer = null;
@@ -847,6 +1035,12 @@ document.addEventListener('DOMContentLoaded', () => {
   updateLiveMetrics();
   initSectorValidation();
 
+  // 0. Configura monitoramento de rede e resiliência offline contra quedas
+  setupConnectivityMonitoring();
+  if (navigator.onLine) {
+    syncOfflineQueue();
+  }
+
   // 1. Verifica se há auditoria salva na memória do navegador aguardando envio
   renderPendingSubmissionBanner();
 
@@ -1111,7 +1305,12 @@ async function marcarProntoParaIniciar() {
 // Switch Tab
 function switchMetaTab(metaId, btn) {
   document.querySelectorAll('.chk-tab-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+  if (btn) {
+    btn.classList.add('active');
+    try {
+      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    } catch (e) {}
+  }
 
   const targetSec = document.getElementById('sec-' + metaId);
   if (targetSec) {
@@ -1123,6 +1322,11 @@ function switchMetaTab(metaId, btn) {
       top: offsetPosition,
       behavior: 'smooth'
     });
+
+    targetSec.classList.add('chk-meta-highlight');
+    setTimeout(() => {
+      targetSec.classList.remove('chk-meta-highlight');
+    }, 1200);
   }
 }
 
@@ -1585,6 +1789,40 @@ async function submitChecklist(isRetryFromPending = false, retryPayload = null) 
   }
 
   // ═════════════════════════════════════════════════════════════════════════
+  // PROTEÇÃO OFFLINE: SE ESTIVER SEM INTERNET, GRAVA DIRETAMENTE NO CACHE
+  // ═════════════════════════════════════════════════════════════════════════
+  if (!navigator.onLine) {
+    ChecklistBrowserStorage.addToOfflineQueue(payload);
+    ChecklistBrowserStorage.clearDraft();
+    closeSubmitModal();
+    if (typeof AudioEngine !== 'undefined') AudioEngine.playSuccessChime();
+
+    if (typeof Swal !== 'undefined') {
+      await Swal.fire({
+        icon: 'success',
+        title: 'Auditoria Salva com Sucesso no Cache!',
+        html: `
+          <div style="text-align:left; font-size:0.95rem; color:#334155; line-height:1.5;">
+            <p><strong>Nenhum dado foi perdido!</strong></p>
+            <p>Sua auditoria no setor <b>${setor}</b> foi armazenada com total integridade no cache deste aparelho.</p>
+            <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:12px; margin:14px 0; color:#065f46; display:flex; align-items:center; gap:10px;">
+              <i class="fas fa-shield-halved" style="font-size:1.4rem; color:#10b981; flex-shrink:0;"></i>
+              <span><b>Proteção Anti-Queda de Internet Ativa:</b> Você está sem sinal no momento. O sistema detectará o retorno da conexão e sincronizará automaticamente sem você precisar refazer nada!</span>
+            </div>
+          </div>
+        `,
+        confirmButtonText: '<i class="fas fa-check"></i> Concluir e Continuar',
+        confirmButtonColor: '#4a0e1b'
+      });
+    } else {
+      alert(`Auditoria no setor ${setor} salva com sucesso no cache deste dispositivo!\nEla será sincronizada automaticamente assim que a internet voltar.`);
+    }
+
+    window.location.reload();
+    return;
+  }
+
+  // ═════════════════════════════════════════════════════════════════════════
   // PASSO 1: SALVAR NA MEMÓRIA DO NAVEGADOR ANTES DO ENVIO AO SISTEMA
   // ═════════════════════════════════════════════════════════════════════════
   ChecklistBrowserStorage.savePendingSubmission(payload);
@@ -1604,13 +1842,13 @@ async function submitChecklist(isRetryFromPending = false, retryPayload = null) 
     cancelBtn.style.pointerEvents = 'none';
   }
 
-  toastSuccess('Auditoria salva com segurança na memória do navegador! Enviando ao sistema...');
+  toastSuccess('Auditoria salva no cache do navegador! Enviando ao sistema...');
 
   // ═════════════════════════════════════════════════════════════════════════
   // PASSO 2: TRANSMISSÃO AO SISTEMA COM CONTROLE DE TIMEOUT ANTI-TRAVAMENTO
   // ═════════════════════════════════════════════════════════════════════════
   const abortController = new AbortController();
-  const timeoutId = setTimeout(() => abortController.abort(), 25000); // 25s timeout
+  const timeoutId = setTimeout(() => abortController.abort(), 20000); // 20s timeout
 
   try {
     const res = await fetch(`${BASE_URL}/salvar`, {
@@ -1629,7 +1867,7 @@ async function submitChecklist(isRetryFromPending = false, retryPayload = null) 
     // Sucesso: atualiza armazenamento local
     ChecklistBrowserStorage.markSubmissionSuccessful(data.auditId);
     closeSubmitModal();
-    AudioEngine.playSuccessChime();
+    if (typeof AudioEngine !== 'undefined') AudioEngine.playSuccessChime();
 
     if (typeof Swal !== 'undefined') {
       await Swal.fire({
@@ -1650,6 +1888,36 @@ async function submitChecklist(isRetryFromPending = false, retryPayload = null) 
     isSubmittingChecklist = false;
 
     console.error('[Checklist] Erro na transmissão:', err);
+
+    // Se a falha foi por queda de conexão ou timeout, enfileira automaticamente no cache offline!
+    const isNetworkDrop = !navigator.onLine || err.name === 'AbortError' || (err.message && (err.message.includes('Failed to fetch') || err.message.includes('NetworkError') || err.message.includes('aborted')));
+    if (isNetworkDrop) {
+      ChecklistBrowserStorage.addToOfflineQueue(payload);
+      ChecklistBrowserStorage.clearDraft();
+      closeSubmitModal();
+      if (typeof AudioEngine !== 'undefined') AudioEngine.playSuccessChime();
+
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          icon: 'info',
+          title: 'Conexão Instável — Salvo com Segurança no Cache!',
+          html: `
+            <div style="text-align:left; font-size:0.95rem; color:#334155; line-height:1.5;">
+              <p>Houve uma interrupção na conexão de internet durante a transmissão, mas a sua auditoria do setor <strong>${setor}</strong> <strong>já está 100% gravada no cache deste aparelho</strong>.</p>
+              <div style="background:#fefce8; border:1px solid #fef08a; border-radius:10px; padding:12px; margin:14px 0; color:#854d0e; display:flex; align-items:center; gap:10px;">
+                <i class="fas fa-rotate fa-spin" style="font-size:1.4rem; color:#eab308; flex-shrink:0;"></i>
+                <span><b>Sincronização Automática:</b> O sistema enviará os dados em segundo plano assim que a internet estabilizar.</span>
+              </div>
+            </div>
+          `,
+          confirmButtonText: 'Entendido, Concluir',
+          confirmButtonColor: '#4a0e1b'
+        }).then(() => {
+          window.location.reload();
+        });
+      }
+      return;
+    }
 
     // O rascunho e a auditoria permanecem intactos na memória do navegador
     if (btn) {

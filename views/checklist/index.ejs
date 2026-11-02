@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Checklist HRMJ">
+  <meta name="theme-color" content="#4a0e1b">
   <title>Checklist de Segurança do Paciente | HRMJ</title>
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,6 +50,12 @@
       </div>
 
       <div class="chk-header-actions">
+        <!-- Badge de Conectividade em Tempo Real & Proteção Offline -->
+        <div class="chk-network-pill online" id="networkStatusBadge" title="Status de conexão com o servidor e salvamento contínuo em cache local">
+          <span class="chk-net-dot"></span>
+          <span class="chk-net-text" id="networkStatusText">Online</span>
+        </div>
+
         <% if (isAdmin) { %>
           <a href="<%= _base %>/admin" class="chk-btn-header admin" style="<%= _isHomolog ? 'background:#d97706; border-color:#b45309;' : '' %>">
             <i class="fas fa-chart-pie"></i> Painel <%= _isHomolog ? 'Homologação' : 'KPIs' %> NQSP / TI
@@ -60,6 +70,42 @@
 
   <!-- Main Container -->
   <main class="chk-container" id="checklistApp" data-user="<%= user %>" data-name="<%= name %>" data-dupla="<%= dupla %>">
+
+    <!-- Banner de Alerta Offline (Anti-Queda de Internet Ativo) -->
+    <div id="networkOfflineAlert" class="chk-offline-banner" style="display:none;">
+      <div class="chk-offline-banner-content">
+        <div class="chk-offline-banner-icon">
+          <i class="fas fa-cloud-slash"></i>
+        </div>
+        <div>
+          <h4 class="chk-offline-banner-title">
+            <i class="fas fa-shield-halved"></i> Modo Offline Ativo — Proteção Anti-Queda de Internet
+          </h4>
+          <p class="chk-offline-banner-desc">
+            A conexão com a internet caiu, mas <strong>todas as suas respostas e dados do paciente continuam sendo gravados automaticamente no cache deste aparelho</strong>. Continue seu preenchimento normalmente! Quando a internet voltar, tudo será sincronizado com o servidor automaticamente.
+          </p>
+        </div>
+      </div>
+      <div class="chk-offline-banner-badge">
+        <i class="fas fa-check-circle"></i> Cache Seguro Ativo
+      </div>
+    </div>
+
+    <!-- Banner de Auditorias no Cache Aguardando Conexão -->
+    <div id="offlineQueueBanner" class="chk-offline-queue-banner" style="display:none;">
+      <div class="chk-offline-queue-content">
+        <div class="chk-offline-queue-icon">
+          <i class="fas fa-database"></i>
+        </div>
+        <div>
+          <h4 class="chk-offline-queue-title" id="offlineQueueTitle">Auditoria Salva no Cache do Aparelho</h4>
+          <p class="chk-offline-queue-desc" id="offlineQueueDesc">Aguardando restabelecimento da internet para envio automático ao sistema.</p>
+        </div>
+      </div>
+      <button type="button" class="chk-btn-sync-offline" onclick="syncOfflineQueueManually()">
+        <i class="fas fa-rotate"></i> Sincronizar Agora
+      </button>
+    </div>
 
     <!-- Banner de Auditoria Salva na Memória Pendente de Envio -->
     <div id="pendingSubmissionBanner" style="display:none; background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border:2px solid #f59e0b; color:#92400e; padding:1.1rem 1.25rem; border-radius:14px; margin-bottom:1.5rem; box-shadow:0 4px 15px rgba(245, 158, 11, 0.15);"></div>
@@ -713,9 +759,9 @@
         </div>
       </div>
 
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" class="chk-btn-save-draft" onclick="salvarRascunhoManualmente()" style="background:#f8fafc; border:1.5px solid #cbd5e1; color:#334155; padding:10px 14px; border-radius:12px; font-weight:800; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s;" title="Salvar agora na memória do seu navegador">
-          <i class="fas fa-floppy-disk" style="color:var(--vinho);"></i> Salvar na Memória
+      <div class="chk-bottom-actions">
+        <button type="button" class="chk-btn-save-draft" onclick="salvarRascunhoManualmente()" title="Salvar agora no cache do seu navegador">
+          <i class="fas fa-floppy-disk" style="color:var(--vinho);"></i> Salvar no Cache
         </button>
         <button type="button" id="btnOpenModal" class="chk-btn-finish" onclick="openSubmitModal()" <%= (typeof auditoriasAbertas !== 'undefined' && !auditoriasAbertas) ? 'disabled style="opacity:0.6; cursor:not-allowed;"' : '' %>>
           <i class="fas fa-paper-plane"></i> 
