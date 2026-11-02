@@ -1,120 +1,246 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-
+<head>
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel TI — Instituto Mais Saúde</title>
+  <title>Gestão da Intranet — Hospital Regional Menino Jesus (HRMJ)</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap');
     :root {
-      --navy:       #1a6b3c; --navy-deep:  #0f5c33; --navy-light: #38b870; --navy-glow:  rgba(26,107,60,0.16); --navy-faint: rgba(26,107,60,0.05); --vinho:      #1e8449;
-      --bg:         #fef9e7; --card:       #ffffff; --text:       #1a1e2e; --text-muted: #5a7a68; --text-light: #8aab98; --border:     rgba(26,107,60,0.10); --border-s:   rgba(26,107,60,0.22);
-      --shadow-sm:  0 2px 8px rgba(15,92,51,0.08); --shadow-md:  0 6px 24px rgba(15,92,51,0.12); --shadow-lg:  0 16px 48px rgba(15,92,51,0.18); --shadow-xl:  0 24px 64px rgba(15,92,51,0.22);
-      --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 28px; --ease: cubic-bezier(0.4,0,0.2,1); --t: all 0.28s cubic-bezier(0.4,0,0.2,1);
+      --navy: #1a6b3c; --navy-deep: #0f5c33; --navy-light: #38b870; --navy-glow: rgba(26,107,60,0.16); --vinho: #1e8449;
+      --bg: #f8fafc; --card: #ffffff; --text: #1a1e2e; --text-muted: #5a7a68; --border: rgba(26,107,60,0.12);
+      --shadow-sm: 0 2px 8px rgba(15,92,51,0.06); --shadow-md: 0 6px 24px rgba(15,92,51,0.10); --shadow-lg: 0 16px 48px rgba(15,92,51,0.14);
+      --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --t: all 0.25s cubic-bezier(0.4,0,0.2,1);
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body { font-family: 'Outfit', 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; background-image: radial-gradient(ellipse 800px 500px at 100% 0%, rgba(26,42,108,0.07) 0%, transparent 60%), radial-gradient(ellipse 600px 400px at 0% 100%, rgba(26,42,108,0.04) 0%, transparent 60%); background-attachment: fixed; }
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 99px; }
-    .admin-header { background: linear-gradient(135deg, var(--navy-deep), var(--navy), var(--navy-light)); padding: 0; box-shadow: 0 4px 28px rgba(15,26,68,0.35); position: sticky; top: 0; z-index: 900; border-bottom: 1px solid rgba(255,255,255,0.07); }
-    .header-inner { display: flex; justify-content: space-between; align-items: center; width: 92%; max-width: 1280px; margin: 0 auto; height: 68px; }
-    .logo-img { height: 40px; filter: brightness(0) invert(1); transition: var(--t); }
-    .logo-img:hover { opacity: 0.85; transform: translateY(-1px); }
-    .user-badge { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); padding: 8px 18px 8px 14px; border-radius: 99px; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.78rem; color: rgba(255,255,255,0.9); letter-spacing: 0.04em; }
-    .user-badge i { color: rgba(255,255,255,0.6); font-size: 1rem; }
-    .btn-logout { color: rgba(255,100,100,0.9); text-decoration: none; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 14px; border-radius: 99px; border: 1.5px solid rgba(255,100,100,0.3); transition: var(--t); display: flex; align-items: center; gap: 6px; }
-    .btn-logout:hover { background: rgba(220,53,69,0.2); color: #ff8080; border-color: rgba(255,100,100,0.5); }
-    .container { width: 92%; max-width: 1280px; margin: 0 auto; padding: 40px 0 64px; }
-    .page-title { display: flex; align-items: center; gap: 14px; margin-bottom: 36px; animation: fadeSlideUp 0.5s var(--ease) both; }
-    .page-title-icon { width: 48px; height: 48px; background: linear-gradient(135deg, var(--navy-deep), var(--navy)); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem; box-shadow: 0 4px 16px var(--navy-glow); }
-    .page-title h2 { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.4rem; color: var(--text); }
-    .page-title p { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
-    .section-label { display: flex; align-items: center; gap: 10px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 16px; }
-    .section-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
-    .section-label i { color: var(--navy); }
-    .links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; animation: fadeSlideUp 0.6s 0.08s var(--ease) both; }
-    .link-item { background: var(--card); padding: 24px 14px 20px; border-radius: var(--radius-md); text-decoration: none; color: var(--text); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; align-items: center; gap: 12px; transition: var(--t); border: 1px solid var(--border); position: relative; overflow: hidden; }
-    .link-item::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--navy), var(--navy-light)); transform: scaleX(0); transition: transform 0.3s var(--ease); }
-    .link-item:hover::after { transform: scaleX(1); }
-    .link-item i { font-size: 1.9rem; color: var(--navy); transition: var(--t); }
-    .link-item span { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; text-align: center; color: var(--text-muted); line-height: 1.35; transition: var(--t); }
-    .link-item:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); border-color: var(--border-s); background: var(--navy-faint); }
-    .link-item:hover i { color: var(--navy-deep); transform: scale(1.08); }
-    .link-item:hover span { color: var(--navy); }
-    .back-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 48px; color: var(--text-light); text-decoration: none; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; transition: var(--t); padding: 9px 18px; border: 1.5px solid var(--border); border-radius: 99px; }
-    .back-link:hover { color: var(--navy); border-color: var(--border-s); background: var(--navy-faint); transform: translateX(-2px); }
-    footer { text-align: center; padding: 36px 0 40px; color: var(--text-light); font-size: 0.77rem; }
-    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-    @media (max-width: 580px) { .header-inner { height: 60px; } .logo-img { height: 32px; } .user-badge { font-size: 0.72rem; padding: 7px 12px 7px 10px; gap: 8px; } .links-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; } }
+    body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+    
+    /* Layout: Sidebar + Main */
+    .admin-layout { display: flex; width: 100%; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar-admin { width: 280px; background: #0f3d23; color: white; display: flex; flex-direction: column; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-header { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.15); }
+    .sidebar-logo { height: 42px; width: auto; object-fit: contain; }
+    .sidebar-brand h3 { font-size: 0.95rem; font-weight: 800; letter-spacing: 0.04em; color: white; line-height: 1.15; }
+    .sidebar-brand span { font-size: 0.72rem; color: #a7f3d0; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+
+    .sidebar-nav { flex: 1; padding: 18px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .nav-group-title { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.45); margin: 14px 10px 6px; }
+
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius-sm); color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.86rem; font-weight: 600; transition: var(--t); }
+    .nav-item i { font-size: 1rem; width: 20px; text-align: center; color: #6ee7b7; transition: var(--t); }
+    .nav-item:hover { background: rgba(255,255,255,0.1); color: white; transform: translateX(3px); }
+    .nav-item:hover i { color: #34d399; }
+    .nav-item.active { background: linear-gradient(90deg, #166534, #15803d); color: white; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+
+    .sidebar-footer { padding: 16px; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: space-between; }
+    .user-info { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: #166534; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; color: #ecfdf5; border: 1.5px solid #34d399; }
+    .user-name { font-size: 0.8rem; font-weight: 700; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+    .user-role { font-size: 0.68rem; color: #a7f3d0; }
+    .btn-logout-icon { color: #fca5a5; padding: 8px; border-radius: 8px; text-decoration: none; transition: var(--t); }
+    .btn-logout-icon:hover { background: rgba(239,68,68,0.2); color: #ef4444; }
+
+    /* Main Content */
+    .admin-main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+    .topbar { background: white; height: 68px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; position: sticky; top: 0; z-index: 100; }
+    .topbar-breadcrumbs { font-size: 0.84rem; font-weight: 700; color: #64748b; display: flex; align-items: center; gap: 8px; }
+    .topbar-breadcrumbs a { color: var(--navy); text-decoration: none; }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+    .content-area { padding: 32px; max-width: 1400px; width: 100%; margin: 0 auto; }
+    .page-header { margin-bottom: 28px; }
+    .page-header h1 { font-size: 1.6rem; font-weight: 900; color: var(--navy-deep); }
+    .page-header p { font-size: 0.88rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* Quick Grid */
+    .section-title { font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-bottom: 36px; }
+    .action-card { background: white; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); padding: 22px 18px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 10px; transition: var(--t); position: relative; overflow: hidden; }
+    .action-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--navy-light); opacity: 0; transition: var(--t); }
+    .action-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--navy-light); }
+    .action-card:hover::before { opacity: 1; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; }
+    .card-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(26,107,60,0.08); color: var(--navy-deep); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .action-card:hover .card-icon { background: var(--navy); color: white; }
+    .action-card h3 { font-size: 0.98rem; font-weight: 800; color: var(--text); }
+    .action-card p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.35; }
+    .card-footer-link { font-size: 0.74rem; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 4px; margin-top: auto; }
+
+    @media (max-width: 900px) {
+      .admin-layout { flex-direction: column; }
+      .sidebar-admin { width: 100%; border-right: none; }
+    }
   </style>
 </head>
 <body>
-  
-<header class="admin-header">
-    <div class="header-inner">
-      <img src="https://www.institutomaissaude.org.br/wp-content/uploads/2024/04/cropped-IMS_logo_horizontal_principal_RGB-1-300x107.png" height="40" class="logo-img" alt="IMS">
-      <div class="user-badge">
-        <i class="fas fa-user-shield"></i>
-        TI · <%= typeof user !== 'undefined' && user ? (user.displayName || user.username || '').toUpperCase() : 'USUÁRIO' %>
-        <a href="/auth/logout" class="btn-logout"><i class="fas fa-power-off"></i> Sair</a>
+
+  <div class="admin-layout">
+    <!-- 3.1 Menu Lateral Administrativo -->
+    <aside class="sidebar-admin">
+      <div class="sidebar-header">
+        <img src="/images/hrmj.png" alt="HRMJ" class="sidebar-logo">
+        <div class="sidebar-brand">
+          <h3>HRMJ</h3>
+          <span>Gestão da Intranet</span>
+        </div>
       </div>
-    </div>
-  </header>
-  <main class="container">
-    <div class="page-title">
-      <div class="page-title-icon"><i class="fas fa-microchip"></i></div>
-      <div>
-        <h2>Painel de Controle TI</h2>
-        <p>Ferramentas e sistemas de gerenciamento interno</p>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-title">GERENCIAMENTO</div>
+        <a href="/adm" class="nav-item active"><i class="fas fa-gauge-high"></i> Visão Geral</a>
+        <a href="/refeitorio" class="nav-item"><i class="fas fa-utensils"></i> Cardápio de hoje</a>
+        <a href="/treinamentos" class="nav-item"><i class="fas fa-bullhorn"></i> Avisos institucionais</a>
+        <a href="/adm/campanhas" class="nav-item"><i class="fas fa-images"></i> Campanhas institucionais</a>
+        <a href="/adm/sistemas" class="nav-item"><i class="fas fa-table-cells"></i> Sistemas institucionais</a>
+        <a href="/adm/ramais" class="nav-item"><i class="fas fa-phone-volume"></i> Gestão de Ramais</a>
+        <a href="/adm/gerencia" class="nav-item"><i class="fas fa-user-lock"></i> Usuários e acessos</a>
+        <a href="/adm/auditoria" class="nav-item"><i class="fas fa-shield-halved"></i> Auditoria</a>
+
+        <div class="nav-group-title">OUTROS MÓDULOS</div>
+        <a href="/prisma" target="_blank" class="nav-item"><i class="fas fa-database"></i> Prisma Studio</a>
+        <a href="/adm/documentos" class="nav-item"><i class="fas fa-folder-open"></i> Documentos (NQSP)</a>
+        <a href="/adm/estoque" class="nav-item"><i class="fas fa-boxes-stacked"></i> Estoque TI</a>
+        <a href="/adm/escala" class="nav-item"><i class="fas fa-calendar-check"></i> Escala TI</a>
+        <a href="/ti/daily" class="nav-item"><i class="fas fa-clipboard-check"></i> Daily Check TI</a>
+        <a href="/huddle/admin" class="nav-item"><i class="fas fa-users-rays"></i> Huddle Admin</a>
+        <a href="/cme/admin" class="nav-item"><i class="fas fa-boxes-packing"></i> SIG - CME Admin</a>
+        <a href="/votacao/admin" class="nav-item"><i class="fas fa-vote-yea"></i> Votação Metas</a>
+        <a href="/adm/plantao" class="nav-item"><i class="fas fa-exchange-alt"></i> Passagem Plantão</a>
+      </nav>
+
+      <!-- Rodapé do Administrador -->
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar">
+            <%= (typeof user !== 'undefined' && user && user.username) ? user.username.slice(0, 2).toUpperCase() : 'TI' %>
+          </div>
+          <div>
+            <div class="user-name"><%= (typeof user !== 'undefined' && user && (user.displayName || user.username)) ? user.displayName || user.username : 'Administrador' %></div>
+            <div class="user-role">TI - Administrador</div>
+          </div>
+        </div>
+        <a href="/auth/logout" class="btn-logout-icon" title="Logout [->]"><i class="fas fa-right-from-bracket"></i></a>
       </div>
-    </div>
-    <div class="section-label"><i class="fas fa-sliders"></i> Gerenciamento do Portal</div>
-    <div class="links-grid" style="margin-bottom:36px;">
-      <a href="/adm/gerencia" class="link-item" style="border-left:4px solid #f59e0b; background:linear-gradient(135deg, rgba(245,158,11,0.1), rgba(245,158,11,0.02)); box-shadow: 0 4px 14px rgba(245,158,11,0.15);">
-        <i class="fas fa-users-gear" style="color:#d97706; font-size:1.6rem;"></i>
-        <span style="color:#d97706; font-weight:800;">Gerência ADM</span>
-        <small style="color:var(--text-muted); font-size:0.72rem; text-align:center;">Gestão de Acessos & Permissões</small>
-      </a>
-      <a href="/prisma" target="_blank" class="link-item" style="border-left:4px solid #0f766e; background:linear-gradient(135deg, rgba(15,118,110,0.1), rgba(15,118,110,0.02)); box-shadow: 0 4px 14px rgba(15,118,110,0.15);">
-        <i class="fas fa-database" style="color:#0f766e; font-size:1.6rem;"></i>
-        <span style="color:#0f766e; font-weight:800;">Prisma Studio</span>
-        <small style="color:var(--text-muted); font-size:0.72rem; text-align:center;">Banco de Dados PostgreSQL</small>
-      </a>
-      <a href="/adm/cards" class="link-item" style="border-left:4px solid var(--navy-light); background:var(--navy-faint);"><i class="fas fa-table-cells" style="color:var(--navy);"></i><span style="color:var(--navy); font-weight:800;">Gerenciar Cards & Links</span></a>
-      <a href="/treinamentos" class="link-item"><i class="fas fa-images"></i><span>Informativos</span></a>
-      <a href="/refeitorio" class="link-item"><i class="fas fa-utensils"></i><span>Refeitório</span></a>
-      <a href="/videosadmin" class="link-item"><i class="fas fa-film"></i><span>Vídeos</span></a>
-      <a href="/adm/documentos" class="link-item"><i class="fas fa-folder-open"></i><span>Documentos Institucionais</span></a>
-      <a href="/trilha/results" class="link-item"><i class="fas fa-route"></i><span>Trilha da Segurança</span></a>
-      <a href="/adm/estoque" class="link-item"><i class="fas fa-boxes-stacked"></i><span>Estoque TI</span></a>
-      <a href="/adm/escala" class="link-item" style="border-left:4px solid #0284c7; background:rgba(2,132,199,0.06);"><i class="fas fa-calendar-check" style="color:#0284c7;"></i><span style="color:#0284c7; font-weight:700;">Escala TI</span></a>
-      <a href="/ti/daily" class="link-item" style="border-left:4px solid var(--vinho); background:var(--navy-faint);"><i class="fas fa-clipboard-check" style="color:var(--vinho);"></i><span style="color:var(--vinho); font-weight:700;">Daily Check TI</span></a>
-      <a href="/huddle/admin" class="link-item"><i class="fas fa-people-arrows"></i><span>Huddle Admin</span></a>
-      <a href="/cme/admin" class="link-item"><i class="fas fa-boxes-packing"></i><span>SIG - CME Admin</span></a>
-      <a href="/nqsp/admin" class="link-item"><i class="fas fa-shield-alt"></i><span>NQSP Admin</span></a>
-      <a href="/votacao/admin" class="link-item"><i class="fas fa-vote-yea"></i><span>Votação Metas</span></a>
-      <a href="/cipa/admin" class="link-item"><i class="fas fa-users"></i><span>CIPA Admin</span></a>
-      <a href="/adm/plantao" class="link-item"><i class="fas fa-exchange-alt"></i><span>Passagem de Plantão</span></a>
-    </div>
-    <div class="section-label"><i class="fas fa-link"></i> Acessos Rápidos</div>
-    <div class="links-grid">
-      <a href="http://10.172.0.60:5555" target="_blank" class="link-item"><i class="fas fa-database"></i><span>Prisma Studio</span></a>
-      <a href="http://10.172.0.60:5000" target="_blank" class="link-item"><i class="fas fa-tools"></i><span>Gestão TI</span></a>
-      <a href="http://167.234.254.173/front/helpdesk.public.php" target="_blank" class="link-item"><i class="fas fa-life-ring"></i><span>GLPI Sede</span></a>
-      <a href="http://10.172.0.31:9191/app" target="_blank" class="link-item"><i class="fas fa-print"></i><span>Impressoras</span></a>
-      <a href="http://10.172.0.181/" target="_blank" class="link-item"><i class="fas fa-video"></i><span>NVR 01</span></a>
-      <a href="http://10.172.9.80/" target="_blank" class="link-item"><i class="fas fa-video"></i><span>NVR 02</span></a>
-      <a href="http://10.172.0.36:3000/login" target="_blank" class="link-item"><i class="fas fa-chart-line"></i><span>Grafana</span></a>
-      <a href="http://10.172.0.61/zabbix/" target="_blank" class="link-item"><i class="fas fa-desktop"></i><span>Zabbix</span></a>
-    </div>
-    <div style="text-align:left; margin-top:40px;">
-      <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> Voltar ao Portal Público</a>
-    </div>
-  </main>
-  <footer>© 2026 Instituto Mais Saúde · Tecnologia da Informação</footer>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <header class="topbar">
+        <div class="topbar-breadcrumbs">
+          <a href="/"><i class="fas fa-house"></i> Portal HRMJ</a>
+          <i class="fas fa-chevron-right" style="font-size:0.7rem;"></i>
+          <span>Painel de Gestão da Intranet</span>
+        </div>
+        <div class="topbar-actions">
+          <a href="/" target="_blank" style="font-size:0.82rem;font-weight:700;color:var(--navy);text-decoration:none;display:flex;align-items:center;gap:6px;background:#f0fdf4;padding:7px 14px;border-radius:99px;border:1px solid #bbf7d0;">
+            <i class="fas fa-external-link-alt"></i> Ver Portal Público
+          </a>
+        </div>
+      </header>
+
+      <div class="content-area">
+        <div class="page-header">
+          <h1>Painel de Gestão da Intranet</h1>
+          <p>Módulos de administração, controle de acesso e auditoria do Hospital Regional Menino Jesus.</p>
+        </div>
+
+        <div class="section-title"><i class="fas fa-star" style="color:#f59e0b;"></i> Gerenciamento Principal</div>
+        <div class="cards-grid">
+          <a href="/adm/sistemas" class="action-card">
+            <div class="card-top">
+              <div class="card-icon"><i class="fas fa-table-cells"></i></div>
+            </div>
+            <h3>Sistemas Institucionais</h3>
+            <p>Cadastro e manutenção de sistemas, slugs, URLs, ícones e ordem.</p>
+            <span class="card-footer-link">Acessar módulo <i class="fas fa-arrow-right"></i></span>
+          </a>
+
+          <a href="/adm/campanhas" class="action-card">
+            <div class="card-top">
+              <div class="card-icon" style="color:#0284c7;background:#e0f2fe;"><i class="fas fa-images"></i></div>
+            </div>
+            <h3>Campanhas Institucionais</h3>
+            <p>Gerencie as imagens das campanhas e metas exibidas no portal.</p>
+            <span class="card-footer-link">Acessar módulo <i class="fas fa-arrow-right"></i></span>
+          </a>
+
+          <a href="/adm/ramais" class="action-card">
+            <div class="card-top">
+              <div class="card-icon" style="color:#16a34a;background:#dcfce7;"><i class="fas fa-phone-volume"></i></div>
+            </div>
+            <h3>Gestão de Ramais</h3>
+            <p>Cadastro rápido de telefonia interna, setores e responsáveis.</p>
+            <span class="card-footer-link">Acessar módulo <i class="fas fa-arrow-right"></i></span>
+          </a>
+
+          <a href="/adm/gerencia" class="action-card">
+            <div class="card-top">
+              <div class="card-icon" style="color:#d97706;background:#fef3c7;"><i class="fas fa-users-gear"></i></div>
+            </div>
+            <h3>Usuários e Acessos</h3>
+            <p>Gerência ADM, permissões de módulos, visualização e edição.</p>
+            <span class="card-footer-link">Acessar módulo <i class="fas fa-arrow-right"></i></span>
+          </a>
+
+          <a href="/adm/auditoria" class="action-card">
+            <div class="card-top">
+              <div class="card-icon" style="color:#7c3aed;background:#ede9fe;"><i class="fas fa-shield-halved"></i></div>
+            </div>
+            <h3>Auditoria</h3>
+            <p>Logs e rastreabilidade de todas as ações administrativas realizadas.</p>
+            <span class="card-footer-link">Acessar módulo <i class="fas fa-arrow-right"></i></span>
+          </a>
+
+          <a href="/prisma" target="_blank" class="action-card">
+            <div class="card-top">
+              <div class="card-icon" style="color:#0f766e;background:#ccfbf1;"><i class="fas fa-database"></i></div>
+            </div>
+            <h3>Prisma Studio</h3>
+            <p>Visualizador interativo do PostgreSQL no navegador.</p>
+            <span class="card-footer-link">Abrir Prisma <i class="fas fa-external-link-alt"></i></span>
+          </a>
+        </div>
+
+        <div class="section-title"><i class="fas fa-grid-2"></i> Operações & Infraestrutura de TI</div>
+        <div class="cards-grid">
+          <a href="/adm/estoque" class="action-card">
+            <div class="card-top"><div class="card-icon"><i class="fas fa-boxes-stacked"></i></div></div>
+            <h3>Estoque TI</h3>
+            <p>Controle de periféricos, cabos, peças e insumos.</p>
+          </a>
+          <a href="/adm/escala" class="action-card">
+            <div class="card-top"><div class="card-icon"><i class="fas fa-calendar-check"></i></div></div>
+            <h3>Escala TI</h3>
+            <p>Plantões, turnos e cobertura da equipe de suporte.</p>
+          </a>
+          <a href="/ti/daily" class="action-card">
+            <div class="card-top"><div class="card-icon"><i class="fas fa-clipboard-check"></i></div></div>
+            <h3>Daily Check TI</h3>
+            <p>Checklist diário da infraestrutura, climatização e servidores.</p>
+          </a>
+          <a href="/adm/documentos" class="action-card">
+            <div class="card-top"><div class="card-icon"><i class="fas fa-folder-open"></i></div></div>
+            <h3>Documentos Institucionais</h3>
+            <p>Normas, POPs e procedimentos da Qualidade e NQSP.</p>
+          </a>
+          <a href="/huddle/admin" class="action-card">
+            <div class="card-top"><div class="card-icon"><i class="fas fa-users-rays"></i></div></div>
+            <h3>Huddle Admin</h3>
+            <p>Histórico e relatórios de presença do Safety Huddle.</p>
+          </a>
+          <a href="/adm/plantao" class="action-card">
+            <div class="card-top"><div class="card-icon"><i class="fas fa-exchange-alt"></i></div></div>
+            <h3>Passagem de Plantão</h3>
+            <p>Registro de ocorrências e pendências entre turnos.</p>
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+
 </body>
 </html>
-

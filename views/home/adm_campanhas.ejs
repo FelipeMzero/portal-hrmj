@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campanhas Institucionais — Gestão HRMJ</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap');
+    :root {
+      --navy: #1a6b3c; --navy-deep: #0f5c33; --navy-light: #38b870; --navy-glow: rgba(26,107,60,0.16); --vinho: #1e8449;
+      --bg: #f8fafc; --card: #ffffff; --text: #1a1e2e; --text-muted: #5a7a68; --border: rgba(26,107,60,0.12);
+      --shadow-sm: 0 2px 8px rgba(15,92,51,0.06); --shadow-md: 0 6px 24px rgba(15,92,51,0.10);
+      --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --t: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    
+    .admin-header { background: linear-gradient(135deg, var(--navy-deep), var(--navy), var(--navy-light)); box-shadow: 0 4px 28px rgba(15,26,68,0.35); position: sticky; top: 0; z-index: 900; }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; width: 92%; max-width: 1360px; margin: 0 auto; height: 68px; }
+    .logo-img { height: 44px; width: auto; object-fit: contain; }
+    .user-badge { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.12); padding: 7px 16px; border-radius: 99px; font-weight: 700; font-size: 0.8rem; color: white; }
+    .btn-logout { color: #fca5a5; text-decoration: none; font-weight: 700; font-size: 0.72rem; padding: 5px 12px; border-radius: 99px; border: 1.5px solid rgba(254,202,202,0.4); }
+    .btn-logout:hover { background: rgba(239,68,68,0.2); }
+
+    .container { width: 92%; max-width: 1360px; margin: 0 auto; padding: 32px 0 64px; }
+    .breadcrumb { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb i { font-size: 0.65rem; color: #94a3b8; }
+    .breadcrumb a { color: var(--navy); text-decoration: none; }
+    
+    .page-title { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    .page-title h1 { font-size: 1.6rem; font-weight: 900; color: var(--navy-deep); }
+    .page-title p { font-size: 0.88rem; color: var(--text-muted); margin-top: 4px; }
+    .ref-date { font-size: 0.82rem; font-weight: 700; color: #0284c7; background: #e0f2fe; padding: 5px 12px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px; }
+
+    .grid-layout { display: grid; grid-template-columns: 380px 1fr; gap: 28px; }
+    @media (max-width: 960px) { .grid-layout { grid-template-columns: 1fr; } }
+
+    .card-panel { background: white; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); padding: 24px; }
+    .card-panel h2 { font-size: 1.15rem; font-weight: 800; color: var(--navy-deep); margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+    .form-instruction { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 20px; line-height: 1.4; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--navy-deep); margin-bottom: 6px; }
+    .form-control { width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); font-size: 0.88rem; font-family: inherit; }
+    .form-control:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px var(--navy-glow); }
+    
+    .file-dropzone { border: 2px dashed #cbd5e1; border-radius: var(--radius-sm); padding: 20px; text-align: center; background: #f8fafc; cursor: pointer; transition: var(--t); }
+    .file-dropzone:hover { border-color: var(--navy); background: #f0fdf4; }
+    .file-dropzone i { font-size: 2rem; color: var(--navy); margin-bottom: 8px; }
+
+    .note-tech { font-size: 0.74rem; color: #0f766e; background: #ccfbf1; padding: 8px 12px; border-radius: 6px; margin-top: 14px; margin-bottom: 18px; display: flex; align-items: center; gap: 6px; }
+
+    .btn-submit { background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: white; border: none; padding: 12px 24px; border-radius: var(--radius-sm); font-weight: 800; font-size: 0.9rem; cursor: pointer; width: 100%; transition: var(--t); display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px var(--navy-glow); }
+    .btn-submit:hover { opacity: 0.95; transform: translateY(-1px); }
+
+    /* Table */
+    .table-responsive { width: 100%; overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.86rem; }
+    .data-table th { background: #f8fafc; color: #475569; font-weight: 800; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; }
+    .data-table td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .thumb-preview { width: 110px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid #e2e8f0; }
+
+    .badge-status { font-size: 0.72rem; font-weight: 800; padding: 4px 12px; border-radius: 99px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; }
+    .badge-status.Ativa { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .badge-status.Inativa { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .badge-status.Ativa .status-dot { background: #16a34a; }
+    .badge-status.Inativa .status-dot { background: #94a3b8; }
+
+    .btn-table-action { border: 1px solid #cbd5e1; background: white; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 0.76rem; cursor: pointer; text-decoration: none; color: #334155; transition: var(--t); display: inline-flex; align-items: center; gap: 4px; }
+    .btn-table-action:hover { background: #f8fafc; border-color: var(--navy); color: var(--navy-deep); }
+    .btn-table-action.btn-del { color: #dc2626; border-color: #fecaca; }
+    .btn-table-action.btn-del:hover { background: #fee2e2; }
+
+    .alert { padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 20px; font-weight: 600; font-size: 0.88rem; display: flex; align-items: center; gap: 10px; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  </style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <div class="header-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="/images/hrmj.png" alt="HRMJ" class="logo-img">
+        <span style="color:white;font-weight:800;font-size:0.95rem;letter-spacing:0.04em;">GESTÃO DA INTRANET HRMJ</span>
+      </div>
+      <div class="user-badge">
+        <i class="fas fa-user-shield"></i>
+        <span><%= typeof user !== 'undefined' && user ? (user.displayName || user.username || '').toUpperCase() : 'ADMIN' %></span>
+        <a href="/auth/logout" class="btn-logout" title="Sair"><i class="fas fa-power-off"></i> Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="/adm"><i class="fas fa-house"></i> Administração de Conteúdo</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>Campanhas institucionais</span>
+    </div>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert alert-success"><i class="fas fa-check-circle"></i> <%= success %></div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> <%= error %></div>
+    <% } %>
+
+    <div class="page-title">
+      <div>
+        <h1>Campanhas Institucionais</h1>
+        <p>Gerencie as artes e campanhas exibidas na página inicial do portal.</p>
+      </div>
+      <div class="ref-date">
+        <i class="fas fa-calendar-day"></i> <%= typeof dataExtenso !== 'undefined' ? dataExtenso : 'Segunda-feira, 2 de novembro de 2026' %>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <!-- Formulário de Cadastro -->
+      <div class="card-panel">
+        <h2><i class="fas fa-cloud-arrow-up"></i> Nova Campanha</h2>
+        <p class="form-instruction">Envie a arte completa da campanha. PNG, JPEG ou WebP, máximo de 15 MB.</p>
+
+        <form action="/adm/campanhas/adicionar" method="POST" enctype="multipart/form-data">
+          <div class="form-group">
+            <label for="titulo">Título interno para identificação</label>
+            <input type="text" id="titulo" name="titulo" class="form-control" placeholder="Ex.: Campanha de vacinação / Meta 6" required>
+          </div>
+
+          <div class="form-group">
+            <label for="imagemFile">Imagem da campanha</label>
+            <div class="file-dropzone" onclick="document.getElementById('imagemFile').click()">
+              <i class="fas fa-image"></i>
+              <div style="font-weight:700;font-size:0.85rem;color:var(--text);">Escolher arquivo de imagem</div>
+              <div id="fileNameDisplay" style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Nenhum arquivo escolhido</div>
+            </div>
+            <input type="file" id="imagemFile" name="imagemFile" accept="image/*" style="display:none;" onchange="updateFileName(this)">
+          </div>
+
+          <div class="note-tech">
+            <i class="fas fa-database"></i> A arte será armazenada com persistência no PostgreSQL.
+          </div>
+
+          <button type="submit" class="btn-submit">
+            <i class="fas fa-plus"></i> Cadastrar campanha
+          </button>
+        </form>
+      </div>
+
+      <!-- Tabela de Campanhas -->
+      <div class="card-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <h2><i class="fas fa-images"></i> Campanhas Cadastradas</h2>
+          <span style="font-weight:800;font-size:0.82rem;color:var(--text-muted);background:#f1f5f9;padding:4px 10px;border-radius:99px;">
+            <%= campanhas.length %> campanha(s)
+          </span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Campanha</th>
+                <th>Prévia</th>
+                <th style="text-align:center;">Status</th>
+                <th style="text-align:right;">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (campanhas.length === 0) { %>
+                <tr>
+                  <td colspan="4" style="text-align:center;padding:36px;color:var(--text-muted);">
+                    Nenhuma campanha cadastrada no momento.
+                  </td>
+                </tr>
+              <% } %>
+              <% campanhas.forEach(camp => { %>
+                <tr>
+                  <td>
+                    <strong><%= camp.titulo %></strong>
+                    <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">ID <%= camp.id %></div>
+                  </td>
+                  <td>
+                    <img src="<%= camp.imagem %>" alt="<%= camp.titulo %>" class="thumb-preview" onerror="this.src='/images/hrmj.png'">
+                  </td>
+                  <td style="text-align:center;">
+                    <span class="badge-status <%= camp.status || (camp.ativo ? 'Ativa' : 'Inativa') %>">
+                      <span class="status-dot"></span>
+                      <%= camp.status || (camp.ativo ? 'Ativa' : 'Inativa') %>
+                    </span>
+                  </td>
+                  <td style="text-align:right;">
+                    <div style="display:inline-flex;gap:6px;">
+                      <form action="/adm/campanhas/toggle/<%= camp.id %>" method="POST" style="display:inline;">
+                        <button type="submit" class="btn-table-action" title="Alternar status">
+                          <i class="fas fa-power-off"></i> <%= camp.ativo ? 'Desativar' : 'Ativar' %>
+                        </button>
+                      </form>
+                      <form action="/adm/campanhas/remover/<%= camp.id %>" method="POST" style="display:inline;" onsubmit="return confirm('Deseja realmente remover esta campanha?')">
+                        <button type="submit" class="btn-table-action btn-del" title="Excluir">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function updateFileName(input) {
+      const display = document.getElementById('fileNameDisplay');
+      if (input.files && input.files.length > 0) {
+        display.textContent = input.files[0].name;
+        display.style.color = '#16a34a';
+        display.style.fontWeight = '700';
+      } else {
+        display.textContent = 'Nenhum arquivo escolhido';
+        display.style.color = 'var(--text-muted)';
+        display.style.fontWeight = '400';
+      }
+    }
+  </script>
+</body>
+</html>

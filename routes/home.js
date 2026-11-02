@@ -6,6 +6,11 @@ const ExcelJS = require('exceljs');
 const adClient = require('../utils/adClient');
 const dbAdapter = require('../utils/dbAdapter');
 const permissionsManager = require('../utils/permissions');
+const auditLogger = require('../utils/auditLogger');
+const diagnosticoRede = require('../utils/diagnosticoRede');
+const assistenteTi = require('../utils/assistenteTi');
+const ramaisManager = require('../utils/ramaisManager');
+const campanhasManager = require('../utils/campanhasManager');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const IMAGES_DIR = path.join(__dirname, '..', 'public', 'images');
@@ -40,6 +45,16 @@ function getLocalDateTime(d = new Date()) {
   const timeStr = `${hours}:${minutes}:${seconds}`;
   const isoLocal = `${dateStr}T${timeStr}`;
   return { dateStr, timeStr, isoLocal, displayTime: `${hours}:${minutes}` };
+}
+
+function formatarDataExtenso(d = new Date()) {
+  const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+  const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const diaSemana = diasSemana[d.getDay()];
+  const dia = d.getDate();
+  const mes = meses[d.getMonth()];
+  const ano = d.getFullYear();
+  return `${diaSemana}, ${dia} de ${mes} de ${ano}`;
 }
 
 const DEFAULT_ADMIN_USERS = [
@@ -77,8 +92,106 @@ const PLANTAO_DATA_PATH = path.join(DATA_DIR, 'plantao.json');
 const TI_DAILY_PATH = path.join(DATA_DIR, 'ti_daily.json');
 const PORTAL_CARDS_PATH = path.join(DATA_DIR, 'portal_cards.json');
 
+const DEFAULT_PORTAL_CARDS = [
+  {
+    id: 'sistema-glpi',
+    slug: 'glpi',
+    nome: 'Chamados de TI',
+    descricao: 'Abertura e acompanhamento de chamados e suporte de TI.',
+    categoria: 'Suporte de TI',
+    url: 'http://10.0.10.3/glpi',
+    icone: 'TicketCheck',
+    cor: 'blue',
+    keywords: 'chamados, suporte, glpi, ti, computador, impressora',
+    tipo_alvo: '_blank',
+    ordem: 0,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: 'sistema-sa',
+    slug: 'suite-sa',
+    nome: 'Suite SA',
+    descricao: 'Módulo de gestão estratégica e indicadores administrativos.',
+    categoria: 'Administrativos',
+    url: 'http://10.0.10.183:8080/sa',
+    icone: 'BriefcaseBusiness',
+    cor: 'purple',
+    keywords: 'sa, suite sa, administracao, gestao, indicadores',
+    tipo_alvo: '_blank',
+    ordem: 1,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: 'sistema-tasy',
+    slug: 'tasy',
+    nome: 'Tasy Hospitalar',
+    descricao: 'Prontuário eletrônico do paciente, prescrição médica e evolução clínica.',
+    categoria: 'Assistenciais',
+    url: 'https://tasy.sistemasims.org.br/#/login',
+    icone: 'Globe',
+    cor: 'green',
+    keywords: 'tasy, prontuario, prescricao, paciente, evolucao',
+    tipo_alvo: '_blank',
+    ordem: 2,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: 'sistema-docs',
+    slug: 'documentos-institucionais',
+    nome: 'Documentos Institucionais',
+    descricao: 'Normas, protocolos assistenciais, POPs e fluxos do NQSP.',
+    categoria: 'Qualidade',
+    url: '/documentos',
+    icone: 'FolderGit2',
+    cor: 'amber',
+    keywords: 'pops, normas, protocolos, qualidade, nqsp',
+    tipo_alvo: '_self',
+    ordem: 3,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: 'sistema-cardapio',
+    slug: 'cardapio-refeitorio',
+    nome: 'Cardápio de Hoje',
+    descricao: 'Consulta das refeições diárias e cardápio semanal do refeitório.',
+    categoria: 'Apoio',
+    url: '/refeitorio',
+    icone: 'UtensilsCrossed',
+    cor: 'red',
+    keywords: 'almoco, jantar, refeicao, comida, refeitório, snd',
+    tipo_alvo: '_self',
+    ordem: 4,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: 'sistema-huddle',
+    slug: 'safety-huddle',
+    nome: 'Safety Huddle',
+    descricao: 'Registro diário de presença e alinhamento assistencial das lideranças.',
+    categoria: 'Assistenciais',
+    url: '/huddle',
+    icone: 'ShieldAlert',
+    cor: 'blue',
+    keywords: 'huddle, seguranca do paciente, liderancas, presenca',
+    tipo_alvo: '_self',
+    ordem: 5,
+    status: 'Ativo',
+    ativo: true
+  }
+];
+
 function getPortalCards() {
-  return dbAdapter.readJSON(PORTAL_CARDS_PATH, []);
+  let cards = dbAdapter.readJSON(PORTAL_CARDS_PATH, []);
+  if (!Array.isArray(cards) || cards.length === 0) {
+    cards = DEFAULT_PORTAL_CARDS;
+    dbAdapter.writeJSON(PORTAL_CARDS_PATH, cards);
+  }
+  return cards;
 }
 
 function savePortalCards(data) {
@@ -1067,6 +1180,13 @@ router.get('/', (req, res) => {
   const cardapioHoje = getCardapioHoje();
   const portalCards = getPortalCards();
 
+  const clientIp = (req.headers['x-forwarded-for']
+    ? req.headers['x-forwarded-for'].split(',')[0].trim()
+    : (req.socket.remoteAddress || '172.60.0.2')).replace(/^::ffff:/, '');
+  const dataExtenso = formatarDataExtenso(new Date());
+  const campanhas = campanhasManager.getCampanhas();
+  const ramais = ramaisManager.getRamais();
+
   res.render('home/index', {
     informativos,
     treinamentosAtivos: ativos,
@@ -1075,7 +1195,13 @@ router.get('/', (req, res) => {
     videos,
     cardapioTexto,
     cardapioHoje,
-    portalCards
+    portalCards,
+    clientIp,
+    dataExtenso,
+    campanhas,
+    ramais,
+    user: req.session.user || null,
+    isAuthenticated: !!req.session.isAuthenticated
   });
 });
 
@@ -1235,12 +1361,14 @@ router.get(['/prisma', '/studio', '/adm/prisma', '/ti/prisma'], (req, res) => {
 // ═══════════════════════════════════════════════════════════════
 // ROTAS DO GERENCIADOR DE CARDS & LINKS DO PORTAL (MENU TI)
 // ═══════════════════════════════════════════════════════════════
-router.get(['/adm/cards', '/cards'], requireAdmin, (req, res) => {
+router.get(['/adm/sistemas', '/adm/cards', '/cards'], requireAdmin, (req, res) => {
   const cards = getPortalCards();
   const user = req.session.user || {};
+  const dataExtenso = formatarDataExtenso(new Date());
   res.render('home/adm_cards', {
     cards,
     user,
+    dataExtenso,
     isAuthenticated: req.session.isAuthenticated,
     success: req.session.success || null,
     error: req.session.error || null
@@ -1250,58 +1378,78 @@ router.get(['/adm/cards', '/cards'], requireAdmin, (req, res) => {
 });
 
 router.post('/adm/cards/adicionar', requireAdmin, (req, res) => {
-  const { nome, url, icone, categoria, tipo_alvo, ativo } = req.body;
+  const { slug, nome, descricao, url, icone, categoria, cor, keywords, ordem, status, tipo_alvo, ativo } = req.body;
   if (!nome || !url) {
-    req.session.error = 'Nome e Link/URL são obrigatórios.';
+    req.session.error = 'Nome e Endereço URL são obrigatórios.';
     return res.redirect('/adm/cards');
   }
 
   const cards = getPortalCards();
-  const id = `card-${Date.now()}-${nome.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 20)}`;
+  const rawSlug = (slug || nome).toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+  const id = `sistema-${rawSlug || Date.now()}`;
+
+  const isAtivo = (status === 'Inativo' || ativo === 'false' || ativo === false) ? false : true;
 
   const newCard = {
     id,
+    slug: rawSlug || id,
     nome: nome.trim(),
+    descricao: (descricao || '').trim(),
     url: url.trim(),
-    icone: (icone || 'fas fa-link').trim(),
-    categoria: (categoria || 'Sistemas e Acesso Rápido').trim(),
+    icone: (icone || 'Globe').trim(),
+    categoria: (categoria || 'Administrativos').trim(),
+    cor: (cor || 'blue').trim(),
+    keywords: (keywords || '').trim(),
     tipo_alvo: tipo_alvo === '_self' ? '_self' : '_blank',
-    ativo: ativo === 'false' ? false : true,
-    ordem: cards.length + 1
+    ativo: isAtivo,
+    status: isAtivo ? 'Ativo' : 'Inativo',
+    ordem: !isNaN(parseInt(ordem, 10)) ? parseInt(ordem, 10) : cards.length + 1
   };
 
   cards.push(newCard);
   savePortalCards(cards);
 
-  req.session.success = `Card "${newCard.nome}" adicionado com sucesso!`;
+  auditLogger.logAction(req.session.user, 'SISTEMAS', 'Cadastrar Sistema', `Sistema "${newCard.nome}" (${newCard.slug}) cadastrado`);
+
+  req.session.success = `Sistema "${newCard.nome}" adicionado com sucesso!`;
   res.redirect('/adm/cards');
 });
 
 router.post('/adm/cards/editar/:id', requireAdmin, (req, res) => {
   const { id } = req.params;
-  const { nome, url, icone, categoria, tipo_alvo, ativo, ordem } = req.body;
+  const { slug, nome, descricao, url, icone, categoria, cor, keywords, ordem, status, tipo_alvo, ativo } = req.body;
 
   const cards = getPortalCards();
   const idx = cards.findIndex(c => c.id === id);
 
   if (idx === -1) {
-    req.session.error = 'Card não encontrado.';
+    req.session.error = 'Sistema não encontrado.';
     return res.redirect('/adm/cards');
   }
 
+  const isAtivo = status !== undefined ? (status === 'Ativo') : (ativo !== undefined ? (ativo === 'true' || ativo === true) : cards[idx].ativo);
+
   cards[idx] = {
     ...cards[idx],
+    slug: slug ? slug.trim() : cards[idx].slug,
     nome: nome ? nome.trim() : cards[idx].nome,
+    descricao: descricao !== undefined ? descricao.trim() : (cards[idx].descricao || ''),
     url: url ? url.trim() : cards[idx].url,
     icone: icone ? icone.trim() : cards[idx].icone,
     categoria: categoria ? categoria.trim() : cards[idx].categoria,
+    cor: cor ? cor.trim() : (cards[idx].cor || 'blue'),
+    keywords: keywords !== undefined ? keywords.trim() : (cards[idx].keywords || ''),
     tipo_alvo: tipo_alvo ? (tipo_alvo === '_self' ? '_self' : '_blank') : cards[idx].tipo_alvo,
-    ativo: ativo !== undefined ? (ativo === 'true' || ativo === true) : cards[idx].ativo,
+    ativo: isAtivo,
+    status: isAtivo ? 'Ativo' : 'Inativo',
     ordem: !isNaN(parseInt(ordem, 10)) ? parseInt(ordem, 10) : cards[idx].ordem
   };
 
   savePortalCards(cards);
-  req.session.success = `Card "${cards[idx].nome}" atualizado com sucesso!`;
+
+  auditLogger.logAction(req.session.user, 'SISTEMAS', 'Editar Sistema', `Sistema "${cards[idx].nome}" atualizado`);
+
+  req.session.success = `Sistema "${cards[idx].nome}" atualizado com sucesso!`;
   res.redirect('/adm/cards');
 });
 
@@ -1312,25 +1460,29 @@ router.post(['/adm/cards/toggle-status/:id', '/adm/cards/api/toggle-status/:id']
 
   if (idx === -1) {
     if (req.xhr || req.headers.accept?.includes('json')) {
-      return res.status(404).json({ success: false, error: 'Card não encontrado.' });
+      return res.status(404).json({ success: false, error: 'Sistema não encontrado.' });
     }
-    req.session.error = 'Card não encontrado.';
+    req.session.error = 'Sistema não encontrado.';
     return res.redirect('/adm/cards');
   }
 
   cards[idx].ativo = !(cards[idx].ativo !== false);
+  cards[idx].status = cards[idx].ativo ? 'Ativo' : 'Inativo';
   savePortalCards(cards);
+
+  auditLogger.logAction(req.session.user, 'SISTEMAS', 'Alterar Status', `Sistema "${cards[idx].nome}" ${cards[idx].ativo ? 'ativado' : 'desativado'}`);
 
   if (req.xhr || req.headers.accept?.includes('json')) {
     return res.json({
       success: true,
       ativo: cards[idx].ativo,
-      message: cards[idx].ativo ? `Card "${cards[idx].nome}" ativado com sucesso!` : `Card "${cards[idx].nome}" desativado com sucesso!`,
+      status: cards[idx].status,
+      message: cards[idx].ativo ? `Sistema "${cards[idx].nome}" ativado com sucesso!` : `Sistema "${cards[idx].nome}" desativado com sucesso!`,
       card: cards[idx]
     });
   }
 
-  req.session.success = cards[idx].ativo ? `Card "${cards[idx].nome}" ativado!` : `Card "${cards[idx].nome}" desativado!`;
+  req.session.success = cards[idx].ativo ? `Sistema "${cards[idx].nome}" ativado!` : `Sistema "${cards[idx].nome}" desativado!`;
   res.redirect('/adm/cards');
 });
 
@@ -1341,21 +1493,203 @@ router.all(['/adm/cards/remover/:id', '/adm/cards/deletar/:id'], requireAdmin, (
 
   if (!cardToDelete) {
     if (req.xhr || req.headers.accept?.includes('json')) {
-      return res.status(404).json({ success: false, error: 'Card não encontrado.' });
+      return res.status(404).json({ success: false, error: 'Sistema não encontrado.' });
     }
-    req.session.error = 'Card não encontrado.';
+    req.session.error = 'Sistema não encontrado.';
     return res.redirect('/adm/cards');
   }
 
   cards = cards.filter(c => c.id !== id);
   savePortalCards(cards);
 
+  auditLogger.logAction(req.session.user, 'SISTEMAS', 'Excluir Sistema', `Sistema "${cardToDelete.nome}" excluído`);
+
   if (req.xhr || req.headers.accept?.includes('json')) {
-    return res.json({ success: true, message: `Card "${cardToDelete.nome}" removido com sucesso!` });
+    return res.json({ success: true, message: `Sistema "${cardToDelete.nome}" removido com sucesso!` });
   }
 
-  req.session.success = `Card "${cardToDelete.nome}" excluído com sucesso.`;
+  req.session.success = `Sistema "${cardToDelete.nome}" excluído com sucesso.`;
   res.redirect('/adm/cards');
+});
+
+// ═══════════════════════════════════════════════════════════════
+// ROTAS DE CAMPANHAS INSTITUCIONAIS (METAS OMS, ETC.)
+// ═══════════════════════════════════════════════════════════════
+router.get(['/adm/campanhas', '/campanhas/admin'], requireAdmin, (req, res) => {
+  const campanhas = campanhasManager.getCampanhas();
+  const user = req.session.user || {};
+  const dataExtenso = formatarDataExtenso(new Date());
+  res.render('home/adm_campanhas', {
+    campanhas,
+    user,
+    dataExtenso,
+    isAuthenticated: req.session.isAuthenticated,
+    success: req.session.success || null,
+    error: req.session.error || null
+  });
+  delete req.session.success;
+  delete req.session.error;
+});
+
+router.post('/adm/campanhas/adicionar', requireAdmin, (req, res) => {
+  const { titulo, status } = req.body;
+  if (!titulo || !titulo.trim()) {
+    req.session.error = 'O título interno da campanha é obrigatório.';
+    return res.redirect('/adm/campanhas');
+  }
+
+  let imagem = '/images/hrmj.png';
+  if (req.files && req.files.length > 0) {
+    imagem = `/images/${req.files[0].filename}`;
+  } else if (req.body.imagem && req.body.imagem.trim()) {
+    imagem = req.body.imagem.trim();
+  }
+
+  const nova = campanhasManager.salvarCampanha({
+    titulo: titulo.trim(),
+    imagem,
+    status: status || 'Ativa',
+    ativo: status !== 'Inativa'
+  });
+
+  auditLogger.logAction(req.session.user, 'CAMPANHAS', 'Cadastrar Campanha', `Campanha "${nova.titulo}" cadastrada`);
+  req.session.success = `Campanha "${nova.titulo}" cadastrada com sucesso!`;
+  res.redirect('/adm/campanhas');
+});
+
+router.post(['/adm/campanhas/toggle/:id', '/adm/campanhas/api/toggle/:id'], requireAdmin, (req, res) => {
+  const { id } = req.params;
+  const alterada = campanhasManager.toggleStatusCampanha(id);
+  if (!alterada) {
+    if (req.xhr || req.headers.accept?.includes('json')) {
+      return res.status(404).json({ success: false, error: 'Campanha não encontrada.' });
+    }
+    req.session.error = 'Campanha não encontrada.';
+    return res.redirect('/adm/campanhas');
+  }
+
+  auditLogger.logAction(req.session.user, 'CAMPANHAS', 'Alterar Status', `Campanha "${alterada.titulo}" alterada para ${alterada.status}`);
+
+  if (req.xhr || req.headers.accept?.includes('json')) {
+    return res.json({ success: true, campanha: alterada });
+  }
+  req.session.success = `Campanha "${alterada.titulo}" agora está ${alterada.status}!`;
+  res.redirect('/adm/campanhas');
+});
+
+router.all(['/adm/campanhas/remover/:id', '/adm/campanhas/deletar/:id'], requireAdmin, (req, res) => {
+  const { id } = req.params;
+  campanhasManager.deletarCampanha(id);
+  auditLogger.logAction(req.session.user, 'CAMPANHAS', 'Excluir Campanha', `Campanha ${id} excluída`);
+  if (req.xhr || req.headers.accept?.includes('json')) {
+    return res.json({ success: true, message: 'Campanha excluída com sucesso!' });
+  }
+  req.session.success = 'Campanha excluída com sucesso.';
+  res.redirect('/adm/campanhas');
+});
+
+// ═══════════════════════════════════════════════════════════════
+// ROTAS DE GESTÃO DE RAMAIS INSTITUCIONAIS
+// ═══════════════════════════════════════════════════════════════
+router.get(['/adm/ramais', '/ramais/admin'], requireAdmin, (req, res) => {
+  const ramais = ramaisManager.getRamais();
+  const user = req.session.user || {};
+  res.render('home/adm_ramais', {
+    ramais,
+    user,
+    isAuthenticated: req.session.isAuthenticated,
+    success: req.session.success || null,
+    error: req.session.error || null
+  });
+  delete req.session.success;
+  delete req.session.error;
+});
+
+router.post('/adm/ramais/salvar', requireAdmin, (req, res) => {
+  const { id, ramal, setor, responsavel, localizacao, categoria, ativo } = req.body;
+  if (!ramal || !setor) {
+    req.session.error = 'Número do Ramal e Setor são obrigatórios.';
+    return res.redirect('/adm/ramais');
+  }
+
+  const salvo = ramaisManager.salvarRamal({
+    id,
+    ramal,
+    setor,
+    responsavel,
+    localizacao,
+    categoria,
+    ativo
+  });
+
+  auditLogger.logAction(req.session.user, 'RAMAIS', 'Salvar Ramal', `Ramal ${salvo.ramal} (${salvo.setor}) salvo`);
+  req.session.success = `Ramal "${salvo.ramal}" (${salvo.setor}) salvo com sucesso!`;
+  res.redirect('/adm/ramais');
+});
+
+router.all(['/adm/ramais/remover/:id', '/adm/ramais/deletar/:id'], requireAdmin, (req, res) => {
+  const { id } = req.params;
+  ramaisManager.deletarRamal(id);
+  auditLogger.logAction(req.session.user, 'RAMAIS', 'Excluir Ramal', `Ramal ${id} excluído`);
+  if (req.xhr || req.headers.accept?.includes('json')) {
+    return res.json({ success: true, message: 'Ramal excluído com sucesso!' });
+  }
+  req.session.success = 'Ramal excluído com sucesso.';
+  res.redirect('/adm/ramais');
+});
+
+// ═══════════════════════════════════════════════════════════════
+// ROTAS DE AUDITORIA DE AÇÕES ADMINISTRATIVAS
+// ═══════════════════════════════════════════════════════════════
+router.get(['/adm/auditoria', '/auditoria'], requireAdmin, (req, res) => {
+  const logs = auditLogger.getLogs(200);
+  const user = req.session.user || {};
+  res.render('home/adm_auditoria', {
+    logs,
+    user,
+    isAuthenticated: req.session.isAuthenticated
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// APIS PÚBLICAS DO PORTAL INSTITUCIONAL (DIAGNÓSTICO, IA, RAMAIS)
+// ═══════════════════════════════════════════════════════════════
+router.get('/api/diagnostico-rede', async (req, res) => {
+  try {
+    const clientIp = (req.headers['x-forwarded-for']
+      ? req.headers['x-forwarded-for'].split(',')[0].trim()
+      : (req.socket.remoteAddress || '172.60.0.2')).replace(/^::ffff:/, '');
+    const diag = await diagnosticoRede.executarDiagnostico(clientIp);
+    res.json({ success: true, ...diag });
+  } catch (err) {
+    console.error('Erro em /api/diagnostico-rede:', err);
+    res.status(500).json({ success: false, error: 'Falha ao executar teste de conexão.' });
+  }
+});
+
+router.post('/api/assistente-ti', async (req, res) => {
+  try {
+    const mensagem = req.body.mensagem || req.body.message || '';
+    if (!mensagem || !mensagem.trim()) {
+      return res.status(400).json({ success: false, error: 'Mensagem vazia.' });
+    }
+    const resp = await assistenteTi.processarMensagem(mensagem.trim());
+    res.json({ success: true, ...resp });
+  } catch (err) {
+    console.error('Erro em /api/assistente-ti:', err);
+    res.status(500).json({ success: false, error: 'Falha ao consultar assistente de TI.' });
+  }
+});
+
+router.get('/api/ramais', (req, res) => {
+  const ramais = ramaisManager.getRamais();
+  res.json({ success: true, total: ramais.length, ramais });
+});
+
+router.get('/api/ramais/busca', (req, res) => {
+  const q = req.query.q || '';
+  const resultados = ramaisManager.buscarRamais(q);
+  res.json({ success: true, total: resultados.length, query: q, resultados });
 });
 
 // ═══════════════════════════════════════════════════════════════

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auditoria — Gestão HRMJ</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap');
+    :root {
+      --navy: #1a6b3c; --navy-deep: #0f5c33; --navy-light: #38b870; --navy-glow: rgba(26,107,60,0.16); --vinho: #1e8449;
+      --bg: #f8fafc; --card: #ffffff; --text: #1a1e2e; --text-muted: #5a7a68; --border: rgba(26,107,60,0.12);
+      --shadow-sm: 0 2px 8px rgba(15,92,51,0.06); --shadow-md: 0 6px 24px rgba(15,92,51,0.10);
+      --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --t: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    
+    .admin-header { background: linear-gradient(135deg, var(--navy-deep), var(--navy), var(--navy-light)); box-shadow: 0 4px 28px rgba(15,26,68,0.35); position: sticky; top: 0; z-index: 900; }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; width: 92%; max-width: 1360px; margin: 0 auto; height: 68px; }
+    .logo-img { height: 44px; width: auto; object-fit: contain; }
+    .user-badge { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.12); padding: 7px 16px; border-radius: 99px; font-weight: 700; font-size: 0.8rem; color: white; }
+    .btn-logout { color: #fca5a5; text-decoration: none; font-weight: 700; font-size: 0.72rem; padding: 5px 12px; border-radius: 99px; border: 1.5px solid rgba(254,202,202,0.4); }
+
+    .container { width: 92%; max-width: 1360px; margin: 0 auto; padding: 32px 0 64px; }
+    .breadcrumb { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb a { color: var(--navy); text-decoration: none; }
+    
+    .page-title { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    .page-title h1 { font-size: 1.6rem; font-weight: 900; color: var(--navy-deep); }
+    .page-title p { font-size: 0.88rem; color: var(--text-muted); margin-top: 4px; }
+
+    .card-panel { background: white; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); padding: 24px; }
+
+    .search-input-wrap { position: relative; margin-bottom: 16px; flex: 1; }
+    .search-input-wrap input { width: 100%; padding: 10px 14px 10px 36px; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); font-size: 0.88rem; font-family: inherit; }
+    .search-input-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+
+    .table-responsive { width: 100%; overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.84rem; }
+    .data-table th { background: #f8fafc; color: #475569; font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+    .data-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+
+    .badge-modulo { font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; text-transform: uppercase; }
+    .badge-acao { font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: #f1f5f9; color: #334155; display: inline-block; }
+
+    .btn-table-action { border: 1px solid #cbd5e1; background: white; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; cursor: pointer; text-decoration: none; color: #334155; transition: var(--t); display: inline-flex; align-items: center; gap: 6px; }
+    .btn-table-action:hover { background: #f8fafc; border-color: var(--navy); color: var(--navy-deep); }
+  </style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <div class="header-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="/images/hrmj.png" alt="HRMJ" class="logo-img">
+        <span style="color:white;font-weight:800;font-size:0.95rem;letter-spacing:0.04em;">GESTÃO DA INTRANET HRMJ</span>
+      </div>
+      <div class="user-badge">
+        <i class="fas fa-user-shield"></i>
+        <span><%= typeof user !== 'undefined' && user ? (user.displayName || user.username || '').toUpperCase() : 'ADMIN' %></span>
+        <a href="/auth/logout" class="btn-logout" title="Sair"><i class="fas fa-power-off"></i> Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="/adm"><i class="fas fa-house"></i> Gestão da Intranet</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>Auditoria</span>
+    </div>
+
+    <div class="page-title">
+      <div>
+        <h1>Logs de Auditoria de Ações</h1>
+        <p>Rastreabilidade completa de alterações administrativas no portal institucional.</p>
+      </div>
+      <a href="/adm" class="btn-table-action"><i class="fas fa-arrow-left"></i> Voltar ao Painel</a>
+    </div>
+
+    <div class="card-panel">
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:18px;flex-wrap:wrap;">
+        <div class="search-input-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" id="logFilter" placeholder="Filtrar por usuário, ação, detalhes ou módulo..." oninput="filtrarLogs()">
+        </div>
+        <span style="font-weight:800;font-size:0.82rem;color:var(--text-muted);background:#f1f5f9;padding:6px 14px;border-radius:99px;white-space:nowrap;">
+          <%= logs.length %> evento(s)
+        </span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table" id="logsTable">
+          <thead>
+            <tr>
+              <th style="width:160px;">Data / Hora</th>
+              <th>Usuário</th>
+              <th>Módulo</th>
+              <th>Ação Realizada</th>
+              <th>Detalhes</th>
+              <th>IP Origem</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (logs.length === 0) { %>
+              <tr>
+                <td colspan="6" style="text-align:center;padding:36px;color:var(--text-muted);">
+                  Nenhum registro de auditoria encontrado.
+                </td>
+              </tr>
+            <% } %>
+            <% logs.forEach(l => { 
+                 const d = new Date(l.dataHora);
+                 const dataFormatada = !isNaN(d) ? d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : l.dataHora;
+            %>
+              <tr data-search="<%= ((l.usuario || '') + ' ' + (l.modulo || '') + ' ' + (l.acao || '') + ' ' + (l.detalhes || '') + ' ' + (l.ip || '')).toLowerCase() %>">
+                <td style="white-space:nowrap;font-size:0.78rem;color:var(--text-muted);"><i class="fas fa-clock"></i> <%= dataFormatada %></td>
+                <td><strong><%= l.usuario %></strong></td>
+                <td><span class="badge-modulo"><%= l.modulo %></span></td>
+                <td><span class="badge-acao"><%= l.acao %></span></td>
+                <td style="color:#334155;"><%= l.detalhes %></td>
+                <td style="font-family:monospace;font-size:0.8rem;color:#64748b;"><%= l.ip || '172.60.0.2' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function filtrarLogs() {
+      const q = document.getElementById('logFilter').value.toLowerCase().trim();
+      const rows = document.querySelectorAll('#logsTable tbody tr');
+      rows.forEach(tr => {
+        const text = tr.getAttribute('data-search') || '';
+        tr.style.display = (!q || text.includes(q)) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

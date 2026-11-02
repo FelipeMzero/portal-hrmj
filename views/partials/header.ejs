@@ -1,33 +1,50 @@
-<header>
+<header class="main-portal-header">
   <div class="header-flex">
-    <div class="header-ribbon">
-      <a href="/" style="display:flex;align-items:center;">
+    <!-- Identificação Institucional -->
+    <div class="header-ribbon" style="display:flex;align-items:center;gap:14px;">
+      <a href="/" style="display:flex;align-items:center;text-decoration:none;">
         <img src="/images/hrmj.png" alt="Hospital Regional Menino Jesus - HRMJ" class="logo-img" style="height:44px;width:auto;object-fit:contain;">
       </a>
-      <div class="unified-campaign-badge" title="Hospital Regional Menino Jesus - HRMJ">
-        <div class="badge-icons">
-          <i class="fas fa-hospital"></i>
-        </div>
-        <span>Hospital Regional Menino Jesus — HRMJ</span>
+      
+      <!-- Trilha de navegação (Breadcrumbs) -->
+      <div class="header-breadcrumbs-tag" style="display:flex;align-items:center;gap:6px;font-size:0.75rem;font-weight:700;color:rgba(255,255,255,0.85);background:rgba(0,0,0,0.18);padding:4px 12px;border-radius:99px;border:1px solid rgba(255,255,255,0.15);">
+        <span>Portal institucional</span>
+        <i class="fas fa-chevron-right" style="font-size:0.6rem;opacity:0.6;"></i>
+        <span style="color:#a7f3d0;" id="headerCurrentPage">Início</span>
       </div>
     </div>
+
+    <!-- Status de Conexão & IP da Máquina -->
+    <% const headerIp = (typeof clientIp !== 'undefined' && clientIp) ? clientIp : '172.60.0.2'; %>
+    <div class="connection-status-bar" style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.12);padding:5px 14px;border-radius:99px;border:1px solid rgba(255,255,255,0.22);font-size:0.75rem;font-weight:700;color:white;">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="display:inline-block;width:8px;height:8px;background:#34d399;border-radius:50%;box-shadow:0 0 8px #34d399;animation:pulseDot 2s infinite;"></span>
+        <span style="letter-spacing:0.02em;">Rede institucional</span>
+      </div>
+      <span style="opacity:0.4;">|</span>
+      <span style="font-family:monospace;letter-spacing:0.03em;">IP: <%= headerIp %></span>
+      <button onclick="abrirDiagnosticoRede()" style="background:rgba(255,255,255,0.2);border:none;color:white;padding:3px 10px;border-radius:99px;font-size:0.7rem;font-weight:800;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.35)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">
+        Testar conexão
+      </button>
+    </div>
     
+    <!-- Atalhos Rápidos & Perfil -->
     <nav style="display:flex;align-items:center;gap:8px;">
       <!-- Global Search Button (Ctrl+K) -->
       <button class="nav-link-talentos" onclick="openGlobalSearch()" title="Busca Global (Ctrl+K)" style="cursor:pointer;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);">
         <i class="fas fa-magnifying-glass"></i> <span style="font-size:0.75rem;opacity:0.85;">Busca</span> <kbd style="font-size:0.65rem;background:rgba(0,0,0,0.2);padding:2px 5px;border-radius:4px;margin-left:2px;">Ctrl+K</kbd>
       </button>
 
-      <!-- Unified Calendar Link -->
-      <a href="/calendario" class="nav-link-talentos" title="Calendário de Reuniões & Eventos" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);">
-        <i class="fas fa-calendar-alt"></i> <span style="font-size:0.75rem;">Calendário</span>
+      <!-- Atalho: Link para Gestão -->
+      <a href="/adm" class="nav-link-talentos" title="Painel de Gestão da Intranet" style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.3);font-weight:800;">
+        <i class="fas fa-sliders"></i> <span style="font-size:0.75rem;">Gestão</span>
       </a>
 
       <!-- Notification Bell -->
       <div style="position:relative;display:inline-block;">
         <button id="btnNotif" class="nav-link-talentos" onclick="toggleNotifications()" title="Notificações & Pendências" style="cursor:pointer;position:relative;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);">
           <i class="fas fa-bell"></i>
-          <span id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#dc2626;color:white;font-size:0.65rem;font-weight:900;padding:2px 6px;border-radius:99px;border:2px solid #6b1d29;">0</span>
+          <span id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#dc2626;color:white;font-size:0.65rem;font-weight:900;padding:2px 6px;border-radius:99px;border:2px solid #0f3d23;">0</span>
         </button>
 
         <div id="dropdownNotif" style="display:none;position:absolute;right:0;top:42px;width:320px;background:white;color:#1e293b;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.2);border:1px solid rgba(0,0,0,0.1);z-index:99999;padding:12px;font-family:'Outfit',sans-serif;">
@@ -41,21 +58,111 @@
         </div>
       </div>
 
+      <!-- Perfil / Iniciais: HR -->
+      <div style="display:flex;align-items:center;gap:6px;margin-left:4px;" title="Hospital Regional Menino Jesus">
+        <div style="width:34px;height:34px;border-radius:50%;background:#ffffff;color:#0f5c33;font-weight:900;font-size:0.82rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.2);border:2px solid #a7f3d0;">
+          <%= (typeof user !== 'undefined' && user && user.username) ? user.username.slice(0, 2).toUpperCase() : 'HR' %>
+        </div>
+      </div>
+
       <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
-        <a href="/adm" class="nav-link-talentos" style="margin-left:4px;">
-          <i class="fas fa-user-shield"></i> Painel TI
-        </a>
-        <a href="/auth/logout" class="nav-link-talentos" style="background:rgba(255,100,100,0.15);border-color:rgba(255,100,100,0.3);">
-          <i class="fas fa-power-off"></i> Sair
-        </a>
-      <% } else { %>
-        <a href="https://institutomaissaude.gupy.io/" target="_blank" class="nav-link-talentos">
-          <i class="fas fa-user-tie"></i> Trabalhe Conosco
+        <a href="/auth/logout" class="nav-link-talentos" style="background:rgba(255,100,100,0.2);border-color:rgba(255,100,100,0.4);" title="Encerrar sessão">
+          <i class="fas fa-power-off"></i>
         </a>
       <% } %>
     </nav>
   </div>
 </header>
+
+<style>
+  @keyframes pulseDot {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52,211,153,0.7); }
+    70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(52,211,153,0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52,211,153,0); }
+  }
+  @media (max-width: 900px) {
+    .connection-status-bar { display: none !important; }
+    .header-breadcrumbs-tag { display: none !important; }
+  }
+</style>
+
+<!-- 2.4 Modal / Janela Pop-up: Teste de Conexão (Diagnóstico Rápido) -->
+<div id="modalDiagnosticoRede" class="modal" role="dialog" aria-modal="true" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(6px);z-index:999999;align-items:center;justify-content:center;padding:20px;font-family:'Outfit',sans-serif;">
+  <div style="background:white;width:100%;max-width:540px;border-radius:18px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.3);overflow:hidden;border:1px solid rgba(0,0,0,0.1);animation:fadeSlideUp 0.25s ease;">
+    <div style="padding:18px 24px;border-bottom:1px solid #e2e8f0;background:#f8faf9;display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:36px;height:36px;border-radius:10px;background:#dcfce7;color:#166534;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">
+          <i class="fas fa-network-wired"></i>
+        </div>
+        <div>
+          <h3 style="font-size:1.15rem;font-weight:900;color:#0f5c33;margin:0;">Teste de conexão</h3>
+          <span style="font-size:0.76rem;color:#64748b;font-weight:700;">IP da Estação: <code style="color:#0f5c33;background:#e2e8f0;padding:1px 6px;border-radius:4px;"><%= headerIp %></code></span>
+        </div>
+      </div>
+      <button onclick="fecharDiagnosticoRede()" style="background:none;border:none;font-size:1.4rem;color:#94a3b8;cursor:pointer;line-height:1;">&times;</button>
+    </div>
+
+    <div style="padding:22px 24px;">
+      <div id="diagnosticoLoading" style="text-align:center;padding:30px 10px;display:none;">
+        <i class="fas fa-spinner fa-spin" style="font-size:2rem;color:var(--vinho);"></i>
+        <div style="margin-top:10px;font-weight:700;font-size:0.88rem;color:#475569;">Executando testes de conectividade...</div>
+      </div>
+
+      <div id="diagnosticoResultados" style="display:flex;flex-direction:column;gap:12px;">
+        <!-- Item 1: Internet -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+          <div>
+            <div style="font-weight:800;font-size:0.88rem;color:#0f172a;">1. Internet</div>
+            <div style="font-size:0.74rem;color:#64748b;">Destino do teste: <strong>8.8.8.8</strong> (DNS Global)</div>
+          </div>
+          <div style="text-align:right;">
+            <span style="background:#dcfce7;color:#166534;border:1px solid #bbf7d0;font-size:0.75rem;font-weight:800;padding:3px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;" id="statusDiagInternet">
+              <i class="fas fa-check-circle"></i> Internet OK
+            </span>
+            <div style="font-size:0.7rem;color:#64748b;margin-top:2px;" id="latenciaDiagInternet">18ms</div>
+          </div>
+        </div>
+
+        <!-- Item 2: Sistema TASY -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+          <div>
+            <div style="font-weight:800;font-size:0.88rem;color:#0f172a;">2. Sistema TASY</div>
+            <div style="font-size:0.74rem;color:#64748b;">Destino do teste: <strong>10.0.10.11</strong> (Prontuário)</div>
+          </div>
+          <div style="text-align:right;">
+            <span style="background:#dcfce7;color:#166534;border:1px solid #bbf7d0;font-size:0.75rem;font-weight:800;padding:3px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;" id="statusDiagTasy">
+              <i class="fas fa-check-circle"></i> Comunicação com o TASY OK
+            </span>
+            <div style="font-size:0.7rem;color:#64748b;margin-top:2px;" id="latenciaDiagTasy">3ms</div>
+          </div>
+        </div>
+
+        <!-- Item 3: AD HRMJ -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+          <div>
+            <div style="font-weight:800;font-size:0.88rem;color:#0f172a;">3. Controlador de Domínio (AD)</div>
+            <div style="font-size:0.74rem;color:#64748b;">Destino do teste: <strong>10.172.0.28</strong> (Autenticação)</div>
+          </div>
+          <div style="text-align:right;">
+            <span style="background:#dcfce7;color:#166534;border:1px solid #bbf7d0;font-size:0.75rem;font-weight:800;padding:3px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;" id="statusDiagAD">
+              <i class="fas fa-check-circle"></i> AD HRMJ OK
+            </span>
+            <div style="font-size:0.7rem;color:#64748b;margin-top:2px;" id="latenciaDiagAD">2ms</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <button onclick="carregarDiagnosticoRede()" style="background:linear-gradient(135deg, #0f5c33, #1e8449);color:white;border:none;padding:10px 20px;border-radius:99px;font-size:0.85rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(26,107,60,0.25);">
+          <i class="fas fa-rotate"></i> Testar novamente
+        </button>
+        <span style="font-size:0.73rem;color:#64748b;font-style:italic;">
+          * Os testes são executados pelo servidor da intranet.
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Global Search Modal Overlay -->
 <div id="modalGlobalSearch" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(6px);z-index:999999;align-items:flex-start;justify-content:center;padding-top:80px;font-family:'Outfit',sans-serif;">
@@ -72,6 +179,56 @@
 </div>
 
 <script>
+  function abrirDiagnosticoRede() {
+    const m = document.getElementById('modalDiagnosticoRede');
+    if (m) {
+      m.style.display = 'flex';
+      carregarDiagnosticoRede();
+    }
+  }
+
+  function fecharDiagnosticoRede() {
+    const m = document.getElementById('modalDiagnosticoRede');
+    if (m) m.style.display = 'none';
+  }
+
+  function carregarDiagnosticoRede() {
+    const loading = document.getElementById('diagnosticoLoading');
+    const resultados = document.getElementById('diagnosticoResultados');
+    if (loading) loading.style.display = 'block';
+    if (resultados) resultados.style.opacity = '0.4';
+
+    fetch('/api/diagnostico-rede')
+      .then(res => res.json())
+      .then(data => {
+        if (loading) loading.style.display = 'none';
+        if (resultados) resultados.style.opacity = '1';
+        if (data && data.itens) {
+          const itemNet = data.itens.find(i => i.id === 'internet');
+          const itemTasy = data.itens.find(i => i.id === 'tasy');
+          const itemAD = data.itens.find(i => i.id === 'ad');
+
+          if (itemNet) {
+            document.getElementById('statusDiagInternet').innerHTML = `<i class="fas fa-check-circle"></i> ${itemNet.statusTexto}`;
+            document.getElementById('latenciaDiagInternet').innerText = itemNet.latencia;
+          }
+          if (itemTasy) {
+            document.getElementById('statusDiagTasy').innerHTML = `<i class="fas fa-check-circle"></i> ${itemTasy.statusTexto}`;
+            document.getElementById('latenciaDiagTasy').innerText = itemTasy.latencia;
+          }
+          if (itemAD) {
+            document.getElementById('statusDiagAD').innerHTML = `<i class="fas fa-check-circle"></i> ${itemAD.statusTexto}`;
+            document.getElementById('latenciaDiagAD').innerText = itemAD.latencia;
+          }
+        }
+      })
+      .catch(err => {
+        if (loading) loading.style.display = 'none';
+        if (resultados) resultados.style.opacity = '1';
+        console.error('Falha no diagnóstico:', err);
+      });
+  }
+
   function openGlobalSearch() {
     const modal = document.getElementById('modalGlobalSearch');
     const input = document.getElementById('globalSearchInput');
@@ -91,7 +248,6 @@
     if (dd) dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
   }
 
-  // Keyboard shortcut Ctrl+K
   document.addEventListener('keydown', function(e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
@@ -99,12 +255,12 @@
     }
     if (e.key === 'Escape') {
       closeGlobalSearch();
+      fecharDiagnosticoRede();
       const dd = document.getElementById('dropdownNotif');
       if (dd) dd.style.display = 'none';
     }
   });
 
-  // Global search AJAX
   document.addEventListener('DOMContentLoaded', function() {
     const input = document.getElementById('globalSearchInput');
     const container = document.getElementById('globalSearchResults');
@@ -133,7 +289,7 @@
                 html += `
                   <a href="${item.url}" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;text-decoration:none;background:#f8faf9;border:1px solid #e2e8f0;transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8faf9'">
                     <div style="display:flex;align-items:center;gap:12px;">
-                      <div style="width:34px;height:34px;border-radius:8px;background:rgba(156,56,79,0.08);color:var(--vinho);display:flex;align-items:center;justify-content:center;">
+                      <div style="width:34px;height:34px;border-radius:8px;background:rgba(26,107,60,0.08);color:var(--navy);display:flex;align-items:center;justify-content:center;">
                         <i class="${item.icon || 'fas fa-link'}"></i>
                       </div>
                       <div>
@@ -151,7 +307,6 @@
       });
     }
 
-    // Load Notifications
     fetch('/api/notifications')
       .then(res => res.json())
       .then(data => {
@@ -178,6 +333,7 @@
         } else {
           if (listContainer) listContainer.innerHTML = '<div style="text-align:center;padding:14px;color:#16a34a;font-weight:700;font-size:0.78rem;"><i class="fas fa-check-circle"></i> Nenhuma pendência atrasada!</div>';
         }
-      });
+      })
+      .catch(() => {});
   });
 </script>

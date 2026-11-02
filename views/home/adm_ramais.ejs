@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão de Ramais — Gestão HRMJ</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap');
+    :root {
+      --navy: #1a6b3c; --navy-deep: #0f5c33; --navy-light: #38b870; --navy-glow: rgba(26,107,60,0.16); --vinho: #1e8449;
+      --bg: #f8fafc; --card: #ffffff; --text: #1a1e2e; --text-muted: #5a7a68; --border: rgba(26,107,60,0.12);
+      --shadow-sm: 0 2px 8px rgba(15,92,51,0.06); --shadow-md: 0 6px 24px rgba(15,92,51,0.10);
+      --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --t: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    
+    .admin-header { background: linear-gradient(135deg, var(--navy-deep), var(--navy), var(--navy-light)); box-shadow: 0 4px 28px rgba(15,26,68,0.35); position: sticky; top: 0; z-index: 900; }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; width: 92%; max-width: 1360px; margin: 0 auto; height: 68px; }
+    .logo-img { height: 44px; width: auto; object-fit: contain; }
+    .user-badge { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.12); padding: 7px 16px; border-radius: 99px; font-weight: 700; font-size: 0.8rem; color: white; }
+    .btn-logout { color: #fca5a5; text-decoration: none; font-weight: 700; font-size: 0.72rem; padding: 5px 12px; border-radius: 99px; border: 1.5px solid rgba(254,202,202,0.4); }
+
+    .container { width: 92%; max-width: 1360px; margin: 0 auto; padding: 32px 0 64px; }
+    .breadcrumb { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .breadcrumb a { color: var(--navy); text-decoration: none; }
+    
+    .page-title { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    .page-title h1 { font-size: 1.6rem; font-weight: 900; color: var(--navy-deep); }
+    .page-title p { font-size: 0.88rem; color: var(--text-muted); margin-top: 4px; }
+
+    .grid-layout { display: grid; grid-template-columns: 360px 1fr; gap: 28px; }
+    @media (max-width: 960px) { .grid-layout { grid-template-columns: 1fr; } }
+
+    .card-panel { background: white; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); padding: 24px; }
+    .card-panel h2 { font-size: 1.15rem; font-weight: 800; color: var(--navy-deep); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--navy-deep); margin-bottom: 5px; }
+    .form-control { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); font-size: 0.88rem; font-family: inherit; }
+    .form-control:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px var(--navy-glow); }
+
+    .btn-submit { background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: white; border: none; padding: 11px 20px; border-radius: var(--radius-sm); font-weight: 800; font-size: 0.88rem; cursor: pointer; width: 100%; transition: var(--t); display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px var(--navy-glow); }
+    .btn-submit:hover { opacity: 0.95; transform: translateY(-1px); }
+
+    .search-input-wrap { position: relative; margin-bottom: 16px; }
+    .search-input-wrap input { width: 100%; padding: 9px 14px 9px 36px; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); font-size: 0.88rem; font-family: inherit; }
+    .search-input-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+
+    .table-responsive { width: 100%; overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.86rem; }
+    .data-table th { background: #f8fafc; color: #475569; font-weight: 800; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; }
+    .data-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+
+    .ramal-pill { font-size: 0.95rem; font-weight: 900; color: var(--navy-deep); background: #f0fdf4; border: 1.5px solid #bbf7d0; padding: 3px 10px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px; }
+    .cat-badge { font-size: 0.72rem; font-weight: 700; background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 4px; display: inline-block; }
+
+    .btn-table-action { border: 1px solid #cbd5e1; background: white; padding: 5px 10px; border-radius: 6px; font-weight: 700; font-size: 0.76rem; cursor: pointer; text-decoration: none; color: #334155; transition: var(--t); display: inline-flex; align-items: center; gap: 4px; }
+    .btn-table-action:hover { background: #f8fafc; border-color: var(--navy); color: var(--navy-deep); }
+    .btn-table-action.btn-del { color: #dc2626; border-color: #fecaca; }
+    .btn-table-action.btn-del:hover { background: #fee2e2; }
+
+    .alert { padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 20px; font-weight: 600; font-size: 0.88rem; display: flex; align-items: center; gap: 10px; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  </style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <div class="header-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="/images/hrmj.png" alt="HRMJ" class="logo-img">
+        <span style="color:white;font-weight:800;font-size:0.95rem;letter-spacing:0.04em;">GESTÃO DA INTRANET HRMJ</span>
+      </div>
+      <div class="user-badge">
+        <i class="fas fa-user-shield"></i>
+        <span><%= typeof user !== 'undefined' && user ? (user.displayName || user.username || '').toUpperCase() : 'ADMIN' %></span>
+        <a href="/auth/logout" class="btn-logout" title="Sair"><i class="fas fa-power-off"></i> Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="/adm"><i class="fas fa-house"></i> Gestão da Intranet</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>Gestão de Ramais</span>
+    </div>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert alert-success"><i class="fas fa-check-circle"></i> <%= success %></div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> <%= error %></div>
+    <% } %>
+
+    <div class="page-title">
+      <div>
+        <h1>Gestão de Ramais Telefônicos</h1>
+        <p>Cadastre e mantenha os números de contato dos setores e coordenações do HRMJ.</p>
+      </div>
+      <a href="/adm" class="btn-table-action" style="padding:8px 16px;"><i class="fas fa-arrow-left"></i> Voltar ao Painel</a>
+    </div>
+
+    <div class="grid-layout">
+      <!-- Form Panel -->
+      <div class="card-panel">
+        <h2 id="formTitle"><i class="fas fa-phone-plus"></i> Novo Ramal</h2>
+
+        <form action="/adm/ramais/salvar" method="POST">
+          <input type="hidden" id="ramalId" name="id" value="">
+
+          <div class="form-group">
+            <label for="ramalNum">Número do Ramal *</label>
+            <input type="text" id="ramalNum" name="ramal" class="form-control" placeholder="Ex.: 761" required>
+          </div>
+
+          <div class="form-group">
+            <label for="setor">Setor / Descrição *</label>
+            <input type="text" id="setor" name="setor" class="form-control" placeholder="Ex.: Tecnologia da Informação - Coordenação" required>
+          </div>
+
+          <div class="form-group">
+            <label for="responsavel">Responsável / Referência</label>
+            <input type="text" id="responsavel" name="responsavel" class="form-control" placeholder="Ex.: Coordenação de TI">
+          </div>
+
+          <div class="form-group">
+            <label for="localizacao">Localização Física</label>
+            <input type="text" id="localizacao" name="localizacao" class="form-control" placeholder="Ex.: Prédio Administrativo">
+          </div>
+
+          <div class="form-group">
+            <label for="categoria">Categoria</label>
+            <select id="categoria" name="categoria" class="form-control">
+              <option value="TI">Tecnologia da Informação (TI)</option>
+              <option value="Diretoria">Diretoria</option>
+              <option value="Administrativo">Administrativo</option>
+              <option value="Assistencial">Assistencial</option>
+              <option value="Qualidade">Qualidade / NQSP</option>
+              <option value="Apoio">Apoio / Hotelaria</option>
+              <option value="Educação">Educação Permanente (NEP)</option>
+              <option value="Geral">Geral</option>
+            </select>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:20px;">
+            <button type="submit" class="btn-submit" style="flex:1;">
+              <i class="fas fa-check"></i> Salvar Ramal
+            </button>
+            <button type="button" class="btn-table-action" onclick="resetRamalForm()" style="padding:10px 14px;">
+              Limpar
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Table Panel -->
+      <div class="card-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <h2><i class="fas fa-address-book"></i> Ramais Cadastrados</h2>
+          <span style="font-weight:800;font-size:0.82rem;color:var(--text-muted);background:#f1f5f9;padding:4px 10px;border-radius:99px;">
+            <%= ramais.length %> ramal(is)
+          </span>
+        </div>
+
+        <div class="search-input-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" id="filterInput" placeholder="Filtrar por número, setor ou responsável..." oninput="filtrarRamais()">
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table" id="ramaisTable">
+            <thead>
+              <tr>
+                <th style="width:90px;">Ramal</th>
+                <th>Setor / Descrição</th>
+                <th>Responsável</th>
+                <th>Categoria</th>
+                <th style="text-align:right;">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% ramais.forEach(r => { %>
+                <tr data-search="<%= (r.ramal + ' ' + r.setor + ' ' + (r.responsavel || '') + ' ' + (r.localizacao || '')).toLowerCase() %>">
+                  <td>
+                    <span class="ramal-pill"><i class="fas fa-phone-volume"></i> <%= r.ramal %></span>
+                  </td>
+                  <td>
+                    <strong><%= r.setor %></strong>
+                    <% if (r.localizacao) { %>
+                      <div style="font-size:0.72rem;color:var(--text-muted);"><i class="fas fa-location-dot"></i> <%= r.localizacao %></div>
+                    <% } %>
+                  </td>
+                  <td><%= r.responsavel || '-' %></td>
+                  <td><span class="cat-badge"><%= r.categoria || 'Geral' %></span></td>
+                  <td style="text-align:right;">
+                    <div style="display:inline-flex;gap:6px;">
+                      <button type="button" class="btn-table-action" onclick='editarRamal(<%- JSON.stringify(r) %>)' title="Editar">
+                        <i class="fas fa-pen"></i>
+                      </button>
+                      <form action="/adm/ramais/remover/<%= r.id %>" method="POST" style="display:inline;" onsubmit="return confirm('Excluir ramal <%= r.ramal %>?')">
+                        <button type="submit" class="btn-table-action btn-del" title="Excluir">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function filtrarRamais() {
+      const q = document.getElementById('filterInput').value.toLowerCase().trim();
+      const rows = document.querySelectorAll('#ramaisTable tbody tr');
+      rows.forEach(tr => {
+        const text = tr.getAttribute('data-search') || '';
+        tr.style.display = (!q || text.includes(q)) ? '' : 'none';
+      });
+    }
+
+    function editarRamal(r) {
+      document.getElementById('ramalId').value = r.id || '';
+      document.getElementById('ramalNum').value = r.ramal || '';
+      document.getElementById('setor').value = r.setor || '';
+      document.getElementById('responsavel').value = r.responsavel || '';
+      document.getElementById('localizacao').value = r.localizacao || '';
+      document.getElementById('categoria').value = r.categoria || 'Geral';
+      document.getElementById('formTitle').innerHTML = '<i class="fas fa-pen-to-square"></i> Editar Ramal ' + r.ramal;
+      window.scrollTo({ top: 120, behavior: 'smooth' });
+    }
+
+    function resetRamalForm() {
+      document.getElementById('ramalId').value = '';
+      document.getElementById('ramalNum').value = '';
+      document.getElementById('setor').value = '';
+      document.getElementById('responsavel').value = '';
+      document.getElementById('localizacao').value = '';
+      document.getElementById('categoria').value = 'TI';
+      document.getElementById('formTitle').innerHTML = '<i class="fas fa-phone-plus"></i> Novo Ramal';
+    }
+  </script>
+</body>
+</html>
