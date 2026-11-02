@@ -320,6 +320,7 @@ const tiDaily = {
     const elSucc = document.querySelector('.daily-resposta[data-id="7"]');
     const elFail = document.querySelector('.daily-resposta[data-id="15"]');
     const badge = document.getElementById('backup-rate-display');
+    const nocVeeam = document.getElementById('noc-veeam-val');
     if (!badge || !elTotal || !elSucc) return;
 
     const t = parseFloat(elTotal.value) || 0;
@@ -334,6 +335,10 @@ const tiDaily = {
     }
 
     const pct = Math.round((s / t * 100));
+    if (nocVeeam) {
+      nocVeeam.textContent = pct + '% Sucesso (' + s + '/' + t + ' Jobs)';
+    }
+
     if (pct >= 100 && f === 0) {
       badge.innerHTML = '<i class="fas fa-circle-check"></i> Sucesso: <strong>' + pct + '%</strong> (Tudo OK)';
       badge.style.background = 'var(--green-bg)';
@@ -349,6 +354,33 @@ const tiDaily = {
       badge.style.background = 'var(--red-bg)';
       badge.style.color = 'var(--red)';
       badge.style.borderColor = 'var(--red-border)';
+    }
+  },
+
+  atualizarTempBadge: function(val) {
+    const pill = document.getElementById('temp-gauge-pill');
+    const nocCpd = document.getElementById('noc-cpd-val');
+    const t = parseFloat(String(val).replace(',', '.'));
+    if (!isNaN(t) && t > 0) {
+      if (nocCpd) nocCpd.textContent = t.toFixed(1) + '°C · Dual A/C OK';
+      if (pill) {
+        if (t <= 21) {
+          pill.innerHTML = '<i class="fas fa-snowflake"></i> ' + t.toFixed(1) + '°C (Climatização Ideal)';
+          pill.style.background = 'var(--green-bg)';
+          pill.style.color = 'var(--green)';
+          pill.style.borderColor = 'var(--green-border)';
+        } else if (t <= 24) {
+          pill.innerHTML = '<i class="fas fa-temperature-arrow-up"></i> ' + t.toFixed(1) + '°C (Atenção)';
+          pill.style.background = 'var(--amber-bg)';
+          pill.style.color = 'var(--amber)';
+          pill.style.borderColor = 'var(--amber-border)';
+        } else {
+          pill.innerHTML = '<i class="fas fa-fire"></i> ' + t.toFixed(1) + '°C (Alerta Térmico)';
+          pill.style.background = 'var(--red-bg)';
+          pill.style.color = 'var(--red)';
+          pill.style.borderColor = 'var(--red-border)';
+        }
+      }
     }
   },
 
@@ -370,6 +402,16 @@ const tiDaily = {
 
       case 'numero':
         var numClean = (valor !== null && valor !== undefined && valor !== '') ? Math.abs(parseFloat(valor) || 0) : '';
+        if (p.id === 2 || p.id === '2') {
+          html = '<div class="daily-pergunta" data-id="' + p.id + '">';
+          html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
+          html += '  <label class="daily-label" style="margin:0;"><span>' + p.texto + ' <span class="daily-required">*</span></span></label>';
+          html += '  <span id="temp-gauge-pill" class="temp-status-pill" style="background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);"><i class="fas fa-snowflake"></i> Climatização Ideal</span>';
+          html += '</div>';
+          html += '<input type="number" step="0.5" min="0" oninput="tiDaily.atualizarTempBadge(this.value)" class="daily-resposta form-control" data-id="' + p.id + '" value="' + numClean + '" placeholder="' + (p.placeholder || 'Ex: 18.0') + '">';
+          html += '</div>';
+          return html;
+        }
         html += '<input type="number" step="0.1" min="0" oninput="if(this.value < 0) this.value = 0" class="daily-resposta form-control" data-id="' + p.id + '" value="' + numClean + '" placeholder="' + (p.placeholder || '') + '">';
         break;
 
@@ -492,6 +534,11 @@ const tiDaily = {
         setVal('44', res.vmsLigadas);
         setVal('45', res.vmsDesligadas);
         
+        const nocPve = document.getElementById('noc-proxmox-val');
+        if (nocPve) {
+          nocPve.textContent = `PVE1 & PVE2 Online (${res.vmsLigadas} VMs On / ${res.vmsDesligadas} Off)`;
+        }
+
         self.showToast('Telemetria Proxmox coletada com sucesso!', 'success');
       }
       btns.forEach(b => {
