@@ -14,7 +14,7 @@
       </div>
     </div>
 
-    <!-- Status de Conexão & IP da Máquina -->
+    <!-- Status de Conexão & IP da Máquina (Minha Estação & Teste Unificados) -->
     <% const headerIp = (typeof clientIp !== 'undefined' && clientIp) ? clientIp : '172.60.0.2'; %>
     <div class="connection-status-bar" style="display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.14); padding:6px 14px; border-radius:99px; border:1px solid rgba(255,255,255,0.25); font-size:0.75rem; font-weight:700; color:white;">
       <div style="display:flex; align-items:center; gap:6px;">
@@ -23,8 +23,8 @@
       </div>
       <span style="opacity:0.4;">|</span>
       <span style="font-family:monospace; letter-spacing:0.03em;">IP: <%= headerIp %></span>
-      <button onclick="abrirDiagnosticoRede()" style="background:rgba(255,255,255,0.22); border:none; color:white; padding:3px 10px; border-radius:99px; font-size:0.7rem; font-weight:800; cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.38)'" onmouseout="this.style.background='rgba(255,255,255,0.22)'">
-        Testar conexão
+      <button onclick="abrirDiagnosticoRede()" style="background:rgba(255,255,255,0.22); border:none; color:white; padding:3px 12px; border-radius:99px; font-size:0.72rem; font-weight:800; cursor:pointer; transition:all 0.2s; display:inline-flex; align-items:center; gap:5px;" onmouseover="this.style.background='rgba(255,255,255,0.38)'" onmouseout="this.style.background='rgba(255,255,255,0.22)'">
+        <i class="fas fa-desktop"></i> Minha Estação
       </button>
     </div>
     
@@ -86,78 +86,121 @@
   }
 </style>
 
-<!-- 2.4 Modal / Janela Pop-up: Teste de Conexão (Diagnóstico Rápido) -->
+<!-- 2.4 Modal / Janela Pop-up: Minha Estação & Teste de Conexão Unificados -->
 <div id="modalDiagnosticoRede" class="modal" role="dialog" aria-modal="true" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(6px); z-index:999999; align-items:center; justify-content:center; padding:20px; font-family:'Outfit',sans-serif;">
-  <div style="background:white; width:100%; max-width:540px; border-radius:18px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.3); overflow:hidden; border:1px solid rgba(0,0,0,0.1); animation:fadeSlideUp 0.25s ease;">
+  <div style="background:white; width:100%; max-width:580px; border-radius:18px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.3); overflow:hidden; border:1px solid rgba(0,0,0,0.1); animation:fadeSlideUp 0.25s ease;">
     <div style="padding:18px 24px; border-bottom:1px solid #e2e8f0; background:#f8faf9; display:flex; align-items:center; justify-content:space-between;">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <div style="width:36px; height:36px; border-radius:10px; background:#dcfce7; color:#166534; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
-          <i class="fas fa-network-wired"></i>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,#6b1d29,#9c384f); color:white; display:flex; align-items:center; justify-content:center; font-size:1.15rem; box-shadow:0 4px 12px rgba(107,29,41,0.25);">
+          <i class="fas fa-desktop"></i>
         </div>
         <div>
-          <h3 style="font-size:1.15rem; font-weight:900; color:#1e293b; margin:0;">Teste de conexão</h3>
-          <span style="font-size:0.76rem; color:#64748b; font-weight:700;">IP da Estação: <code style="color:#0f5c33; background:#e2e8f0; padding:1px 6px; border-radius:4px;"><%= headerIp %></code></span>
+          <h3 style="font-size:1.15rem; font-weight:900; color:#1e293b; margin:0;">Minha Estação & Diagnóstico de Rede</h3>
+          <span style="font-size:0.75rem; color:#64748b; font-weight:700;">Informações da máquina e testes de conectividade</span>
         </div>
       </div>
       <button onclick="fecharDiagnosticoRede()" style="background:none; border:none; font-size:1.4rem; color:#94a3b8; cursor:pointer; line-height:1;">&times;</button>
     </div>
 
     <div style="padding:22px 24px;">
-      <div id="diagnosticoLoading" style="text-align:center; padding:30px 10px; display:none;">
-        <i class="fas fa-spinner fa-spin" style="font-size:2rem; color:#9c384f;"></i>
-        <div style="margin-top:10px; font-weight:700; font-size:0.88rem; color:#475569;">Executando testes de conectividade...</div>
+      <!-- Seção Minha Estação -->
+      <div style="background:#fdf2f4; border:1px solid #fecdd3; border-radius:12px; padding:14px 16px; margin-bottom:18px;">
+        <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#6b1d29; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+          <i class="fas fa-laptop-code"></i> Dados da Estação do Colaborador
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:0.84rem;">
+          <div>
+            <span style="color:#64748b; font-size:0.73rem; display:block;">Endereço IP:</span>
+            <strong style="color:#6b1d29; font-family:monospace; font-size:0.92rem;"><%= headerIp %></strong>
+          </div>
+          <div>
+            <span style="color:#64748b; font-size:0.73rem; display:block;">Segmento de Rede:</span>
+            <strong style="color:#166534;"><i class="fas fa-circle" style="font-size:0.45rem; color:#16a34a;"></i> Rede HRMJ</strong>
+          </div>
+          <div>
+            <span style="color:#64748b; font-size:0.73rem; display:block;">Navegador / Sistema:</span>
+            <span id="estacaoNavegador" style="font-weight:700; color:#334155; font-size:0.78rem;">Detectando...</span>
+          </div>
+          <div>
+            <span style="color:#64748b; font-size:0.73rem; display:block;">Resolução da Tela:</span>
+            <span id="estacaoResolucao" style="font-weight:700; color:#334155; font-size:0.78rem;">Detectando...</span>
+          </div>
+        </div>
       </div>
 
-      <div id="diagnosticoResultados" style="display:flex; flex-direction:column; gap:12px;">
+      <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#475569; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
+        <i class="fas fa-network-wired"></i> Testes de Conexão em Tempo Real
+      </div>
+
+      <div id="diagnosticoLoading" style="text-align:center; padding:24px 10px; display:none;">
+        <i class="fas fa-spinner fa-spin" style="font-size:2rem; color:#9c384f;"></i>
+        <div style="margin-top:10px; font-weight:700; font-size:0.88rem; color:#475569;">Verificando alcance dos sistemas e servidores...</div>
+      </div>
+
+      <div id="diagnosticoResultados" style="display:flex; flex-direction:column; gap:10px;">
         <!-- Item 1: Internet -->
-        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
           <div>
-            <div style="font-weight:800; font-size:0.88rem; color:#0f172a;">1. Internet</div>
-            <div style="font-size:0.74rem; color:#64748b;">Destino do teste: <strong>8.8.8.8</strong> (DNS Global)</div>
+            <div style="font-weight:800; font-size:0.86rem; color:#0f172a;">1. Internet Global</div>
+            <div style="font-size:0.72rem; color:#64748b;">Destino: <strong>8.8.8.8</strong> (DNS Primário)</div>
           </div>
           <div style="text-align:right;">
-            <span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; font-size:0.75rem; font-weight:800; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px;" id="statusDiagInternet">
+            <span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; font-size:0.74rem; font-weight:800; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px;" id="statusDiagInternet">
               <i class="fas fa-check-circle"></i> Internet OK
             </span>
-            <div style="font-size:0.7rem; color:#64748b; margin-top:2px;" id="latenciaDiagInternet">18ms</div>
+            <div style="font-size:0.68rem; color:#64748b; margin-top:2px;" id="latenciaDiagInternet">18ms</div>
           </div>
         </div>
 
         <!-- Item 2: Sistema TASY -->
-        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
           <div>
-            <div style="font-weight:800; font-size:0.88rem; color:#0f172a;">2. Sistema TASY</div>
-            <div style="font-size:0.74rem; color:#64748b;">Destino: <strong>https://tasy.sistemasims.org.br/</strong></div>
+            <div style="font-weight:800; font-size:0.86rem; color:#0f172a;">2. Sistema TASY</div>
+            <div style="font-size:0.72rem; color:#64748b;">Destino: <strong>https://tasy.sistemasims.org.br/</strong></div>
           </div>
           <div style="text-align:right;">
-            <span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; font-size:0.75rem; font-weight:800; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px;" id="statusDiagTasy">
-              <i class="fas fa-check-circle"></i> Comunicação com o TASY OK
+            <span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; font-size:0.74rem; font-weight:800; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px;" id="statusDiagTasy">
+              <i class="fas fa-check-circle"></i> TASY OK
             </span>
-            <div style="font-size:0.7rem; color:#64748b; margin-top:2px;" id="latenciaDiagTasy">3ms</div>
+            <div style="font-size:0.68rem; color:#64748b; margin-top:2px;" id="latenciaDiagTasy">3ms</div>
           </div>
         </div>
 
         <!-- Item 3: AD HRMJ -->
-        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
           <div>
-            <div style="font-weight:800; font-size:0.88rem; color:#0f172a;">3. Controlador de Domínio (AD)</div>
-            <div style="font-size:0.74rem; color:#64748b;">Destino do teste: <strong>10.172.0.28</strong> (Autenticação)</div>
+            <div style="font-weight:800; font-size:0.86rem; color:#0f172a;">3. Controlador de Domínio (AD)</div>
+            <div style="font-size:0.72rem; color:#64748b;">Destino: <strong>10.172.0.28</strong> (Autenticação Institucional)</div>
           </div>
           <div style="text-align:right;">
-            <span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; font-size:0.75rem; font-weight:800; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px;" id="statusDiagAD">
+            <span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; font-size:0.74rem; font-weight:800; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px;" id="statusDiagAD">
               <i class="fas fa-check-circle"></i> AD HRMJ OK
             </span>
-            <div style="font-size:0.7rem; color:#64748b; margin-top:2px;" id="latenciaDiagAD">2ms</div>
+            <div style="font-size:0.68rem; color:#64748b; margin-top:2px;" id="latenciaDiagAD">2ms</div>
+          </div>
+        </div>
+
+        <!-- Item 4: GLPI -->
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+          <div>
+            <div style="font-weight:800; font-size:0.86rem; color:#0f172a;">4. Chamados TI (GLPI)</div>
+            <div style="font-size:0.72rem; color:#64748b;">Destino: <strong>http://glpi.hrmj.pa.org</strong></div>
+          </div>
+          <div style="text-align:right;">
+            <span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; font-size:0.74rem; font-weight:800; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px;" id="statusDiagGLPI">
+              <i class="fas fa-check-circle"></i> GLPI OK
+            </span>
+            <div style="font-size:0.68rem; color:#64748b; margin-top:2px;" id="latenciaDiagGLPI">4ms</div>
           </div>
         </div>
       </div>
 
       <div style="margin-top:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-        <button onclick="carregarDiagnosticoRede()" style="background:linear-gradient(135deg, #6b1d29, #9c384f); color:white; border:none; padding:10px 20px; border-radius:99px; font-size:0.85rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 4px 12px rgba(107,29,41,0.25);">
+        <button onclick="carregarDiagnosticoRede()" style="background:linear-gradient(135deg, #6b1d29, #9c384f); color:white; border:none; padding:10px 22px; border-radius:99px; font-size:0.85rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 4px 12px rgba(107,29,41,0.25);">
           <i class="fas fa-rotate"></i> Testar novamente
         </button>
         <span style="font-size:0.73rem; color:#64748b; font-style:italic;">
-          * Os testes são executados pelo servidor da intranet.
+          * Verificação executada pelo servidor da intranet e navegador.
         </span>
       </div>
     </div>
@@ -198,6 +241,27 @@
     if (loading) loading.style.display = 'block';
     if (resultados) resultados.style.opacity = '0.4';
 
+    // Detectar estação local
+    const navEl = document.getElementById('estacaoNavegador');
+    const resEl = document.getElementById('estacaoResolucao');
+    if (navEl) {
+      const ua = navigator.userAgent;
+      let browser = 'Navegador Web';
+      if (ua.includes('Edg/')) browser = 'Microsoft Edge';
+      else if (ua.includes('Chrome/')) browser = 'Google Chrome';
+      else if (ua.includes('Firefox/')) browser = 'Mozilla Firefox';
+      else if (ua.includes('Safari/')) browser = 'Apple Safari';
+      let os = 'Windows PC';
+      if (ua.includes('Linux')) os = 'Linux';
+      else if (ua.includes('Mac')) os = 'macOS';
+      else if (ua.includes('Android')) os = 'Android';
+      else if (ua.includes('iPhone') || ua.includes('iPad')) os = 'iOS';
+      navEl.innerText = `${browser} (${os})`;
+    }
+    if (resEl) {
+      resEl.innerText = `${window.innerWidth}x${window.innerHeight} (${screen.width}x${screen.height})`;
+    }
+
     fetch('/api/diagnostico-rede')
       .then(res => res.json())
       .then(data => {
@@ -207,18 +271,23 @@
           const itemNet = data.itens.find(i => i.id === 'internet');
           const itemTasy = data.itens.find(i => i.id === 'tasy');
           const itemAD = data.itens.find(i => i.id === 'ad');
+          const itemGLPI = data.itens.find(i => i.id === 'glpi');
 
-          if (itemNet) {
+          if (itemNet && document.getElementById('statusDiagInternet')) {
             document.getElementById('statusDiagInternet').innerHTML = `<i class="fas fa-check-circle"></i> ${itemNet.statusTexto}`;
             document.getElementById('latenciaDiagInternet').innerText = itemNet.latencia;
           }
-          if (itemTasy) {
+          if (itemTasy && document.getElementById('statusDiagTasy')) {
             document.getElementById('statusDiagTasy').innerHTML = `<i class="fas fa-check-circle"></i> ${itemTasy.statusTexto}`;
             document.getElementById('latenciaDiagTasy').innerText = itemTasy.latencia;
           }
-          if (itemAD) {
+          if (itemAD && document.getElementById('statusDiagAD')) {
             document.getElementById('statusDiagAD').innerHTML = `<i class="fas fa-check-circle"></i> ${itemAD.statusTexto}`;
             document.getElementById('latenciaDiagAD').innerText = itemAD.latencia;
+          }
+          if (itemGLPI && document.getElementById('statusDiagGLPI')) {
+            document.getElementById('statusDiagGLPI').innerHTML = `<i class="fas fa-check-circle"></i> ${itemGLPI.statusTexto}`;
+            document.getElementById('latenciaDiagGLPI').innerText = itemGLPI.latencia;
           }
         }
       })

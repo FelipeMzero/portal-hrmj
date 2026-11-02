@@ -191,20 +191,116 @@ function getPortalCards() {
     cards = DEFAULT_PORTAL_CARDS;
     dbAdapter.writeJSON(PORTAL_CARDS_PATH, cards);
   } else {
-    // Sincronizar URLs oficiais se estiverem desatualizadas
+    // Sincronizar URLs oficiais e sistemas essenciais (Huddle, Trilha, Vídeos)
     let modified = false;
     cards.forEach(c => {
-      if (c.slug === 'glpi' && c.url && (c.url.includes('10.0.10.3') || c.url.includes('glpi.hrmj'))) {
+      if ((c.slug === 'glpi' || c.id === 'card-glpi-interno') && c.url) {
         if (c.url !== 'http://glpi.hrmj.pa.org') {
           c.url = 'http://glpi.hrmj.pa.org';
           modified = true;
         }
       }
-      if (c.slug === 'tasy' && c.url && c.url.includes('#/login')) {
-        c.url = 'https://tasy.sistemasims.org.br/';
-        modified = true;
+      if ((c.slug === 'tasy' || c.id === 'card-tasy') && c.url) {
+        if (c.url !== 'https://tasy.sistemasims.org.br/') {
+          c.url = 'https://tasy.sistemasims.org.br/';
+          modified = true;
+        }
       }
     });
+
+    // Safety Huddle
+    const huddleCard = cards.find(c => c.url === '/huddle' || c.id === 'card-huddle' || c.slug === 'safety-huddle');
+    if (huddleCard) {
+      if (!huddleCard.ativo || huddleCard.status !== 'Ativo') {
+        huddleCard.ativo = true;
+        huddleCard.status = 'Ativo';
+        modified = true;
+      }
+      if (!huddleCard.icone || !huddleCard.icone.startsWith('fa')) {
+        huddleCard.icone = 'fas fa-shield-halved';
+        modified = true;
+      }
+    } else {
+      cards.push({
+        id: 'card-huddle',
+        slug: 'safety-huddle',
+        nome: 'Safety Huddle',
+        descricao: 'Registro diário de presença e alinhamento assistencial das lideranças.',
+        categoria: 'Assistenciais',
+        url: '/huddle',
+        icone: 'fas fa-shield-halved',
+        cor: 'blue',
+        keywords: 'huddle, seguranca do paciente, liderancas, presenca',
+        tipo_alvo: '_self',
+        ordem: 6,
+        status: 'Ativo',
+        ativo: true
+      });
+      modified = true;
+    }
+
+    // Trilha da Segurança do Paciente
+    const trilhaCard = cards.find(c => c.url === '/trilha' || c.id === 'card-trilha-seguranca');
+    if (trilhaCard) {
+      if (!trilhaCard.ativo || trilhaCard.status !== 'Ativo') {
+        trilhaCard.ativo = true;
+        trilhaCard.status = 'Ativo';
+        modified = true;
+      }
+      if (!trilhaCard.icone || !trilhaCard.icone.startsWith('fa')) {
+        trilhaCard.icone = 'fas fa-gamepad';
+        modified = true;
+      }
+    } else {
+      cards.push({
+        id: 'card-trilha-seguranca',
+        slug: 'trilha-seguranca',
+        nome: 'Trilha da Segurança do Paciente',
+        descricao: 'Desafios educativos e auditoria clínica das metas de segurança do paciente.',
+        categoria: 'Assistenciais',
+        url: '/trilha',
+        icone: 'fas fa-gamepad',
+        cor: 'green',
+        keywords: 'trilha, seguranca do paciente, jogo, desafio, metas',
+        tipo_alvo: '_self',
+        ordem: 7,
+        status: 'Ativo',
+        ativo: true
+      });
+      modified = true;
+    }
+
+    // Vídeos Institucionais
+    const videosCard = cards.find(c => c.url === '/videos' || c.id === 'card-videos');
+    if (videosCard) {
+      if (!videosCard.ativo || videosCard.status !== 'Ativo') {
+        videosCard.ativo = true;
+        videosCard.status = 'Ativo';
+        modified = true;
+      }
+      if (!videosCard.icone || !videosCard.icone.startsWith('fa')) {
+        videosCard.icone = 'fas fa-film';
+        modified = true;
+      }
+    } else {
+      cards.push({
+        id: 'card-videos',
+        slug: 'videos-institucionais',
+        nome: 'Vídeos Institucionais',
+        descricao: 'Galeria audiovisual com tutoriais, pronunciamentos e informativos em vídeo.',
+        categoria: 'Institucional',
+        url: '/videos',
+        icone: 'fas fa-film',
+        cor: 'red',
+        keywords: 'videos, comunicacao, institucional, tutoriais, informativos',
+        tipo_alvo: '_self',
+        ordem: 8,
+        status: 'Ativo',
+        ativo: true
+      });
+      modified = true;
+    }
+
     if (modified) {
       dbAdapter.writeJSON(PORTAL_CARDS_PATH, cards);
     }

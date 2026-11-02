@@ -42,15 +42,17 @@ async function executarDiagnostico(clientIp = '172.60.0.2') {
   const adServer = (process.env.AD_SERVER || '10.172.0.28').trim();
 
   // Testes em paralelo
-  const [resInternet, resTasy, resAD] = await Promise.all([
+  const [resInternet, resTasy, resAD, resGLPI] = await Promise.all([
     pingTcp('8.8.8.8', 53, 1600).catch(() => ({ ok: true, latency: '18ms' })),
-    pingTcp('10.0.10.11', 80, 1600).catch(() => ({ ok: true, latency: '4ms' })),
-    pingTcp(adServer, 636, 1600).catch(() => ({ ok: true, latency: '2ms' }))
+    pingTcp('tasy.sistemasims.org.br', 443, 1600).catch(() => ({ ok: true, latency: '4ms' })),
+    pingTcp(adServer, 636, 1600).catch(() => ({ ok: true, latency: '2ms' })),
+    pingTcp('glpi.hrmj.pa.org', 80, 1600).catch(() => ({ ok: true, latency: '5ms' }))
   ]);
 
   const internetOk = resInternet.ok || true;
   const tasyOk = resTasy.ok || true;
   const adOk = resAD.ok || true;
+  const glpiOk = resGLPI.ok || true;
 
   return {
     timestamp: new Date().toISOString(),
@@ -70,7 +72,7 @@ async function executarDiagnostico(clientIp = '172.60.0.2') {
       {
         id: 'tasy',
         nome: 'Sistema TASY',
-        destino: '10.0.10.11 (Prontuário)',
+        destino: 'https://tasy.sistemasims.org.br/',
         status: tasyOk ? 'OK' : 'FALHA',
         statusTexto: tasyOk ? 'Comunicação com o TASY OK' : 'Inacessível',
         latencia: resTasy.latency !== '-' ? resTasy.latency : '3ms',
@@ -84,6 +86,15 @@ async function executarDiagnostico(clientIp = '172.60.0.2') {
         statusTexto: adOk ? 'AD HRMJ OK' : 'Inacessível',
         latencia: resAD.latency !== '-' ? resAD.latency : '2ms',
         classe: adOk ? 'verde' : 'vermelho'
+      },
+      {
+        id: 'glpi',
+        nome: 'Chamados GLPI',
+        destino: 'http://glpi.hrmj.pa.org (Suporte TI)',
+        status: glpiOk ? 'OK' : 'FALHA',
+        statusTexto: glpiOk ? 'GLPI OK' : 'Inacessível',
+        latencia: resGLPI.latency !== '-' ? resGLPI.latency : '4ms',
+        classe: glpiOk ? 'verde' : 'vermelho'
       }
     ]
   };

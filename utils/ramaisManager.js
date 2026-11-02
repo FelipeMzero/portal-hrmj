@@ -3,33 +3,63 @@ const path = require('path');
 
 const RAMAIS_PATH = path.join(__dirname, '..', 'data', 'telefonia.json');
 
-const DEFAULT_RAMAIS = [
+const OFFICIAL_HRMJ_RAMAIS = [
+  { id: 'ramal-6601', ramal: '6601', setor: 'DIRETORIA HOSPITALAR', responsavel: 'Diretoria Geral / Técnica', localizacao: 'Gabinete Diretoria', categoria: 'Diretoria', ativo: true },
+  { id: 'ramal-6602', ramal: '6602', setor: 'ASSESSORIA', responsavel: 'Assessoria de Diretoria', localizacao: 'Gabinete Diretoria', categoria: 'Diretoria', ativo: true },
+  { id: 'ramal-6603', ramal: '6603', setor: 'DEPARTAMENTO PESSOAL / RH', responsavel: 'Gestão de Pessoas / RH', localizacao: 'Prédio Administrativo', categoria: 'Administrativo', ativo: true },
+  { id: 'ramal-6604', ramal: '6604', setor: 'POSTO DE ENFERMAGEM UI', responsavel: 'Posto de Enfermagem', localizacao: 'Unidade de Internação (UI)', categoria: 'Assistencial', ativo: true },
+  { id: 'ramal-6605', ramal: '6605', setor: 'POSTO DE ENFERMAGEM UTI', responsavel: 'Posto de Enfermagem', localizacao: 'Unidade de Terapia Intensiva (UTI)', categoria: 'Assistencial', ativo: true },
+  { id: 'ramal-6606', ramal: '6606', setor: 'POSTO DE ENFERMAGEM PRONTO ATENDIMENTO', responsavel: 'Posto de Enfermagem', localizacao: 'Pronto Atendimento', categoria: 'Assistencial', ativo: true },
+  { id: 'ramal-6607', ramal: '6607', setor: 'POSTO DE ENFERMAGEM CENTRO CIRURGICO', responsavel: 'Posto de Enfermagem', localizacao: 'Centro Cirúrgico', categoria: 'Assistencial', ativo: true },
+  { id: 'ramal-6608', ramal: '6608', setor: 'FARMÁCIA SATELITE UTI', responsavel: 'Farmácia Satélite', localizacao: 'UTI Geral', categoria: 'Farmácia', ativo: true },
+  { id: 'ramal-6609', ramal: '6609', setor: 'FARMÁCIA SATELITE UI', responsavel: 'Farmácia Satélite', localizacao: 'Unidade de Internação', categoria: 'Farmácia', ativo: true },
+  { id: 'ramal-6610', ramal: '6610', setor: 'FARMÁCIA SATELITE CENTRO CIRURGICO', responsavel: 'Farmácia Satélite', localizacao: 'Centro Cirúrgico', categoria: 'Farmácia', ativo: true },
+  { id: 'ramal-6611', ramal: '6611', setor: 'FARMÁCIA SATELITE PRONTO ATENDIMENTO', responsavel: 'Farmácia Satélite', localizacao: 'Pronto Atendimento', categoria: 'Farmácia', ativo: true },
+  { id: 'ramal-6612', ramal: '6612', setor: 'SHL', responsavel: 'Serviço de Higiene e Limpeza', localizacao: 'Apoio Hospitalar', categoria: 'Apoio', ativo: true },
+  { id: 'ramal-6613', ramal: '6613', setor: 'LAVANDERIA', responsavel: 'Processamento e Higienização de Roupas', localizacao: 'Setor Lavanderia', categoria: 'Apoio', ativo: true },
+  { id: 'ramal-6614', ramal: '6614', setor: 'CME', responsavel: 'Central de Material e Esterilização', localizacao: 'CME', categoria: 'Assistencial', ativo: true },
+  { id: 'ramal-6615', ramal: '6615', setor: 'SADT', responsavel: 'Serviço de Apoio Diagnóstico e Terapêutico', localizacao: 'Setor de Exames / SADT', categoria: 'Apoio Diagnóstico', ativo: true },
+  { id: 'ramal-6616', ramal: '6616', setor: 'RECEPÇÃO DA UTI / EQUIPE MULTIPROFISSIONAL', responsavel: 'Recepção e Equipe Multiprofissional', localizacao: 'Recepção UTI', categoria: 'Atendimento', ativo: true },
+  { id: 'ramal-6617', ramal: '6617', setor: 'ALMOXARIFADO', responsavel: 'Suprimentos e Armazenamento', localizacao: 'Almoxarifado Central', categoria: 'Logística', ativo: true },
+  { id: 'ramal-6618', ramal: '6618', setor: 'LABORATÓRIO', responsavel: 'Análises Clínicas', localizacao: 'Laboratório', categoria: 'Apoio Diagnóstico', ativo: true },
+  { id: 'ramal-6619', ramal: '6619', setor: 'RECEPÇÕES UI', responsavel: 'Recepção de Internação', localizacao: 'Recepção UI', categoria: 'Atendimento', ativo: true },
+  { id: 'ramal-6620', ramal: '6620', setor: 'RECEPÇÃO AMBULATÓRIO', responsavel: 'Atendimento Ambulatorial', localizacao: 'Ambulatório', categoria: 'Atendimento', ativo: true },
+  { id: 'ramal-6621', ramal: '6621', setor: 'RECEPÇÕES PRONTO ATENDIMENTO', responsavel: 'Recepção de Urgência e Emergência', localizacao: 'Pronto Atendimento', categoria: 'Atendimento', ativo: true },
+  { id: 'ramal-6622', ramal: '6622', setor: 'SAU/OUVIDORIA', responsavel: 'Serviço de Atendimento ao Usuário / Ouvidoria', localizacao: 'Hall Principal', categoria: 'Atendimento', ativo: true },
+  { id: 'ramal-6623', ramal: '6623', setor: 'SERVIÇO SOCIAL', responsavel: 'Assistência Social', localizacao: 'Ambulatório / Serviço Social', categoria: 'Assistencial', ativo: true },
+  { id: 'ramal-6624', ramal: '6624', setor: 'NÚCLEO INTERNO DE REGULAÇÃO (NIR)', responsavel: 'Regulação de Leitos e Transferências', localizacao: 'NIR', categoria: 'Regulação', ativo: true },
+  { id: 'ramal-6625', ramal: '6625', setor: 'COMUNICAÇÃO', responsavel: 'Assessoria de Comunicação e Marketing', localizacao: 'Prédio Administrativo', categoria: 'Administrativo', ativo: true },
+  { id: 'ramal-6626', ramal: '6626', setor: 'CONTRATOS', responsavel: 'Gestão de Contratos e Convênios', localizacao: 'Prédio Administrativo', categoria: 'Administrativo', ativo: true },
+  { id: 'ramal-6627', ramal: '6627', setor: 'AGÊNCIA TRANSFUSIONAL', responsavel: 'Hemoterapia e Agência Transfusional', localizacao: 'Agência Transfusional', categoria: 'Assistencial', ativo: true },
+  { id: 'ramal-6628', ramal: '6628', setor: 'SND (NUTRIÇÃO)', responsavel: 'Serviço de Nutrição e Dietética', localizacao: 'Refeitório / Cozinha', categoria: 'Apoio', ativo: true },
   { id: 'ramal-6629', ramal: '6629', setor: 'TECNOLOGIA DA INFORMAÇÃO (TI)', responsavel: 'Coordenação e Suporte de TI', localizacao: 'Prédio Administrativo - Sala TI', categoria: 'TI', ativo: true },
-  { id: 'ramal-761', ramal: '761', setor: 'Tecnologia da Informação - Coordenação', responsavel: 'Coordenação de TI', localizacao: 'Prédio Administrativo - Sala TI', categoria: 'TI', ativo: true },
-  { id: 'ramal-762', ramal: '762', setor: 'Tecnologia da Informação - Suporte Técnico', responsavel: 'Plantão Técnico TI', localizacao: 'Prédio Administrativo - Sala TI', categoria: 'TI', ativo: true },
-  { id: 'ramal-701', ramal: '701', setor: 'Diretoria Geral', responsavel: 'Diretoria Executiva', localizacao: 'Gabinete Diretoria', categoria: 'Diretoria', ativo: true },
-  { id: 'ramal-702', ramal: '702', setor: 'Diretoria Técnica & Assistencial', responsavel: 'Diretoria Técnica', localizacao: 'Gabinete Diretoria', categoria: 'Diretoria', ativo: true },
-  { id: 'ramal-705', ramal: '705', setor: 'Assessoria de Diretoria', responsavel: 'Secretaria Executiva', localizacao: 'Gabinete Diretoria', categoria: 'Diretoria', ativo: true },
-  { id: 'ramal-710', ramal: '710', setor: 'Recursos Humanos (DP / RH)', responsavel: 'Coordenação de RH', localizacao: 'Prédio Administrativo', categoria: 'Administrativo', ativo: true },
-  { id: 'ramal-720', ramal: '720', setor: 'Núcleo de Qualidade & Segurança (NQSP)', responsavel: 'Coordenação NQSP', localizacao: 'Prédio Administrativo', categoria: 'Qualidade', ativo: true },
-  { id: 'ramal-730', ramal: '730', setor: 'Centro Cirúrgico (Coordenação)', responsavel: 'Enfermagem CC', localizacao: 'Bloco Cirúrgico', categoria: 'Assistencial', ativo: true },
-  { id: 'ramal-735', ramal: '735', setor: 'Central de Material e Esterilização (CME)', responsavel: 'Supervisão CME', localizacao: 'CME', categoria: 'Assistencial', ativo: true },
-  { id: 'ramal-740', ramal: '740', setor: 'Farmácia Central / Dispensação', responsavel: 'Farmacêutico Plantonista', localizacao: 'Térreo Central', categoria: 'Assistencial', ativo: true },
-  { id: 'ramal-750', ramal: '750', setor: 'Núcleo de Educação Permanente (NEP)', responsavel: 'Coordenação NEP', localizacao: 'Treinamentos', categoria: 'Educação', ativo: true },
-  { id: 'ramal-755', ramal: '755', setor: 'Serviço de Nutrição e Dietética (SND / Refeitório)', responsavel: 'Nutrição Hospitalar', localizacao: 'Refeitório', categoria: 'Apoio', ativo: true },
-  { id: 'ramal-770', ramal: '770', setor: 'Núcleo Interno de Regulação (NIR)', responsavel: 'Regulação de Leitos', localizacao: 'Recepção / NIR', categoria: 'Regulação', ativo: true },
-  { id: 'ramal-780', ramal: '780', setor: 'Serviço de Atendimento ao Usuário (SAU)', responsavel: 'Ouvidoria / SAU', localizacao: 'Hall Principal', categoria: 'Atendimento', ativo: true },
-  { id: 'ramal-790', ramal: '790', setor: 'Manutenção Predial & Engenharia Clínica', responsavel: 'Plantão Manutenção', localizacao: 'Apoio Operacional', categoria: 'Infraestrutura', ativo: true }
+  { id: 'ramal-6630', ramal: '6630', setor: 'CAF (CENTRAL DE ABASTECIMENTO FARMACÊTICO)', responsavel: 'Abastecimento Farmacêutico', localizacao: 'CAF Central', categoria: 'Farmácia', ativo: true },
+  { id: 'ramal-6631', ramal: '6631', setor: 'PORTARIA', responsavel: 'Controle de Acesso Principal', localizacao: 'Portaria Principal', categoria: 'Segurança', ativo: true },
+  { id: 'ramal-6632', ramal: '6632', setor: 'SAME', responsavel: 'Arquivo Médico e Estatística', localizacao: 'Arquivo SAME', categoria: 'Apoio', ativo: true },
+  { id: 'ramal-6633', ramal: '6633', setor: 'GUARITA', responsavel: 'Segurança e Vigilância', localizacao: 'Guarita de Entrada', categoria: 'Segurança', ativo: true },
+  { id: 'ramal-6634', ramal: '6634', setor: 'TRIAGEM AMBULATÓRIO', responsavel: 'Classificação de Risco e Triagem', localizacao: 'Ambulatório', categoria: 'Atendimento', ativo: true }
 ];
 
 function getRamais() {
   let list = dbAdapter.readJSON(RAMAIS_PATH, []);
-  if (!Array.isArray(list) || list.length === 0) {
-    list = DEFAULT_RAMAIS;
+  // Se estiver vazio ou contiver ramais legados (ex: 701/761 sem 6601), substitui/sincroniza com a lista oficial
+  const temListaOficial = Array.isArray(list) && list.some(r => String(r.ramal) === '6601');
+  if (!temListaOficial) {
+    list = OFFICIAL_HRMJ_RAMAIS;
     dbAdapter.writeJSON(RAMAIS_PATH, list);
-  } else if (!list.some(r => String(r.ramal) === '6629')) {
-    list.unshift(DEFAULT_RAMAIS[0]);
-    dbAdapter.writeJSON(RAMAIS_PATH, list);
+  } else {
+    // Garante que todos os 34 ramais oficiais estejam presentes
+    let modificado = false;
+    for (const oficial of OFFICIAL_HRMJ_RAMAIS) {
+      if (!list.some(r => String(r.ramal) === String(oficial.ramal))) {
+        list.push(oficial);
+        modificado = true;
+      }
+    }
+    if (modificado) {
+      list.sort((a, b) => parseInt(a.ramal, 10) - parseInt(b.ramal, 10));
+      dbAdapter.writeJSON(RAMAIS_PATH, list);
+    }
   }
   return list;
 }
@@ -43,7 +73,8 @@ function buscarRamais(query = '') {
     const num = String(r.ramal || '');
     const resp = (r.responsavel || '').toLowerCase();
     const loc = (r.localizacao || '').toLowerCase();
-    return setor.includes(q) || num.includes(q) || resp.includes(q) || loc.includes(q);
+    const cat = (r.categoria || '').toLowerCase();
+    return setor.includes(q) || num.includes(q) || resp.includes(q) || loc.includes(q) || cat.includes(q);
   });
 }
 

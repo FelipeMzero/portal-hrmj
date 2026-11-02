@@ -80,7 +80,7 @@
       align-items: start;
     }
 
-    /* Barra Lateral */
+    /* Barra Lateral Fixa na Tela */
     .portal-sidebar {
       background: #ffffff;
       border-radius: 18px;
@@ -89,9 +89,32 @@
       padding: 20px 16px;
       position: sticky;
       top: 86px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(156,56,79,0.25) transparent;
       display: flex;
       flex-direction: column;
       gap: 18px;
+      z-index: 80;
+    }
+    .portal-sidebar::-webkit-scrollbar { width: 4px; }
+    .portal-sidebar::-webkit-scrollbar-thumb { background: rgba(156,56,79,0.25); border-radius: 99px; }
+
+    /* Efeito Dinâmico de Scroll dos Cards */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity;
+    }
+    .scroll-reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .scroll-reveal.passed-view {
+      opacity: 0.25;
+      transform: translateY(-24px) scale(0.985);
     }
 
     .sidebar-nav-title {
@@ -338,6 +361,29 @@
       margin-top: 2px;
     }
 
+    .btn-filtro-cat-ramal {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-filtro-cat-ramal:hover {
+      background: #f1f5f9;
+      color: #1e293b;
+      border-color: #cbd5e1;
+    }
+    .btn-filtro-cat-ramal.active {
+      background: #6b1d29;
+      border-color: #6b1d29;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(107,29,41,0.25);
+    }
+
     @media (max-width: 1024px) {
       .portal-main-grid {
         grid-template-columns: 1fr;
@@ -387,10 +433,7 @@
           <button type="button" onclick="trocarTab('ramais')"><i class="fas fa-phone-volume"></i> Pesquisa de Ramais</button>
         </li>
         <li class="sidebar-menu-item">
-          <button type="button" onclick="abrirDiagnosticoRede()"><i class="fas fa-desktop"></i> Minha estação</button>
-        </li>
-        <li class="sidebar-menu-item">
-          <button type="button" onclick="abrirDiagnosticoRede()"><i class="fas fa-network-wired"></i> Diagnóstico de rede</button>
+          <button type="button" onclick="abrirDiagnosticoRede()"><i class="fas fa-desktop"></i> Minha estação & Conexão</button>
         </li>
         <li class="sidebar-menu-item" id="menu-item-comunicados">
           <button type="button" onclick="trocarTab('comunicados')"><i class="fas fa-bullhorn"></i> Comunicados</button>
@@ -589,6 +632,9 @@
           const allCards = (typeof portalCards !== 'undefined' && Array.isArray(portalCards) && portalCards.length > 0) ? portalCards : [
             { id: 'card-glpi-interno', nome: 'GLPI Interno', url: 'http://glpi.hrmj.pa.org', icone: 'fas fa-headset', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
             { id: 'card-tasy', nome: 'Tasy Hospitalar', url: 'https://tasy.sistemasims.org.br/', icone: 'fas fa-hospital-user', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
+            { id: 'card-huddle', nome: 'Safety Huddle', url: '/huddle', icone: 'fas fa-shield-halved', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
+            { id: 'card-trilha-seguranca', nome: 'Trilha da Segurança do Paciente', url: '/trilha', icone: 'fas fa-gamepad', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
+            { id: 'card-videos', nome: 'Vídeos Institucionais', url: '/videos', icone: 'fas fa-film', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_self', ativo: true },
             { id: 'card-contracheque', nome: 'Contracheque Online', url: 'https://extranetrh.com/', icone: 'fas fa-receipt', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
             { id: 'card-relogio-ponto', nome: 'Relógio de Ponto', url: 'https://www.rhid.com.br/v2/#/login', icone: 'fas fa-user-clock', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
             { id: 'card-ser-nir', nome: 'Ser - NIR', url: 'https://para.regulacaosaude.com.br/ser/', icone: 'fas fa-bed-pulse', categoria: 'Sistemas e Acesso Rápido', tipo_alvo: '_blank', ativo: true },
@@ -688,31 +734,54 @@
             </div>
           </div>
 
+          <!-- Filtro por Categoria -->
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <button type="button" class="btn-filtro-cat-ramal active" onclick="filtrarCategoriaRamal('todos', this)">Todos (<%= typeof ramais !== 'undefined' ? ramais.length : 34 %>)</button>
+            <button type="button" class="btn-filtro-cat-ramal" onclick="filtrarCategoriaRamal('assistencial', this)">Assistencial</button>
+            <button type="button" class="btn-filtro-cat-ramal" onclick="filtrarCategoriaRamal('farmácia', this)">Farmácia</button>
+            <button type="button" class="btn-filtro-cat-ramal" onclick="filtrarCategoriaRamal('atendimento', this)">Atendimento</button>
+            <button type="button" class="btn-filtro-cat-ramal" onclick="filtrarCategoriaRamal('administrativo', this)">Administrativo</button>
+            <button type="button" class="btn-filtro-cat-ramal" onclick="filtrarCategoriaRamal('apoio', this)">Apoio</button>
+            <button type="button" class="btn-filtro-cat-ramal" onclick="filtrarCategoriaRamal('ti', this)">TI</button>
+          </div>
+
           <!-- Busca de Ramais -->
-          <div style="position:relative; margin-bottom:18px;">
+          <div style="position:relative; margin-bottom:14px;">
             <i class="fas fa-search" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#94a3b8;"></i>
-            <input type="text" id="tabRamaisInput" placeholder="Buscar por setor, número do ramal, responsável ou localização..." oninput="filtrarTabRamais()" style="width:100%; padding:11px 14px 11px 40px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:0.9rem; outline:none; font-family:inherit;">
+            <input type="text" id="tabRamaisInput" placeholder="Buscar por setor, número do ramal, responsável, categoria ou localização..." oninput="filtrarTabRamais()" style="width:100%; padding:11px 14px 11px 40px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:0.9rem; outline:none; font-family:inherit;">
+          </div>
+
+          <div style="font-size:0.8rem; color:#64748b; font-weight:700; margin-bottom:12px;" id="countRamaisVisiveis">
+            <%= (typeof ramais !== 'undefined' ? ramais.length : 34) %> ramal(is) cadastrado(s)
           </div>
 
           <div style="width:100%; overflow-x:auto;">
             <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.86rem;" id="tabRamaisTable">
               <thead>
                 <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
-                  <th style="padding:12px 14px; font-weight:800; color:#475569; font-size:0.75rem; text-transform:uppercase;">Ramal</th>
+                  <th style="padding:12px 14px; font-weight:800; color:#475569; font-size:0.75rem; text-transform:uppercase; width:100px;">Ramal</th>
                   <th style="padding:12px 14px; font-weight:800; color:#475569; font-size:0.75rem; text-transform:uppercase;">Setor / Descrição</th>
+                  <th style="padding:12px 14px; font-weight:800; color:#475569; font-size:0.75rem; text-transform:uppercase; width:120px;">Categoria</th>
                   <th style="padding:12px 14px; font-weight:800; color:#475569; font-size:0.75rem; text-transform:uppercase;">Responsável</th>
                   <th style="padding:12px 14px; font-weight:800; color:#475569; font-size:0.75rem; text-transform:uppercase;">Localização</th>
                 </tr>
               </thead>
               <tbody>
                 <% (typeof ramais !== 'undefined' ? ramais : []).forEach(r => { %>
-                  <tr style="border-bottom:1px solid #f1f5f9;" data-search="<%= ((r.ramal || '') + ' ' + (r.setor || '') + ' ' + (r.responsavel || '') + ' ' + (r.localizacao || '')).toLowerCase() %>">
+                  <tr style="border-bottom:1px solid #f1f5f9;" 
+                      data-search="<%= ((r.ramal || '') + ' ' + (r.setor || '') + ' ' + (r.responsavel || '') + ' ' + (r.categoria || '') + ' ' + (r.localizacao || '')).toLowerCase() %>"
+                      data-categoria="<%= (r.categoria || '').toLowerCase() %>">
                     <td style="padding:12px 14px;">
                       <span style="font-weight:900; font-size:0.95rem; color:#6b1d29; background:#fdf2f4; border:1px solid #fecdd3; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:6px;">
                         <i class="fas fa-phone"></i> <%= r.ramal %>
                       </span>
                     </td>
                     <td style="padding:12px 14px; font-weight:700; color:#1e293b;"><%= r.setor %></td>
+                    <td style="padding:12px 14px;">
+                      <span style="font-size:0.72rem; font-weight:700; color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; padding:2px 8px; border-radius:6px; display:inline-block;">
+                        <%= r.categoria || 'Geral' %>
+                      </span>
+                    </td>
                     <td style="padding:12px 14px; color:#475569;"><%= r.responsavel || '—' %></td>
                     <td style="padding:12px 14px; color:#64748b; font-size:0.82rem;"><%= r.localizacao || '—' %></td>
                   </tr>
@@ -957,14 +1026,14 @@
       }
 
       const match = (window.RAMAIS_LIST || []).find(r => {
-        const text = ((r.ramal || '') + ' ' + (r.setor || '') + ' ' + (r.responsavel || '')).toLowerCase();
+        const text = ((r.ramal || '') + ' ' + (r.setor || '') + ' ' + (r.responsavel || '') + ' ' + (r.categoria || '') + ' ' + (r.localizacao || '')).toLowerCase();
         return text.includes(q);
       });
 
       if (match) {
         numEl.innerText = match.ramal;
         setorEl.innerText = match.setor;
-        respEl.innerText = (match.localizacao || '') + (match.responsavel ? ' · ' + match.responsavel : '');
+        respEl.innerText = (match.localizacao || '') + (match.responsavel ? ' · ' + match.responsavel : '') + (match.categoria ? ' (' + match.categoria + ')' : '');
       } else {
         numEl.innerText = '—';
         setorEl.innerText = 'Nenhum ramal encontrado';
@@ -981,14 +1050,70 @@
       });
     }
 
+    let currentCategoriaRamalFiltro = 'todos';
+
+    function filtrarCategoriaRamal(cat, btn) {
+      currentCategoriaRamalFiltro = (cat || 'todos').toLowerCase();
+      document.querySelectorAll('.btn-filtro-cat-ramal').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      filtrarTabRamais();
+    }
+
     function filtrarTabRamais() {
       const q = (document.getElementById('tabRamaisInput').value || '').toLowerCase().trim();
       const rows = document.querySelectorAll('#tabRamaisTable tbody tr');
+      let visibleCount = 0;
       rows.forEach(tr => {
         const s = tr.getAttribute('data-search') || '';
-        tr.style.display = (!q || s.includes(q)) ? '' : 'none';
+        const cat = tr.getAttribute('data-categoria') || '';
+        const matchesQuery = !q || s.includes(q);
+        const matchesCat = currentCategoriaRamalFiltro === 'todos' || cat.includes(currentCategoriaRamalFiltro);
+        if (matchesQuery && matchesCat) {
+          tr.style.display = '';
+          visibleCount++;
+        } else {
+          tr.style.display = 'none';
+        }
       });
+      const countEl = document.getElementById('countRamaisVisiveis');
+      if (countEl) countEl.innerText = visibleCount + ' ramal(is) encontrado(s)';
     }
+
+    // Scroll Reveal Dinâmico dos Cards no Início
+    function initScrollReveal() {
+      const targets = document.querySelectorAll(
+        '#view-inicio .dash-card, #view-inicio .section-area-dash, #view-inicio .section-area-systems, #view-inicio .hero-section'
+      );
+      if (!('IntersectionObserver' in window)) {
+        targets.forEach(el => el.classList.add('in-view'));
+        return;
+      }
+      targets.forEach(el => el.classList.add('scroll-reveal'));
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            entry.target.classList.remove('passed-view');
+          } else {
+            if (entry.boundingClientRect.top < 0) {
+              entry.target.classList.remove('in-view');
+              entry.target.classList.add('passed-view');
+            } else {
+              entry.target.classList.remove('in-view');
+              entry.target.classList.remove('passed-view');
+            }
+          }
+        });
+      }, {
+        threshold: 0.08,
+        rootMargin: '0px 0px -20px 0px'
+      });
+
+      targets.forEach(el => observer.observe(el));
+    }
+
+    window.addEventListener('DOMContentLoaded', initScrollReveal);
   </script>
 
   <script>
