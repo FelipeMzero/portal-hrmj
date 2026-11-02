@@ -96,6 +96,7 @@ const AD_GROUP_CME_TEC = 'CN=TECNICOS CME,OU=CME,OU=CENTRO CIRURGICO,OU=ASSISTEN
 
 const ROUTE_GROUPS = {
   treinamentos: [AD_GROUP_NEP, AD_GROUP_TREINAMENTOS, AD_GROUP_DOC_NEP, AD_GROUP_TI],
+  avisos: [AD_GROUP_NEP, AD_GROUP_TREINAMENTOS, AD_GROUP_DOC_NEP, AD_GROUP_TI],
   refeitorio: [AD_GROUP_EXPRESS, AD_GROUP_TI],
   admaniversario: [AD_GROUP_COORD_RH, AD_GROUP_RECRUTAMENTO, AD_GROUP_SESMT, AD_GROUP_DIR, AD_GROUP_ASSESSORIA_DIR, AD_GROUP_TI],
   videosadmin: [AD_GROUP_TI],
@@ -502,6 +503,7 @@ router.get(['/login/:route', '/auth/login/:route'], (req, res) => {
 
   const destMap = {
     treinamentos: '/treinamentos',
+    avisos: '/treinamentos',
     refeitorio: '/refeitorio/admin',
     admaniversario: '/admaniversario',
     videosadmin: '/videosadmin',
@@ -548,6 +550,7 @@ router.post(['/login/:route', '/auth/login/:route'], async (req, res) => {
 
   const destMap = {
     treinamentos: '/treinamentos',
+    avisos: '/treinamentos',
     refeitorio: '/refeitorio/admin',
     admaniversario: '/admaniversario',
     videosadmin: '/videosadmin',
@@ -605,7 +608,7 @@ router.post(['/login/:route', '/auth/login/:route'], async (req, res) => {
       req.session.auth_cme = true;
     }
 
-    if (route === 'treinamentos' || fullStr.includes('OU=NEP') || fullStr.includes('CN=NEP') || userDept.includes('NEP') || fullStr.includes('OU=TI')) {
+    if (route === 'treinamentos' || route === 'avisos' || fullStr.includes('OU=NEP') || fullStr.includes('CN=NEP') || userDept.includes('NEP') || fullStr.includes('OU=TI')) {
       req.session.auth_treinamentos = true;
     }
 

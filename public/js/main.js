@@ -44,13 +44,16 @@ function obterImagensFiltradas() {
     return imagens.length > 0 ? imagens : ['no_treinamento.jpg'];
 }
 
-function abrirImagemTreinamento() {
+function abrirImagemTreinamento(indiceOpcional) {
     const imagens = obterImagensFiltradas();
     if (!imagens.length) return;
-    slideIndex = 0;
+    slideIndex = (typeof indiceOpcional === 'number' && indiceOpcional >= 0 && indiceOpcional < imagens.length) ? indiceOpcional : 0;
+    renderizarThumbnailsAvisos();
     mostrarSlide(slideIndex);
     showModal('modalImagem');
 }
+
+const abrirAvisosModal = abrirImagemTreinamento;
 
 function fecharImagemTreinamento() {
     hideModal('modalImagem');
@@ -65,24 +68,80 @@ function mostrarSlide(n) {
     const counter = document.getElementById('carouselCounter');
     const btnPrev = document.querySelector('.carousel-prev');
     const btnNext = document.querySelector('.carousel-next');
+    const btnNovaGuia = document.getElementById('btnAvisoNovaGuia');
+    const legEl = document.getElementById('avisoModalLegenda');
+    const setorEl = document.getElementById('avisoModalSetor');
+    const expEl = document.getElementById('avisoModalExpira');
     const imagens = obterImagensFiltradas();
 
     if (n >= imagens.length) slideIndex = 0;
     if (n < 0) slideIndex = imagens.length - 1;
 
+    const currentFilename = imagens[slideIndex];
+    const fullUrl = pastaInformativos + currentFilename;
+
     if (img) {
         img.style.opacity = '0';
         setTimeout(() => {
-            img.src = pastaInformativos + imagens[slideIndex];
+            img.src = fullUrl;
             img.onload = () => { img.style.opacity = '1'; };
+            img.onerror = () => { img.src = '/images/treinamentos_passados/' + currentFilename; };
         }, 120);
     }
 
-    if (counter) counter.textContent = slideIndex + 1 + ' / ' + imagens.length;
+    if (btnNovaGuia) {
+        btnNovaGuia.href = fullUrl;
+    }
+
+    if (counter) counter.textContent = (slideIndex + 1) + ' / ' + imagens.length;
+
+    // Busca metadados da lista global dadosAvisosAtivos
+    const listaDados = (typeof dadosAvisosAtivos !== 'undefined' && Array.isArray(dadosAvisosAtivos)) ? dadosAvisosAtivos : [];
+    const avisoMeta = listaDados.find(a => a.filename === currentFilename) || null;
+
+    if (legEl) {
+        legEl.textContent = (avisoMeta && (avisoMeta.legenda || avisoMeta.originalName)) || 'Informativo Oficial HRMJ';
+    }
+    if (setorEl) {
+        setorEl.textContent = (avisoMeta && avisoMeta.setor) || 'NEP · Educação Permanente';
+    }
+    if (expEl) {
+        if (avisoMeta && avisoMeta.expires_at) {
+            const d = new Date(avisoMeta.expires_at);
+            expEl.innerHTML = '<i class="fas fa-clock"></i> Vigência até ' + d.toLocaleDateString('pt-BR');
+        } else {
+            expEl.innerHTML = '<i class="fas fa-clock"></i> Informativo Vigente';
+        }
+    }
+
+    // Sincroniza miniaturas ativas
+    document.querySelectorAll('.aviso-thumb-strip-item').forEach((thumb, idx) => {
+        thumb.classList.toggle('active', idx === slideIndex);
+    });
 
     const visivel = imagens.length > 1 ? 'flex' : 'none';
     if (btnPrev) btnPrev.style.display = visivel;
     if (btnNext) btnNext.style.display = visivel;
+}
+
+function renderizarThumbnailsAvisos() {
+    const strip = document.getElementById('avisoThumbnailsStrip');
+    if (!strip) return;
+    const imagens = obterImagensFiltradas();
+    if (imagens.length <= 1) {
+        strip.style.display = 'none';
+        return;
+    }
+    strip.style.display = 'flex';
+    strip.innerHTML = '';
+    imagens.forEach((imgName, idx) => {
+        const thumb = document.createElement('div');
+        thumb.className = 'aviso-thumb-strip-item' + (idx === slideIndex ? ' active' : '');
+        thumb.onclick = () => mostrarSlide(idx);
+        thumb.title = 'Aviso ' + (idx + 1);
+        thumb.innerHTML = `<img src="${pastaInformativos}${imgName}" onerror="this.src='/images/treinamentos_passados/${imgName}'">`;
+        strip.appendChild(thumb);
+    });
 }
 
 (function setupSwipe() {

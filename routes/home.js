@@ -1873,9 +1873,9 @@ router.get('/api/ramais/busca', (req, res) => {
 });
 
 // ═══════════════════════════════════════════════════════════════
-// ROTAS DO MÓDULO GESTÃO DE TREINAMENTOS / INFORMATIVOS
+// ROTAS DO MÓDULO GESTÃO DE TREINAMENTOS / INFORMATIVOS / AVISOS
 // ═══════════════════════════════════════════════════════════════
-router.get(['/treinamentos', '/adm/treinamentos'], requireModuleAuth('treinamentos'), (req, res) => {
+router.get(['/treinamentos', '/adm/treinamentos', '/adm/avisos', '/avisos'], requireModuleAuth('treinamentos'), (req, res) => {
   const { ativos, historico } = processarExpiracaoTreinamentos();
   const canEdit = req.session.treinamentos_can_edit !== false;
   res.render('home/treinamentos', {
@@ -1901,7 +1901,25 @@ router.get(['/treinamentos/api/calendario', '/api/treinamentos/calendario'], req
   });
 });
 
-router.post(['/upload_foto', '/treinamentos/upload_foto', '/treinamentos/upload'], requireModuleAuth('treinamentos'), (req, res) => {
+// API pública para consulta dos avisos ativos no portal
+router.get(['/api/avisos', '/api/treinamentos'], (req, res) => {
+  const { ativos } = processarExpiracaoTreinamentos();
+  const avisos = (ativos || []).map(item => ({
+    id: item.id,
+    url: '/images/' + item.filename,
+    filename: item.filename,
+    nome: item.originalName || item.filename,
+    legenda: item.legenda || '',
+    setor: item.setor || 'NEP - Treinamento',
+    autor: item.publicado_por || item.uploaded_by || 'HRMJ',
+    dataUpload: item.dataUpload || item.uploaded_at,
+    expires_at: item.expires_at,
+    validade: item.validade || item.duration_days || 3
+  }));
+  res.json({ total: avisos.length, avisos });
+});
+
+router.post(['/upload_foto', '/treinamentos/upload_foto', '/treinamentos/upload', '/avisos/upload'], requireModuleAuth('treinamentos'), (req, res) => {
   if (req.session.treinamentos_can_edit === false) {
     req.session.error = 'Modo Somente Visualização. Você não possui permissão para publicar informativos.';
     return res.redirect('/treinamentos');
@@ -1933,6 +1951,7 @@ router.post(['/upload_foto', '/treinamentos/upload_foto', '/treinamentos/upload'
   const defaultValidade = parseInt(req.body.validade_padrao || req.body.validade || 3, 10);
   const fallbackValidade = isNaN(defaultValidade) || defaultValidade < 1 ? 3 : defaultValidade;
   const defaultLegenda = (req.body.legenda_padrao || req.body.legenda || '').trim();
+  const defaultSetor = (req.body.setor_padrao || req.body.setor || 'NEP - Treinamento').trim();
 
   let itensMeta = [];
   if (req.body.itens_meta) {
@@ -1956,11 +1975,13 @@ router.post(['/upload_foto', '/treinamentos/upload_foto', '/treinamentos/upload'
 
     let itemValidade = fallbackValidade;
     let itemLegenda = defaultLegenda;
+    let itemSetor = defaultSetor;
 
     const metaMatch = Array.isArray(itensMeta) ? itensMeta.find(m => m.name === file.originalname) : null;
     if (metaMatch) {
       if (metaMatch.validade) itemValidade = parseInt(metaMatch.validade, 10);
       if (metaMatch.legenda !== undefined) itemLegenda = String(metaMatch.legenda).trim();
+      if (metaMatch.setor !== undefined) itemSetor = String(metaMatch.setor).trim();
     } else {
       if (rawValidades[i] !== undefined && rawValidades[i] !== '') {
         const parsed = parseInt(rawValidades[i], 10);
@@ -1987,6 +2008,7 @@ router.post(['/upload_foto', '/treinamentos/upload_foto', '/treinamentos/upload'
       duration_days: itemValidade,
       expires_at: expiresAt,
       legenda: itemLegenda,
+      setor: itemSetor,
       publicado_por: usuarioLogado,
       uploaded_by: usuarioLogado,
       ativo: true,
@@ -2008,14 +2030,15 @@ router.post(['/upload_foto', '/treinamentos/upload_foto', '/treinamentos/upload'
   writeJSON(metaPath, [...treinamentos, ...historico]);
 
   if (adicionados === 1) {
-    req.session.success = `1 informativo publicado com sucesso! Validade individual de ${treinamentos[0].validade} ${treinamentos[0].validade === 1 ? 'dia' : 'dias'}.`;
+    req.session.success = `1 aviso publicado com sucesso! Validade configurada para ${treinamentos[0].validade} ${treinamentos[0].validade === 1 ? 'dia' : 'dias'}.`;
   } else {
-    req.session.success = `${adicionados} informativos publicados com sucesso! Cada foto foi configurada com seu respectivo tempo individual de exibição.`;
+    req.session.success = `${adicionados} avisos publicados com sucesso! Cada foto foi configurada com seu respectivo tempo individual de exibição.`;
   }
   res.redirect('/treinamentos');
 });
 
-router.all(['/deletar_foto/:filename', '/treinamentos/deletar_foto/:filename', '/treinamentos/deletar/:filename'], requireModuleAuth('treinamentos'), (req, res) => {
+// Arquivar / Remover aviso ativo (move para o histórico)
+router.all(['/deletar_foto/:filename', '/treinamentos/deletar_foto/:filename', '/treinamentos/deletar/:filename', '/avisos/deletar/:filename'], requireModuleAuth('treinamentos'), (req, res) => {
   if (req.session.treinamentos_can_edit === false) {
     req.session.error = 'Modo Somente Visualização. Você não possui permissão para remover ou arquivar informativos.';
     return res.redirect('/treinamentos');
@@ -2029,10 +2052,10 @@ router.all(['/deletar_foto/:filename', '/treinamentos/deletar_foto/:filename', '
   let treinamentos = readJSON(treinamentosPath);
   let historico = readJSON(historicoPath);
 
-  const idx = treinamentos.findIndex(t => t.filename === filename);
+  const idx = (treinamentos || []).findIndex(t => t.filename === filename);
 
   if (idx === -1) {
-    req.session.error = 'Informativo não encontrado.';
+    req.session.error = 'Aviso não encontrado nos ativos.';
     return res.redirect('/treinamentos');
   }
 
@@ -2066,7 +2089,165 @@ router.all(['/deletar_foto/:filename', '/treinamentos/deletar_foto/:filename', '
     console.error('Erro ao mover arquivo para histórico:', err);
   }
 
-  req.session.success = 'Informativo arquivado e movido para o histórico com sucesso.';
+  req.session.success = 'Aviso arquivado e movido para o histórico com sucesso.';
+  res.redirect('/treinamentos');
+});
+
+// Editar legenda, setor e prorrogar validade de aviso ativo
+router.post(['/treinamentos/editar/:filename', '/avisos/editar/:filename'], requireModuleAuth('treinamentos'), (req, res) => {
+  if (req.session.treinamentos_can_edit === false) {
+    req.session.error = 'Modo Somente Visualização. Você não possui permissão para editar comunicados.';
+    return res.redirect('/treinamentos');
+  }
+
+  const { filename } = req.params;
+  const treinamentosPath = getDataFile('treinamentos.json');
+  const historicoPath = getDataFile('treinamentos_historicos.json');
+  const metaPath = getDataFile('treinamentos_meta.json');
+
+  let treinamentos = readJSON(treinamentosPath) || [];
+  let historico = readJSON(historicoPath) || [];
+
+  const idx = treinamentos.findIndex(t => t.filename === filename);
+  if (idx === -1) {
+    req.session.error = 'Aviso não localizado na lista de ativos.';
+    return res.redirect('/treinamentos');
+  }
+
+  const item = treinamentos[idx];
+  if (req.body.legenda !== undefined) {
+    item.legenda = String(req.body.legenda).trim();
+  }
+  if (req.body.setor !== undefined && req.body.setor.trim()) {
+    item.setor = String(req.body.setor).trim();
+  }
+
+  const novaValidade = parseInt(req.body.validade, 10);
+  if (!isNaN(novaValidade) && novaValidade >= 1) {
+    item.validade = novaValidade;
+    item.duration_days = novaValidade;
+    // Se solicitou reiniciar a partir de agora:
+    if (req.body.reiniciar_data === 'true' || req.body.reiniciar_data === '1') {
+      const agora = new Date();
+      item.dataUpload = agora.toISOString();
+      item.uploaded_at = agora.toISOString();
+      item.expires_at = new Date(agora.getTime() + novaValidade * 24 * 60 * 60 * 1000).toISOString();
+    } else {
+      const baseDate = new Date(item.dataUpload || item.uploaded_at || Date.now());
+      item.expires_at = new Date(baseDate.getTime() + novaValidade * 24 * 60 * 60 * 1000).toISOString();
+    }
+  }
+
+  writeJSON(treinamentosPath, treinamentos);
+  writeJSON(metaPath, [...treinamentos, ...historico]);
+
+  req.session.success = 'Aviso atualizado com sucesso!';
+  res.redirect('/treinamentos');
+});
+
+// Restaurar / Republicar aviso do histórico
+router.post(['/treinamentos/restaurar/:filename', '/avisos/restaurar/:filename'], requireModuleAuth('treinamentos'), (req, res) => {
+  if (req.session.treinamentos_can_edit === false) {
+    req.session.error = 'Modo Somente Visualização. Você não possui permissão para reativar comunicados.';
+    return res.redirect('/treinamentos');
+  }
+
+  const { filename } = req.params;
+  const treinamentosPath = getDataFile('treinamentos.json');
+  const historicoPath = getDataFile('treinamentos_historicos.json');
+  const metaPath = getDataFile('treinamentos_meta.json');
+
+  let treinamentos = readJSON(treinamentosPath) || [];
+  let historico = readJSON(historicoPath) || [];
+
+  const idx = historico.findIndex(t => t.filename === filename);
+  if (idx === -1) {
+    req.session.error = 'Aviso não encontrado no histórico.';
+    return res.redirect('/treinamentos');
+  }
+
+  const dias = parseInt(req.body.validade || 3, 10);
+  const validadeDias = isNaN(dias) || dias < 1 ? 3 : Math.min(dias, 90);
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + validadeDias * 24 * 60 * 60 * 1000).toISOString();
+  const usuarioLogado = req.session.user?.displayName || req.session.user?.username || req.session.checklist_user || req.session.huddle_user || 'NEP / TI';
+
+  const item = historico[idx];
+  historico.splice(idx, 1);
+
+  item.ativo = true;
+  item.active = true;
+  item.validade = validadeDias;
+  item.duration_days = validadeDias;
+  item.dataUpload = now.toISOString();
+  item.uploaded_at = now.toISOString();
+  item.expires_at = expiresAt;
+  item.dataArquivamento = null;
+  item.archived_at = null;
+  item.expired_automatically = false;
+  item.removed_manually = false;
+  item.publicado_por = usuarioLogado;
+  if (req.body.legenda !== undefined && req.body.legenda.trim()) {
+    item.legenda = req.body.legenda.trim();
+  }
+  if (req.body.setor !== undefined && req.body.setor.trim()) {
+    item.setor = req.body.setor.trim();
+  }
+
+  treinamentos.unshift(item);
+
+  writeJSON(treinamentosPath, treinamentos);
+  writeJSON(historicoPath, historico);
+  writeJSON(metaPath, [...treinamentos, ...historico]);
+
+  const srcPath = path.join(TREINAMENTOS_PASSADOS_DIR, filename);
+  const destPath = path.join(IMAGES_DIR, filename);
+  try {
+    if (fs.existsSync(srcPath)) {
+      fs.renameSync(srcPath, destPath);
+    }
+  } catch (err) {
+    console.error('Erro ao mover arquivo de volta para ativos:', err);
+  }
+
+  req.session.success = `Aviso republicado com sucesso por ${validadeDias} ${validadeDias === 1 ? 'dia' : 'dias'}!`;
+  res.redirect('/treinamentos');
+});
+
+// Excluir definitivamente aviso do histórico
+router.post(['/treinamentos/excluir_historico/:filename', '/avisos/excluir_historico/:filename'], requireModuleAuth('treinamentos'), (req, res) => {
+  if (req.session.treinamentos_can_edit === false) {
+    req.session.error = 'Modo Somente Visualização.';
+    return res.redirect('/treinamentos');
+  }
+
+  const { filename } = req.params;
+  const treinamentosPath = getDataFile('treinamentos.json');
+  const historicoPath = getDataFile('treinamentos_historicos.json');
+  const metaPath = getDataFile('treinamentos_meta.json');
+
+  let treinamentos = readJSON(treinamentosPath) || [];
+  let historico = readJSON(historicoPath) || [];
+
+  const idx = historico.findIndex(t => t.filename === filename);
+  if (idx !== -1) {
+    historico.splice(idx, 1);
+    writeJSON(historicoPath, historico);
+    writeJSON(metaPath, [...treinamentos, ...historico]);
+
+    const filePath = path.join(TREINAMENTOS_PASSADOS_DIR, filename);
+    try {
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+    } catch (e) {
+      console.warn('Aviso: Não foi possível excluir arquivo físico do histórico:', e.message);
+    }
+    req.session.success = 'Aviso excluído definitivamente do histórico.';
+  } else {
+    req.session.error = 'Item não localizado no histórico.';
+  }
+
   res.redirect('/treinamentos');
 });
 
