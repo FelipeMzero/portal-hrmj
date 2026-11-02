@@ -159,7 +159,7 @@ const DEFAULT_PORTAL_CARDS = [
     nome: 'Cardápio de Hoje',
     descricao: 'Consulta das refeições diárias e cardápio semanal do refeitório.',
     categoria: 'Apoio',
-    url: '/refeitorio',
+    url: 'javascript:abrirCardapio()',
     icone: 'UtensilsCrossed',
     cor: 'red',
     keywords: 'almoco, jantar, refeicao, comida, refeitório, snd',
@@ -609,6 +609,20 @@ function requireAuth(req, res, next) {
 
 function requireModuleAuth(moduleName) {
   return (req, res, next) => {
+    // 0. Módulo Refeitório: EXIGE autenticação explícita deste módulo na sessão (auth_refeitorio === true)!
+    if (moduleName === 'refeitorio') {
+      if (req.session && req.session.auth_refeitorio === true) {
+        if (req.session.refeitorio_can_edit === undefined) {
+          req.session.refeitorio_can_edit = true;
+          req.session.refeitorio_role = 'editor';
+        }
+        return next();
+      }
+      req.session.returnTo = req.originalUrl;
+      req.session.error = 'Faça login com sua conta corporativa para acessar a Gestão do Refeitório.';
+      return res.redirect('/login/refeitorio');
+    }
+
     const user = req.session.user;
     const sessionUsername = req.session.checklist_user || req.session.huddle_user || (typeof user === 'string' ? user : user?.username);
     const uName = String(user?.username || user?.sAMAccountName || sessionUsername || '').toLowerCase().trim();

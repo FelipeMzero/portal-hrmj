@@ -375,7 +375,6 @@ router.post(['/login', '/auth/login'], async (req, res) => {
     if (isTi) {
       req.session.is_admin = true;
       req.session.auth_treinamentos = true;
-      req.session.auth_refeitorio = true;
       req.session.auth_admaniversario = true;
       req.session.auth_videosadmin = true;
       req.session.auth_estoque = true;
@@ -518,6 +517,14 @@ router.get(['/login/:route', '/auth/login/:route'], (req, res) => {
     gerencia: '/adm/gerencia'
   };
 
+  // Para o refeitório, só redireciona se já tiver feito login ESPECÍFICO deste módulo na sessão
+  if (route === 'refeitorio') {
+    if (req.session && req.session.auth_refeitorio === true) {
+      return res.redirect('/refeitorio/admin');
+    }
+    return res.render('auth/login', { route });
+  }
+
   if (req.session[`auth_${route}`] || req.session.is_admin) {
     return res.redirect(destMap[route] || `/${route}`);
   }
@@ -586,7 +593,9 @@ router.post(['/login/:route', '/auth/login/:route'], async (req, res) => {
     if (result.isTi || fullStr.includes('OU=TI') || fullStr.includes('CN=TI') || userDept.includes('TI') || userDept.includes('TECNOLOGIA')) {
       req.session.is_admin = true;
       req.session.auth_treinamentos = true;
-      req.session.auth_refeitorio = true;
+      if (route === 'refeitorio') {
+        req.session.auth_refeitorio = true;
+      }
       req.session.auth_admaniversario = true;
       req.session.auth_videosadmin = true;
       req.session.auth_estoque = true;
@@ -600,7 +609,7 @@ router.post(['/login/:route', '/auth/login/:route'], async (req, res) => {
       req.session.auth_treinamentos = true;
     }
 
-    if (route === 'refeitorio' || fullStr.includes('OU=EXPRESS') || fullStr.includes('CN=EXPRESS') || userDept.includes('EXPRESS')) {
+    if (route === 'refeitorio' && (result.isTi || fullStr.includes('OU=EXPRESS') || fullStr.includes('CN=EXPRESS') || userDept.includes('EXPRESS') || fullStr.includes('OU=TI'))) {
       req.session.auth_refeitorio = true;
     }
 
