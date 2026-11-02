@@ -5,6 +5,7 @@ const fs = require('fs');
 const ExcelJS = require('exceljs');
 const adClient = require('../utils/adClient');
 const dbAdapter = require('../utils/dbAdapter');
+const permissionsManager = require('../utils/permissions');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const IMAGES_DIR = path.join(__dirname, '..', 'public', 'images');
@@ -663,6 +664,10 @@ function isHuddleAdmin(req) {
 
   if (allowedOUs.some(ou => fullStr.includes(ou))) return true;
 
+  for (const u of [u1, u2, u3, u4]) {
+    if (u && permissionsManager.checkUserAccess('huddle', u).canView) return true;
+  }
+
   return false;
 }
 
@@ -743,6 +748,40 @@ function getHuddlePermissions(req) {
       canExport: true,
       canFillPauta: true
     };
+  }
+
+  // 2.1 Permissões configuradas na Gerência ADM
+  for (const u of usernames) {
+    const access = permissionsManager.checkUserAccess('huddle', u);
+    if (access.canView) {
+      if (access.canEdit) {
+        return {
+          isTi: false,
+          isNayana: true,
+          isPautaOnly: false,
+          role: 'editor',
+          roleLabel: 'Editor Huddle (Gestão e Pauta)',
+          canManageSessions: true,
+          canViewPresencas: true,
+          canViewPendencias: true,
+          canExport: true,
+          canFillPauta: true
+        };
+      } else {
+        return {
+          isTi: false,
+          isNayana: false,
+          isPautaOnly: true,
+          role: 'viewer',
+          roleLabel: 'Visualizador Huddle (Somente Leitura)',
+          canManageSessions: false,
+          canViewPresencas: true,
+          canViewPendencias: true,
+          canExport: false,
+          canFillPauta: false
+        };
+      }
+    }
   }
 
   // 3. Demais Administradores (SÓ PODEM PREENCHER A PAUTA DIÁRIA)
@@ -833,10 +872,7 @@ const DEFAULT_VIDEO_CATEGORIES = [
 
 function getVideosMeta() {
   try {
-    let rawData = null;
-    if (fs.existsSync(VIDEO_META_PATH)) {
-      rawData = JSON.parse(fs.readFileSync(VIDEO_META_PATH, 'utf8'));
-    }
+    let rawData = dbAdapter.readJSON(VIDEO_META_PATH, null);
 
     if (!rawData || typeof rawData !== 'object') {
       rawData = { categories: [...DEFAULT_VIDEO_CATEGORIES], videos: [] };
@@ -898,7 +934,7 @@ function getVideosMeta() {
 
 function saveVideosMeta(data) {
   try {
-    fs.writeFileSync(VIDEO_META_PATH, JSON.stringify(data, null, 2), 'utf8');
+    dbAdapter.writeJSON(VIDEO_META_PATH, data);
   } catch (err) {
     console.error('Erro ao salvar vídeos meta:', err);
   }
@@ -958,6 +994,25 @@ function requireAdmin(req, res, next) {
   const autorizados = readJSON(getDataFile('usuarios_autorizados.json'));
   const isManual = autorizados.some(u => (u.username || '').toLowerCase().trim() === username);
   if (isManual) return next();
+
+  // Verificação dinâmica através da Gerência ADM
+  let modId = null;
+  if (currentUrl.includes('huddle')) modId = 'huddle';
+  else if (currentUrl.includes('daily')) modId = 'ti_daily';
+  else if (currentUrl.includes('escala')) modId = 'escala';
+  else if (currentUrl.includes('cards')) modId = 'cards';
+  else if (currentUrl.includes('documentos')) modId = 'documentos';
+  else if (currentUrl.includes('estoque')) modId = 'estoque';
+  else if (currentUrl.includes('plantao')) modId = 'plantao';
+  else if (currentUrl.includes('votacao') || currentUrl.includes('cipa')) modId = 'votacao';
+
+  if (modId) {
+    const access = permissionsManager.checkUserAccess(modId, username);
+    if (access.canView) {
+      req.session.current_module_access = access.role;
+      return next();
+    }
+  }
 
   req.session.error = 'Acesso negado. Você não possui permissão para acessar esta página administrativa.';
   res.redirect('/');
@@ -1087,6 +1142,50 @@ router.get(['/adm', '/ti', '/admin', '/painelti', '/adm/ti'], requireAdmin, (req
   const autorizados = readJSON(getDataFile('usuarios_autorizados.json'));
   const user = req.session.user || {};
   res.render('home/adm', { autorizados, user, isAuthenticated: req.session.isAuthenticated });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// ROTAS DE GERÊNCIA ADM & GESTÃO CENTRALIZADA DE PERMISSÕES
+// ═══════════════════════════════════════════════════════════════
+router.get('/adm/gerencia', requireAdmin, (req, res) => {
+  const overview = permissionsManager.getModulesOverview();
+  const user = req.session.user || {};
+  res.render('home/gerencia_adm', {
+    overview,
+    user,
+    isAuthenticated: req.session.isAuthenticated
+  });
+});
+
+router.post('/adm/gerencia/usuario/adicionar', requireAdmin, (req, res) => {
+  const { moduleId, username, name, setor, access } = req.body;
+  if (!moduleId || !username) {
+    return res.status(400).json({ success: false, error: 'Módulo e usuário são obrigatórios.' });
+  }
+  const success = permissionsManager.setUserPermission(moduleId, { username, name, setor, access });
+  return res.json({ success });
+});
+
+router.post('/adm/gerencia/usuario/atualizar', requireAdmin, (req, res) => {
+  const { moduleId, username, access } = req.body;
+  if (!moduleId || !username || !access) {
+    return res.status(400).json({ success: false, error: 'Parâmetros incompletos.' });
+  }
+  const success = permissionsManager.setUserPermission(moduleId, { username, access });
+  return res.json({ success });
+});
+
+router.post('/adm/gerencia/usuario/remover', requireAdmin, (req, res) => {
+  const { moduleId, username } = req.body;
+  if (!moduleId || !username) {
+    return res.status(400).json({ success: false, error: 'Módulo e usuário são obrigatórios.' });
+  }
+  const success = permissionsManager.removeUserPermission(moduleId, username);
+  return res.json({ success });
+});
+
+router.get('/adm/gerencia/api/dados', requireAdmin, (req, res) => {
+  return res.json(permissionsManager.getModulesOverview());
 });
 
 // ═══════════════════════════════════════════════════════════════

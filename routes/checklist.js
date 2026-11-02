@@ -7,6 +7,7 @@ const { stringify } = require('csv-stringify/sync');
 const adSearch = require('../utils/adSearch');
 const adClient = require('../utils/adClient');
 const dbAdapter = require('../utils/dbAdapter');
+const permissionsManager = require('../utils/permissions');
 
 // ── Constants & Configurations ────────────────────────────────────────────────
 const AD_SERVER = process.env.AD_SERVER || '10.172.0.28';
@@ -379,13 +380,36 @@ function getDuplaProgress(currentUser, currentDupla, auditorias, filterDate = nu
 
 // ── Admin Check ────────────────────────────────────────────────────────────────
 function isChecklistAdmin(req) {
-  return !!(req.session.is_admin || req.session.auth_nqsp || req.session.checklist_admin_acting);
+  if (req.session.is_admin || req.session.auth_nqsp || req.session.checklist_admin_acting) {
+    return true;
+  }
+  const u = req.session.checklist_user || req.session.user?.username || req.session.user?.sAMAccountName;
+  if (u) {
+    const access = permissionsManager.checkUserAccess('checklist', u);
+    if (access.canView) {
+      req.session.checklist_can_edit = access.canEdit;
+      req.session.checklist_access_role = access.role;
+      return true;
+    }
+  }
+  return false;
 }
 
 function requireChecklistAdmin(req, res, next) {
   if (isChecklistAdmin(req)) return next();
   req.session.returnTo = req.originalUrl;
   return res.redirect('/checklist/login?admin=1');
+}
+
+function requireChecklistEditor(req, res, next) {
+  if (!isChecklistAdmin(req)) {
+    req.session.returnTo = req.originalUrl;
+    return res.redirect('/checklist/login?admin=1');
+  }
+  if (req.session.checklist_can_edit === false) {
+    return res.status(403).json({ success: false, error: 'Acesso em modo Somente Visualização. Você não possui permissão para editar ou alterar configurações.' });
+  }
+  return next();
 }
 
 function registerAuditorLogin(username, name, dupla, ip) {
@@ -968,23 +992,26 @@ router.post('/login', async (req, res) => {
     let department   = authUser.department || '';
 
     const fullGroupStr = (memberOfList.map(g => String(g).toUpperCase()).join(';')) + ';' + userDn.toUpperCase() + ';' + department.toUpperCase();
-    const isAdminUser  = isManualAdmin; // Bloqueado acesso por setor: || fullGroupStr.includes('OU=TI') || fullGroupStr.includes('OU=NQSP') || fullGroupStr.includes('OU=SAME') || fullGroupStr.includes('OU=QUALIDADE');
+    const userPerm     = permissionsManager.checkUserAccess('checklist', uClean);
+    const isAdminUser  = isManualAdmin || userPerm.canView;
 
     // 1. Modo Admin
     if (adminMode) {
       if (!isAdminUser) {
         return res.render('checklist/login', {
-          error: 'Acesso restrito. Este usuário não possui privilégios de administrador do NQSP ou TI.',
+          error: 'Acesso restrito. Este usuário não possui permissão concedida na Gerência ADM para o Checklist.',
           adminMode: true, username: uClean
         });
       }
       req.session.checklist_user   = uClean;
       req.session.checklist_name   = displayName;
-      req.session.checklist_dupla  = 'Administrador NQSP/TI';
+      req.session.checklist_dupla  = userPerm.canEdit ? 'Administrador NQSP/TI' : 'Visualizador NQSP';
       req.session.checklist_memberOf = memberOfList;
       req.session.checklist_dn     = userDn;
-      req.session.is_admin         = true;
+      req.session.is_admin         = userPerm.canEdit;
       req.session.auth_nqsp        = true;
+      req.session.checklist_can_edit = userPerm.canEdit;
+      req.session.checklist_access_role = userPerm.role;
       req.session.user             = { username: uClean, displayName, dn: userDn, department, memberOf: memberOfList };
       req.session.isAuthenticated  = true;
       const returnTo = req.session.returnTo || '/checklist/admin';
@@ -1811,6 +1838,8 @@ router.get('/admin', requireChecklistAdmin, (req, res) => {
     defaultDataInicio: monthRange.data_inicio,
     defaultDataFim: monthRange.data_fim,
     isAdmin: true,
+    canEdit: req.session.checklist_can_edit !== false,
+    accessRole: req.session.checklist_access_role || 'editor',
     taxaMediaGeral,
     totalAuditorias,
     totalConformesGeral,

@@ -159,3 +159,32 @@ As principais variáveis no arquivo `.env`:
 | `PORT` | Porta HTTP da aplicação | `9000` |
 | `AD_SERVER` | IP do servidor Active Directory | `10.172.0.28` |
 | `AD_PORT` | Porta LDAP LDAPS do Active Directory | `636` |
+
+---
+
+## 9. Gerência ADM: Central de Acessos e Permissões
+
+Foi integrado ao Painel da TI (`/ti` ou `/adm`) um novo card de destaque **Gerência ADM**, acessível pela rota [`/adm/gerencia`](/adm/gerencia).
+
+### Funcionalidades:
+- **Controle Unificado:** Gerencia o acesso a todos os módulos com páginas administrativas do Portal:
+  - **Checklist de Segurança** (`/checklist/admin`)
+  - **Huddle Diário** (`/huddle/admin`)
+  - **Daily Check TI** (`/ti/daily`)
+  - **Auditório e Espaços** (`/auditorio`)
+  - **Reserva Diretoria** (`/diretoria`)
+  - **SIG - CME** (`/cme/admin`)
+  - **NQSP (Qualidade)** (`/nqsp/admin`)
+  - **Escala da TI** (`/adm/escala`)
+  - **Cards & Links** (`/adm/cards`)
+  - **Documentos Institucionais** (`/adm/documentos`)
+  - **Estoque da TI** (`/adm/estoque`)
+  - **Passagem de Plantão** (`/adm/plantao`)
+  - **Votações e CIPA** (`/votacao/admin`)
+
+- **Níveis de Permissão por Módulo:**
+  - 🟢 **Editor (Criar & Editar):** Pode criar registros, salvar pautas, editar dados, exportar relatórios e gerenciar configurações.
+  - 🔵 **Visualizador (Somente Leitura):** Pode consultar dashboards, visualizar relatórios e tabelas, sem permissão para modificar ou apagar dados.
+
+- **Persistência das Permissões:** Todas as permissões são salvas diretamente no banco PostgreSQL via Prisma através do `dbAdapter`, com efeito imediato sem necessidade de reiniciar o servidor.
+
