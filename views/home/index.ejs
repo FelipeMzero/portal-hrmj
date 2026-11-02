@@ -208,32 +208,43 @@
       background: #faf6f7;
       border-radius: 12px;
       border: 1px solid #f0e1e4;
-      padding: 10px 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
 
-    .widget-ramais-box h4 {
+    .widget-ramais-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-size: 0.72rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: #6b1d29;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    }
+
+    .quick-ramal-badge {
+      background: #6b1d29;
+      color: #ffffff;
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-weight: 900;
+      font-size: 0.75rem;
+      letter-spacing: 0.03em;
     }
 
     .widget-input-wrap {
       position: relative;
-      margin-bottom: 8px;
     }
 
     .widget-input-wrap input {
       width: 100%;
-      padding: 6px 8px 6px 28px;
+      padding: 5px 8px 5px 26px;
       border: 1px solid #cbd5e1;
       border-radius: 7px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-family: inherit;
       outline: none;
       background: white;
@@ -246,87 +257,100 @@
 
     .widget-input-wrap i {
       position: absolute;
-      left: 8px;
+      left: 7px;
       top: 50%;
       transform: translateY(-50%);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: #94a3b8;
     }
 
-    .quick-result-card {
-      background: #ffffff;
-      border-radius: 8px;
-      padding: 8px 10px;
-      border: 1.5px solid #f0d5db;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-    }
-
-    .quick-result-num {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #6b1d29;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .quick-result-desc {
-      font-size: 0.74rem;
+    .quick-ramal-desc {
+      font-size: 0.72rem;
       font-weight: 800;
       color: #1e293b;
-      margin-top: 2px;
       line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .quick-result-sub {
-      font-size: 0.67rem;
+    .quick-ramal-sub {
+      font-size: 0.65rem;
       color: #64748b;
-      margin-top: 1px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Card de Suporte GLPI */
-    .card-suporte-ti {
+    .card-suporte-glpi-link {
       background: linear-gradient(135deg, #6b1d29, #9c384f);
       color: white;
       border-radius: 12px;
-      padding: 12px 14px;
-      box-shadow: 0 4px 14px rgba(107,29,41,0.2);
-    }
-
-    .card-suporte-ti h5 {
-      font-size: 0.8rem;
-      font-weight: 800;
+      padding: 9px 12px;
+      box-shadow: 0 4px 12px rgba(107,29,41,0.2);
       display: flex;
       align-items: center;
-      gap: 5px;
-      margin: 0 0 2px;
-    }
-
-    .card-suporte-ti p {
-      font-size: 0.72rem;
-      opacity: 0.9;
-      line-height: 1.3;
-      margin: 0 0 8px;
-    }
-
-    .btn-acessar-suporte {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: white;
-      color: #6b1d29;
-      font-weight: 800;
-      font-size: 0.74rem;
-      padding: 6px 12px;
-      border-radius: 7px;
+      gap: 10px;
       text-decoration: none;
       transition: all 0.2s;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
     }
 
-    .btn-acessar-suporte:hover {
-      background: #fdf2f4;
+    .card-suporte-glpi-link:hover {
       transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(107,29,41,0.28);
+      background: linear-gradient(135deg, #58141f, #84263a);
+    }
+
+    .suporte-glpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .suporte-glpi-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .suporte-glpi-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .suporte-glpi-sub {
+      font-size: 0.67rem;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.15;
+    }
+
+    .suporte-glpi-arrow {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.8);
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 1px 0 0;
     }
 
     .sidebar-footer-label {
@@ -994,7 +1018,7 @@
     <!-- Coluna Lateral que acompanha toda a altura da página até o final -->
     <div class="portal-sidebar-col">
       <aside class="portal-sidebar">
-        <div class="sidebar-top-section" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="sidebar-top-section" style="display:flex; flex-direction:column; gap:8px;">
           <div class="sidebar-nav-title"><i class="fas fa-compass"></i> Navegação Principal</div>
           <ul class="sidebar-menu-list">
             <li class="sidebar-menu-item active" id="menu-item-inicio">
@@ -1015,32 +1039,30 @@
           </ul>
         </div>
 
-        <div class="sidebar-bottom-section" style="display:flex; flex-direction:column; gap:10px; margin-top:auto;">
+        <div class="sidebar-bottom-section" style="display:flex; flex-direction:column; gap:8px; margin-top:auto;">
           <!-- Widget de Busca de Ramais -->
           <div class="widget-ramais-box">
-            <h4><i class="fas fa-phone"></i> Busca de Ramais</h4>
+            <div class="widget-ramais-head">
+              <span><i class="fas fa-phone-volume"></i> Ramal Rápido</span>
+              <span class="quick-ramal-badge" id="quickRamalNum">6629</span>
+            </div>
             <div class="widget-input-wrap">
               <i class="fas fa-search"></i>
               <input type="text" id="sidebarBuscaRamal" placeholder="Ex.: ti, 6629, felipe..." oninput="filtrarSidebarRamal()">
             </div>
-            <div class="quick-result-card" id="sidebarRamalCard">
-              <div class="quick-result-num">
-                <i class="fas fa-phone-volume"></i>
-                <span id="quickRamalNum">6629</span>
-              </div>
-              <div class="quick-result-desc" id="quickRamalSetor">TECNOLOGIA DA INFORMAÇÃO (TI)</div>
-              <div class="quick-result-sub" id="quickRamalResp">Prédio Administrativo · Coordenação de TI</div>
-            </div>
+            <div class="quick-ramal-desc" id="quickRamalSetor">TECNOLOGIA DA INFORMAÇÃO (TI)</div>
+            <div class="quick-ramal-sub" id="quickRamalResp">Prédio Administrativo · Coordenação de TI</div>
           </div>
 
           <!-- Card de Suporte GLPI -->
-          <div class="card-suporte-ti">
-            <h5><i class="fas fa-headset"></i> Precisa de suporte?</h5>
-            <p>Abra um chamado para a equipe de TI.</p>
-            <a href="http://glpi.hrmj.pa.org" target="_blank" class="btn-acessar-suporte">
-              Acessar suporte GLPI <i class="fas fa-arrow-up-right-from-square"></i>
-            </a>
-          </div>
+          <a href="http://glpi.hrmj.pa.org" target="_blank" class="card-suporte-glpi-link">
+            <div class="suporte-glpi-icon"><i class="fas fa-headset"></i></div>
+            <div class="suporte-glpi-body">
+              <div class="suporte-glpi-title">Precisa de suporte?</div>
+              <div class="suporte-glpi-sub">Acessar chamados GLPI</div>
+            </div>
+            <i class="fas fa-arrow-up-right-from-square suporte-glpi-arrow"></i>
+          </a>
 
           <div class="sidebar-footer-label">
             <i class="fas fa-shield-halved"></i> Ambiente Interno HRMJ
@@ -1860,9 +1882,9 @@
       const respEl = document.getElementById('quickRamalResp');
 
       if (!q) {
-        numEl.innerText = '6629';
-        setorEl.innerText = 'TECNOLOGIA DA INFORMAÇÃO (TI)';
-        respEl.innerText = 'Prédio Administrativo · Coordenação de TI';
+        if (numEl) numEl.innerText = '6629';
+        if (setorEl) setorEl.innerText = 'TECNOLOGIA DA INFORMAÇÃO (TI)';
+        if (respEl) respEl.innerText = 'Prédio Administrativo · Coordenação de TI';
         return;
       }
 
@@ -1872,13 +1894,13 @@
       });
 
       if (match) {
-        numEl.innerText = match.ramal;
-        setorEl.innerText = match.setor;
-        respEl.innerText = (match.localizacao || '') + (match.responsavel ? ' · ' + match.responsavel : '') + (match.categoria ? ' (' + match.categoria + ')' : '');
+        if (numEl) numEl.innerText = match.ramal;
+        if (setorEl) setorEl.innerText = match.setor;
+        if (respEl) respEl.innerText = (match.localizacao || '') + (match.responsavel ? ' · ' + match.responsavel : '') + (match.categoria ? ' (' + match.categoria + ')' : '');
       } else {
-        numEl.innerText = '—';
-        setorEl.innerText = 'Nenhum ramal encontrado';
-        respEl.innerText = 'Consulte a lista completa na aba Pesquisa de Ramais';
+        if (numEl) numEl.innerText = '—';
+        if (setorEl) setorEl.innerText = 'Nenhum ramal encontrado';
+        if (respEl) respEl.innerText = 'Consulte a lista na aba Ramais';
       }
     }
 
