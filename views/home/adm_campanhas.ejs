@@ -71,8 +71,84 @@
 
     .btn-table-action { border: 1px solid #cbd5e1; background: white; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 0.76rem; cursor: pointer; text-decoration: none; color: #334155; transition: var(--t); display: inline-flex; align-items: center; gap: 4px; }
     .btn-table-action:hover { background: #f8fafc; border-color: var(--navy); color: var(--navy-deep); }
+    .btn-table-action.btn-edit { color: #0284c7; border-color: #bae6fd; }
+    .btn-table-action.btn-edit:hover { background: #f0f9ff; border-color: #0284c7; }
     .btn-table-action.btn-del { color: #dc2626; border-color: #fecaca; }
     .btn-table-action.btn-del:hover { background: #fee2e2; }
+
+    /* Modal de Edição de Campanha e Foto */
+    .modal-edit-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-edit-box {
+      background: white;
+      width: 100%;
+      max-width: 580px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-edit-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+    }
+    .modal-edit-header h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--navy-deep);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+    .btn-close-modal {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: #94a3b8;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .btn-close-modal:hover { color: #1e293b; }
+    .modal-edit-body { padding: 22px; max-height: calc(85vh - 130px); overflow-y: auto; }
+    .modal-edit-footer {
+      padding: 14px 22px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .btn-cancel {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--t);
+    }
+    .btn-cancel:hover { background: #e2e8f0; color: #1e293b; }
 
     .alert { padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 20px; font-weight: 600; font-size: 0.88rem; display: flex; align-items: center; gap: 10px; }
     .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
@@ -134,7 +210,10 @@
           <div class="form-group">
             <label for="imagemFile">Imagem da campanha</label>
             <div class="file-dropzone" onclick="document.getElementById('imagemFile').click()">
-              <i class="fas fa-image"></i>
+              <div id="newImgPreviewBox" style="display:none; margin-bottom:10px;">
+                <img id="newImgPreview" src="" alt="Prévia" style="max-height:100px; border-radius:8px; border:1px solid #cbd5e1; box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+              </div>
+              <i class="fas fa-image" id="dropzoneIcon"></i>
               <div style="font-weight:700;font-size:0.85rem;color:var(--text);">Escolher arquivo de imagem</div>
               <div id="fileNameDisplay" style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Nenhum arquivo escolhido</div>
             </div>
@@ -195,6 +274,9 @@
                   </td>
                   <td style="text-align:right;">
                     <div style="display:inline-flex;gap:6px;">
+                      <button type="button" class="btn-table-action btn-edit" title="Editar campanha e arte" onclick="abrirModalEditarCampanha('<%= camp.id %>')">
+                        <i class="fas fa-pen-to-square"></i> Editar
+                      </button>
                       <form action="/adm/campanhas/toggle/<%= camp.id %>" method="POST" style="display:inline;">
                         <button type="submit" class="btn-table-action" title="Alternar status">
                           <i class="fas fa-power-off"></i> <%= camp.ativo ? 'Desativar' : 'Ativar' %>
@@ -216,19 +298,153 @@
     </div>
   </main>
 
+  <!-- Modal de Edição de Campanha & Substituição de Foto -->
+  <div id="modalEditarCampanha" class="modal-edit-overlay" style="display:none;" role="dialog" aria-modal="true">
+    <div class="modal-edit-box">
+      <div class="modal-edit-header">
+        <h3><i class="fas fa-pen-to-square"></i> Editar Campanha & Arte</h3>
+        <button type="button" class="btn-close-modal" onclick="fecharModalEditarCampanha()">&times;</button>
+      </div>
+
+      <form id="formEditarCampanha" method="POST" enctype="multipart/form-data">
+        <div class="modal-edit-body">
+          <div class="form-group">
+            <label for="editTitulo">Título interno da campanha</label>
+            <input type="text" id="editTitulo" name="titulo" class="form-control" required placeholder="Título da campanha">
+          </div>
+
+          <div class="form-group">
+            <label>Arte / Foto Atual</label>
+            <div style="display:flex; align-items:center; gap:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+              <img id="editImgPreview" src="" alt="Arte atual" style="width:130px; height:75px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1; box-shadow:0 2px 6px rgba(0,0,0,0.06);" onerror="this.src='/images/hrmj.png'">
+              <div style="flex:1;">
+                <div style="font-weight:800; font-size:0.8rem; color:#1e293b;" id="editImgPath">—</div>
+                <div style="font-size:0.74rem; color:#64748b; margin-top:3px;">
+                  Para substituir esta foto, selecione uma nova imagem abaixo. Se não desejar trocar a foto, deixe o campo em branco.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="editImagemFile">Substituir Foto / Nova Arte (Opcional)</label>
+            <div class="file-dropzone" onclick="document.getElementById('editImagemFile').click()" style="padding:16px;">
+              <i class="fas fa-cloud-arrow-up" style="font-size:1.6rem;"></i>
+              <div style="font-weight:700;font-size:0.82rem;color:var(--text);">Clique para selecionar nova imagem</div>
+              <div id="editFileNameDisplay" style="font-size:0.74rem;color:var(--text-muted);margin-top:3px;">Nenhum arquivo novo selecionado (mantém foto atual)</div>
+            </div>
+            <input type="file" id="editImagemFile" name="imagemFile" accept="image/*" style="display:none;" onchange="previewNovaFoto(this)">
+          </div>
+
+          <div class="form-group">
+            <label for="editStatus">Status de Exibição</label>
+            <select id="editStatus" name="status" class="form-control" style="cursor:pointer;">
+              <option value="Ativa">Ativa (Exibida no portal)</option>
+              <option value="Inativa">Inativa (Oculta do portal)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-edit-footer">
+          <button type="button" class="btn-cancel" onclick="fecharModalEditarCampanha()">Cancelar</button>
+          <button type="submit" class="btn-submit" style="width:auto; padding:10px 24px;">
+            <i class="fas fa-save"></i> Salvar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
-    function updateFileName(input) {
-      const display = document.getElementById('fileNameDisplay');
-      if (input.files && input.files.length > 0) {
-        display.textContent = input.files[0].name;
+    const campanhasData = <%- JSON.stringify(campanhas || []) %>;
+
+    function abrirModalEditarCampanha(id) {
+      const camp = campanhasData.find(c => String(c.id) === String(id));
+      if (!camp) return;
+
+      const form = document.getElementById('formEditarCampanha');
+      form.action = '/adm/campanhas/editar/' + camp.id;
+
+      document.getElementById('editTitulo').value = camp.titulo || '';
+      document.getElementById('editStatus').value = (camp.status === 'Inativa' || camp.ativo === false) ? 'Inativa' : 'Ativa';
+
+      const imgPreview = document.getElementById('editImgPreview');
+      imgPreview.src = camp.imagem || '/images/hrmj.png';
+      document.getElementById('editImgPath').innerText = camp.imagem || '/images/hrmj.png';
+
+      // Reset file input
+      const fileInput = document.getElementById('editImagemFile');
+      fileInput.value = '';
+      const display = document.getElementById('editFileNameDisplay');
+      display.textContent = 'Nenhum arquivo novo selecionado (mantém foto atual)';
+      display.style.color = 'var(--text-muted)';
+      display.style.fontWeight = '400';
+
+      document.getElementById('modalEditarCampanha').style.display = 'flex';
+    }
+
+    function fecharModalEditarCampanha() {
+      document.getElementById('modalEditarCampanha').style.display = 'none';
+    }
+
+    function previewNovaFoto(input) {
+      const display = document.getElementById('editFileNameDisplay');
+      const preview = document.getElementById('editImgPreview');
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        display.textContent = 'Nova foto selecionada: ' + file.name;
         display.style.color = '#16a34a';
         display.style.fontWeight = '700';
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          preview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
       } else {
-        display.textContent = 'Nenhum arquivo escolhido';
+        display.textContent = 'Nenhum arquivo novo selecionado (mantém foto atual)';
         display.style.color = 'var(--text-muted)';
         display.style.fontWeight = '400';
       }
     }
+
+    function updateFileName(input) {
+      const display = document.getElementById('fileNameDisplay');
+      const previewBox = document.getElementById('newImgPreviewBox');
+      const preview = document.getElementById('newImgPreview');
+      const icon = document.getElementById('dropzoneIcon');
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        display.textContent = file.name;
+        display.style.color = '#16a34a';
+        display.style.fontWeight = '700';
+
+        if (preview && previewBox) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            preview.src = e.target.result;
+            previewBox.style.display = 'block';
+            if (icon) icon.style.display = 'none';
+          };
+          reader.readAsDataURL(file);
+        }
+      } else {
+        display.textContent = 'Nenhum arquivo escolhido';
+        display.style.color = 'var(--text-muted)';
+        display.style.fontWeight = '400';
+        if (previewBox) previewBox.style.display = 'none';
+        if (icon) icon.style.display = 'block';
+      }
+    }
+
+    window.addEventListener('click', function(e) {
+      const modal = document.getElementById('modalEditarCampanha');
+      if (e.target === modal) fecharModalEditarCampanha();
+    });
+
+    window.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') fecharModalEditarCampanha();
+    });
   </script>
 </body>
 </html>

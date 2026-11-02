@@ -569,6 +569,27 @@
               </div>
               <button class="btn-veja btn-veja-aniv" style="white-space:nowrap;">Ver <i class="fas fa-eye"></i></button>
             </div>
+
+            <!-- Campanhas Institucionais HRMJ -->
+            <% if (typeof campanhas !== 'undefined' && Array.isArray(campanhas) && campanhas.length > 0) { %>
+              <div class="dash-card" style="cursor:pointer; width:100%; border-left:5px solid var(--vinho-deep);" onclick="abrirModalCampanhas()">
+                <div class="dash-icon" style="background:linear-gradient(135deg, #6b1d29, #9c384f); color:white;">
+                  <i class="fas fa-images"></i>
+                </div>
+                <div class="dash-text" style="flex:1;">
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                    <h3 style="margin:0;">Campanhas Institucionais HRMJ</h3>
+                    <span style="background:#0284c7;color:white;font-size:0.68rem;font-weight:800;padding:2px 10px;border-radius:99px;">
+                      <%= campanhas.length %> <%= campanhas.length === 1 ? 'campanha ativa' : 'campanhas ativas' %>
+                    </span>
+                  </div>
+                  <p style="margin:0; font-size:0.86rem; color:var(--text-muted); line-height:1.45;">
+                    Metas internacionais de segurança do paciente, higiene das mãos, cirurgia segura e campanhas de saúde hospitalar.
+                  </p>
+                </div>
+                <button class="btn-veja" style="white-space:nowrap;">Ver Campanhas <i class="fas fa-eye"></i></button>
+              </div>
+            <% } %>
           </div>
         </section>
 
@@ -834,7 +855,7 @@
 
             <!-- Campanhas Institucionais -->
             <% if (typeof campanhas !== 'undefined' && Array.isArray(campanhas) && campanhas.length > 0) { %>
-              <div class="dash-card" style="cursor:pointer; width:100%; border-left:5px solid var(--vinho-deep);" onclick="trocarTab('inicio'); window.scrollTo({top:0,behavior:'smooth'});">
+              <div class="dash-card" style="cursor:pointer; width:100%; border-left:5px solid var(--vinho-deep);" onclick="abrirModalCampanhas()">
                 <div class="dash-icon" style="background:linear-gradient(135deg, #6b1d29, #9c384f); color:white;">
                   <i class="fas fa-images"></i>
                 </div>
@@ -983,8 +1004,82 @@
     </div>
   </div>
 
+  <!-- Modal Carrossel de Campanhas Institucionais -->
+  <div id="modalCampanhas" class="modal-img-overlay" role="dialog" aria-modal="true" style="display:none;">
+    <button class="close-btn" onclick="fecharModalCampanhas()" aria-label="Fechar">&times;</button>
+    <div class="carousel-container" style="max-width:880px; width:92%; background:white; border-radius:18px; overflow:hidden; box-shadow:0 25px 60px rgba(0,0,0,0.45); display:flex; flex-direction:column;">
+      <div style="background:linear-gradient(135deg, #6b1d29, #9c384f); color:white; padding:14px 22px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div style="font-weight:800; font-size:1rem; display:flex; align-items:center; gap:10px;" id="campanhaModalTitulo">
+          <i class="fas fa-images"></i> Campanha Institucional
+        </div>
+        <div id="campanhaModalCounter" style="font-size:0.75rem; font-weight:800; background:rgba(255,255,255,0.2); padding:3px 12px; border-radius:99px; letter-spacing:0.04em;">1 / 1</div>
+      </div>
+      <div style="position:relative; background:#0b1120; min-height:420px; max-height:75vh; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+        <button class="carousel-prev" onclick="mudarSlideCampanha(-1)" aria-label="Anterior" style="left:16px; background:rgba(0,0,0,0.6);">&#10094;</button>
+        <img id="imgCampanha" src="" alt="Campanha" style="max-height:72vh; max-width:100%; object-fit:contain; transition:opacity 0.2s;" onerror="this.src='/images/hrmj.png'">
+        <button class="carousel-next" onclick="mudarSlideCampanha(1)" aria-label="Próximo" style="right:16px; background:rgba(0,0,0,0.6);">&#10095;</button>
+      </div>
+      <div style="padding:10px 20px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; font-size:0.78rem; color:#64748b;">
+        <span><i class="fas fa-hospital"></i> Hospital Regional Menino Jesus — HRMJ</span>
+        <span>Use as setas para navegar entre as campanhas</span>
+      </div>
+    </div>
+  </div>
+
   <script>
     window.RAMAIS_LIST = <%- JSON.stringify(typeof ramais !== 'undefined' ? ramais : []) %>;
+    window.CAMPANHAS_LIST = <%- JSON.stringify(typeof campanhas !== 'undefined' ? campanhas : []) %>;
+    let indexCampanhaAtual = 0;
+
+    function abrirModalCampanhas(idx = 0) {
+      if (!window.CAMPANHAS_LIST || !window.CAMPANHAS_LIST.length) return;
+      indexCampanhaAtual = idx;
+      mostrarSlideCampanha(indexCampanhaAtual);
+      const modal = document.getElementById('modalCampanhas');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function fecharModalCampanhas() {
+      const modal = document.getElementById('modalCampanhas');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function mudarSlideCampanha(delta) {
+      if (!window.CAMPANHAS_LIST || !window.CAMPANHAS_LIST.length) return;
+      indexCampanhaAtual += delta;
+      if (indexCampanhaAtual >= window.CAMPANHAS_LIST.length) indexCampanhaAtual = 0;
+      if (indexCampanhaAtual < 0) indexCampanhaAtual = window.CAMPANHAS_LIST.length - 1;
+      mostrarSlideCampanha(indexCampanhaAtual);
+    }
+
+    function mostrarSlideCampanha(idx) {
+      const camp = (window.CAMPANHAS_LIST || [])[idx];
+      if (!camp) return;
+      const img = document.getElementById('imgCampanha');
+      const titulo = document.getElementById('campanhaModalTitulo');
+      const counter = document.getElementById('campanhaModalCounter');
+
+      if (titulo) titulo.innerHTML = `<i class="fas fa-images"></i> ${camp.titulo || 'Campanha Institucional'}`;
+      if (counter) counter.innerText = `${idx + 1} / ${window.CAMPANHAS_LIST.length}`;
+      if (img) {
+        img.style.opacity = '0.3';
+        img.src = camp.imagem || '/images/hrmj.png';
+        img.onload = () => { img.style.opacity = '1'; };
+      }
+    }
+
+    window.addEventListener('click', function(e) {
+      const modalCamp = document.getElementById('modalCampanhas');
+      if (e.target === modalCamp) fecharModalCampanhas();
+    });
+
+    window.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') fecharModalCampanhas();
+      if (document.getElementById('modalCampanhas') && document.getElementById('modalCampanhas').style.display === 'flex') {
+        if (e.key === 'ArrowLeft') mudarSlideCampanha(-1);
+        if (e.key === 'ArrowRight') mudarSlideCampanha(1);
+      }
+    });
 
     // Troca de abas da Navegação Principal (aparece diretamente ao lado da barra, sem rolar para o final!)
     function trocarTab(tabId) {

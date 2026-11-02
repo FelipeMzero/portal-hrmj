@@ -21,36 +21,44 @@ function getCampanhas() {
   return list;
 }
 
+function getCampanhaById(id) {
+  const campanhas = getCampanhas();
+  return campanhas.find(c => String(c.id) === String(id)) || null;
+}
+
 function salvarCampanha(dados) {
   const campanhas = getCampanhas();
   const id = dados.id || `camp-${Date.now()}`;
-  const idx = campanhas.findIndex(c => c.id === id);
+  const idx = campanhas.findIndex(c => String(c.id) === String(id));
+  const existing = idx >= 0 ? campanhas[idx] : null;
 
   const campObj = {
     id,
-    titulo: String(dados.titulo || '').trim(),
-    imagem: dados.imagem || '/images/hrmj.png',
+    titulo: String(dados.titulo !== undefined ? dados.titulo : (existing ? existing.titulo : '')).trim(),
+    imagem: (dados.imagem && String(dados.imagem).trim()) ? String(dados.imagem).trim() : (existing ? existing.imagem : '/images/hrmj.png'),
     status: (dados.ativo !== false && dados.status !== 'Inativa') ? 'Ativa' : 'Inativa',
     ativo: (dados.ativo !== false && dados.status !== 'Inativa'),
-    criadoEm: dados.criadoEm || new Date().toISOString()
+    criadoEm: existing ? (existing.criadoEm || new Date().toISOString()) : (dados.criadoEm || new Date().toISOString()),
+    atualizadoEm: new Date().toISOString()
   };
 
   if (idx >= 0) {
-    campanhas[idx] = { ...campanhas[idx], ...campObj };
+    campanhas[idx] = { ...existing, ...campObj };
   } else {
     campanhas.unshift(campObj);
   }
 
   dbAdapter.writeJSON(CAMPANHAS_PATH, campanhas);
-  return campObj;
+  return campanhas[idx >= 0 ? idx : 0];
 }
 
 function toggleStatusCampanha(id) {
   const campanhas = getCampanhas();
-  const camp = campanhas.find(c => c.id === id);
+  const camp = campanhas.find(c => String(c.id) === String(id));
   if (camp) {
     camp.ativo = !camp.ativo;
     camp.status = camp.ativo ? 'Ativa' : 'Inativa';
+    camp.atualizadoEm = new Date().toISOString();
     dbAdapter.writeJSON(CAMPANHAS_PATH, campanhas);
     return camp;
   }
@@ -59,13 +67,14 @@ function toggleStatusCampanha(id) {
 
 function deletarCampanha(id) {
   let campanhas = getCampanhas();
-  campanhas = campanhas.filter(c => c.id !== id);
+  campanhas = campanhas.filter(c => String(c.id) !== String(id));
   dbAdapter.writeJSON(CAMPANHAS_PATH, campanhas);
   return true;
 }
 
 module.exports = {
   getCampanhas,
+  getCampanhaById,
   salvarCampanha,
   toggleStatusCampanha,
   deletarCampanha

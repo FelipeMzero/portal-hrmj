@@ -1298,7 +1298,7 @@ router.get('/', (req, res) => {
     ? req.headers['x-forwarded-for'].split(',')[0].trim()
     : (req.socket.remoteAddress || '172.60.0.2')).replace(/^::ffff:/, '');
   const dataExtenso = formatarDataExtenso(new Date());
-  const campanhas = campanhasManager.getCampanhas();
+  const campanhas = campanhasManager.getCampanhas().filter(c => c.ativo !== false && c.status !== 'Inativa');
   const ramais = ramaisManager.getRamais();
 
   res.render('home/index', {
@@ -1668,6 +1668,64 @@ router.post('/adm/campanhas/adicionar', requireAdmin, (req, res) => {
 
   auditLogger.logAction(req.session.user, 'CAMPANHAS', 'Cadastrar Campanha', `Campanha "${nova.titulo}" cadastrada`);
   req.session.success = `Campanha "${nova.titulo}" cadastrada com sucesso!`;
+  res.redirect('/adm/campanhas');
+});
+
+router.get('/adm/campanhas/api/:id', requireAdmin, (req, res) => {
+  const { id } = req.params;
+  const camp = campanhasManager.getCampanhaById(id);
+  if (!camp) {
+    return res.status(404).json({ success: false, error: 'Campanha não encontrada.' });
+  }
+  res.json({ success: true, campanha: camp });
+});
+
+router.post(['/adm/campanhas/editar/:id', '/adm/campanhas/atualizar/:id'], requireAdmin, (req, res) => {
+  const { id } = req.params;
+  const { titulo, status } = req.body;
+  const campExistente = campanhasManager.getCampanhaById(id);
+
+  if (!campExistente) {
+    if (req.xhr || req.headers.accept?.includes('json')) {
+      return res.status(404).json({ success: false, error: 'Campanha não encontrada.' });
+    }
+    req.session.error = 'Campanha não encontrada para edição.';
+    return res.redirect('/adm/campanhas');
+  }
+
+  if (!titulo || !titulo.trim()) {
+    if (req.xhr || req.headers.accept?.includes('json')) {
+      return res.status(400).json({ success: false, error: 'O título da campanha é obrigatório.' });
+    }
+    req.session.error = 'O título interno da campanha é obrigatório.';
+    return res.redirect('/adm/campanhas');
+  }
+
+  // Se uma nova foto foi enviada no upload, atualiza a imagem; caso contrário, mantém a atual
+  let imagem = campExistente.imagem;
+  if (req.files && req.files.length > 0) {
+    imagem = `/images/${req.files[0].filename}`;
+  } else if (req.body.imagem && req.body.imagem.trim()) {
+    imagem = req.body.imagem.trim();
+  }
+
+  const statusFinal = status || (campExistente.ativo ? 'Ativa' : 'Inativa');
+
+  const atualizada = campanhasManager.salvarCampanha({
+    id,
+    titulo: titulo.trim(),
+    imagem,
+    status: statusFinal,
+    ativo: statusFinal !== 'Inativa'
+  });
+
+  auditLogger.logAction(req.session.user, 'CAMPANHAS', 'Editar Campanha', `Campanha "${atualizada.titulo}" (ID ${id}) editada com sucesso`);
+
+  if (req.xhr || req.headers.accept?.includes('json')) {
+    return res.json({ success: true, campanha: atualizada });
+  }
+
+  req.session.success = `Campanha "${atualizada.titulo}" atualizada com sucesso!`;
   res.redirect('/adm/campanhas');
 });
 
