@@ -162,6 +162,11 @@ let calendarioMensalAberto = false;
 
 const DIAS_SEMANA_NOMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const DIAS_SEMANA_SIGLAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const NOMES_MESES = [
+    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+];
+const MESES = NOMES_MESES;
 
 /**
  * Normaliza qualquer formato de cardápio para o padrão estruturado
@@ -459,10 +464,7 @@ function renderizarCaixaItens(containerId, items, placeholder) {
     `).join('');
 }
 
-const NOMES_MESES = [
-    'Janeiro', 'Fevereiro', 'Mar\u00E7o', 'Abril', 'Maio', 'Junho',
-    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-];
+// NOMES_MESES e MESES definidos no topo para suporte global
 
 function abrirAniversariantes() {
     renderizarAniversariantes(
