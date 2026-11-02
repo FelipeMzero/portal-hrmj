@@ -476,37 +476,56 @@
           </div>
         </section>
 
-        <!-- Comunicados e Aniversariantes -->
+        <!-- B. Fique Informado — Comunicados e Avisos -->
         <section class="section-area-dash reveal" style="margin-top:24px;">
-          <div class="section-label-campanha" style="color:var(--vinho-deep); font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:8px;">
-            <i class="fas fa-bullhorn" style="color:var(--vinho);"></i> Comunicados
+          <div>
+            <div class="section-label-campanha" style="color:var(--vinho-deep); font-weight:800; font-size:1.02rem; display:flex; align-items:center; gap:8px;">
+              <i class="fas fa-bullhorn" style="color:var(--vinho);"></i> Fique Informado — Comunicados e Avisos
+            </div>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px; margin-bottom:12px;">Informações importantes para a rotina institucional</p>
           </div>
           <% 
             const temInformativosAtivos = typeof informativos !== 'undefined' && Array.isArray(informativos) && informativos.length > 0 && !informativos.some(i => i.toLowerCase().includes('no_treinamento'));
             const qtdAtivos = temInformativosAtivos ? informativos.length : 0;
           %>
-          <div class="dash-card card-info" onclick="abrirImagemTreinamento()" style="cursor:pointer;">
-            <div class="dash-icon"><i class="fas fa-bullhorn"></i></div>
-            <div class="dash-text">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <h3>Informativos HRMJ</h3>
-                <% if (temInformativosAtivos) { %>
-                  <span style="background:#16a34a;color:white;font-size:0.68rem;font-weight:800;padding:2px 8px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(22,163,74,0.3);">
-                    <i class="fas fa-circle" style="font-size:0.4rem;"></i> <%= qtdAtivos %> <%= qtdAtivos === 1 ? 'ativo' : 'ativos' %>
-                  </span>
-                <% } %>
+          <div style="display:flex; flex-direction:column; gap:14px; width:100%;">
+            <div class="dash-card card-info" onclick="abrirImagemTreinamento()" style="cursor:pointer; width:100%;">
+              <div class="dash-icon"><i class="fas fa-bullhorn"></i></div>
+              <div class="dash-text" style="flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap; margin-bottom:4px;">
+                  <h3 style="margin:0;">Informativos HRMJ</h3>
+                  <% if (temInformativosAtivos) { %>
+                    <span style="background:#16a34a;color:white;font-size:0.68rem;font-weight:800;padding:2px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(22,163,74,0.3);">
+                      <i class="fas fa-circle" style="font-size:0.4rem;"></i> <%= qtdAtivos %> <%= qtdAtivos === 1 ? 'ativo' : 'ativos' %>
+                    </span>
+                  <% } else { %>
+                    <span style="background:#f1f5f9;color:#64748b;font-size:0.68rem;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid #cbd5e1;">
+                      Não há comunicados cadastrados
+                    </span>
+                  <% } %>
+                </div>
+                <p style="margin:0; font-size:0.86rem; color:var(--text-muted); line-height:1.45;">
+                  <%= temInformativosAtivos ? 'Clique para visualizar os comunicados e treinamentos vigentes no HRMJ.' : 'Os avisos aparecerão aqui quando forem publicados pelos setores responsáveis no painel de gestão.' %>
+                </p>
               </div>
-              <p><%= temInformativosAtivos ? 'Clique para visualizar os comunicados e treinamentos vigentes.' : 'Nenhum informativo ativo no momento. Clique para consultar.' %></p>
+              <button class="btn-veja" style="white-space:nowrap;">Ver <i class="fas fa-eye"></i></button>
             </div>
-            <button class="btn-veja">Ver <i class="fas fa-eye"></i></button>
-          </div>
-          <div class="dash-card card-aniversario">
-            <div class="dash-icon"><i class="fas fa-cake-candles"></i></div>
-            <div class="dash-text">
-              <h3>Aniversariantes do Mês</h3>
-              <p>Colaboradores que fazem aniversário este mês.</p>
+
+            <div class="dash-card card-aniversario" onclick="abrirAniversariantes()" style="cursor:pointer; width:100%;">
+              <div class="dash-icon"><i class="fas fa-cake-candles"></i></div>
+              <div class="dash-text" style="flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap; margin-bottom:4px;">
+                  <h3 style="margin:0;">Aniversariantes do Mês</h3>
+                  <span style="background:#fef3c7;color:#b45309;font-size:0.68rem;font-weight:800;padding:2px 10px;border-radius:99px;border:1px solid #fde68a;">
+                    Quadro de Homenagem
+                  </span>
+                </div>
+                <p style="margin:0; font-size:0.86rem; color:var(--text-muted); line-height:1.45;">
+                  Colaboradores do Hospital Regional Menino Jesus que fazem aniversário este mês.
+                </p>
+              </div>
+              <button class="btn-veja btn-veja-aniv" style="white-space:nowrap;">Ver <i class="fas fa-eye"></i></button>
             </div>
-            <button class="btn-veja btn-veja-aniv" onclick="abrirAniversariantes()">Ver <i class="fas fa-eye"></i></button>
           </div>
         </section>
 
@@ -719,30 +738,103 @@
         </div>
 
         <div style="background:white; border-radius:16px; padding:24px; border:1px solid rgba(156,56,79,0.12); box-shadow:0 4px 16px rgba(0,0,0,0.04);">
-          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:18px;">
-            <div class="dash-card card-info" onclick="abrirImagemTreinamento()" style="cursor:pointer;">
+          <div style="display:flex; flex-direction:column; gap:16px; width:100%;">
+            
+            <!-- Informativos e Treinamentos HRMJ -->
+            <div class="dash-card card-info" onclick="abrirImagemTreinamento()" style="cursor:pointer; width:100%;">
               <div class="dash-icon"><i class="fas fa-bullhorn"></i></div>
-              <div class="dash-text">
-                <h3>Informativos Vigentes</h3>
-                <p>Clique para visualizar o mural de informativos do HRMJ.</p>
+              <div class="dash-text" style="flex:1;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                  <h3 style="margin:0;">Informativos e Treinamentos HRMJ</h3>
+                  <% if (temInformativosAtivos) { %>
+                    <span style="background:#16a34a;color:white;font-size:0.68rem;font-weight:800;padding:2px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(22,163,74,0.3);">
+                      <i class="fas fa-circle" style="font-size:0.4rem;"></i> <%= qtdAtivos %> <%= qtdAtivos === 1 ? 'comunicado ativo' : 'comunicados ativos' %>
+                    </span>
+                  <% } else { %>
+                    <span style="background:#f1f5f9;color:#64748b;font-size:0.68rem;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid #cbd5e1;">
+                      Não há comunicados cadastrados
+                    </span>
+                  <% } %>
+                </div>
+                <p style="margin:0; font-size:0.86rem; color:var(--text-muted); line-height:1.45;">
+                  <%= temInformativosAtivos ? 'Clique para visualizar o mural completo de informativos, avisos e orientações vigentes no HRMJ.' : 'Os avisos aparecerão aqui quando forem publicados pelos setores responsáveis no painel de gestão.' %>
+                </p>
               </div>
+              <button class="btn-veja" style="white-space:nowrap;">Visualizar <i class="fas fa-eye"></i></button>
             </div>
 
-            <a href="/documentos" class="dash-card card-moodle" style="text-decoration:none;">
-              <div class="dash-icon"><i class="fas fa-file-shield"></i></div>
-              <div class="dash-text">
-                <h3>Normas e POPs</h3>
-                <p>Documentos oficiais do Núcleo de Qualidade (NQSP).</p>
+            <!-- Campanhas Institucionais -->
+            <% if (typeof campanhas !== 'undefined' && Array.isArray(campanhas) && campanhas.length > 0) { %>
+              <div class="dash-card" style="cursor:pointer; width:100%; border-left:5px solid var(--vinho-deep);" onclick="trocarTab('inicio'); window.scrollTo({top:0,behavior:'smooth'});">
+                <div class="dash-icon" style="background:linear-gradient(135deg, #6b1d29, #9c384f); color:white;">
+                  <i class="fas fa-images"></i>
+                </div>
+                <div class="dash-text" style="flex:1;">
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                    <h3 style="margin:0;">Campanhas Institucionais HRMJ</h3>
+                    <span style="background:#0284c7;color:white;font-size:0.68rem;font-weight:800;padding:2px 10px;border-radius:99px;">
+                      <%= campanhas.length %> <%= campanhas.length === 1 ? 'campanha ativa' : 'campanhas ativas' %>
+                    </span>
+                  </div>
+                  <p style="margin:0; font-size:0.86rem; color:var(--text-muted); line-height:1.45;">
+                    Metas internacionais de segurança do paciente, higiene das mãos, cirurgia segura e campanhas de saúde hospitalar.
+                  </p>
+                </div>
+                <button class="btn-veja" style="white-space:nowrap;">Ver Campanhas <i class="fas fa-arrow-right"></i></button>
               </div>
+            <% } %>
+
+            <!-- Normas e POPs Institucionais -->
+            <a href="/documentos" class="dash-card card-moodle" style="text-decoration:none; width:100%;">
+              <div class="dash-icon"><i class="fas fa-file-shield"></i></div>
+              <div class="dash-text" style="flex:1;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                  <h3 style="margin:0;">Normas, Protocolos e POPs</h3>
+                  <span style="background:#f1f5f9;color:#475569;font-size:0.68rem;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid #e2e8f0;">
+                    NQSP · Qualidade
+                  </span>
+                </div>
+                <p style="margin:0; font-size:0.86rem; color:var(--text-muted); line-height:1.45;">
+                  Acesso aos Procedimentos Operacionais Padrão (POPs), manuais, diretrizes clínicas e fluxos institucionais do HRMJ.
+                </p>
+              </div>
+              <span class="btn-veja" style="white-space:nowrap;">Acessar Documentos <i class="fas fa-arrow-up-right-from-square"></i></span>
             </a>
 
-            <div class="dash-card card-aniversario" onclick="abrirAniversariantes()" style="cursor:pointer;">
+            <!-- Aniversariantes do Mês -->
+            <div class="dash-card card-aniversario" onclick="abrirAniversariantes()" style="cursor:pointer; width:100%;">
               <div class="dash-icon"><i class="fas fa-cake-candles"></i></div>
-              <div class="dash-text">
-                <h3>Aniversariantes do Mês</h3>
-                <p>Consulte os colaboradores que celebram este mês.</p>
+              <div class="dash-text" style="flex:1;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                  <h3 style="margin:0;">Aniversariantes do Mês</h3>
+                  <span style="background:#fef3c7;color:#b45309;font-size:0.68rem;font-weight:800;padding:2px 10px;border-radius:99px;border:1px solid #fde68a;">
+                    Homenagem HRMJ
+                  </span>
+                </div>
+                <p style="margin:0; font-size:0.86rem; color:var(--text-muted); line-height:1.45;">
+                  Consulte a relação dos colaboradores do Hospital Regional Menino Jesus que celebram aniversário no mês vigente.
+                </p>
               </div>
+              <button class="btn-veja btn-veja-aniv" style="white-space:nowrap;">Consultar Lista <i class="fas fa-gift"></i></button>
             </div>
+
+            <!-- Vídeos Institucionais -->
+            <a href="/videos" class="dash-card card-video" style="text-decoration:none; width:100%;">
+              <div class="dash-icon"><i class="fas fa-film"></i></div>
+              <div class="dash-text" style="flex:1;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                  <h3 style="margin:0;">Vídeos Institucionais</h3>
+                  <span style="background:#f1f5f9;color:#475569;font-size:0.68rem;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid #e2e8f0;">
+                    Comunicação & TI
+                  </span>
+                </div>
+                <p style="margin:0; font-size:0.86rem; color:var(--text-muted); line-height:1.45;">
+                  Assista aos vídeos oficiais, comunicados gravados e tutoriais de sistemas do HRMJ.
+                </p>
+              </div>
+              <span class="btn-veja" style="white-space:nowrap;">Assistir <i class="fas fa-play"></i></span>
+            </a>
+
           </div>
         </div>
       </div>
