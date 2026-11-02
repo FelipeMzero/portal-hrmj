@@ -1,6 +1,7 @@
 require('dotenv').config();
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 process.env.TZ = 'America/Sao_Paulo';
+process.env.PGTZ = 'America/Sao_Paulo';
 
 const express = require('express');
 const session = require('express-session');
