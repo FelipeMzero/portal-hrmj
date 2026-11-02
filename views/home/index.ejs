@@ -77,7 +77,13 @@
       width: 94%;
       max-width: 1400px;
       margin: 28px auto 60px;
-      align-items: start;
+      align-items: stretch;
+    }
+
+    /* Coluna Lateral que estende toda a altura útil da página */
+    .portal-sidebar-col {
+      height: 100%;
+      position: relative;
     }
 
     /* Barra Lateral Fixa à Esquerda - Ocupa do topo ao fim da tela, sem rolamento interno indesejado */
@@ -89,7 +95,8 @@
       padding: 22px 18px;
       position: sticky;
       top: 86px;
-      height: calc(100vh - 104px);
+      height: calc(100vh - 100px);
+      max-height: calc(100vh - 100px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -104,27 +111,35 @@
       height: 0;
     }
 
-    /* Efeito Dinâmico de Scroll dos Cards: Fade-in suave de Baixo para Cima */
+    /* Efeito Dinâmico de Scroll dos Cards: Fade-in suave ao descer e ao subir com o mouse */
     .scroll-reveal {
       opacity: 0;
-      transform: translateY(34px);
-      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(32px);
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform, opacity;
     }
     .scroll-reveal.in-view {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
+    }
+    .scroll-reveal.passed-above {
+      opacity: 0.18;
+      transform: translateY(-22px) scale(0.985);
+    }
+    .scroll-reveal.passed-below {
+      opacity: 0;
+      transform: translateY(32px);
     }
 
     /* Efeito cascata para os cards na grade de 3 colunas ao rolar a página */
     .sistemas-grid-3col .card-sistema-retangular:nth-child(3n+1) {
-      transition-delay: 0.03s;
+      transition-delay: 0.02s;
     }
     .sistemas-grid-3col .card-sistema-retangular:nth-child(3n+2) {
-      transition-delay: 0.11s;
+      transition-delay: 0.09s;
     }
     .sistemas-grid-3col .card-sistema-retangular:nth-child(3n+3) {
-      transition-delay: 0.19s;
+      transition-delay: 0.16s;
     }
 
     .sidebar-nav-title {
@@ -982,61 +997,63 @@
   <!-- Grid Principal: Barra Lateral + Área de Conteúdo Lateral -->
   <div class="portal-main-grid">
 
-    <!-- Barra Lateral (Navegação Principal) - Ocupa do topo ao fim da tela -->
-    <aside class="portal-sidebar">
-      <div class="sidebar-top-section" style="display:flex; flex-direction:column; gap:14px;">
-        <div class="sidebar-nav-title"><i class="fas fa-compass"></i> Navegação Principal</div>
-        <ul class="sidebar-menu-list">
-          <li class="sidebar-menu-item active" id="menu-item-inicio">
-            <button type="button" onclick="trocarTab('inicio')"><i class="fas fa-house"></i> Início</button>
-          </li>
-          <li class="sidebar-menu-item" id="menu-item-sistemas">
-            <button type="button" onclick="trocarTab('sistemas')"><i class="fas fa-table-cells"></i> Sistemas</button>
-          </li>
-          <li class="sidebar-menu-item" id="menu-item-ramais">
-            <button type="button" onclick="trocarTab('ramais')"><i class="fas fa-phone-volume"></i> Pesquisa de Ramais</button>
-          </li>
-          <li class="sidebar-menu-item">
-            <button type="button" onclick="abrirDiagnosticoRede()"><i class="fas fa-desktop"></i> Minha estação & Conexão</button>
-          </li>
-          <li class="sidebar-menu-item" id="menu-item-comunicados">
-            <button type="button" onclick="trocarTab('comunicados')"><i class="fas fa-bullhorn"></i> Comunicados</button>
-          </li>
-        </ul>
-      </div>
+    <!-- Coluna Lateral que acompanha toda a altura da página até o final -->
+    <div class="portal-sidebar-col">
+      <aside class="portal-sidebar">
+        <div class="sidebar-top-section" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="sidebar-nav-title"><i class="fas fa-compass"></i> Navegação Principal</div>
+          <ul class="sidebar-menu-list">
+            <li class="sidebar-menu-item active" id="menu-item-inicio">
+              <button type="button" onclick="trocarTab('inicio')"><i class="fas fa-house"></i> Início</button>
+            </li>
+            <li class="sidebar-menu-item" id="menu-item-sistemas">
+              <button type="button" onclick="trocarTab('sistemas')"><i class="fas fa-table-cells"></i> Sistemas</button>
+            </li>
+            <li class="sidebar-menu-item" id="menu-item-ramais">
+              <button type="button" onclick="trocarTab('ramais')"><i class="fas fa-phone-volume"></i> Pesquisa de Ramais</button>
+            </li>
+            <li class="sidebar-menu-item">
+              <button type="button" onclick="abrirDiagnosticoRede()"><i class="fas fa-desktop"></i> Minha estação & Conexão</button>
+            </li>
+            <li class="sidebar-menu-item" id="menu-item-comunicados">
+              <button type="button" onclick="trocarTab('comunicados')"><i class="fas fa-bullhorn"></i> Comunicados</button>
+            </li>
+          </ul>
+        </div>
 
-      <div class="sidebar-bottom-section" style="display:flex; flex-direction:column; gap:14px; margin-top:auto;">
-        <!-- Widget de Busca de Ramais -->
-        <div class="widget-ramais-box">
-          <h4><i class="fas fa-phone"></i> Busca de Ramais</h4>
-          <div class="widget-input-wrap">
-            <i class="fas fa-search"></i>
-            <input type="text" id="sidebarBuscaRamal" placeholder="Ex.: ti, 6629, felipe..." oninput="filtrarSidebarRamal()">
-          </div>
-          <div class="quick-result-card" id="sidebarRamalCard">
-            <div class="quick-result-num">
-              <i class="fas fa-phone-volume"></i>
-              <span id="quickRamalNum">6629</span>
+        <div class="sidebar-bottom-section" style="display:flex; flex-direction:column; gap:14px; margin-top:auto;">
+          <!-- Widget de Busca de Ramais -->
+          <div class="widget-ramais-box">
+            <h4><i class="fas fa-phone"></i> Busca de Ramais</h4>
+            <div class="widget-input-wrap">
+              <i class="fas fa-search"></i>
+              <input type="text" id="sidebarBuscaRamal" placeholder="Ex.: ti, 6629, felipe..." oninput="filtrarSidebarRamal()">
             </div>
-            <div class="quick-result-desc" id="quickRamalSetor">TECNOLOGIA DA INFORMAÇÃO (TI)</div>
-            <div class="quick-result-sub" id="quickRamalResp">Prédio Administrativo · Coordenação de TI</div>
+            <div class="quick-result-card" id="sidebarRamalCard">
+              <div class="quick-result-num">
+                <i class="fas fa-phone-volume"></i>
+                <span id="quickRamalNum">6629</span>
+              </div>
+              <div class="quick-result-desc" id="quickRamalSetor">TECNOLOGIA DA INFORMAÇÃO (TI)</div>
+              <div class="quick-result-sub" id="quickRamalResp">Prédio Administrativo · Coordenação de TI</div>
+            </div>
+          </div>
+
+          <!-- Card de Suporte GLPI -->
+          <div class="card-suporte-ti">
+            <h5><i class="fas fa-headset"></i> Precisa de suporte?</h5>
+            <p>Abra um chamado para a equipe de TI.</p>
+            <a href="http://glpi.hrmj.pa.org" target="_blank" class="btn-acessar-suporte">
+              Acessar suporte GLPI <i class="fas fa-arrow-up-right-from-square"></i>
+            </a>
+          </div>
+
+          <div class="sidebar-footer-label">
+            <i class="fas fa-shield-halved"></i> Ambiente Interno HRMJ
           </div>
         </div>
-
-        <!-- Card de Suporte GLPI -->
-        <div class="card-suporte-ti">
-          <h5><i class="fas fa-headset"></i> Precisa de suporte?</h5>
-          <p>Abra um chamado para a equipe de TI.</p>
-          <a href="http://glpi.hrmj.pa.org" target="_blank" class="btn-acessar-suporte">
-            Acessar suporte GLPI <i class="fas fa-arrow-up-right-from-square"></i>
-          </a>
-        </div>
-
-        <div class="sidebar-footer-label">
-          <i class="fas fa-shield-halved"></i> Ambiente Interno HRMJ
-        </div>
-      </div>
-    </aside>
+      </aside>
+    </div>
 
     <!-- Área Principal de Conteúdo que se altera ao lado da barra -->
     <main style="min-width:0;">
@@ -2080,7 +2097,7 @@
       filtrarSistemasGlobal('');
     }
 
-    // Scroll Reveal Dinâmico dos Cards no Início: Fade-in suave de Baixo para Cima
+    // Scroll Reveal Dinâmico dos Cards no Início: Efeito suave ao descer e subir com o mouse
     function initScrollReveal() {
       const targets = document.querySelectorAll(
         '#view-inicio .hero-banner-retangular, #view-inicio .sistemas-section-area, #view-inicio .card-sistema-retangular, #view-inicio .section-area-dash, #view-inicio .dash-card'
@@ -2095,15 +2112,23 @@
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             entry.target.classList.add('in-view');
+            entry.target.classList.remove('passed-above');
+            entry.target.classList.remove('passed-below');
           } else {
-            // Se o elemento saiu por baixo da viewport (ainda não alcançado ou usuário rolou para cima)
-            if (entry.boundingClientRect.top > (window.innerHeight || document.documentElement.clientHeight)) {
-              entry.target.classList.remove('in-view');
+            entry.target.classList.remove('in-view');
+            if (entry.boundingClientRect.top < 0) {
+              // Saiu pelo topo da tela (ao descer a página)
+              entry.target.classList.add('passed-above');
+              entry.target.classList.remove('passed-below');
+            } else {
+              // Saiu pelo fundo da tela (ao subir a página)
+              entry.target.classList.add('passed-below');
+              entry.target.classList.remove('passed-above');
             }
           }
         });
       }, {
-        threshold: 0.05,
+        threshold: 0.08,
         rootMargin: '0px 0px -25px 0px'
       });
 
