@@ -2028,6 +2028,38 @@
       color: #ffffff;
     }
 
+    /* Garante nitidez e opacidade 100% nas fotos e informações das matérias (sem desbotamento do BlockScroll) */
+    #view-noticias,
+    #view-noticias .blk,
+    #view-noticias .blk.blk-in,
+    #view-noticias .blk.blk-entering,
+    #view-noticias .noticias-hero-banner,
+    #view-noticias .noticia-featured-card,
+    #view-noticias .noticia-card,
+    #view-noticias .noticia-featured-media,
+    #view-noticias .noticia-featured-media img,
+    #view-noticias .noticia-card-thumb,
+    #view-noticias .noticia-card-thumb img,
+    #view-noticias .noticia-featured-body,
+    #view-noticias .noticia-card-body,
+    #view-noticias .noticia-featured-title,
+    #view-noticias .noticia-featured-resumo,
+    #view-noticias .noticia-card-title,
+    #view-noticias .noticia-card-resumo,
+    #modalNoticiaLeitura .noticia-reader-dialog,
+    #modalNoticiaLeitura .noticia-reader-hero,
+    #modalNoticiaLeitura .noticia-reader-hero img,
+    #modalNoticiaLeitura .noticia-reader-content-wrap,
+    #modalNoticiaLeitura .noticia-reader-title,
+    #modalNoticiaLeitura .noticia-reader-body,
+    #modalNoticiaLeitura .noticia-reader-body * {
+      opacity: 1 !important;
+      filter: none !important;
+      translate: none !important;
+      scale: none !important;
+      --exit: 0 !important;
+    }
+
     /* Modal Leitor Completo da Notícia no Portal */
     html.noticia-modal-open,
     body.noticia-modal-open {
@@ -3686,8 +3718,10 @@
       }
     });
 
-    // Troca de abas da Navegação Principal (aparece diretamente ao lado da barra, sem rolar para o final!)
-    function trocarTab(tabId) {
+    // Troca de abas da Navegação Principal (aparece diretamente ao lado da barra e mantém a aba ativa ao atualizar a página)
+    function trocarTab(tabId, skipHistory) {
+      if (!tabId || !document.getElementById('view-' + tabId)) tabId = 'inicio';
+
       document.querySelectorAll('.sidebar-menu-item').forEach(el => el.classList.remove('active'));
       const btnItem = document.getElementById('menu-item-' + tabId);
       if (btnItem) btnItem.classList.add('active');
@@ -3696,7 +3730,9 @@
       const targetView = document.getElementById('view-' + tabId);
       if (targetView) {
         targetView.style.display = 'block';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!skipHistory) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       }
 
       const breadcrumbEl = document.getElementById('headerCurrentPage');
@@ -3711,6 +3747,20 @@
         };
         breadcrumbEl.innerText = labels[tabId] || 'Início';
       }
+
+      // Persiste a função/aba atual na URL e no sessionStorage para manter na mesma função ao clicar em Atualizar (F5)
+      try {
+        sessionStorage.setItem('hrmj_portal_active_tab', tabId);
+        if (!skipHistory && window.history && window.history.replaceState) {
+          const url = new URL(window.location.href);
+          if (tabId === 'inicio') {
+            url.searchParams.delete('view');
+          } else {
+            url.searchParams.set('view', tabId);
+          }
+          window.history.replaceState({ tab: tabId }, '', url.pathname + url.search + url.hash);
+        }
+      } catch (e) {}
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -4241,10 +4291,7 @@
         '.section-label-campanha',
         '.dash-card',
         '.tab-head-banner',
-        '.cardapio-category-box',
-        '.noticias-hero-banner',
-        '.noticia-featured-card',
-        '.noticia-card'
+        '.cardapio-category-box'
       ].join(',');
       const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const visible = new Set();
@@ -4259,6 +4306,8 @@
       function collectTargets() {
         const targets = new Set();
         document.querySelectorAll('.tab-view-content').forEach(view => {
+          // Não aplica efeito de opacidade/desbotamento na aba de Notícias do HRMJ
+          if (view.id === 'view-noticias') return;
           view.querySelectorAll(LEAF_SELECTORS).forEach(el => targets.add(el));
           // Filhos diretos da aba que não contêm nenhum bloco "folha" também viram blocos
           Array.from(view.children).forEach(child => {
@@ -4397,20 +4446,49 @@
 
     // Ao trocar de aba: fecha a gaveta mobile e permite novo encaixe dos blocos
     const _trocarTabOriginal = trocarTab;
-    trocarTab = function(tabId) {
-      _trocarTabOriginal(tabId);
+    trocarTab = function(tabId, skipHistory) {
+      _trocarTabOriginal(tabId, skipHistory);
       toggleSidebarMobile(false);
       BlockScroll.refresh();
     };
+
+    // Restaura imediatamente a aba/função ativa antes mesmo do fim do carregamento se o usuário clicou em Atualizar (F5)
+    (function restaurarAbaAtivaImediatamente() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        let tabAtiva = params.get('view');
+        if (!tabAtiva) {
+          tabAtiva = sessionStorage.getItem('hrmj_portal_active_tab');
+        }
+        if (tabAtiva && tabAtiva !== 'inicio' && document.getElementById('view-' + tabAtiva)) {
+          trocarTab(tabAtiva, false);
+          // Se o usuário atualizou a página dentro de uma função, dispensa a splash inicial para não interromper o uso
+          const splash = document.getElementById('ona-splash');
+          const banner = document.getElementById('ona-banner');
+          if (splash) splash.remove();
+          if (banner) banner.style.display = 'flex';
+        }
+      } catch (e) {}
+    })();
+
+    window.addEventListener('popstate', () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const viewParam = params.get('view') || 'inicio';
+        if (document.getElementById('view-' + viewParam)) {
+          trocarTab(viewParam, true);
+        }
+      } catch (e) {}
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       BlockScroll.init();
       initHeroMetasCarrossel();
       try {
         const params = new URLSearchParams(window.location.search);
-        const viewParam = params.get('view');
+        const viewParam = params.get('view') || sessionStorage.getItem('hrmj_portal_active_tab');
         if (viewParam && document.getElementById('view-' + viewParam)) {
-          trocarTab(viewParam);
+          trocarTab(viewParam, false);
         }
       } catch (e) {}
     });
