@@ -141,22 +141,26 @@
         </section>
 
         <!-- Flash Messages -->
-        <% if (messages && (messages.success || messages.error)) { %>
+        <%
+            const msgSuccess = (typeof success !== 'undefined' && success) || (typeof messages !== 'undefined' && messages && messages.success);
+            const msgError = (typeof error !== 'undefined' && error) || (typeof messages !== 'undefined' && messages && messages.error);
+        %>
+        <% if (msgSuccess || msgError) { %>
             <div class="flash-wrap">
-                <% if (messages.success) { %>
+                <% if (msgSuccess) { %>
                     <div class="flash-msg flash-success">
                         <div class="flash-msg-left">
                             <i class="fa-solid fa-circle-check"></i>
-                            <span><%- messages.success %></span>
+                            <span><%- msgSuccess %></span>
                         </div>
                         <button type="button" class="flash-close" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                 <% } %>
-                <% if (messages.error) { %>
+                <% if (msgError) { %>
                     <div class="flash-msg flash-error">
                         <div class="flash-msg-left">
                             <i class="fa-solid fa-triangle-exclamation"></i>
-                            <span><%- messages.error %></span>
+                            <span><%- msgError %></span>
                         </div>
                         <button type="button" class="flash-close" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
                     </div>

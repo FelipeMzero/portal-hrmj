@@ -82,10 +82,14 @@ app.use(upload.any());
 
 // Flash messages via session
 app.use((req, res, next) => {
-  res.locals.success = req.session.success;
+  res.locals.success = req.session.success || null;
   delete req.session.success;
-  res.locals.error = req.session.error;
+  res.locals.error = req.session.error || null;
   delete req.session.error;
+  res.locals.messages = {
+    success: res.locals.success,
+    error: res.locals.error
+  };
   next();
 });
 

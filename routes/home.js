@@ -2857,15 +2857,33 @@ router.get('/api/game_config', (req, res) => {
 });
 
 router.get('/huddle/login', (req, res) => {
+  if (!req.session.huddle_user && req.session.user) {
+    const uName = typeof req.session.user === 'string'
+      ? req.session.user
+      : (req.session.user.username || req.session.user.sAMAccountName || '');
+    if (uName) {
+      req.session.huddle_user = uName;
+      req.session.huddle_name = req.session.user.displayName || uName;
+      req.session.huddle_memberOf = req.session.user.memberOf || [];
+    }
+  }
+
   if (req.session.huddle_user) {
     if (req.session.returnTo && req.session.returnTo.startsWith('/huddle')) {
       const dest = req.session.returnTo;
+      if (dest.startsWith('/huddle/admin') && !isHuddleAdmin(req)) {
+        // Evita loop infinito de redirecionamento quando o usuário logado não tem permissão de admin
+        delete req.session.returnTo;
+        return res.render('home/huddle_login', {
+          error: `O usuário "${req.session.huddle_user}" não possui permissão de administrador do Huddle. Entre com uma conta autorizada.`
+        });
+      }
       delete req.session.returnTo;
       return res.redirect(dest);
     }
     return res.redirect('/huddle');
   }
-  const error = req.session.error || null;
+  const error = res.locals.error || req.session.error || null;
   delete req.session.error;
   res.render('home/huddle_login', { error });
 });
@@ -2952,6 +2970,7 @@ router.post(['/huddle', '/huddle/login'], async (req, res) => {
     req.session.auth_huddle = true;
     req.session.user = {
       username: cleanU,
+      sAMAccountName: cleanU,
       displayName,
       dn: userDn,
       department: authResultObj?.user?.department || '',
@@ -2965,12 +2984,12 @@ router.post(['/huddle', '/huddle/login'], async (req, res) => {
       req.session.is_admin = true;
     }
 
+    let dest = '/huddle';
     if (req.session.returnTo && req.session.returnTo.startsWith('/huddle')) {
-      const dest = req.session.returnTo;
+      dest = req.session.returnTo;
       delete req.session.returnTo;
-      return res.redirect(dest);
     }
-    return res.redirect('/huddle');
+    return req.session.save(() => res.redirect(dest));
   }
 
   return res.render('home/huddle_login', { error: 'Erro de autenticação.' });
