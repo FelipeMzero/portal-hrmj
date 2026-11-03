@@ -1,490 +1,815 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Auditório & Espaços — Sistema Executivo de Reservas | HRMJ</title>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
-    <title>Reservas | Auditório - HRMJ</title>
-    <meta http-equiv="refresh" content="300">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="/css/auditorio.css">
-    <style>
-        :root {
-            --vinho: #9c384f;
-            --vinho-deep: #6b1d29;
-            --vinho-light: #a85062;
-            --vinho-glow: rgba(156, 56, 79, 0.15);
-            --vinho-faint: rgba(156, 56, 79, 0.06);
-            --bg: #f5f3f5;
-            --bg-card: #ffffff;
-            --text: #1a1a1a;
-            --text-muted: #5a4a50;
-            --text-light: #a89098;
-            --border: rgba(156, 56, 79, 0.12);
-            --border-strong: rgba(156, 56, 79, 0.28);
-            --shadow: 0 2px 12px rgba(107,29,41,0.08);
-            --shadow-lg: 0 8px 32px rgba(107,29,41,0.12);
-            --radius: 12px;
-            --radius-sm: 8px;
-            --ease: cubic-bezier(0.4, 0, 0.2, 1);
-            --amber: #d97706;
-        }
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: 'Outfit', sans-serif;
-            background: var(--bg);
-            min-height: 100vh;
-            display: flex; flex-direction: column;
-        }
-        .top-strip {
-            background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho) 65%, var(--vinho-light) 100%);
-            height: 4px; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-        }
-        .header {
-            background: var(--bg-card);
-            border-bottom: 1px solid var(--border);
-            padding: 1rem 2rem;
-            display: flex; align-items: center; justify-content: space-between;
-            position: sticky; top: 4px; z-index: 50;
-            box-shadow: var(--shadow);
-        }
-        .header-left { display: flex; align-items: center; gap: 12px; }
-        .header-logo {
-            width: 40px; height: 40px;
-            background: linear-gradient(135deg, var(--vinho-deep), var(--vinho));
-            border-radius: var(--radius-sm);
-            display: flex; align-items: center; justify-content: center;
-            color: white; font-size: 1.1rem;
-        }
-        .header-title { font-weight: 700; font-size: 1.1rem; color: var(--text); }
-        .header-sub { font-size: 0.75rem; color: var(--text-muted); }
-        .header-right { display: flex; align-items: center; gap: 16px; }
-        .user-info { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-muted); }
-        .user-info i { color: var(--vinho); }
-        .btn-logout {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 0.4rem 1rem; border-radius: 99px;
-            font-family: 'Outfit', sans-serif; font-size: 0.78rem; font-weight: 600;
-            color: var(--vinho); background: var(--vinho-faint);
-            border: 1px solid var(--border); text-decoration: none;
-            transition: all 0.28s var(--ease); cursor: pointer;
-        }
-        .btn-logout:hover { background: var(--vinho); color: white; border-color: var(--vinho); }
-        .main {
-            flex: 1; padding: 1.5rem 2rem; max-width: 1400px;
-            margin: 0 auto; width: 100%;
-        }
-        .page-header {
-            margin-bottom: 1.5rem;
-        }
-        .page-title { font-size: 1.4rem; font-weight: 700; color: var(--text); }
-        .page-sub { font-size: 0.85rem; color: var(--text-muted); }
-        .flash-wrap { margin-bottom: 1rem; display: flex; flex-direction: column; gap: 8px; }
-        .flash-msg {
-            border-radius: var(--radius-sm); padding: 0.65rem 1rem;
-            font-size: 0.85rem; display: flex; align-items: center; gap: 8px;
-            animation: fadeSlideUp 0.3s var(--ease) both;
-        }
-        .flash-success { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); color: #166534; }
-        .flash-error { background: rgba(138,27,61,0.07); border: 1px solid var(--border-strong); color: var(--vinho); }
-        .content-grid {
-            display: grid; grid-template-columns: 420px 1fr; gap: 1.5rem;
-        }
-        @media (max-width: 1024px) { .content-grid { grid-template-columns: 1fr; } }
-        .card {
-            background: var(--bg-card);
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow);
-            overflow: hidden;
-        }
-        .card-header {
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid var(--border);
-            display: flex; align-items: center; gap: 10px;
-        }
-        .card-header i { color: var(--vinho); font-size: 1.1rem; }
-        .card-header-text { font-weight: 600; font-size: 0.9rem; color: var(--text); }
-        .card-body { padding: 1.25rem; }
-        .field-wrap { margin-bottom: 1rem; }
-        .field-label {
-            font-size: 0.68rem; font-weight: 700;
-            letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
-            display: block; margin-bottom: 0.4rem;
-        }
-        .field-input, .field-select, .field-textarea {
-            width: 100%; padding: 0.6rem 0.85rem;
-            border: 1.5px solid var(--border); border-radius: var(--radius-sm);
-            font-family: 'Outfit', sans-serif; font-size: 0.85rem;
-            color: var(--text); background: var(--bg);
-            transition: all 0.28s var(--ease); outline: none;
-        }
-        .field-textarea { min-height: 60px; resize: vertical; }
-        .field-input:focus, .field-select:focus, .field-textarea:focus {
-            border-color: var(--vinho); background: white;
-            box-shadow: 0 0 0 4px var(--vinho-glow);
-        }
-        .field-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a89098' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 2rem; }
-        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .local-selector { display: flex; flex-direction: column; gap: 6px; }
-        .local-opt { display: flex; align-items: center; gap: 8px; }
-        .local-opt input[type="radio"] { accent-color: var(--vinho); width: 16px; height: 16px; cursor: pointer; }
-        .local-opt label { font-size: 0.85rem; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 6px; }
-        .local-opt label i { color: var(--vinho-light); font-size: 0.9rem; }
-        .btn-submit {
-            width: 100%; margin-top: 0.5rem; padding: 0.72rem;
-            background: linear-gradient(135deg, var(--vinho-deep) 0%, var(--vinho) 100%);
-            border: none; border-radius: var(--radius-sm); color: white;
-            font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.85rem;
-            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-            transition: all 0.28s var(--ease); box-shadow: 0 4px 12px var(--vinho-glow);
-        }
-        .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(107,29,41,0.2); filter: brightness(1.06); }
-        .table-scroll { overflow-x: auto; }
-        .reserva-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-        .reserva-table th {
-            text-align: left; padding: 0.65rem 0.85rem;
-            font-weight: 600; font-size: 0.7rem; text-transform: uppercase;
-            letter-spacing: 0.06em; color: var(--text-muted);
-            border-bottom: 2px solid var(--border); background: var(--bg);
-        }
-        .reserva-table td { padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
-        .reserva-table tr:hover td { background: var(--vinho-faint); }
-        .local-tag {
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 2px 8px; border-radius: 99px;
-            font-size: 0.68rem; font-weight: 700; letter-spacing: 0.03em;
-        }
-        .local-tag.auditorio { background: rgba(156,56,79,0.1); color: #9c384f; }
-        .local-tag.recepcao { background: rgba(168,80,98,0.1); color: #a85062; }
-        .local-tag.in-loco { background: rgba(217,119,6,0.1); color: #d97706; }
-        .date-text { font-weight: 600; color: var(--text); font-size: 0.85rem; }
-        .badge-pill {
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 2px 8px; border-radius: 99px;
-            font-size: 0.65rem; font-weight: 600;
-        }
-        .badge-hoje { background: rgba(156,56,79,0.12); color: var(--vinho); }
-        .badge-agendada { background: var(--vinho-faint); color: var(--text-muted); }
-        .badge-em-curso { background: rgba(34,197,94,0.1); color: #166534; }
-        .pulse-dot { width: 5px; height: 5px; border-radius: 50%; background: #22c55e; animation: pulse 1.5s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-        .pauta-text { font-weight: 500; color: var(--text); margin-bottom: 2px; }
-        .setor-text { font-size: 0.75rem; color: var(--text-muted); }
-        .time-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.82rem; color: var(--text-muted); }
-        .time-chip i { color: var(--vinho-light); }
-        .action-btn {
-            display: inline-flex; align-items: center; justify-content: center;
-            width: 30px; height: 30px; border-radius: 50%;
-            color: white; text-decoration: none; font-size: 0.78rem;
-            transition: all 0.2s var(--ease); border: none; cursor: pointer;
-        }
-        .action-btn.edit { background: var(--vinho); }
-        .action-btn.edit:hover { background: var(--vinho-deep); transform: scale(1.1); }
-        .action-btn.delete { background: #dc2626; }
-        .action-btn.delete:hover { background: #b91c1c; transform: scale(1.1); }
-        .action-btn.locked { background: var(--border); color: var(--text-light); cursor: not-allowed; }
-        .empty-state {
-            text-align: center; padding: 2rem 1rem; color: var(--text-muted);
-        }
-        .empty-state i { font-size: 2rem; color: var(--text-light); margin-bottom: 0.5rem; display: block; }
-        .filter-bar {
-            display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.75rem;
-        }
-        .filter-bar button {
-            padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border);
-            background: transparent; font-family: 'Outfit', sans-serif; font-size: 0.72rem;
-            font-weight: 600; color: var(--text-muted); cursor: pointer;
-            transition: all 0.2s var(--ease); display: flex; align-items: center; gap: 4px;
-        }
-        .filter-bar button.active { background: var(--vinho); color: white; border-color: var(--vinho); }
-        .filter-bar button:hover:not(.active) { background: var(--vinho-faint); }
-        .search-wrap { position: relative; margin-bottom: 0.75rem; }
-        .search-wrap .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-light); }
-        .search-wrap .search-input {
-            width: 100%; padding: 0.5rem 0.85rem 0.5rem 2rem;
-            border: 1.5px solid var(--border); border-radius: 99px;
-            font-family: 'Outfit', sans-serif; font-size: 0.78rem;
-            outline: none; transition: all 0.28s var(--ease); background: var(--bg);
-        }
-        .search-wrap .search-input:focus { border-color: var(--vinho); box-shadow: 0 0 0 3px var(--vinho-glow); }
-        @keyframes fadeSlideUp {
-            from { opacity: 0; transform: translateY(8px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        @media (max-width: 768px) {
-            .header { padding: 0.75rem 1rem; flex-wrap: wrap; gap: 8px; }
-            .header-right { margin-left: auto; }
-            .main { padding: 1rem; }
-            .row-2 { grid-template-columns: 1fr; }
-        }
-    </style>
 </head>
 <body>
+<%
+    const curUserLower = (user_atual || '').toLowerCase();
+    const totalReservas = reservas.length;
+    const reservasHojeList = reservas.filter(r => r.e_hoje);
+    const emAndamentoList = reservas.filter(r => r.e_hoje && r.horario_inicial <= agora && agora <= r.horario_final);
+    const minhasReservasList = reservas.filter(r => (r.usuario || '').toLowerCase() === curUserLower);
+
+    const spaceMeta = {
+        'Auditório': { icon: 'fa-landmark', meta: 'Eventos & Treinamentos', cls: 'auditorio' },
+        'Recepção P.A.': { icon: 'fa-couch', meta: 'Ações & Acolhimento', cls: 'recepcao' },
+        'In Loco': { icon: 'fa-map-location-dot', meta: 'Setor Específico', cls: 'inloco' }
+    };
+%>
     <div class="top-strip"></div>
 
-    <header class="header">
-        <div class="header-left">
-            <div class="header-logo"><i class="bi bi-building-fill-check"></i></div>
-            <div>
-                <div class="header-title">Auditório & Espaços</div>
-                <div class="header-sub">Instituto Mais Saúde · HRMJ</div>
+    <!-- ═══ EXECUTIVE HEADER ═══ -->
+    <header class="exec-header">
+        <div class="exec-header-inner">
+            <div class="brand-group">
+                <a href="/" class="brand-back-portal" title="Voltar ao Portal Principal HRMJ">
+                    <i class="fa-solid fa-house"></i>
+                </a>
+                <div class="brand-logo-box">
+                    <i class="fa-solid fa-landmark"></i>
+                </div>
+                <div class="brand-titles">
+                    <span class="brand-eyebrow"><i class="fa-solid fa-crown"></i> Gestão de Espaços HRMJ</span>
+                    <span class="brand-title">Auditório & Espaços</span>
+                </div>
             </div>
-        </div>
-        <div class="header-right">
-            <div class="user-info">
-                <i class="bi bi-person-circle"></i>
-                <span><%= user_atual %></span>
+
+            <!-- Quick Switcher between Auditorium and Meeting Room -->
+            <nav class="module-switcher" aria-label="Alternar sistema de reservas">
+                <a href="/auditorio" class="module-switch-link active">
+                    <i class="fa-solid fa-landmark"></i> Auditório & Espaços
+                </a>
+                <a href="/diretoria" class="module-switch-link">
+                    <i class="fa-solid fa-people-roof"></i> Sala de Reuniões
+                </a>
+            </nav>
+
+            <div class="header-actions">
+                <% if (emAndamentoList.length > 0) { %>
+                    <div class="live-room-pill busy" title="Há evento em andamento neste momento">
+                        <span class="pulse-dot"></span>
+                        <span><%= emAndamentoList.length %> em uso agora</span>
+                    </div>
+                <% } else { %>
+                    <div class="live-room-pill free" title="Todos os espaços livres neste instante">
+                        <span class="pulse-dot"></span>
+                        <span>Espaços Livres Agora</span>
+                    </div>
+                <% } %>
+
+                <a href="/auditorio/exportar" class="btn-header gold" title="Exportar agenda ativa em CSV">
+                    <i class="fa-solid fa-file-csv"></i> <span>Exportar</span>
+                </a>
+                <a href="/auditorio/historico" class="btn-header" title="Histórico e auditoria de reservas">
+                    <i class="fa-solid fa-clock-rotate-left"></i> <span>Histórico</span>
+                </a>
+
+                <div class="user-chip">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span class="user-name-text"><%= user_atual %></span>
+                    <% if (typeof is_admin_ti !== 'undefined' && is_admin_ti) { %>
+                        <span class="badge-ti">TI Admin</span>
+                    <% } %>
+                </div>
+
+                <a href="/auditorio/logout" class="btn-header danger" title="Encerrar sessão">
+                    <i class="fa-solid fa-right-from-bracket"></i> <span>Sair</span>
+                </a>
             </div>
-            <a href="/auditorio/historico" class="btn-logout"><i class="bi bi-clock-history"></i> Histórico</a>
-            <a href="/auditorio/logout" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Sair</a>
         </div>
     </header>
 
-    <main class="main">
-        <div class="page-header">
-            <div class="page-title">Reserva de Espaços</div>
-            <div class="page-sub">Agende o Auditório, Recepção P.A. ou um local in loco</div>
-        </div>
+    <!-- ═══ MAIN CONTENT ═══ -->
+    <main class="main-container">
+        <!-- Hero Banner -->
+        <section class="exec-hero">
+            <div class="exec-hero-left">
+                <div class="hero-tag">
+                    <i class="fa-solid fa-sparkles"></i> Agenda Institucional Unificada
+                </div>
+                <h1 class="exec-hero-title">Reserva de Auditório, Recepção P.A. & Ações In Loco</h1>
+                <p class="exec-hero-sub">
+                    Gerencie treinamentos, palestras e eventos institucionais com verificação inteligente de conflitos em tempo real.
+                </p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; position:relative; z-index:1;">
+                <button type="button" class="btn-header" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.25);" onclick="focusNewBooking()">
+                    <i class="fa-solid fa-plus-circle"></i> Nova Reserva Rápida
+                </button>
+                <button type="button" class="btn-header" style="background:rgba(253,230,138,0.18); color:#fde68a; border-color:rgba(253,230,138,0.35);" onclick="switchView('calendar')">
+                    <i class="fa-solid fa-calendar-days"></i> Ver Calendário Mensal
+                </button>
+            </div>
+        </section>
 
-        <% if (success) { %>
-            <div class="flash-wrap"><div class="flash-msg flash-success"><i class="bi bi-check-circle-fill"></i> <%- success %></div></div>
-        <% } %>
-        <% if (error) { %>
-            <div class="flash-wrap"><div class="flash-msg flash-error"><i class="bi bi-exclamation-circle-fill"></i> <%- error %></div></div>
-        <% } %>
+        <!-- Bento KPI Strip -->
+        <section class="kpi-strip" aria-label="Indicadores de reservas">
+            <button type="button" class="kpi-card active-kpi" id="kpi-all" onclick="applyQuickFilter('all')">
+                <div class="kpi-icon vinho"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="kpi-info">
+                    <span class="kpi-value"><%= totalReservas %></span>
+                    <span class="kpi-label">Total Agendado</span>
+                </div>
+            </button>
+            <button type="button" class="kpi-card" id="kpi-today" onclick="applyQuickFilter('today')">
+                <div class="kpi-icon gold"><i class="fa-solid fa-sun"></i></div>
+                <div class="kpi-info">
+                    <span class="kpi-value"><%= reservasHojeList.length %></span>
+                    <span class="kpi-label">Eventos Hoje</span>
+                </div>
+            </button>
+            <button type="button" class="kpi-card" id="kpi-now" onclick="applyQuickFilter('now')">
+                <div class="kpi-icon emerald"><i class="fa-solid fa-tower-broadcast"></i></div>
+                <div class="kpi-info">
+                    <span class="kpi-value"><%= emAndamentoList.length %></span>
+                    <span class="kpi-label">Em Andamento Agora</span>
+                </div>
+            </button>
+            <button type="button" class="kpi-card" id="kpi-mine" onclick="applyQuickFilter('mine')">
+                <div class="kpi-icon blue"><i class="fa-solid fa-user-check"></i></div>
+                <div class="kpi-info">
+                    <span class="kpi-value"><%= minhasReservasList.length %></span>
+                    <span class="kpi-label">Minhas Reservas</span>
+                </div>
+            </button>
+        </section>
 
-        <div class="content-grid">
-            <!-- Form -->
-            <div>
-                <div class="card">
-                    <div class="card-header">
-                        <i class="bi bi-plus-circle-fill"></i>
-                        <span class="card-header-text">Nova Reserva</span>
+        <!-- Flash Messages -->
+        <% if (messages && (messages.success || messages.error)) { %>
+            <div class="flash-wrap">
+                <% if (messages.success) { %>
+                    <div class="flash-msg flash-success">
+                        <div class="flash-msg-left">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span><%- messages.success %></span>
+                        </div>
+                        <button type="button" class="flash-close" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
                     </div>
-                    <div class="card-body">
-                        <form action="/auditorio/reservar" method="POST" id="formReserva">
-                            <div class="field-wrap">
-                                <label class="field-label">Local</label>
-                                <div class="local-selector">
-                                    <% var locais = locais || ['Auditório', 'Recepção P.A.', 'In Loco']; %>
-                                    <% locais.forEach(function(l) { %>
-                                        <div class="local-opt">
-                                            <input type="radio" name="local" id="local_<%= l.replace(/\s/g,'').replace(/\./g,'') %>" value="<%= l %>" <%= l === 'Auditório' ? 'checked' : '' %> required>
-                                            <label for="local_<%= l.replace(/\s/g,'').replace(/\./g,'') %>">
-                                                <i class="bi <%= l === 'Auditório' ? 'bi-camera-video' : (l === 'Recepção P.A.' ? 'bi-reception-4' : 'bi-geo-alt') %>"></i>
-                                                <%= l %>
-                                            </label>
-                                        </div>
-                                    <% }); %>
-                                </div>
-                            </div>
+                <% } %>
+                <% if (messages.error) { %>
+                    <div class="flash-msg flash-error">
+                        <div class="flash-msg-left">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span><%- messages.error %></span>
+                        </div>
+                        <button type="button" class="flash-close" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                <% } %>
+            </div>
+        <% } %>
 
-                            <div class="field-wrap" id="wrap_local_especifico" style="display:none;">
-                                <label class="field-label" style="color:var(--amber);">Local específico</label>
-                                <input type="text" name="local_especifico" id="local_especifico" class="field-input" placeholder="Ex: Sala de Reunião, Corredor..." style="border-color:var(--amber);">
-                            </div>
-
-                            <div class="field-wrap">
-                                <label class="field-label">Pauta / Assunto</label>
-                                <textarea name="pauta" class="field-textarea" placeholder="Descreva o assunto..." required></textarea>
-                            </div>
-
-                            <div class="field-wrap">
-                                <label class="field-label">Responsável / Setor</label>
-                                <select name="responsavel" class="field-select" required>
-                                    <option value="" disabled selected>Selecione o setor...</option>
-                                    <option value="Agência Transfusional - HRMJ">Agência Transfusional - HRMJ</option>
-                                    <option value="Almoxarifado - HRMJ">Almoxarifado - HRMJ</option>
-                                    <option value="Auditoria de Prontuários - HRMJ">Auditoria de Prontuários - HRMJ</option>
-                                    <option value="CAF - Central de Abastecimento Farmacêutico - HRMJ">CAF - HRMJ</option>
-                                    <option value="CCIH - Serviço de Controle de Infecção Hospitalar - HRMJ">CCIH - HRMJ</option>
-                                    <option value="Centro Cirúrgico - HRMJ">Centro Cirúrgico - HRMJ</option>
-                                    <option value="CME - Central de Materiais Esterilizados - HRMJ">CME - HRMJ</option>
-                                    <option value="Diretoria Geral - HRMJ">Diretoria Geral - HRMJ</option>
-                                    <option value="Diretoria Técnica - HRMJ">Diretoria Técnica - HRMJ</option>
-                                    <option value="Farmácia Centro Cirúrgico - HRMJ">Farmácia Centro Cirúrgico - HRMJ</option>
-                                    <option value="Farmácia Satélite UI - HRMJ">Farmácia Satélite UI - HRMJ</option>
-                                    <option value="Farmácia UTI - HRMJ">Farmácia UTI - HRMJ</option>
-                                    <option value="Faturamento - HRMJ">Faturamento - HRMJ</option>
-                                    <option value="Fisioterapia - HRMJ">Fisioterapia - HRMJ</option>
-                                    <option value="Gente e Gestão RH - HRMJ">Gente e Gestão RH - HRMJ</option>
-                                    <option value="Gente e Gestão - NEP - HRMJ">Gente e Gestão - NEP - HRMJ</option>
-                                    <option value="Gestão Administrativa / Financeiro - HRMJ">Gestão Adm / Fin - HRMJ</option>
-                                    <option value="Gestão Assistencial - HRMJ">Gestão Assistencial - HRMJ</option>
-                                    <option value="NIR - Núcleo Interno de Regulação - HRMJ">NIR - HRMJ</option>
-                                    <option value="NQSP - Núcleo de Qualidade e Segurança do Paciente - HRMJ">NQSP - HRMJ</option>
-                                    <option value="Núcleo Técnico Farmacêutico - HRMJ">Núcleo Técnico Farm. - HRMJ</option>
-                                    <option value="Nutrição Clínica - HRMJ">Nutrição Clínica - HRMJ</option>
-                                    <option value="Operações - HRMJ">Operações - HRMJ</option>
-                                    <option value="Pronto Atendimento - HRMJ">Pronto Atendimento - HRMJ</option>
-                                    <option value="Psicologia - HRMJ">Psicologia - HRMJ</option>
-                                    <option value="Recepção Ambulatório - HRMJ">Recepção Ambulatório - HRMJ</option>
-                                    <option value="Recepção Pronto Atendimento - HRMJ">Recepção PA - HRMJ</option>
-                                    <option value="Recepção Unidade de Internação - HRMJ">Recepção Internação - HRMJ</option>
-                                    <option value="SADT - HRMJ">SADT - HRMJ</option>
-                                    <option value="SAME - Serviço de Arquivo Médico e Estatística - HRMJ">SAME - HRMJ</option>
-                                    <option value="SAU - Serviço de Atendimento ao Usuário - HRMJ">SAU - HRMJ</option>
-                                    <option value="Serviço Social - HRMJ">Serviço Social - HRMJ</option>
-                                    <option value="TI - Tecnologia da Informação - HRMJ">TI - HRMJ</option>
-                                    <option value="Unidade de Internação - HRMJ">Unidade de Internação - HRMJ</option>
-                                    <option value="UTI Adulto - HRMJ">UTI Adulto - HRMJ</option>
-                                </select>
-                            </div>
-
-                            <div class="field-wrap">
-                                <label class="field-label">Data</label>
-                                <input type="date" name="data" id="dt" class="field-input" required>
-                            </div>
-
-                            <div class="row-2">
-                                <div class="field-wrap">
-                                    <label class="field-label">Início</label>
-                                    <input type="time" name="horario_inicial" id="h_ini" class="field-input" required>
-                                </div>
-                                <div class="field-wrap">
-                                    <label class="field-label">Fim</label>
-                                    <input type="time" name="horario_final" id="h_fim" class="field-input" required>
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn-submit"><i class="bi bi-check2-circle"></i> Confirmar Reserva</button>
-                        </form>
+        <!-- Two-Column Workspace -->
+        <div class="workspace-grid">
+            <!-- LEFT: BOOKING FORM -->
+            <aside class="panel-card form-sticky-panel" id="bookingFormPanel">
+                <div class="panel-header">
+                    <div class="panel-header-left">
+                        <div class="panel-header-icon"><i class="fa-solid fa-calendar-plus"></i></div>
+                        <div>
+                            <h2 class="panel-title">Agendar Espaço</h2>
+                            <p class="panel-subtitle">Preencha os dados para reservar um local</p>
+                        </div>
                     </div>
                 </div>
-            </div>
+                <div class="panel-body">
+                    <form method="POST" action="/auditorio/reservar" id="formReserva">
+                        <div class="form-label">
+                            <span><i class="fa-solid fa-location-dot"></i> Selecione o Espaço</span>
+                        </div>
+                        <div class="space-selector-grid">
+                            <% locais.forEach((loc, idx) => {
+                                const info = spaceMeta[loc] || { icon: 'fa-building', meta: 'Espaço HRMJ', cls: 'auditorio' };
+                            %>
+                            <label class="space-option-label">
+                                <input type="radio" name="local" value="<%= loc %>" <%= idx === 0 ? 'checked' : '' %> onchange="onSpaceChange()">
+                                <div class="space-option-card">
+                                    <div class="space-option-icon">
+                                        <i class="fa-solid <%= info.icon %>"></i>
+                                    </div>
+                                    <div>
+                                        <div class="space-option-name"><%= loc %></div>
+                                        <div class="space-option-meta"><%= info.meta %></div>
+                                    </div>
+                                </div>
+                            </label>
+                            <% }); %>
+                        </div>
 
-            <!-- Table -->
-            <div>
-                <div class="card">
-                    <div class="card-header">
-                        <i class="bi bi-calendar-range-fill"></i>
-                        <span class="card-header-text">Agendamentos</span>
-                        <span style="margin-left:auto;font-size:0.75rem;color:var(--text-muted);"><%= reservas.length %> registro(s)</span>
-                    </div>
-                    <div class="card-body" style="padding-bottom:0.5rem;">
-                        <div class="filter-bar" id="filterBar">
-                            <button class="active" data-local="todos" onclick="filterLocal('todos', this)">Todos</button>
-                            <button data-local="Auditório" onclick="filterLocal('Auditório', this)"><span style="width:6px;height:6px;border-radius:50%;background:#9c384f;display:inline-block;"></span> Auditório</button>
-                            <button data-local="Recepção P.A." onclick="filterLocal('Recepção P.A.', this)"><span style="width:6px;height:6px;border-radius:50%;background:#a85062;display:inline-block;"></span> Recepção P.A.</button>
-                            <button data-local="In Loco" onclick="filterLocal('In Loco', this)"><span style="width:6px;height:6px;border-radius:50%;background:#d97706;display:inline-block;"></span> In Loco</button>
+                        <!-- Conditional In Loco Specific Input -->
+                        <div class="in-loco-drawer" id="inLocoDrawer">
+                            <label class="form-label" for="local_especifico" style="color:#b45309;">
+                                <span><i class="fa-solid fa-map-pin" style="color:#d97706;"></i> Qual setor ou local específico?</span>
+                            </label>
+                            <input class="form-control" type="text" id="local_especifico" name="local_especifico" placeholder="Ex: UTI Adulto, Posto 2, Enfermaria B..." oninput="checkLiveConflict()">
                         </div>
-                        <div class="search-wrap">
-                            <i class="bi bi-search search-icon"></i>
-                            <input type="text" class="search-input" id="searchInput" placeholder="Filtrar por pauta, setor ou usuário...">
+
+                        <div class="form-group">
+                            <label class="form-label" for="pauta">
+                                <span><i class="fa-solid fa-clipboard-list"></i> Pauta / Evento / Treinamento</span>
+                            </label>
+                            <input class="form-control" type="text" id="pauta" name="pauta" placeholder="Ex: Treinamento de Segurança do Paciente" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="responsavel">
+                                <span><i class="fa-solid fa-building-user"></i> Setor / Responsável</span>
+                            </label>
+                            <input class="form-control" type="text" id="responsavel" name="responsavel" placeholder="Ex: NEP / Qualidade - Enf. Maria" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="data">
+                                <span><i class="fa-solid fa-calendar-day"></i> Data do Evento</span>
+                                <button type="button" style="background:none;border:none;color:var(--vinho);font-size:0.7rem;font-weight:700;cursor:pointer;" onclick="setTodayDate()">Hoje</button>
+                            </label>
+                            <input class="form-control" type="date" id="data" name="data" required onchange="checkLiveConflict()">
+                        </div>
+
+                        <div class="form-group">
+                            <div class="time-row">
+                                <div>
+                                    <label class="form-label" for="horario_inicial">
+                                        <span><i class="fa-regular fa-clock"></i> Início</span>
+                                    </label>
+                                    <input class="form-control" type="time" id="horario_inicial" name="horario_inicial" required onchange="checkLiveConflict()">
+                                </div>
+                                <div>
+                                    <label class="form-label" for="horario_final">
+                                        <span><i class="fa-solid fa-clock"></i> Término</span>
+                                    </label>
+                                    <input class="form-control" type="time" id="horario_final" name="horario_final" required onchange="checkLiveConflict()">
+                                </div>
+                            </div>
+
+                            <!-- Quick Duration & Shift Chips -->
+                            <div class="quick-presets">
+                                <button type="button" class="preset-chip" onclick="applyShift('08:00','12:00')">
+                                    <i class="fa-solid fa-sun"></i> Manhã (08-12h)
+                                </button>
+                                <button type="button" class="preset-chip" onclick="applyShift('14:00','18:00')">
+                                    <i class="fa-solid fa-cloud-sun"></i> Tarde (14-18h)
+                                </button>
+                                <button type="button" class="preset-chip" onclick="applyShift('08:00','18:00')">
+                                    <i class="fa-solid fa-calendar-day"></i> Dia Todo
+                                </button>
+                                <button type="button" class="preset-chip" onclick="addDuration(60)">
+                                    <i class="fa-solid fa-bolt"></i> +1h
+                                </button>
+                                <button type="button" class="preset-chip" onclick="addDuration(120)">
+                                    <i class="fa-solid fa-bolt"></i> +2h
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Conflict Detector Alert -->
+                        <div class="conflict-detector" id="conflictDetector"></div>
+
+                        <button type="submit" class="btn-submit-exec" id="btnSubmitBooking">
+                            <i class="fa-solid fa-calendar-check"></i>
+                            <span>Confirmar Reserva de Espaço</span>
+                        </button>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- RIGHT: AGENDA TABLE & INTERACTIVE CALENDAR -->
+            <section class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-header-left">
+                        <div class="panel-header-icon"><i class="fa-solid fa-calendar-week"></i></div>
+                        <div>
+                            <h2 class="panel-title">Cronograma de Reservas</h2>
+                            <p class="panel-subtitle" id="visibleCounterText">Exibindo <%= reservas.length %> reserva<%= reservas.length !== 1 ? 's' : '' %> ativa<%= reservas.length !== 1 ? 's' : '' %></p>
                         </div>
                     </div>
-                    <div class="table-scroll">
-                        <table class="reserva-table">
+
+                    <div class="view-toggle-group">
+                        <button type="button" class="view-toggle-btn active" id="btnViewTable" onclick="switchView('table')">
+                            <i class="fa-solid fa-list-ul"></i> Lista
+                        </button>
+                        <button type="button" class="view-toggle-btn" id="btnViewCalendar" onclick="switchView('calendar')">
+                            <i class="fa-solid fa-calendar-days"></i> Calendário
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filters & Search Toolbar -->
+                <div class="agenda-toolbar">
+                    <div class="toolbar-top-row">
+                        <div class="filter-pills-group" id="spaceFilterPills">
+                            <button type="button" class="filter-pill active" data-filter="all" onclick="applyQuickFilter('all')">
+                                <i class="fa-solid fa-layer-group"></i> Todos <span class="pill-count"><%= reservas.length %></span>
+                            </button>
+                            <button type="button" class="filter-pill" data-filter="today" onclick="applyQuickFilter('today')">
+                                <i class="fa-solid fa-sun"></i> Hoje <span class="pill-count"><%= reservasHojeList.length %></span>
+                            </button>
+                            <button type="button" class="filter-pill" data-filter="mine" onclick="applyQuickFilter('mine')">
+                                <i class="fa-solid fa-user"></i> Minhas <span class="pill-count"><%= minhasReservasList.length %></span>
+                            </button>
+                            <% locais.forEach(loc => {
+                                const countLoc = reservas.filter(r => r.local === loc || (loc === 'In Loco' && (r.local || '').startsWith('In Loco'))).length;
+                            %>
+                            <button type="button" class="filter-pill" data-filter="space:<%= loc %>" onclick="applyQuickFilter('space:<%= loc %>')">
+                                <i class="fa-solid <%= (spaceMeta[loc] && spaceMeta[loc].icon) || 'fa-building' %>"></i>
+                                <%= loc %> <span class="pill-count"><%= countLoc %></span>
+                            </button>
+                            <% }); %>
+                        </div>
+                    </div>
+
+                    <div class="search-box-wrap">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="searchInput" class="search-input-exec" placeholder="Pesquisar por pauta, setor, responsável, espaço, data ou usuário..." oninput="filterAgenda()">
+                        <button type="button" class="search-clear-btn" id="searchClearBtn" onclick="clearSearch()">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TABLE VIEW -->
+                <div id="tableViewSection">
+                    <% if (reservas.length > 0) { %>
+                    <div class="table-responsive">
+                        <table class="exec-table" id="reservasTable">
                             <thead>
                                 <tr>
-                                    <th>Local / Data</th>
-                                    <th>Informações</th>
-                                    <th>Período</th>
-                                    <th style="text-align:center;">Ações</th>
+                                    <th>Espaço</th>
+                                    <th>Data</th>
+                                    <th>Horário</th>
+                                    <th>Pauta / Evento</th>
+                                    <th>Setor / Responsável</th>
+                                    <th>Criado por</th>
+                                    <th>Ações</th>
                                 </tr>
                             </thead>
-                            <tbody id="tableBody">
-                                <% reservas.forEach(function(r) { %>
-                                <tr data-search="<%= (r.pauta + ' ' + r.responsavel + ' ' + r.usuario).toLowerCase() %>" data-local="<%= r.local %>">
-                                    <td>
-                                        <div style="margin-bottom:4px;">
-                                            <span class="local-tag <%= r.local === 'Auditório' ? 'auditorio' : (r.local && r.local.startsWith('Recepção') ? 'recepcao' : 'in-loco') %>">
-                                                <i class="bi <%= r.local === 'Auditório' ? 'bi-camera-video' : (r.local && r.local.startsWith('Recepção') ? 'bi-reception-4' : 'bi-geo-alt') %>"></i>
-                                                <%= r.local %>
-                                            </span>
-                                        </div>
-                                        <div class="date-text"><%= r.data_exibicao %></div>
-                                        <% if (r.e_hoje) { %>
-                                            <% if (agora >= r.horario_inicial && agora <= r.horario_final) { %>
-                                                <span class="badge-pill badge-em-curso"><span class="pulse-dot"></span> Em Curso</span>
-                                            <% } else { %>
-                                                <span class="badge-pill badge-hoje">Hoje</span>
+                            <tbody>
+                                <% reservas.forEach(r => {
+                                    const isAgora = r.e_hoje && r.horario_inicial <= agora && agora <= r.horario_final;
+                                    const isOwner = (r.usuario || '').toLowerCase() === curUserLower;
+                                    const canManage = isOwner || (typeof is_admin_ti !== 'undefined' && is_admin_ti);
+                                    let badgeCls = 'auditorio';
+                                    let badgeIcon = 'fa-landmark';
+                                    if (r.local === 'Recepção P.A.') { badgeCls = 'recepcao'; badgeIcon = 'fa-couch'; }
+                                    else if ((r.local || '').startsWith('In Loco')) { badgeCls = 'inloco'; badgeIcon = 'fa-map-location-dot'; }
+                                %>
+                                <tr class="reserva-row <%= r.e_hoje ? 'row-today' : '' %> <%= isAgora ? 'row-active-now' : '' %>"
+                                    data-local="<%= r.local %>"
+                                    data-hoje="<%= r.e_hoje ? '1' : '0' %>"
+                                    data-agora="<%= isAgora ? '1' : '0' %>"
+                                    data-mine="<%= isOwner ? '1' : '0' %>"
+                                    data-search="<%= `${r.local} ${r.pauta} ${r.responsavel} ${r.data_exibicao} ${r.usuario}`.toLowerCase() %>">
+                                    <td data-label="Espaço">
+                                        <span class="space-badge <%= badgeCls %>">
+                                            <i class="fa-solid <%= badgeIcon %>"></i> <%= r.local %>
+                                        </span>
+                                    </td>
+                                    <td data-label="Data">
+                                        <div class="date-cell-wrap">
+                                            <span class="date-str"><%= r.data_exibicao %></span>
+                                            <% if (isAgora) { %>
+                                                <span class="tag-agora"><span class="pulse-dot"></span> Agora</span>
+                                            <% } else if (r.e_hoje) { %>
+                                                <span class="tag-hoje">Hoje</span>
                                             <% } %>
-                                        <% } else { %>
-                                            <span class="badge-pill badge-agendada">Agendada</span>
-                                        <% } %>
-                                    </td>
-                                    <td>
-                                        <div class="pauta-text"><%= r.pauta %></div>
-                                        <div class="setor-text"><%= r.responsavel %></div>
-                                    </td>
-                                    <td>
-                                        <div class="time-chip"><i class="bi bi-clock"></i> <%= r.horario_inicial %> - <%= r.horario_final %></div>
-                                    </td>
-                                    <td style="text-align:center;">
-                                        <div style="display:flex;gap:5px;justify-content:center;">
-                                        <% if ((typeof is_admin_ti !== 'undefined' && is_admin_ti) || r.usuario.toLowerCase() === user_atual.toLowerCase()) { %>
-                                            <a href="/auditorio/editar/<%= r.id %>" class="action-btn edit" title="Editar"><i class="bi bi-pencil"></i></a>
-                                            <a href="/auditorio/desreservar/<%= r.id %>" class="action-btn delete" title="Excluir" onclick="return confirm('Excluir esta reserva?')"><i class="bi bi-trash3"></i></a>
-                                        <% } else { %>
-                                            <span class="action-btn locked" title="Sem permissão"><i class="bi bi-lock-fill"></i></span>
-                                        <% } %>
                                         </div>
+                                    </td>
+                                    <td data-label="Horário">
+                                        <span class="time-range-pill">
+                                            <i class="fa-regular fa-clock"></i> <%= r.horario_inicial %> – <%= r.horario_final %>
+                                        </span>
+                                    </td>
+                                    <td data-label="Pauta / Evento">
+                                        <div class="pauta-title"><%= r.pauta %></div>
+                                    </td>
+                                    <td data-label="Setor / Responsável">
+                                        <span style="font-weight:600; color:var(--text-sec);"><%= r.responsavel %></span>
+                                    </td>
+                                    <td data-label="Criado por">
+                                        <span class="owner-pill <%= isOwner ? 'is-me' : '' %>">
+                                            <i class="fa-solid fa-user-circle"></i> <%= r.usuario %>
+                                        </span>
+                                    </td>
+                                    <td data-label="Ações">
+                                        <% if (canManage) { %>
+                                            <div class="row-actions">
+                                                <a href="/auditorio/editar/<%= r.id %>" class="btn-row-action edit" title="Editar reserva">
+                                                    <i class="fa-solid fa-pen"></i>
+                                                </a>
+                                                <a href="/auditorio/desreservar/<%= r.id %>" class="btn-row-action del" title="Cancelar reserva"
+                                                   onclick="return confirm('Confirma o cancelamento da reserva de <%= r.local.replace(/'/g, '\\\'') %> (<%= r.pauta.replace(/'/g, '\\\'') %>)?')">
+                                                    <i class="fa-solid fa-trash-can"></i>
+                                                </a>
+                                            </div>
+                                        <% } else { %>
+                                            <span style="color:var(--text-light);font-size:0.75rem;">—</span>
+                                        <% } %>
                                     </td>
                                 </tr>
                                 <% }); %>
-                                <% if (reservas.length === 0) { %>
-                                <tr><td colspan="4">
-                                    <div class="empty-state">
-                                        <i class="bi bi-calendar-x"></i>
-                                        <div style="font-weight:600;color:var(--text-muted);">Nenhuma reserva encontrada</div>
-                                        <div style="font-size:0.78rem;margin-top:4px;">Use o formulário ao lado para criar um agendamento.</div>
-                                    </div>
-                                </td></tr>
-                                <% } %>
                             </tbody>
                         </table>
                     </div>
+                    <div class="empty-state-exec" id="noFilterMatchState" style="display:none;">
+                        <div class="empty-state-icon"><i class="fa-solid fa-filter-circle-xmark"></i></div>
+                        <div class="empty-state-title">Nenhuma reserva corresponde ao filtro</div>
+                        <div class="empty-state-sub">Tente limpar a pesquisa ou selecionar "Todos" nos filtros acima.</div>
+                    </div>
+                    <% } else { %>
+                    <div class="empty-state-exec">
+                        <div class="empty-state-icon"><i class="fa-regular fa-calendar-xmark"></i></div>
+                        <div class="empty-state-title">Nenhuma reserva agendada</div>
+                        <div class="empty-state-sub">Utilize o formulário ao lado para reservar o Auditório, Recepção P.A. ou espaço In Loco.</div>
+                    </div>
+                    <% } %>
                 </div>
-            </div>
+
+                <!-- INTERACTIVE MONTHLY CALENDAR VIEW -->
+                <div class="calendar-container" id="calendarViewSection">
+                    <div class="cal-header-bar">
+                        <div class="cal-month-label" id="calMonthLabel"></div>
+                        <div class="cal-nav-group">
+                            <button type="button" class="cal-nav-btn" onclick="changeMonth(-1)">
+                                <i class="fa-solid fa-chevron-left"></i> Anterior
+                            </button>
+                            <button type="button" class="cal-nav-btn" onclick="goTodayMonth()">Hoje</button>
+                            <button type="button" class="cal-nav-btn" onclick="changeMonth(1)">
+                                Próximo <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="cal-weekdays">
+                        <div class="cal-weekday">Dom</div>
+                        <div class="cal-weekday">Seg</div>
+                        <div class="cal-weekday">Ter</div>
+                        <div class="cal-weekday">Qua</div>
+                        <div class="cal-weekday">Qui</div>
+                        <div class="cal-weekday">Sex</div>
+                        <div class="cal-weekday">Sáb</div>
+                    </div>
+                    <div class="cal-days-grid" id="calDaysGrid"></div>
+                </div>
+            </section>
         </div>
     </main>
 
+    <!-- ═══ DAY SCHEDULE MODAL (CALENDAR CLICK) ═══ -->
+    <div class="exec-modal-backdrop" id="dayModalBackdrop" onclick="if(event.target===this)closeDayModal()">
+        <div class="exec-modal-card">
+            <div class="exec-modal-header">
+                <div class="exec-modal-title" id="dayModalTitle">Reservas do Dia</div>
+                <button type="button" class="exec-modal-close" onclick="closeDayModal()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="exec-modal-body" id="dayModalBody"></div>
+            <div class="exec-modal-footer">
+                <button type="button" class="btn-header" onclick="closeDayModal()">Fechar</button>
+                <button type="button" class="btn-header gold" id="btnBookSelectedDay">
+                    <i class="fa-solid fa-calendar-plus"></i> Reservar neste dia
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="exec-footer">
+        Hospital Regional de Marabá — HRMJ • Gestão de Espaços & Eventos Institucionais
+    </footer>
+
     <script>
-        document.querySelectorAll('input[name="local"]').forEach(function(rad) {
-            rad.addEventListener('change', function() {
-                var wrap = document.getElementById('wrap_local_especifico');
-                var input = document.getElementById('local_especifico');
-                if (this.value === 'In Loco') {
-                    wrap.style.display = 'block';
-                    input.required = true;
-                    input.focus();
-                } else {
-                    wrap.style.display = 'none';
-                    input.required = false;
-                }
-            });
-        });
+        const RESERVAS_DATA = <%- typeof reservas_json !== 'undefined' ? reservas_json : '[]' %>;
+        let currentFilter = 'all';
+        let calYear = new Date().getFullYear();
+        let calMonth = new Date().getMonth();
 
-        document.getElementById('formReserva').addEventListener('submit', function(e) {
-            var hIni = document.getElementById('h_ini');
-            var hFim = document.getElementById('h_fim');
-            if (hFim.value <= hIni.value) {
-                e.preventDefault();
-                alert('O horário de término deve ser posterior ao início.');
-            }
-        });
-
-        function filterLocal(local, btn) {
-            document.querySelectorAll('#filterBar button').forEach(function(b) { b.classList.remove('active'); });
-            btn.classList.add('active');
-            var rows = document.querySelectorAll('#tableBody tr');
-            rows.forEach(function(row) {
-                if (local === 'todos') { row.style.display = ''; }
-                else { row.style.display = row.getAttribute('data-local') && row.getAttribute('data-local').startsWith(local) ? '' : 'none'; }
-            });
+        function getTodayISO() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
         }
 
-        document.getElementById('searchInput').addEventListener('input', function() {
-            var q = this.value.toLowerCase();
-            var rows = document.querySelectorAll('#tableBody tr');
-            rows.forEach(function(row) {
-                var search = row.getAttribute('data-search') || '';
-                row.style.display = search.indexOf(q) >= 0 ? '' : 'none';
-            });
+        function setTodayDate() {
+            const dataInput = document.getElementById('data');
+            if (dataInput) {
+                dataInput.value = getTodayISO();
+                checkLiveConflict();
+            }
+        }
+
+        // Initialize default date to today
+        document.addEventListener('DOMContentLoaded', () => {
+            const dataInput = document.getElementById('data');
+            if (dataInput && !dataInput.value) {
+                dataInput.value = getTodayISO();
+            }
+            onSpaceChange();
         });
+
+        function getSelectedSpace() {
+            const checked = document.querySelector('input[name="local"]:checked');
+            if (!checked) return 'Auditório';
+            const val = checked.value;
+            if (val === 'In Loco') {
+                const esp = (document.getElementById('local_especifico')?.value || '').trim();
+                return esp ? `In Loco (${esp})` : 'In Loco';
+            }
+            return val;
+        }
+
+        function onSpaceChange() {
+            const checked = document.querySelector('input[name="local"]:checked');
+            const drawer = document.getElementById('inLocoDrawer');
+            const espInput = document.getElementById('local_especifico');
+            if (checked && checked.value === 'In Loco') {
+                drawer.classList.add('visible');
+                if (espInput) espInput.required = true;
+            } else {
+                drawer.classList.remove('visible');
+                if (espInput) {
+                    espInput.required = false;
+                    espInput.value = '';
+                }
+            }
+            checkLiveConflict();
+        }
+
+        function applyShift(ini, fim) {
+            document.getElementById('horario_inicial').value = ini;
+            document.getElementById('horario_final').value = fim;
+            checkLiveConflict();
+        }
+
+        function addDuration(mins) {
+            const iniEl = document.getElementById('horario_inicial');
+            const fimEl = document.getElementById('horario_final');
+            if (!iniEl.value) {
+                const now = new Date();
+                iniEl.value = `${String(now.getHours()).padStart(2, '0')}:00`;
+            }
+            const [h, m] = iniEl.value.split(':').map(Number);
+            const totalMins = Math.min(23 * 60 + 59, h * 60 + m + mins);
+            const nh = String(Math.floor(totalMins / 60)).padStart(2, '0');
+            const nm = String(totalMins % 60).padStart(2, '0');
+            fimEl.value = `${nh}:${nm}`;
+            checkLiveConflict();
+        }
+
+        function checkLiveConflict() {
+            const detector = document.getElementById('conflictDetector');
+            const btnSubmit = document.getElementById('btnSubmitBooking');
+            const space = getSelectedSpace();
+            const dt = document.getElementById('data')?.value;
+            const hIni = document.getElementById('horario_inicial')?.value;
+            const hFim = document.getElementById('horario_final')?.value;
+
+            if (!dt || !hIni || !hFim) {
+                detector.className = 'conflict-detector';
+                detector.innerHTML = '';
+                btnSubmit.disabled = false;
+                return;
+            }
+
+            if (hIni >= hFim) {
+                detector.className = 'conflict-detector conflict-warn';
+                detector.innerHTML = '<i class="fa-solid fa-circle-exclamation" style="margin-top:2px;"></i> <div><strong>Horário inválido:</strong> O horário de término deve ser posterior ao horário de início.</div>';
+                btnSubmit.disabled = true;
+                return;
+            }
+
+            const conflict = RESERVAS_DATA.find(r => {
+                if (r.data !== dt) return false;
+                if (r.local !== space) return false;
+                return !(hFim <= r.horario_inicial || hIni >= r.horario_final);
+            });
+
+            if (conflict) {
+                detector.className = 'conflict-detector conflict-warn';
+                detector.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="margin-top:2px;"></i> <div><strong>Conflito detectado em ${space}:</strong> Já reservado por <strong>${conflict.responsavel}</strong> (${conflict.pauta}) das ${conflict.horario_inicial} às ${conflict.horario_final}.</div>`;
+                btnSubmit.disabled = true;
+            } else {
+                detector.className = 'conflict-detector conflict-ok';
+                detector.innerHTML = `<i class="fa-solid fa-circle-check" style="margin-top:2px;"></i> <div><strong>Disponível!</strong> ${space} está livre neste horário.</div>`;
+                btnSubmit.disabled = false;
+            }
+        }
+
+        function focusNewBooking(dateStr) {
+            if (dateStr) {
+                document.getElementById('data').value = dateStr;
+                checkLiveConflict();
+            }
+            const panel = document.getElementById('bookingFormPanel');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => document.getElementById('pauta')?.focus(), 350);
+        }
+
+        // Filtering & Search
+        function applyQuickFilter(filterKey) {
+            currentFilter = filterKey;
+            document.querySelectorAll('#spaceFilterPills .filter-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === filterKey);
+            });
+            document.querySelectorAll('.kpi-card').forEach(card => card.classList.remove('active-kpi'));
+            if (filterKey === 'all') document.getElementById('kpi-all')?.classList.add('active-kpi');
+            if (filterKey === 'today') document.getElementById('kpi-today')?.classList.add('active-kpi');
+            if (filterKey === 'now') document.getElementById('kpi-now')?.classList.add('active-kpi');
+            if (filterKey === 'mine') document.getElementById('kpi-mine')?.classList.add('active-kpi');
+
+            filterAgenda();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            filterAgenda();
+            input.focus();
+        }
+
+        function filterAgenda() {
+            const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+            const clearBtn = document.getElementById('searchClearBtn');
+            if (clearBtn) clearBtn.classList.toggle('visible', q.length > 0);
+
+            const rows = document.querySelectorAll('#reservasTable tbody tr.reserva-row');
+            let visible = 0;
+
+            rows.forEach(row => {
+                let passFilter = true;
+                if (currentFilter === 'today') passFilter = row.dataset.hoje === '1';
+                else if (currentFilter === 'now') passFilter = row.dataset.agora === '1';
+                else if (currentFilter === 'mine') passFilter = row.dataset.mine === '1';
+                else if (currentFilter.startsWith('space:')) {
+                    const targetSpace = currentFilter.slice(6);
+                    if (targetSpace === 'In Loco') {
+                        passFilter = (row.dataset.local || '').startsWith('In Loco');
+                    } else {
+                        passFilter = row.dataset.local === targetSpace;
+                    }
+                }
+
+                const passSearch = !q || (row.dataset.search || '').includes(q);
+                const show = passFilter && passSearch;
+                row.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+
+            const counterEl = document.getElementById('visibleCounterText');
+            if (counterEl) {
+                counterEl.textContent = `Exibindo ${visible} reserva${visible !== 1 ? 's' : ''}`;
+            }
+
+            const emptyMatch = document.getElementById('noFilterMatchState');
+            if (emptyMatch && rows.length > 0) {
+                emptyMatch.style.display = visible === 0 ? 'block' : 'none';
+            }
+        }
+
+        // View Switcher (Table vs Monthly Calendar)
+        function switchView(mode) {
+            const tblSec = document.getElementById('tableViewSection');
+            const calSec = document.getElementById('calendarViewSection');
+            const btnTbl = document.getElementById('btnViewTable');
+            const btnCal = document.getElementById('btnViewCalendar');
+
+            if (mode === 'calendar') {
+                tblSec.style.display = 'none';
+                calSec.classList.add('active');
+                btnTbl.classList.remove('active');
+                btnCal.classList.add('active');
+                renderCalendar();
+            } else {
+                tblSec.style.display = '';
+                calSec.classList.remove('active');
+                btnTbl.classList.add('active');
+                btnCal.classList.remove('active');
+            }
+        }
+
+        function changeMonth(delta) {
+            calMonth += delta;
+            if (calMonth < 0) { calMonth = 11; calYear--; }
+            if (calMonth > 11) { calMonth = 0; calYear++; }
+            renderCalendar();
+        }
+
+        function goTodayMonth() {
+            const now = new Date();
+            calYear = now.getFullYear();
+            calMonth = now.getMonth();
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+            document.getElementById('calMonthLabel').textContent = `${meses[calMonth]} ${calYear}`;
+
+            const grid = document.getElementById('calDaysGrid');
+            grid.innerHTML = '';
+
+            const firstDay = new Date(calYear, calMonth, 1).getDay();
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            const prevDays = new Date(calYear, calMonth, 0).getDate();
+            const todayISO = getTodayISO();
+
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const cell = document.createElement('div');
+                cell.className = 'cal-day-cell other-month';
+                cell.innerHTML = `<div class="cal-day-top"><span class="cal-day-num">${prevDays - i}</span></div>`;
+                grid.appendChild(cell);
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateISO = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const dayEvents = RESERVAS_DATA.filter(r => r.data === dateISO);
+
+                const cell = document.createElement('div');
+                cell.className = 'cal-day-cell' + (dateISO === todayISO ? ' is-today' : '');
+
+                let evHtml = '';
+                dayEvents.slice(0, 3).forEach(ev => {
+                    let cls = '';
+                    if (ev.local === 'Recepção P.A.') cls = 'recepcao';
+                    else if ((ev.local || '').startsWith('In Loco')) cls = 'inloco';
+                    evHtml += `<div class="cal-ev-pill ${cls}" title="${ev.local} • ${ev.horario_inicial}-${ev.horario_final}: ${ev.pauta}">${ev.horario_inicial} ${ev.pauta}</div>`;
+                });
+                if (dayEvents.length > 3) {
+                    evHtml += `<div class="cal-ev-more">+${dayEvents.length - 3} mais</div>`;
+                }
+
+                cell.innerHTML = `
+                    <div class="cal-day-top">
+                        <span class="cal-day-num">${d}</span>
+                        <span class="cal-add-hint"><i class="fa-solid fa-plus"></i></span>
+                    </div>
+                    ${evHtml}
+                `;
+                cell.onclick = () => openDayModal(dateISO, dayEvents);
+                grid.appendChild(cell);
+            }
+
+            const totalCells = firstDay + daysInMonth;
+            const remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+            for (let i = 1; i <= remaining; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cal-day-cell other-month';
+                cell.innerHTML = `<div class="cal-day-top"><span class="cal-day-num">${i}</span></div>`;
+                grid.appendChild(cell);
+            }
+        }
+
+        function openDayModal(dateISO, events) {
+            const [y, m, d] = dateISO.split('-');
+            document.getElementById('dayModalTitle').innerHTML = `<i class="fa-regular fa-calendar-check"></i> Agenda do dia ${d}/${m}/${y}`;
+            const body = document.getElementById('dayModalBody');
+
+            if (events.length === 0) {
+                body.innerHTML = `
+                    <div class="empty-state-exec" style="padding:1.5rem 1rem;">
+                        <div class="empty-state-icon"><i class="fa-regular fa-calendar-plus"></i></div>
+                        <div class="empty-state-title">Nenhuma reserva neste dia</div>
+                        <div class="empty-state-sub">Todos os espaços estão livres para agendamento em ${d}/${m}/${y}.</div>
+                    </div>
+                `;
+            } else {
+                body.innerHTML = events.map(ev => {
+                    let badgeCls = 'auditorio';
+                    if (ev.local === 'Recepção P.A.') badgeCls = 'recepcao';
+                    else if ((ev.local || '').startsWith('In Loco')) badgeCls = 'inloco';
+                    return `
+                        <div style="border:1px solid var(--border); border-radius:12px; padding:0.85rem 1rem; background:var(--bg-subtle); display:flex; flex-direction:column; gap:6px;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                                <span class="space-badge ${badgeCls}">${ev.local}</span>
+                                <span class="time-range-pill"><i class="fa-regular fa-clock"></i> ${ev.horario_inicial} – ${ev.horario_final}</span>
+                            </div>
+                            <div style="font-weight:700; color:var(--text); font-size:0.92rem;">${ev.pauta}</div>
+                            <div style="font-size:0.78rem; color:var(--text-muted); display:flex; justify-content:space-between;">
+                                <span><i class="fa-solid fa-building-user"></i> ${ev.responsavel}</span>
+                                <span><i class="fa-solid fa-user"></i> ${ev.usuario}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const btnBook = document.getElementById('btnBookSelectedDay');
+            btnBook.onclick = () => {
+                closeDayModal();
+                focusNewBooking(dateISO);
+            };
+
+            document.getElementById('dayModalBackdrop').classList.add('active');
+        }
+
+        function closeDayModal() {
+            document.getElementById('dayModalBackdrop').classList.remove('active');
+        }
     </script>
 </body>
 </html>

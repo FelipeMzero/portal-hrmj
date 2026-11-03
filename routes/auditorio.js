@@ -127,11 +127,23 @@ router.get('/', requireAuth, (req, res) => {
     return a.horario_inicial.localeCompare(b.horario_inicial);
   });
 
+  const reservasJson = JSON.stringify(exibicao.map(r => ({
+    id: r.id,
+    local: r.local,
+    pauta: r.pauta,
+    responsavel: r.responsavel,
+    data: r.data,
+    horario_inicial: r.horario_inicial,
+    horario_final: r.horario_final,
+    usuario: r.usuario
+  })));
+
   res.render('auditorio/index', {
     reservas: exibicao,
     user_atual: getSessionUsername(req),
     agora: agoraStr,
-    locais: LOCAIS
+    locais: LOCAIS,
+    reservas_json: reservasJson
   });
 });
 
@@ -292,6 +304,22 @@ router.get('/desreservar/:id', requireAuth, (req, res) => {
     req.session.error = 'Ação não permitida.';
   }
   res.redirect('/auditorio');
+});
+
+router.get('/exportar', requireAuth, (req, res) => {
+  const reservas = lerReservas();
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const filtradas = reservas.filter(r => parseDate(r.data) >= hoje);
+
+  const header = 'usuario,local,pauta,responsavel,data,horario_inicial,horario_final\n';
+  let csv = header;
+  for (const r of filtradas) {
+    csv += `"${(r.usuario || '').replace(/"/g, '""')}","${(r.local || '').replace(/"/g, '""')}","${(r.pauta || '').replace(/"/g, '""')}","${(r.responsavel || '').replace(/"/g, '""')}",${r.data},${r.horario_inicial},${r.horario_final}\n`;
+  }
+  res.setHeader('Content-Disposition', 'attachment; filename=reservas_auditorio.csv');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  return res.send(csv);
 });
 
 router.get('/api/reservas', requireAuth, (req, res) => {

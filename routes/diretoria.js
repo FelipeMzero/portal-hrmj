@@ -160,11 +160,23 @@ function requireAuth(req, res, next) {
   next();
 }
 
+function isUserTI(req) {
+  const u = req.session.user;
+  if (!u || typeof u === 'string') return false;
+  const dn = (u.dn || '').toUpperCase();
+  const dept = (u.department || '').toUpperCase();
+  const members = (u.memberOf || []).map(m => m.toUpperCase()).join(' | ');
+
+  const fullStr = `${dn} | ${dept} | ${members}`;
+  return fullStr.includes('OU=TI') || fullStr.includes('CN=TI') || dept.includes('TI') || dept.includes('TECNOLOGIA') || dept.includes('INFORMATICA');
+}
+
 function isAuthenticated(req, res, next) {
   const curUser = getSessionUsername(req);
   res.locals.user = req.session.user || null;
   res.locals.user_atual = curUser;
   res.locals.isAuthenticated = !!curUser;
+  res.locals.is_admin_ti = req.session.is_admin || isUserTI(req);
   next();
 }
 
@@ -300,13 +312,13 @@ router.get('/editar/:id', requireAuth, (req, res) => {
 
   const reserva = reservas[idReserva];
   const curUser = getSessionUsername(req).toLowerCase();
-  const isAdmin = req.session.is_admin || false;
+  const isAdmin = res.locals.is_admin_ti;
   if (!isAdmin && (reserva.usuario || '').toLowerCase() !== curUser) {
     req.session.error = 'Você não tem permissão para editar esta reserva.';
     return res.redirect('/diretoria');
   }
 
-  res.render('diretoria/editar', { reserva, id_reserva: idReserva });
+  res.render('diretoria/editar', { reserva, id_reserva: idReserva, user_atual: getSessionUsername(req) });
 });
 
 router.post('/editar/:id', requireAuth, (req, res) => {
@@ -319,7 +331,7 @@ router.post('/editar/:id', requireAuth, (req, res) => {
   }
 
   const curUser = getSessionUsername(req).toLowerCase();
-  const isAdmin = req.session.is_admin || false;
+  const isAdmin = res.locals.is_admin_ti;
   if (!isAdmin && (reservas[idReserva].usuario || '').toLowerCase() !== curUser) {
     req.session.error = 'Você não tem permissão para editar esta reserva.';
     return res.redirect('/diretoria');
@@ -357,7 +369,7 @@ router.get('/desreservar/:id', requireAuth, (req, res) => {
   const idReserva = parseInt(req.params.id, 10);
   const reservas = lerReservas();
   const curUser = getSessionUsername(req).toLowerCase();
-  const isAdmin = req.session.is_admin || false;
+  const isAdmin = res.locals.is_admin_ti;
 
   if (!isNaN(idReserva) && idReserva >= 0 && idReserva < reservas.length &&
       (isAdmin || (reservas[idReserva].usuario || '').toLowerCase() === curUser)) {
@@ -433,6 +445,7 @@ router.get('/api/reservas', requireAuth, (req, res) => {
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
   const eventos = [];
+  const curUser = getSessionUsername(req).toLowerCase();
 
   for (let i = 0; i < reservas.length; i++) {
     const r = reservas[i];
@@ -447,7 +460,7 @@ router.get('/api/reservas', requireAuth, (req, res) => {
         extendedProps: {
           responsavel: r.responsavel,
           usuario: r.usuario,
-          owner: r.usuario.toLowerCase() === req.session.user.toLowerCase()
+          owner: (r.usuario || '').toLowerCase() === curUser
         }
       });
     }
@@ -460,7 +473,7 @@ router.get('/historico', requireAuth, (req, res) => {
   const registros = lerHistorico('diretoria');
   res.render('diretoria/historico', {
     registros: registros.reverse(),
-    user_atual: req.session.user
+    user_atual: getSessionUsername(req)
   });
 });
 
