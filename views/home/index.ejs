@@ -840,12 +840,12 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.88; /* Meio opaco conforme solicitado pelo usuário */
-      transition: opacity 0.35s ease, transform 0.4s ease;
+      opacity: 1;
+      transition: transform 0.4s ease;
     }
 
     .hero-metas-showcase:hover .hero-metas-img {
-      opacity: 1; /* Transparência suave ganha foco total ao passar o mouse */
+      opacity: 1;
       transform: scale(1.02);
     }
 
@@ -2028,7 +2028,14 @@
       color: #ffffff;
     }
 
-    /* Garante nitidez e opacidade 100% nas fotos e informações das matérias (sem desbotamento do BlockScroll) */
+    /* Garante cor sólida 100% sem opacidade no Card Principal (Portal de Serviços Internos) e na aba de Notícias */
+    .hero-banner-retangular,
+    .hero-banner-retangular.blk,
+    .hero-banner-retangular.blk-in,
+    .hero-banner-retangular.blk-entering,
+    .tab-head-banner,
+    .tab-head-banner.blk,
+    .tab-head-banner.blk-in,
     #view-noticias,
     #view-noticias .blk,
     #view-noticias .blk.blk-in,
@@ -4284,15 +4291,14 @@
     // ═══════════════════════════════════════════════════════════════════
     const BlockScroll = (() => {
       const LEAF_SELECTORS = [
-        '.hero-banner-retangular',
         '.sistemas-filter-bar',
         '.card-sistema-retangular',
         '.section-label',
         '.section-label-campanha',
         '.dash-card',
-        '.tab-head-banner',
         '.cardapio-category-box'
       ].join(',');
+      const EXCLUDE_SELECTORS = '.hero-banner-retangular, .tab-head-banner, .noticias-hero-banner';
       const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const visible = new Set();
       let observer = null;
@@ -4308,10 +4314,12 @@
         document.querySelectorAll('.tab-view-content').forEach(view => {
           // Não aplica efeito de opacidade/desbotamento na aba de Notícias do HRMJ
           if (view.id === 'view-noticias') return;
-          view.querySelectorAll(LEAF_SELECTORS).forEach(el => targets.add(el));
+          view.querySelectorAll(LEAF_SELECTORS).forEach(el => {
+            if (!el.matches(EXCLUDE_SELECTORS)) targets.add(el);
+          });
           // Filhos diretos da aba que não contêm nenhum bloco "folha" também viram blocos
           Array.from(view.children).forEach(child => {
-            if (child.matches('script, style')) return;
+            if (child.matches('script, style') || child.matches(EXCLUDE_SELECTORS)) return;
             if (!child.matches(LEAF_SELECTORS) && !child.querySelector(LEAF_SELECTORS)) targets.add(child);
           });
         });
@@ -4365,16 +4373,23 @@
         requestUpdate();
       }
 
-      // Desaparecimento progressivo ligado à posição de rolagem
+      // Desaparecimento progressivo somente quando o bloco começa a passar por baixo do cabeçalho fixo
       function update() {
         rafPending = false;
         const topEdge = getTopEdge();
-        const zone = window.innerHeight * 0.2;
-        const start = topEdge + zone;
+        const atTop = (window.scrollY || window.pageYOffset || 0) <= 10;
         visible.forEach(el => {
           if (!el.classList.contains('blk-in')) return;
+          if (atTop) {
+            el.style.setProperty('--exit', '0');
+            return;
+          }
           const r = el.getBoundingClientRect();
-          let p = (start - r.top) / Math.max(1, (start - topEdge) + r.height - 10);
+          if (r.top >= topEdge) {
+            el.style.setProperty('--exit', '0');
+            return;
+          }
+          let p = (topEdge - r.top) / Math.max(40, r.height);
           p = Math.min(1, Math.max(0, p));
           p = Math.pow(p, 1.25);
           el.style.setProperty('--exit', p.toFixed(3));
