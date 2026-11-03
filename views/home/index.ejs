@@ -1732,6 +1732,424 @@
     .modal-cal-cell.active .dot-cadastrado {
       background: #fde047;
     }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       ABA NOTÍCIAS DO HRMJ — WEB SCRAPER SESPA (ATUALIZAÇÃO 24H)
+       ═══════════════════════════════════════════════════════════════════ */
+    .noticias-hero-banner {
+      background: linear-gradient(135deg, #4c111b 0%, #6b1d29 52%, #9c384f 100%);
+      border-radius: 22px;
+      padding: 26px 30px;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 16px 38px rgba(107, 29, 41, 0.22);
+      margin-bottom: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .noticias-hero-banner::before {
+      content: '';
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.18), transparent 70%);
+      pointer-events: none;
+    }
+    .noticias-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .noticias-search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 440px;
+    }
+    .noticias-search-wrap i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9c384f;
+      font-size: 0.92rem;
+    }
+    .noticias-search-input {
+      width: 100%;
+      padding: 11px 16px 11px 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.96);
+      color: #1e293b;
+      font-size: 0.9rem;
+      font-weight: 500;
+      outline: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+      transition: all 0.2s ease;
+    }
+    .noticias-search-input:focus {
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.45);
+    }
+    .btn-sync-noticias {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.22s ease;
+      backdrop-filter: blur(8px);
+    }
+    .btn-sync-noticias:hover:not(:disabled) {
+      background: #ffffff;
+      color: #6b1d29;
+      transform: translateY(-2px);
+    }
+    .btn-sync-noticias:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* Card Destaque Principal */
+    .noticia-featured-card {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      background: #ffffff;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(156, 56, 79, 0.16);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.07);
+      margin-bottom: 26px;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+    }
+    .noticia-featured-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 22px 44px rgba(107, 29, 41, 0.15);
+      border-color: rgba(156, 56, 79, 0.38);
+    }
+    .noticia-featured-media {
+      position: relative;
+      min-height: 310px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+    .noticia-featured-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.55s ease;
+    }
+    .noticia-featured-card:hover .noticia-featured-media img {
+      transform: scale(1.04);
+    }
+    .noticia-featured-badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: linear-gradient(135deg, #6b1d29, #9c384f);
+      color: #ffffff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 6px 14px;
+      border-radius: 99px;
+      box-shadow: 0 6px 16px rgba(107, 29, 41, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .noticia-featured-body {
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+    .noticia-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .noticia-date-pill {
+      background: #fdf2f4;
+      color: #6b1d29;
+      border: 1px solid #fbcfe8;
+      padding: 3px 10px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 800;
+    }
+    .noticia-featured-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+      margin: 0;
+      transition: color 0.2s ease;
+    }
+    .noticia-featured-card:hover .noticia-featured-title {
+      color: #6b1d29;
+    }
+    .noticia-featured-resumo {
+      font-size: 0.93rem;
+      color: #475569;
+      line-height: 1.62;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Grid de Cards de Notícias */
+    .noticias-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 20px;
+    }
+    .noticia-card {
+      background: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.22s ease;
+    }
+    .noticia-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 34px rgba(107, 29, 41, 0.14);
+      border-color: rgba(156, 56, 79, 0.38);
+    }
+    .noticia-card-thumb {
+      position: relative;
+      height: 196px;
+      background: #0f172a;
+      overflow: hidden;
+    }
+    .noticia-card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+    .noticia-card:hover .noticia-card-thumb img {
+      transform: scale(1.06);
+    }
+    .noticia-card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .noticia-card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.38;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      transition: color 0.2s ease;
+    }
+    .noticia-card:hover .noticia-card-title {
+      color: #6b1d29;
+    }
+    .noticia-card-resumo {
+      font-size: 0.85rem;
+      color: #475569;
+      line-height: 1.55;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+    .noticia-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      margin-top: auto;
+      border-top: 1px solid #f1f5f9;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #6b1d29;
+    }
+    .noticia-card-footer .ler-mais-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fdf2f4;
+      color: #6b1d29;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 800;
+      transition: all 0.2s ease;
+    }
+    .noticia-card:hover .noticia-card-footer .ler-mais-btn {
+      background: #6b1d29;
+      color: #ffffff;
+    }
+
+    /* Modal Leitor Completo da Notícia no Portal */
+    .noticia-reader-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .noticia-reader-backdrop.aberto {
+      display: flex;
+      animation: fadeInTab 0.22s ease-out;
+    }
+    .noticia-reader-dialog {
+      background: #ffffff;
+      width: 100%;
+      max-width: 880px;
+      max-height: 92vh;
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(156, 56, 79, 0.25);
+    }
+    .noticia-reader-topbar {
+      background: linear-gradient(135deg, #4c111b, #6b1d29);
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .noticia-reader-scroll {
+      overflow-y: auto;
+      padding: 0 0 28px;
+      flex: 1;
+    }
+    .noticia-reader-hero {
+      position: relative;
+      width: 100%;
+      max-height: 410px;
+      background: #0f172a;
+      overflow: hidden;
+    }
+    .noticia-reader-hero img {
+      width: 100%;
+      max-height: 410px;
+      object-fit: cover;
+      display: block;
+    }
+    .noticia-reader-content-wrap {
+      padding: 28px 36px 12px;
+    }
+    .noticia-reader-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.28;
+      margin: 12px 0 16px;
+    }
+    .noticia-reader-body {
+      font-size: 1.02rem;
+      line-height: 1.78;
+      color: #1e293b;
+    }
+    .noticia-reader-body p {
+      margin: 0 0 16px;
+    }
+    .noticia-reader-body img,
+    .noticia-reader-body figure {
+      max-width: 100% !important;
+      height: auto !important;
+      border-radius: 14px;
+      margin: 16px auto;
+      display: block;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+    }
+    .noticia-reader-body figcaption,
+    .noticia-reader-body .wp-caption-text {
+      font-size: 0.8rem;
+      color: #64748b;
+      text-align: center;
+      margin-top: 6px;
+      font-style: italic;
+    }
+    .noticia-reader-footer {
+      padding: 14px 24px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 860px) {
+      .noticia-featured-card {
+        grid-template-columns: 1fr;
+      }
+      .noticia-featured-media {
+        min-height: 220px;
+        max-height: 260px;
+      }
+      .noticia-featured-body {
+        padding: 20px;
+      }
+      .noticia-reader-content-wrap {
+        padding: 20px 18px 10px;
+      }
+      .noticia-reader-title {
+        font-size: 1.28rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1792,6 +2210,9 @@
             </li>
             <li class="sidebar-menu-item" id="menu-item-comunicados">
               <button type="button" onclick="trocarTab('comunicados')" title="Comunicados"><i class="fas fa-bullhorn"></i> <span class="sb-label">Comunicados</span></button>
+            </li>
+            <li class="sidebar-menu-item" id="menu-item-noticias">
+              <button type="button" onclick="trocarTab('noticias')" title="Notícias do HRMJ"><i class="fas fa-newspaper"></i> <span class="sb-label">Notícias do HRMJ</span></button>
             </li>
           </ul>
         </div>
@@ -2173,6 +2594,29 @@
                 <button class="btn-veja" style="white-space:nowrap;">Ver Campanhas <i class="fas fa-eye"></i></button>
               </div>
             <% } %>
+
+            <!-- Atalho Rápido: Notícias do HRMJ (Web Scraper SESPA) -->
+            <% 
+              const _listaNoticiasHome = (typeof noticiasData !== 'undefined' && noticiasData && Array.isArray(noticiasData.noticias)) ? noticiasData.noticias : [];
+              const _ultimaNoticiaHome = _listaNoticiasHome.length > 0 ? _listaNoticiasHome[0] : null;
+            %>
+            <div class="dash-card" style="cursor:pointer; width:100%; border-left:5px solid #9c384f;" onclick="trocarTab('noticias')">
+              <div class="dash-icon" style="background:linear-gradient(135deg, #4c111b, #9c384f); color:white;">
+                <i class="fas fa-newspaper"></i>
+              </div>
+              <div class="dash-text" style="flex:1;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                  <h3 style="margin:0;">Notícias do HRMJ</h3>
+                  <span style="background:#fdf2f4;color:#6b1d29;font-size:0.68rem;font-weight:800;padding:2px 10px;border-radius:99px;border:1px solid #fbcfe8;">
+                    <i class="fas fa-rotate" style="font-size:0.62rem;"></i> <%= _listaNoticiasHome.length %> matérias · Atualização 24h
+                  </span>
+                </div>
+                <p style="margin:0; font-size:0.86rem; color:var(--text-muted); line-height:1.45;">
+                  <%= _ultimaNoticiaHome ? ('Última matéria (' + (_ultimaNoticiaHome.data_publicacao || 'Recente') + '): ' + _ultimaNoticiaHome.titulo) : 'Acompanhe as reportagens, projetos e conquistas do Hospital Regional Menino Jesus publicadas pela SESPA.' %>
+                </p>
+              </div>
+              <button class="btn-veja" style="white-space:nowrap;">Ler Notícias <i class="fas fa-arrow-right"></i></button>
+            </div>
           </div>
         </section>
 
@@ -2750,6 +3194,195 @@
         </div>
       </div>
 
+      <!-- ═══════════════════════════════════════════════════════════════════
+           ABA 6: NOTÍCIAS DO HRMJ (WEB SCRAPER SESPA — BUSCA A CADA 24H)
+           ═══════════════════════════════════════════════════════════════════ -->
+      <%
+        const _noticiasObj = (typeof noticiasData !== 'undefined' && noticiasData) ? noticiasData : { ultima_atualizacao: null, fonte: 'https://www.saude.pa.gov.br/?s=hrmj', noticias: [] };
+        const _noticiasArr = Array.isArray(_noticiasObj.noticias) ? _noticiasObj.noticias : [];
+        const _noticiaDestaque = _noticiasArr.length > 0 ? _noticiasArr[0] : null;
+        const _noticiasRestantes = _noticiasArr.length > 1 ? _noticiasArr.slice(1) : [];
+        function _proxyImgUrl(raw) {
+          if (!raw) return '/images/logo_maissaude_new.png';
+          if (/^https?:\/\/(www\.)?saude\.pa\.gov\.br\/wp-content\/uploads\//i.test(raw)) {
+            return '/api/noticias-hrmj/img?url=' + encodeURIComponent(raw);
+          }
+          return raw;
+        }
+        let _ultimaSyncFmt = 'Sincronização automática ativa (a cada 24h)';
+        if (_noticiasObj.ultima_atualizacao) {
+          try {
+            const dtSync = new Date(_noticiasObj.ultima_atualizacao);
+            if (!isNaN(dtSync.getTime())) {
+              _ultimaSyncFmt = dtSync.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            }
+          } catch (e) {}
+        }
+      %>
+      <div id="view-noticias" class="tab-view-content" style="display:none;">
+        <div class="noticias-hero-banner">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:16px; position:relative; z-index:1;">
+            <div>
+              <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.28); padding:4px 12px; border-radius:99px; font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px;">
+                <i class="fas fa-satellite-dish" style="color:#fde047;"></i> Web Scraper Oficial · Portal SESPA (<span id="noticiasCountBadge"><%= _noticiasArr.length %></span> matérias)
+              </div>
+              <h2 style="font-family:'Outfit',sans-serif; font-size:1.68rem; font-weight:800; margin:0 0 6px; color:#ffffff; display:flex; align-items:center; gap:10px;">
+                <i class="fas fa-newspaper"></i> Notícias do HRMJ
+              </h2>
+              <p style="margin:0; font-size:0.9rem; color:rgba(255,255,255,0.88); max-width:680px; line-height:1.5;">
+                Acompanhe as notícias, projetos humanizados e avanços assistenciais do <strong>Hospital Regional Público dos Caetés / Menino Jesus (HRMJ)</strong> coletados automaticamente do portal oficial da Secretaria de Estado de Saúde Pública do Pará.
+              </p>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+              <div style="font-size:0.76rem; color:rgba(255,255,255,0.9); background:rgba(0,0,0,0.24); padding:6px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.14);">
+                <i class="fas fa-clock" style="color:#fde047;"></i> Última coleta (ciclo 24h): <strong id="noticiasLastSyncText"><%= _ultimaSyncFmt %></strong>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="btnSyncNoticiasHrmj" class="btn-sync-noticias" onclick="sincronizarNoticiasAgora()">
+                  <i class="fas fa-rotate" id="iconSyncNoticias"></i> <span id="labelSyncNoticias">Atualizar Agora</span>
+                </button>
+                <a href="https://www.saude.pa.gov.br/?s=hrmj" target="_blank" rel="noopener noreferrer" class="btn-sync-noticias" style="text-decoration:none;">
+                  <i class="fas fa-up-right-from-square"></i> Fonte SESPA
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="noticias-toolbar">
+            <div class="noticias-search-wrap">
+              <i class="fas fa-magnifying-glass"></i>
+              <input type="text" id="inputBuscaNoticiasHrmj" class="noticias-search-input" placeholder="Pesquisar notícia por título, tema, cirurgia, projeto..." oninput="filtrarNoticiasHrmj()">
+            </div>
+            <div style="font-size:0.8rem; color:rgba(255,255,255,0.88); font-weight:600; display:flex; align-items:center; gap:6px;">
+              <i class="fas fa-book-open-reader" style="color:#fde047;"></i> Clique em qualquer notícia para ler a matéria completa aqui no Portal
+            </div>
+          </div>
+        </div>
+
+        <div id="noticiasContainerDinamico">
+          <% if (_noticiaDestaque) { %>
+            <!-- Card de Destaque (Última Notícia Publicada) -->
+            <article class="noticia-featured-card item-noticia-hrmj" data-search="<%= ((_noticiaDestaque.titulo || '') + ' ' + (_noticiaDestaque.resumo || '') + ' ' + (_noticiaDestaque.data_publicacao || '')).toLowerCase() %>" onclick="abrirNoticiaModal(0)">
+              <div class="noticia-featured-media">
+                <img src="<%= _proxyImgUrl(_noticiaDestaque.imagem) %>" alt="<%= _noticiaDestaque.titulo %>" loading="lazy" onerror="this.onerror=null;this.src='/images/logo_maissaude_new.png';">
+                <span class="noticia-featured-badge"><i class="fas fa-star" style="color:#fde047;"></i> Destaque Recente</span>
+              </div>
+              <div class="noticia-featured-body">
+                <div class="noticia-meta-row">
+                  <% if (_noticiaDestaque.data_publicacao) { %>
+                    <span class="noticia-date-pill"><i class="far fa-calendar-days"></i> <%= _noticiaDestaque.data_publicacao %></span>
+                  <% } %>
+                  <span><i class="fas fa-building-columns"></i> <%= _noticiaDestaque.autor || 'Ascom / SESPA' %></span>
+                </div>
+                <h3 class="noticia-featured-title"><%= _noticiaDestaque.titulo %></h3>
+                <p class="noticia-featured-resumo"><%= _noticiaDestaque.resumo %></p>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px; padding-top:14px; border-top:1px solid #f1f5f9;">
+                  <span style="font-size:0.78rem; color:#64748b; font-weight:600;"><i class="fas fa-check-circle" style="color:#16a34a;"></i> Matéria completa disponível no Portal</span>
+                  <span style="background:linear-gradient(135deg,#6b1d29,#9c384f); color:#ffffff; padding:9px 18px; border-radius:99px; font-family:'Outfit',sans-serif; font-size:0.82rem; font-weight:800; display:inline-flex; align-items:center; gap:8px; box-shadow:0 6px 16px rgba(107,29,41,0.25);">
+                    Ler notícia completa <i class="fas fa-arrow-right"></i>
+                  </span>
+                </div>
+              </div>
+            </article>
+          <% } %>
+
+          <!-- Grid de Demais Notícias -->
+          <div class="noticias-grid" id="gridNoticiasHrmj">
+            <% _noticiasRestantes.forEach(function(item, idx) { const realIdx = idx + 1; %>
+              <article class="noticia-card item-noticia-hrmj" data-search="<%= ((item.titulo || '') + ' ' + (item.resumo || '') + ' ' + (item.data_publicacao || '')).toLowerCase() %>" onclick="abrirNoticiaModal(<%= realIdx %>)">
+                <div class="noticia-card-thumb">
+                  <img src="<%= _proxyImgUrl(item.imagem) %>" alt="<%= item.titulo %>" loading="lazy" onerror="this.onerror=null;this.src='/images/logo_maissaude_new.png';">
+                </div>
+                <div class="noticia-card-body">
+                  <div class="noticia-meta-row">
+                    <% if (item.data_publicacao) { %>
+                      <span class="noticia-date-pill"><i class="far fa-calendar"></i> <%= item.data_publicacao %></span>
+                    <% } %>
+                    <span style="font-size:0.72rem; color:#94a3b8;"><%= item.autor || 'SESPA' %></span>
+                  </div>
+                  <h4 class="noticia-card-title"><%= item.titulo %></h4>
+                  <p class="noticia-card-resumo"><%= item.resumo %></p>
+                  <div class="noticia-card-footer">
+                    <span style="font-size:0.74rem; color:#64748b; font-weight:600;"><i class="far fa-newspaper"></i> HRMJ</span>
+                    <span class="ler-mais-btn">Ler notícia <i class="fas fa-book-open"></i></span>
+                  </div>
+                </div>
+              </article>
+            <% }); %>
+          </div>
+
+          <% if (_noticiasArr.length === 0) { %>
+            <div style="background:#ffffff; border-radius:18px; padding:42px 24px; text-align:center; border:1px dashed #cbd5e1;">
+              <i class="fas fa-newspaper" style="font-size:2.6rem; color:#9c384f; margin-bottom:12px;"></i>
+              <h3 style="font-family:'Outfit',sans-serif; font-size:1.2rem; color:#1e293b; margin:0 0 6px;">Nenhuma notícia carregada no momento</h3>
+              <p style="color:#64748b; font-size:0.9rem; margin:0 0 16px;">Clique no botão abaixo para buscar as notícias mais recentes do HRMJ no portal da SESPA.</p>
+              <button type="button" class="btn-veja" onclick="sincronizarNoticiasAgora()">
+                <i class="fas fa-rotate"></i> Buscar Notícias Agora
+              </button>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- MODAL LEITOR INTERNO DE NOTÍCIAS DO HRMJ -->
+      <div id="modalNoticiaLeitura" class="noticia-reader-backdrop" onclick="if(event.target===this) fecharNoticiaModal()">
+        <div class="noticia-reader-dialog" role="dialog" aria-modal="true" aria-labelledby="readerNoticiaTitulo">
+          <div class="noticia-reader-topbar">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <span style="background:rgba(255,255,255,0.18); padding:6px 12px; border-radius:99px; font-family:'Outfit',sans-serif; font-size:0.75rem; font-weight:800; letter-spacing:0.04em; white-space:nowrap;">
+                <i class="fas fa-newspaper"></i> NOTÍCIAS DO HRMJ
+              </span>
+              <span id="readerNoticiaContador" style="font-size:0.8rem; color:rgba(255,255,255,0.85); font-weight:600; white-space:nowrap;"></span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" onclick="navegarNoticiaModal(-1)" title="Notícia anterior" style="background:rgba(255,255,255,0.16); color:white; border:1px solid rgba(255,255,255,0.25); width:34px; height:34px; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button type="button" onclick="navegarNoticiaModal(1)" title="Próxima notícia" style="background:rgba(255,255,255,0.16); color:white; border:1px solid rgba(255,255,255,0.25); width:34px; height:34px; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+              <button type="button" onclick="fecharNoticiaModal()" title="Fechar leitura (Esc)" style="background:rgba(255,255,255,0.22); color:white; border:none; width:36px; height:36px; border-radius:10px; cursor:pointer; font-size:1rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; margin-left:4px;">
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <div class="noticia-reader-scroll" id="readerNoticiaScroll">
+            <div class="noticia-reader-hero" id="readerNoticiaHeroWrap">
+              <img id="readerNoticiaImg" src="/images/logo_maissaude_new.png" alt="Foto da notícia" onerror="this.onerror=null;this.src='/images/logo_maissaude_new.png';">
+            </div>
+            <div class="noticia-reader-content-wrap">
+              <div class="noticia-meta-row" style="margin-bottom:6px;">
+                <span class="noticia-date-pill" id="readerNoticiaData"><i class="far fa-calendar-days"></i> —</span>
+                <span id="readerNoticiaAutor" style="color:#475569; font-weight:700;"><i class="fas fa-pen-nib"></i> Ascom / SESPA</span>
+              </div>
+              <h2 class="noticia-reader-title" id="readerNoticiaTitulo">Carregando notícia...</h2>
+              <div id="readerNoticiaResumoBox" style="background:#fdf2f4; border-left:4px solid #6b1d29; padding:12px 16px; border-radius:0 12px 12px 0; margin-bottom:22px; font-size:0.94rem; color:#4c111b; font-weight:600; line-height:1.55;"></div>
+              <div class="noticia-reader-body" id="readerNoticiaCorpo"></div>
+            </div>
+          </div>
+
+          <div class="noticia-reader-footer">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" onclick="navegarNoticiaModal(-1)" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:8px 14px; border-radius:10px; font-family:'Outfit',sans-serif; font-weight:700; font-size:0.8rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                <i class="fas fa-arrow-left"></i> Anterior
+              </button>
+              <button type="button" onclick="navegarNoticiaModal(1)" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:8px 14px; border-radius:10px; font-family:'Outfit',sans-serif; font-weight:700; font-size:0.8rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                Próxima <i class="fas fa-arrow-right"></i>
+              </button>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <a id="readerNoticiaLinkOriginal" href="https://www.saude.pa.gov.br/?s=hrmj" target="_blank" rel="noopener noreferrer" style="background:#fdf2f4; color:#6b1d29; border:1px solid #fbcfe8; padding:8px 16px; border-radius:10px; font-family:'Outfit',sans-serif; font-weight:800; font-size:0.8rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                <i class="fas fa-up-right-from-square"></i> Ver publicação original na SESPA
+              </a>
+              <button type="button" onclick="fecharNoticiaModal()" style="background:#6b1d29; color:#ffffff; border:none; padding:8px 18px; border-radius:10px; font-family:'Outfit',sans-serif; font-weight:800; font-size:0.8rem; cursor:pointer;">
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </main>
   </div>
 
@@ -3038,11 +3671,254 @@
           'sistemas': 'Sistemas',
           'cardapio': 'Cardápio do Refeitório',
           'ramais': 'Pesquisa de Ramais',
-          'comunicados': 'Comunicados'
+          'comunicados': 'Comunicados',
+          'noticias': 'Notícias do HRMJ'
         };
         breadcrumbEl.innerText = labels[tabId] || 'Início';
       }
     }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // LÓGICA INTERATIVA: NOTÍCIAS DO HRMJ (MODAL LEITOR + BUSCA + SYNC)
+    // ═══════════════════════════════════════════════════════════════════
+    window.NOTICIAS_HRMJ_LIST = <%- JSON.stringify((typeof noticiasData !== 'undefined' && noticiasData && Array.isArray(noticiasData.noticias)) ? noticiasData.noticias : []) %>;
+    let noticiaModalIndexAtual = 0;
+
+    function obterUrlImagemNoticiaProxy(url) {
+      if (!url) return '/images/logo_maissaude_new.png';
+      if (/^https?:\/\/(www\.)?saude\.pa\.gov\.br\/wp-content\/uploads\//i.test(url)) {
+        return '/api/noticias-hrmj/img?url=' + encodeURIComponent(url);
+      }
+      return url;
+    }
+
+    function prepararHtmlCorpoNoticia(htmlBruto, imagemCapa) {
+      if (!htmlBruto) return '';
+      const temp = document.createElement('div');
+      temp.innerHTML = htmlBruto;
+
+      // Reescreve imagens internas da matéria para usar o proxy do Portal e remove duplicata da foto de capa
+      const imgs = temp.querySelectorAll('img');
+      imgs.forEach((img, idx) => {
+        const rawSrc = img.getAttribute('data-src') || img.getAttribute('src') || '';
+        if (!rawSrc || rawSrc.includes('placeholder.png')) {
+          img.remove();
+          return;
+        }
+        if (idx === 0 && imagemCapa && rawSrc.split('?')[0] === imagemCapa.split('?')[0]) {
+          const parentFig = img.closest('figure, .wp-caption');
+          if (parentFig) parentFig.remove();
+          else img.remove();
+          return;
+        }
+        img.setAttribute('src', obterUrlImagemNoticiaProxy(rawSrc));
+        img.removeAttribute('srcset');
+        img.removeAttribute('sizes');
+        img.setAttribute('loading', 'lazy');
+      });
+
+      // Garante que links externos abram em nova guia
+      temp.querySelectorAll('a').forEach(a => {
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener noreferrer');
+      });
+
+      return temp.innerHTML;
+    }
+
+    function abrirNoticiaModal(index) {
+      const lista = window.NOTICIAS_HRMJ_LIST || [];
+      if (!lista.length) return;
+      if (index < 0) index = lista.length - 1;
+      if (index >= lista.length) index = 0;
+      noticiaModalIndexAtual = index;
+
+      const item = lista[index];
+      const modal = document.getElementById('modalNoticiaLeitura');
+      const imgEl = document.getElementById('readerNoticiaImg');
+      const tituloEl = document.getElementById('readerNoticiaTitulo');
+      const dataEl = document.getElementById('readerNoticiaData');
+      const autorEl = document.getElementById('readerNoticiaAutor');
+      const resumoBox = document.getElementById('readerNoticiaResumoBox');
+      const corpoEl = document.getElementById('readerNoticiaCorpo');
+      const linkEl = document.getElementById('readerNoticiaLinkOriginal');
+      const contEl = document.getElementById('readerNoticiaContador');
+      const scrollEl = document.getElementById('readerNoticiaScroll');
+
+      if (imgEl) imgEl.src = obterUrlImagemNoticiaProxy(item.imagem);
+      if (tituloEl) tituloEl.textContent = item.titulo || 'Notícia do HRMJ';
+      if (dataEl) dataEl.innerHTML = '<i class="far fa-calendar-days"></i> ' + (item.data_publicacao || 'Publicação SESPA');
+      if (autorEl) autorEl.innerHTML = '<i class="fas fa-pen-nib"></i> ' + (item.autor || 'Ascom / SESPA');
+      if (contEl) contEl.textContent = `Matéria ${index + 1} de ${lista.length}`;
+      if (linkEl) linkEl.href = item.url || 'https://www.saude.pa.gov.br/?s=hrmj';
+
+      if (resumoBox) {
+        if (item.resumo) {
+          resumoBox.style.display = 'block';
+          resumoBox.textContent = item.resumo;
+        } else {
+          resumoBox.style.display = 'none';
+        }
+      }
+
+      if (corpoEl) {
+        const htmlFormatado = prepararHtmlCorpoNoticia(item.conteudo_html, item.imagem);
+        if (htmlFormatado && htmlFormatado.trim().length > 40) {
+          corpoEl.innerHTML = htmlFormatado;
+        } else {
+          const paragrafos = String(item.conteudo_texto || item.resumo || '')
+            .split(/\n+/)
+            .map(p => p.trim())
+            .filter(Boolean);
+          corpoEl.innerHTML = paragrafos.map(p => `<p>${p}</p>`).join('');
+        }
+      }
+
+      if (modal) {
+        modal.classList.add('aberto');
+        document.body.style.overflow = 'hidden';
+      }
+      if (scrollEl) scrollEl.scrollTop = 0;
+    }
+
+    function fecharNoticiaModal() {
+      const modal = document.getElementById('modalNoticiaLeitura');
+      if (modal) modal.classList.remove('aberto');
+      document.body.style.overflow = '';
+    }
+
+    function navegarNoticiaModal(delta) {
+      abrirNoticiaModal(noticiaModalIndexAtual + delta);
+    }
+
+    function filtrarNoticiasHrmj() {
+      const input = document.getElementById('inputBuscaNoticiasHrmj');
+      const q = (input ? input.value : '').toLowerCase().trim();
+      const cards = document.querySelectorAll('.item-noticia-hrmj');
+      cards.forEach(card => {
+        const texto = card.getAttribute('data-search') || '';
+        card.style.display = (!q || texto.includes(q)) ? '' : 'none';
+      });
+    }
+
+    function escaparHtmlNoticia(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderizarGridNoticias(noticias) {
+      window.NOTICIAS_HRMJ_LIST = Array.isArray(noticias) ? noticias : [];
+      const container = document.getElementById('noticiasContainerDinamico');
+      const badgeCount = document.getElementById('noticiasCountBadge');
+      if (badgeCount) badgeCount.textContent = window.NOTICIAS_HRMJ_LIST.length;
+      if (!container) return;
+
+      if (!window.NOTICIAS_HRMJ_LIST.length) {
+        container.innerHTML = `
+          <div style="background:#ffffff; border-radius:18px; padding:42px 24px; text-align:center; border:1px dashed #cbd5e1;">
+            <i class="fas fa-newspaper" style="font-size:2.6rem; color:#9c384f; margin-bottom:12px;"></i>
+            <h3 style="font-family:'Outfit',sans-serif; font-size:1.2rem; color:#1e293b; margin:0 0 6px;">Nenhuma notícia encontrada</h3>
+          </div>`;
+        return;
+      }
+
+      const dest = window.NOTICIAS_HRMJ_LIST[0];
+      const restantes = window.NOTICIAS_HRMJ_LIST.slice(1);
+
+      const destSearch = escaparHtmlNoticia(((dest.titulo || '') + ' ' + (dest.resumo || '') + ' ' + (dest.data_publicacao || '')).toLowerCase());
+      let html = `
+        <article class="noticia-featured-card item-noticia-hrmj" data-search="${destSearch}" onclick="abrirNoticiaModal(0)">
+          <div class="noticia-featured-media">
+            <img src="${obterUrlImagemNoticiaProxy(dest.imagem)}" alt="${escaparHtmlNoticia(dest.titulo)}" loading="lazy" onerror="this.onerror=null;this.src='/images/logo_maissaude_new.png';">
+            <span class="noticia-featured-badge"><i class="fas fa-star" style="color:#fde047;"></i> Destaque Recente</span>
+          </div>
+          <div class="noticia-featured-body">
+            <div class="noticia-meta-row">
+              ${dest.data_publicacao ? `<span class="noticia-date-pill"><i class="far fa-calendar-days"></i> ${escaparHtmlNoticia(dest.data_publicacao)}</span>` : ''}
+              <span><i class="fas fa-building-columns"></i> ${escaparHtmlNoticia(dest.autor || 'Ascom / SESPA')}</span>
+            </div>
+            <h3 class="noticia-featured-title">${escaparHtmlNoticia(dest.titulo)}</h3>
+            <p class="noticia-featured-resumo">${escaparHtmlNoticia(dest.resumo)}</p>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px; padding-top:14px; border-top:1px solid #f1f5f9;">
+              <span style="font-size:0.78rem; color:#64748b; font-weight:600;"><i class="fas fa-check-circle" style="color:#16a34a;"></i> Matéria completa disponível no Portal</span>
+              <span style="background:linear-gradient(135deg,#6b1d29,#9c384f); color:#ffffff; padding:9px 18px; border-radius:99px; font-family:'Outfit',sans-serif; font-size:0.82rem; font-weight:800; display:inline-flex; align-items:center; gap:8px; box-shadow:0 6px 16px rgba(107,29,41,0.25);">
+                Ler notícia completa <i class="fas fa-arrow-right"></i>
+              </span>
+            </div>
+          </div>
+        </article>
+        <div class="noticias-grid" id="gridNoticiasHrmj">
+      `;
+
+      restantes.forEach((item, idx) => {
+        const realIdx = idx + 1;
+        const itemSearch = escaparHtmlNoticia(((item.titulo || '') + ' ' + (item.resumo || '') + ' ' + (item.data_publicacao || '')).toLowerCase());
+        html += `
+          <article class="noticia-card item-noticia-hrmj" data-search="${itemSearch}" onclick="abrirNoticiaModal(${realIdx})">
+            <div class="noticia-card-thumb">
+              <img src="${obterUrlImagemNoticiaProxy(item.imagem)}" alt="${escaparHtmlNoticia(item.titulo)}" loading="lazy" onerror="this.onerror=null;this.src='/images/logo_maissaude_new.png';">
+            </div>
+            <div class="noticia-card-body">
+              <div class="noticia-meta-row">
+                ${item.data_publicacao ? `<span class="noticia-date-pill"><i class="far fa-calendar"></i> ${escaparHtmlNoticia(item.data_publicacao)}</span>` : ''}
+                <span style="font-size:0.72rem; color:#94a3b8;">${escaparHtmlNoticia(item.autor || 'SESPA')}</span>
+              </div>
+              <h4 class="noticia-card-title">${escaparHtmlNoticia(item.titulo)}</h4>
+              <p class="noticia-card-resumo">${escaparHtmlNoticia(item.resumo)}</p>
+              <div class="noticia-card-footer">
+                <span style="font-size:0.74rem; color:#64748b; font-weight:600;"><i class="far fa-newspaper"></i> HRMJ</span>
+                <span class="ler-mais-btn">Ler notícia <i class="fas fa-book-open"></i></span>
+              </div>
+            </div>
+          </article>
+        `;
+      });
+
+      html += '</div>';
+      container.innerHTML = html;
+      filtrarNoticiasHrmj();
+    }
+
+    async function sincronizarNoticiasAgora() {
+      const btn = document.getElementById('btnSyncNoticiasHrmj');
+      const icon = document.getElementById('iconSyncNoticias');
+      const label = document.getElementById('labelSyncNoticias');
+      const syncText = document.getElementById('noticiasLastSyncText');
+
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('fa-spin');
+      if (label) label.textContent = 'Coletando da SESPA...';
+
+      try {
+        const resp = await fetch('/api/noticias-hrmj/sync', { method: 'POST', headers: { 'Accept': 'application/json' } });
+        const data = await resp.json();
+        if (data && Array.isArray(data.noticias)) {
+          renderizarGridNoticias(data.noticias);
+          if (syncText && data.ultima_atualizacao) {
+            const dt = new Date(data.ultima_atualizacao);
+            syncText.textContent = dt.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          }
+        }
+        if (label) label.textContent = 'Atualizado!';
+        setTimeout(() => { if (label) label.textContent = 'Atualizar Agora'; }, 2400);
+      } catch (e) {
+        if (label) label.textContent = 'Tentar novamente';
+      } finally {
+        if (btn) btn.disabled = false;
+        if (icon) icon.classList.remove('fa-spin');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('modalNoticiaLeitura');
+      if (!modal || !modal.classList.contains('aberto')) return;
+      if (e.key === 'Escape') fecharNoticiaModal();
+      else if (e.key === 'ArrowLeft') navegarNoticiaModal(-1);
+      else if (e.key === 'ArrowRight') navegarNoticiaModal(1);
+    });
 
     // Filtragem rápida de ramal na barra lateral (Padrão 6629 TI)
     function filtrarSidebarRamal() {
@@ -3448,6 +4324,13 @@
     window.addEventListener('DOMContentLoaded', () => {
       BlockScroll.init();
       initHeroMetasCarrossel();
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const viewParam = params.get('view');
+        if (viewParam && document.getElementById('view-' + viewParam)) {
+          trocarTab(viewParam);
+        }
+      } catch (e) {}
     });
   </script>
 

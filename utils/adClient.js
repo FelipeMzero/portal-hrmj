@@ -1,20 +1,18 @@
 const ldap = require('ldapjs');
 
-// Active Directory Domain Controllers in priority order
-const DEFAULT_SERVERS = ['10.172.0.27', '10.172.0.28'];
+// Active Directory Domain Controllers in priority order (HRMJSER001 -> HRMJSER002 -> HRMJSER004)
+const DEFAULT_SERVERS = ['10.172.0.28', '10.172.0.6', '10.172.0.27', '10.172.0.25'];
 const envServers = (process.env.AD_SERVERS || process.env.AD_SERVER || '')
   .split(',')
   .map(s => s.trim())
   .filter(Boolean);
 
-// Ensure both 10.172.0.27 and 10.172.0.28 are always in the failover list
 const AD_SERVERS = Array.from(new Set([...DEFAULT_SERVERS, ...envServers]));
 
 const AD_PORT = parseInt(process.env.AD_PORT, 10) || 636;
 const AD_DOMAIN = 'hrmj.pa.org';
 const SEARCH_BASE = 'OU=HRMJ,DC=hrmj,DC=pa,DC=org';
 
-// Cache the last working LDAP endpoint URL so subsequent logins are instantaneous
 let lastWorkingUrl = null;
 
 function cleanUsername(u) {
@@ -28,11 +26,9 @@ function cleanUsername(u) {
 function buildCandidateEndpoints() {
   const candidates = [];
   for (const server of AD_SERVERS) {
-    // Try standard LDAP 389 and LDAPS 636 on each controller
     candidates.push({ url: `ldap://${server}:389`, server, isTls: false });
-    candidates.push({ url: `ldaps://${server}:636`, server, isTls: true });
-    if (AD_PORT !== 389 && AD_PORT !== 636) {
-      candidates.push({ url: `ldap://${server}:${AD_PORT}`, server, isTls: false });
+    if (server === '10.172.0.28' || server === '10.172.0.6') {
+      candidates.push({ url: `ldaps://${server}:636`, server, isTls: true });
     }
   }
   if (lastWorkingUrl) {
@@ -41,7 +37,7 @@ function buildCandidateEndpoints() {
   return candidates;
 }
 
-function tryEndpointBind(endpoint, userPrincipal, password, timeoutMs = 2000) {
+function tryEndpointBind(endpoint, userPrincipal, password, timeoutMs = 1800) {
   return new Promise((resolve, reject) => {
     let done = false;
     const clientOpts = {
@@ -110,8 +106,12 @@ async function getBoundClient(username, password) {
 
   const candidates = buildCandidateEndpoints();
   let lastErr = null;
+  let anyInvalidCreds = false;
+  const triedServers = new Set();
 
   for (const endpoint of candidates) {
+    // If we already got a definitive response from this IP on 389, skip 636 on the same IP
+    if (triedServers.has(endpoint.server)) continue;
     try {
       const client = await tryEndpointBind(endpoint, userPrincipal, password);
       lastWorkingUrl = endpoint.url;
@@ -119,15 +119,20 @@ async function getBoundClient(username, password) {
     } catch (err) {
       lastErr = err;
       if (isInvalidCredentialsError(err)) {
-        // Server responded and explicitly rejected the credentials
-        lastWorkingUrl = endpoint.url;
-        throw new Error('Usuário ou senha incorretos no Active Directory.');
+        anyInvalidCreds = true;
+        triedServers.add(endpoint.server);
+        // Continue to next Domain Controller in case password replication between DCs is lagging
+        continue;
       }
-      console.warn(`[LDAP Failover] Falha em ${endpoint.url}: ${err.message}. Tentando próximo endpoint...`);
+      console.warn(`[LDAP Failover] Falha em ${endpoint.url}: ${err.message}. Tentando próximo controlador...`);
     }
   }
 
-  throw lastErr || new Error('Não foi possível conectar a nenhum controlador de domínio Active Directory (10.172.0.27 / 10.172.0.28).');
+  if (anyInvalidCreds) {
+    throw new Error('Usuário ou senha incorretos no Active Directory.');
+  }
+
+  throw lastErr || new Error('Não foi possível conectar a nenhum controlador de domínio Active Directory.');
 }
 
 function searchUserDetails(client, cleanU, timeoutMs = 3500) {

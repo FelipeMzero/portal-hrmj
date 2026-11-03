@@ -11,6 +11,12 @@ const diagnosticoRede = require('../utils/diagnosticoRede');
 const assistenteTi = require('../utils/assistenteTi');
 const ramaisManager = require('../utils/ramaisManager');
 const campanhasManager = require('../utils/campanhasManager');
+const noticiasScraper = require('../utils/noticiasScraper');
+const https = require('https');
+const http = require('http');
+
+// Inicia o agendador automático de coleta de notícias HRMJ a cada 24 horas
+noticiasScraper.startAutoSyncScheduler();
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const IMAGES_DIR = path.join(__dirname, '..', 'public', 'images');
@@ -1394,6 +1400,7 @@ router.get('/', (req, res) => {
   const dataExtenso = formatarDataExtenso(new Date());
   const campanhas = campanhasManager.getCampanhas().filter(c => c.ativo !== false && c.status !== 'Inativa');
   const ramais = ramaisManager.getRamais();
+  const noticiasData = noticiasScraper.getNoticiasData();
 
   res.render('home/index', {
     informativos,
@@ -1411,6 +1418,7 @@ router.get('/', (req, res) => {
     dataExtenso,
     campanhas,
     ramais,
+    noticiasData,
     user: req.session.user || null,
     isAuthenticated: !!req.session.isAuthenticated
   });
@@ -1422,11 +1430,76 @@ router.get('/', (req, res) => {
 router.get(['/cardapio', '/cardapio/'], (req, res) => res.redirect('/?view=cardapio'));
 router.get('/ramais', (req, res) => res.redirect('/?view=ramais'));
 router.get(['/comunicados', '/informaticos', '/informativos'], (req, res) => res.redirect('/?view=comunicados'));
+router.get(['/noticias', '/noticias-hrmj'], (req, res) => res.redirect('/?view=noticias'));
 router.get('/sistemas', (req, res) => res.redirect('/?view=sistemas'));
 router.get(['/campanhas', '/campanhas/view'], (req, res) => res.redirect('/?view=campanhas'));
 router.get('/aniversariantes', (req, res) => res.redirect('/?view=aniversariantes'));
 
 // APIs públicas de consulta do portal
+router.get('/api/noticias-hrmj', (req, res) => {
+  const data = noticiasScraper.getNoticiasData();
+  res.json({ success: true, ...data });
+});
+
+router.post('/api/noticias-hrmj/sync', async (req, res) => {
+  try {
+    const data = await noticiasScraper.syncNoticias(true);
+    res.json({
+      success: true,
+      message: `Sincronização concluída (${(data.noticias || []).length} notícias encontradas).`,
+      ...data
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: 'Erro ao sincronizar notícias: ' + (err.message || 'Falha de conexão'),
+      ...noticiasScraper.getNoticiasData()
+    });
+  }
+});
+
+// Proxy seguro de imagens da SESPA para estações da rede interna sem saída externa direta
+router.get('/api/noticias-hrmj/img', (req, res) => {
+  const rawUrl = String(req.query.url || '').trim();
+  if (!rawUrl || !/^https?:\/\/(www\.)?saude\.pa\.gov\.br\/wp-content\/uploads\//i.test(rawUrl)) {
+    return res.redirect('/images/logo_maissaude_new.png');
+  }
+
+  try {
+    const parsed = new URL(rawUrl);
+    const client = parsed.protocol === 'https:' ? https : http;
+    const proxyReq = client.get(parsed, {
+      timeout: 12000,
+      rejectUnauthorized: false,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Portal HRMJ Image Proxy)',
+        'Accept': 'image/*,*/*;q=0.8'
+      }
+    }, (proxyRes) => {
+      if (proxyRes.statusCode >= 300 && proxyRes.statusCode < 400 && proxyRes.headers.location) {
+        proxyRes.resume();
+        return res.redirect('/api/noticias-hrmj/img?url=' + encodeURIComponent(proxyRes.headers.location));
+      }
+      if (proxyRes.statusCode !== 200) {
+        proxyRes.resume();
+        return res.redirect('/images/logo_maissaude_new.png');
+      }
+      res.setHeader('Content-Type', proxyRes.headers['content-type'] || 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      proxyRes.pipe(res);
+    });
+
+    proxyReq.on('error', () => {
+      if (!res.headersSent) res.redirect('/images/logo_maissaude_new.png');
+    });
+    proxyReq.on('timeout', () => {
+      proxyReq.destroy();
+      if (!res.headersSent) res.redirect('/images/logo_maissaude_new.png');
+    });
+  } catch (e) {
+    return res.redirect('/images/logo_maissaude_new.png');
+  }
+});
 router.get('/api/campanhas', (req, res) => {
   const campanhas = campanhasManager.getCampanhas().filter(c => c.ativo !== false && c.status !== 'Inativa');
   res.json({ success: true, campanhas });
