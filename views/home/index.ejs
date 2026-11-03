@@ -69,138 +69,271 @@
     .ona-close:hover{background:rgba(255,255,255,.35)}
     @keyframes onaShine{0%{transform:translateX(-100%) skewX(-20deg)}100%{transform:translateX(350%) skewX(-20deg)}}
 
-    /* Layout Integrado com Barra Lateral e Conteúdo em Abas */
+    /* ═══════════════════════════════════════════════════════════════
+       PORTAL V3 — TIPOGRAFIA, MENU LATERAL FIXO & SCROLL EM BLOCOS
+       ═══════════════════════════════════════════════════════════════ */
+    :root {
+      --sb-w: 280px;
+      --sb-w-collapsed: 86px;
+      --sb-top: 72px;
+      --sb-current: var(--sb-w);
+      --dourado: #c69214;
+      --dourado-light: #dfa82a;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Fonte base levemente maior (16px → 17px): todo o portal escala proporcionalmente */
+    html { font-size: 17px; }
+    body.sb-collapsed { --sb-current: var(--sb-w-collapsed); }
+
+    /* Área de conteúdo deslocada pela largura do menu lateral fixo */
     .portal-main-grid {
-      display: grid;
-      grid-template-columns: 290px 1fr;
-      gap: 28px;
-      width: 94%;
-      max-width: 1400px;
-      margin: 20px auto 4px;
-      align-items: stretch;
+      display: block;
+      width: auto;
+      max-width: none;
+      margin: 0;
+      padding: 26px clamp(16px, 3vw, 44px) 8px calc(var(--sb-current) + clamp(18px, 2.6vw, 40px));
+      transition: padding-left 0.5s var(--ease-out-expo);
+    }
+    .portal-main-grid > main {
+      max-width: 1340px;
+      margin: 0 auto;
+    }
+    body .main-footer {
+      padding-left: var(--sb-current) !important;
+      transition: padding-left 0.5s var(--ease-out-expo);
     }
 
-    /* Coluna Lateral que estende toda a altura útil da página */
-    .portal-sidebar-col {
-      height: 100%;
-      position: relative;
-    }
+    .portal-sidebar-col { position: static; height: auto; }
 
-    /* Barra Lateral Fixa à Esquerda - Ocupa do topo ao fim da tela, SEM rolamento interno */
+    /* Menu Lateral FIXO na tela: do cabeçalho até o rodapé da janela */
     .portal-sidebar {
-      background: #ffffff;
-      border-radius: 18px;
-      border: 1px solid rgba(156,56,79,0.14);
-      box-shadow: 0 4px 20px rgba(107,29,41,0.06);
-      padding: 16px 14px;
-      position: sticky;
-      top: 78px;
-      height: calc(100vh - 86px);
-      min-height: calc(100vh - 86px);
+      position: fixed;
+      left: 0;
+      top: var(--sb-top);
+      bottom: 0;
+      width: var(--sb-current);
+      background: linear-gradient(180deg, #ffffff 0%, #fdf8f9 62%, #f9eef1 100%);
+      border-right: 1px solid rgba(156,56,79,0.14);
+      border-radius: 0 24px 0 0;
+      box-shadow: 8px 0 32px rgba(107,29,41,0.08);
+      padding: 18px 14px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
-      z-index: 80;
-      overflow: visible;
+      gap: 12px;
+      z-index: 850;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(156,56,79,0.25) transparent;
+      transition: width 0.5s var(--ease-out-expo), transform 0.5s var(--ease-out-expo);
+      animation: sbSlideIn 0.7s var(--ease-out-expo) both;
     }
+    .portal-sidebar::-webkit-scrollbar { width: 4px; }
+    .portal-sidebar::-webkit-scrollbar-thumb { background: rgba(156,56,79,0.25); border-radius: 99px; }
 
-    /* Efeito Dinâmico de Scroll dos Cards: Fade-in suave ao descer e ao subir com o mouse */
-    .scroll-reveal {
-      opacity: 0;
-      transform: translateY(32px);
-      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: transform, opacity;
-    }
-    .scroll-reveal.in-view {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-    .scroll-reveal.passed-above {
-      opacity: 0.18;
-      transform: translateY(-22px) scale(0.985);
-    }
-    .scroll-reveal.passed-below {
-      opacity: 0;
-      transform: translateY(32px);
-    }
-
-    /* Efeito cascata para os cards na grade de 3 colunas ao rolar a página */
-    .sistemas-grid-3col .card-sistema-retangular:nth-child(3n+1) {
-      transition-delay: 0.02s;
-    }
-    .sistemas-grid-3col .card-sistema-retangular:nth-child(3n+2) {
-      transition-delay: 0.09s;
-    }
-    .sistemas-grid-3col .card-sistema-retangular:nth-child(3n+3) {
-      transition-delay: 0.16s;
+    @keyframes sbSlideIn {
+      from { transform: translateX(-100%); opacity: 0; }
+      to   { transform: translateX(0); opacity: 1; }
     }
 
     .sidebar-nav-title {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #7a6050;
-      padding: 0 6px 4px;
-      border-bottom: 1px solid #f1f5f9;
+      letter-spacing: 0.1em;
+      color: #8a6b74;
+      padding: 0 6px 10px;
+      border-bottom: 1px solid #f1e6e9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      white-space: nowrap;
     }
+    .sidebar-nav-title .sb-title-text { display: inline-flex; align-items: center; gap: 8px; }
+
+    /* Botão recolher/expandir o menu */
+    .sb-collapse-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid #f0dde2;
+      background: #ffffff;
+      color: #9c384f;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.3s var(--ease-out-expo);
+    }
+    .sb-collapse-btn:hover { background: #6b1d29; color: #fff; transform: scale(1.08); }
+    .sb-collapse-btn i { transition: transform 0.5s var(--ease-out-expo); }
+    body.sb-collapsed .sb-collapse-btn i { transform: rotate(180deg); }
 
     .sidebar-menu-list {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 5px;
       list-style: none;
-      padding: 0;
+      padding: 6px 0 0;
       margin: 0;
     }
 
+    /* Entrada em cascata dos itens do menu */
+    .sidebar-menu-item { animation: sbItemIn 0.65s var(--ease-spring) both; }
+    .sidebar-menu-item:nth-child(1) { animation-delay: 0.18s; }
+    .sidebar-menu-item:nth-child(2) { animation-delay: 0.24s; }
+    .sidebar-menu-item:nth-child(3) { animation-delay: 0.30s; }
+    .sidebar-menu-item:nth-child(4) { animation-delay: 0.36s; }
+    .sidebar-menu-item:nth-child(5) { animation-delay: 0.42s; }
+    .sidebar-menu-item:nth-child(6) { animation-delay: 0.48s; }
+    @keyframes sbItemIn {
+      from { opacity: 0; transform: translateX(-26px) scale(0.94); }
+      to   { opacity: 1; transform: none; }
+    }
+
     .sidebar-menu-item button, .sidebar-menu-item a {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 7px 12px;
-      border-radius: 9px;
+      gap: 12px;
+      padding: 9px 12px;
+      border-radius: 13px;
       color: #1e293b;
-      font-size: 0.83rem;
+      font-size: 0.95rem;
       font-weight: 700;
       text-decoration: none;
-      transition: all 0.2s;
+      transition: background 0.3s var(--ease-out-expo), color 0.3s, transform 0.35s var(--ease-spring), box-shadow 0.3s;
       width: 100%;
       background: none;
       border: none;
       cursor: pointer;
       text-align: left;
       font-family: inherit;
+      white-space: nowrap;
+      overflow: hidden;
     }
 
+    /* Ícone em "bloco" quadrado */
     .sidebar-menu-item button i, .sidebar-menu-item a i {
-      font-size: 0.92rem;
+      font-size: 1rem;
       color: #9c384f;
-      width: 18px;
-      text-align: center;
-      transition: all 0.2s;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #fdf2f4;
+      border: 1px solid #f6dde3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.35s var(--ease-spring);
+    }
+
+    /* Indicador dourado lateral do item ativo */
+    .sidebar-menu-item button::before, .sidebar-menu-item a::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 18%;
+      bottom: 18%;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: linear-gradient(180deg, var(--dourado-light), var(--dourado));
+      transform: scaleY(0);
+      transition: transform 0.4s var(--ease-spring);
     }
 
     .sidebar-menu-item button:hover, .sidebar-menu-item a:hover {
       background: #fdf2f4;
       color: #6b1d29;
-      transform: translateX(3px);
+      transform: translateX(4px);
     }
-
     .sidebar-menu-item button:hover i, .sidebar-menu-item a:hover i {
-      color: #6b1d29;
+      color: #ffffff;
+      background: #9c384f;
+      border-color: #9c384f;
+      transform: rotate(-8deg) scale(1.08);
     }
 
     .sidebar-menu-item.active button, .sidebar-menu-item.active a {
-      background: linear-gradient(135deg, #6b1d29, #9c384f);
+      background: linear-gradient(135deg, #4a0e1b 0%, #6b1d29 55%, #9c384f 100%);
       color: white;
       font-weight: 800;
-      box-shadow: 0 4px 12px rgba(107,29,41,0.22);
+      box-shadow: 0 8px 20px rgba(107,29,41,0.28);
+    }
+    .sidebar-menu-item.active button::before, .sidebar-menu-item.active a::before { transform: scaleY(1); }
+    .sidebar-menu-item.active button i, .sidebar-menu-item.active a i {
+      color: #fde68a;
+      background: rgba(255,255,255,0.14);
+      border-color: rgba(255,255,255,0.22);
+      transform: none;
     }
 
-    .sidebar-menu-item.active button i, .sidebar-menu-item.active a i {
-      color: white;
+    .sb-label { transition: opacity 0.3s, transform 0.4s var(--ease-out-expo); }
+
+    /* ── Modo recolhido: apenas os blocos de ícones ── */
+    body.sb-collapsed .portal-sidebar { padding-left: 12px; padding-right: 12px; }
+    body.sb-collapsed .sb-label,
+    body.sb-collapsed .sidebar-nav-title .sb-title-text,
+    body.sb-collapsed .widget-ramais-box,
+    body.sb-collapsed .suporte-glpi-body,
+    body.sb-collapsed .suporte-glpi-arrow,
+    body.sb-collapsed .sidebar-footer-label .sb-label {
+      opacity: 0;
+      transform: translateX(-10px);
+      pointer-events: none;
+      position: absolute;
+      visibility: hidden;
+    }
+    body.sb-collapsed .sidebar-nav-title { justify-content: center; padding-left: 0; padding-right: 0; }
+    body.sb-collapsed .sidebar-menu-item button { justify-content: center; padding: 8px 0; }
+    body.sb-collapsed .sidebar-menu-item button:hover { transform: scale(1.06); }
+    body.sb-collapsed .card-suporte-glpi-link { justify-content: center; padding: 10px 0; }
+
+    /* ── Mobile: menu lateral vira gaveta deslizante ── */
+    .sb-mobile-toggle, .sb-backdrop { display: none; }
+
+    /* Classes do motor de scroll em blocos (aplicadas via JS) */
+    .blk { opacity: 0; }
+    .blk.blk-entering {
+      animation: blkSnapIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--blk-delay, 0ms);
+      transform-origin: 50% 100%;
+    }
+    .blk.blk-entering .card-sistema-icon-wrap,
+    .blk.blk-entering .dash-icon,
+    .blk.blk-entering .section-label i {
+      animation: blkIconPop 0.75s var(--ease-spring) both;
+      animation-delay: calc(var(--blk-delay, 0ms) + 280ms);
+    }
+    .blk.blk-in {
+      opacity: calc(1 - var(--exit, 0));
+      translate: 0 calc(var(--exit, 0) * -56px);
+      scale: calc(1 - var(--exit, 0) * 0.12);
+      transform-origin: 50% 0%;
+    }
+
+    @keyframes blkSnapIn {
+      0%   { opacity: 0; transform: perspective(1000px) translateY(110px) rotateX(32deg) scale(0.84); filter: blur(6px); }
+      45%  { opacity: 1; filter: blur(0); }
+      68%  { transform: perspective(1000px) translateY(-10px) rotateX(-5deg) scale(1.02); }
+      84%  { transform: perspective(1000px) translateY(4px) rotateX(1.5deg) scale(0.995); }
+      100% { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes blkIconPop {
+      0%   { opacity: 0; transform: scale(0.2) rotate(-35deg); }
+      70%  { opacity: 1; transform: scale(1.18) rotate(6deg); }
+      100% { opacity: 1; transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .blk { opacity: 1 !important; animation: none !important; translate: none !important; scale: none !important; }
+      .portal-sidebar, .sidebar-menu-item { animation: none !important; }
     }
 
     /* Widget de Busca de Ramais */
@@ -1003,13 +1136,91 @@
       transform: scale(1.1) rotate(-2deg);
     }
 
+    /* Brilho deslizante ao passar o mouse nos cards */
+    .card-sistema-retangular::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,0.65), transparent);
+      transform: skewX(-18deg);
+      pointer-events: none;
+      z-index: 3;
+      transition: left 0.75s var(--ease-out-expo);
+    }
+    .card-sistema-retangular:hover::after { left: 120%; }
+    .card-sistema-retangular { transition: transform 0.35s var(--ease-spring), box-shadow 0.3s, border-color 0.3s, opacity 0.15s linear, translate 0.15s linear, scale 0.15s linear; }
+    .card-sistema-retangular:hover .card-sistema-icon-wrap { transform: scale(1.12) rotate(-6deg); }
+    .card-sistema-icon-wrap { transition: transform 0.4s var(--ease-spring); }
+    .card-sistema-title { font-size: 1.02rem; }
+
     @media (max-width: 1024px) {
-      .portal-main-grid {
-        grid-template-columns: 1fr;
-      }
+      :root { --sb-current: 0px; }
+      body.sb-collapsed { --sb-current: 0px; }
+      .portal-main-grid { padding: 18px 14px 8px; }
+      body .main-footer { padding-left: 0 !important; }
+
       .portal-sidebar {
-        position: static;
+        top: 0;
+        width: min(300px, 86vw);
+        border-radius: 0 24px 24px 0;
+        transform: translateX(-105%);
+        z-index: 1500;
+        animation: none;
+        padding-top: max(18px, env(safe-area-inset-top));
+        padding-bottom: max(14px, env(safe-area-inset-bottom));
       }
+      body.sb-open .portal-sidebar { transform: translateX(0); }
+      .sb-collapse-btn { display: none; }
+
+      /* Em mobile o modo recolhido não se aplica */
+      body.sb-collapsed .sb-label,
+      body.sb-collapsed .sidebar-nav-title .sb-title-text,
+      body.sb-collapsed .widget-ramais-box,
+      body.sb-collapsed .suporte-glpi-body,
+      body.sb-collapsed .suporte-glpi-arrow,
+      body.sb-collapsed .sidebar-footer-label .sb-label {
+        opacity: 1; transform: none; pointer-events: auto; position: static; visibility: visible;
+      }
+      body.sb-collapsed .sidebar-menu-item button { justify-content: flex-start; padding: 9px 12px; }
+      body.sb-collapsed .card-suporte-glpi-link { justify-content: flex-start; padding: 9px 12px; }
+
+      .sb-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(30, 6, 12, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 1400;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s var(--ease-out-expo);
+      }
+      body.sb-open .sb-backdrop { opacity: 1; pointer-events: auto; }
+
+      .sb-mobile-toggle {
+        display: inline-flex;
+        position: fixed;
+        left: 16px;
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        z-index: 1300;
+        width: 56px;
+        height: 56px;
+        border-radius: 18px;
+        border: none;
+        background: linear-gradient(135deg, #4a0e1b, #9c384f);
+        color: #fde68a;
+        font-size: 1.25rem;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 28px rgba(74,14,27,0.45);
+        cursor: pointer;
+        transition: transform 0.35s var(--ease-spring);
+        animation: blkIconPop 0.7s var(--ease-spring) 0.4s both;
+      }
+      .sb-mobile-toggle:active { transform: scale(0.92); }
     }
 
     /* ═══════════════════════════════════════════════════════════════
@@ -1548,29 +1759,39 @@
   <!-- Grid Principal: Barra Lateral + Área de Conteúdo Lateral -->
   <div class="portal-main-grid">
 
-    <!-- Coluna Lateral que acompanha toda a altura da página até o final -->
+    <!-- Menu lateral fixo na tela (gaveta deslizante no mobile) -->
     <div class="portal-sidebar-col">
-      <aside class="portal-sidebar">
+      <button type="button" class="sb-mobile-toggle" onclick="toggleSidebarMobile()" aria-label="Abrir navegação principal" title="Navegação principal">
+        <i class="fas fa-bars-staggered"></i>
+      </button>
+      <div class="sb-backdrop" onclick="toggleSidebarMobile(false)" aria-hidden="true"></div>
+
+      <aside class="portal-sidebar" id="portalSidebar" aria-label="Navegação principal">
         <div class="sidebar-top-section" style="display:flex; flex-direction:column; gap:8px;">
-          <div class="sidebar-nav-title"><i class="fas fa-compass"></i> Navegação Principal</div>
+          <div class="sidebar-nav-title">
+            <span class="sb-title-text"><i class="fas fa-compass"></i> Navegação Principal</span>
+            <button type="button" class="sb-collapse-btn" onclick="toggleSidebarCollapse()" title="Recolher / expandir menu" aria-label="Recolher ou expandir menu">
+              <i class="fas fa-angles-left"></i>
+            </button>
+          </div>
           <ul class="sidebar-menu-list">
             <li class="sidebar-menu-item active" id="menu-item-inicio">
-              <button type="button" onclick="trocarTab('inicio')"><i class="fas fa-house"></i> Início</button>
+              <button type="button" onclick="trocarTab('inicio')" title="Início"><i class="fas fa-house"></i> <span class="sb-label">Início</span></button>
             </li>
             <li class="sidebar-menu-item" id="menu-item-sistemas">
-              <button type="button" onclick="trocarTab('sistemas')"><i class="fas fa-table-cells"></i> Sistemas</button>
+              <button type="button" onclick="trocarTab('sistemas')" title="Sistemas"><i class="fas fa-table-cells"></i> <span class="sb-label">Sistemas</span></button>
             </li>
             <li class="sidebar-menu-item" id="menu-item-cardapio">
-              <button type="button" onclick="trocarTab('cardapio')"><i class="fas fa-utensils"></i> Cardápio</button>
+              <button type="button" onclick="trocarTab('cardapio')" title="Cardápio"><i class="fas fa-utensils"></i> <span class="sb-label">Cardápio</span></button>
             </li>
             <li class="sidebar-menu-item" id="menu-item-ramais">
-              <button type="button" onclick="trocarTab('ramais')"><i class="fas fa-phone-volume"></i> Pesquisa de Ramais</button>
+              <button type="button" onclick="trocarTab('ramais')" title="Pesquisa de Ramais"><i class="fas fa-phone-volume"></i> <span class="sb-label">Pesquisa de Ramais</span></button>
             </li>
             <li class="sidebar-menu-item">
-              <button type="button" onclick="abrirDiagnosticoRede()"><i class="fas fa-desktop"></i> Minha estação & Conexão</button>
+              <button type="button" onclick="abrirDiagnosticoRede()" title="Minha estação & Conexão"><i class="fas fa-desktop"></i> <span class="sb-label">Minha estação &amp; Conexão</span></button>
             </li>
             <li class="sidebar-menu-item" id="menu-item-comunicados">
-              <button type="button" onclick="trocarTab('comunicados')"><i class="fas fa-bullhorn"></i> Comunicados</button>
+              <button type="button" onclick="trocarTab('comunicados')" title="Comunicados"><i class="fas fa-bullhorn"></i> <span class="sb-label">Comunicados</span></button>
             </li>
           </ul>
         </div>
@@ -1601,7 +1822,7 @@
           </a>
 
           <div class="sidebar-footer-label">
-            <i class="fas fa-shield-halved"></i> Ambiente Interno HRMJ
+            <i class="fas fa-shield-halved"></i> <span class="sb-label">Ambiente Interno HRMJ</span>
           </div>
         </div>
       </aside>
@@ -1617,7 +1838,7 @@
         <!-- ═══════════════════════════════════════════════════════════════
              BANNER DE DESTAQUE RETANGULAR EXPANDIDO (HERO INSTITUCIONAL)
              ═══════════════════════════════════════════════════════════════ -->
-        <section class="hero-banner-retangular reveal">
+        <section class="hero-banner-retangular">
           <i class="fas fa-hospital hero-bg-watermark" aria-hidden="true"></i>
           
           <!-- Lado Esquerdo (Metade): Portal de Serviços Internos, Nome e Portal Institucional -->
@@ -1744,7 +1965,7 @@
           const cardsAtivos = rawCards.filter(c => c.ativo !== false && c.status !== 'Inativo');
         %>
 
-        <section class="sistemas-section-area reveal" id="secaoSistemasPrincipal">
+        <section class="sistemas-section-area" id="secaoSistemasPrincipal">
           <div class="sistemas-filter-bar">
             <div>
               <h2 style="font-size:1.25rem; font-weight:800; color:var(--vinho-deep); display:flex; align-items:center; gap:10px; margin:0;">
@@ -1827,7 +2048,7 @@
         </section>
 
         <!-- Educação e Informativos (CARDÁPIO ORIGINAL EXATAMENTE COMO ANTES!) -->
-        <section class="section-area-dash reveal">
+        <section class="section-area-dash">
           <div class="section-label"><i class="fas fa-graduation-cap"></i> Educação e Informativos</div>
           <div class="section-row-container">
             <div class="row-layout">
@@ -1882,7 +2103,7 @@
         </section>
 
         <!-- B. Fique Informado — Comunicados e Avisos -->
-        <section class="section-area-dash reveal" style="margin-top:24px;">
+        <section class="section-area-dash" style="margin-top:24px;">
           <div>
             <div class="section-label-campanha" style="color:var(--vinho-deep); font-weight:800; font-size:1.02rem; display:flex; align-items:center; gap:8px;">
               <i class="fas fa-bullhorn" style="color:var(--vinho);"></i> Fique Informado — Comunicados e Avisos
@@ -1956,7 +2177,7 @@
         </section>
 
         <!-- Qualidade & Segurança do Paciente -->
-        <section class="section-area-dash reveal" style="margin-top:24px;">
+        <section class="section-area-dash" style="margin-top:24px;">
           <div class="section-label-campanha" style="color:var(--vinho-deep); font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:8px; margin-bottom:14px;">
             <i class="fas fa-shield-heart" style="color:var(--vinho);"></i> Qualidade & Segurança do Paciente
           </div>
@@ -1998,7 +2219,7 @@
         </section>
 
         <!-- Vídeos Institucionais -->
-        <section class="section-area-dash section-videos-row reveal" style="margin-top:24px;">
+        <section class="section-area-dash section-videos-row" style="margin-top:24px;">
           <div class="section-label"><i class="fas fa-video"></i> Informativos Institucionais</div>
           <a href="/videos" class="dash-card card-video" style="text-decoration:none;">
             <div class="dash-icon"><i class="fas fa-film"></i></div>
@@ -3062,46 +3283,170 @@
       filtrarSistemasGlobal('');
     }
 
-    // Scroll Reveal Dinâmico dos Cards no Início: Efeito suave ao descer e subir com o mouse
-    function initScrollReveal() {
-      const targets = document.querySelectorAll(
-        '#view-inicio .hero-banner-retangular, #view-inicio .sistemas-section-area, #view-inicio .card-sistema-retangular, #view-inicio .section-area-dash, #view-inicio .dash-card'
-      );
-      if (!('IntersectionObserver' in window)) {
-        targets.forEach(el => el.classList.add('in-view'));
-        return;
-      }
-      targets.forEach(el => el.classList.add('scroll-reveal'));
+    // ═══════════════════════════════════════════════════════════════════
+    // MOTOR DE SCROLL EM BLOCOS
+    // Ao rolar (roda do mouse ou barra de rolagem), os blocos/ícones que
+    // entram por baixo sobem e se "encaixam" em cascata; o que já estava
+    // na tela desaparece gradualmente ao subir em direção ao cabeçalho.
+    // ═══════════════════════════════════════════════════════════════════
+    const BlockScroll = (() => {
+      const LEAF_SELECTORS = [
+        '.hero-banner-retangular',
+        '.sistemas-filter-bar',
+        '.card-sistema-retangular',
+        '.section-label',
+        '.section-label-campanha',
+        '.dash-card',
+        '.tab-head-banner',
+        '.cardapio-category-box'
+      ].join(',');
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const visible = new Set();
+      let observer = null;
+      let rafPending = false;
 
-      const observer = new IntersectionObserver((entries) => {
+      function getTopEdge() {
+        const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb-top'));
+        return isNaN(v) ? 72 : v;
+      }
+
+      function collectTargets() {
+        const targets = new Set();
+        document.querySelectorAll('.tab-view-content').forEach(view => {
+          view.querySelectorAll(LEAF_SELECTORS).forEach(el => targets.add(el));
+          // Filhos diretos da aba que não contêm nenhum bloco "folha" também viram blocos
+          Array.from(view.children).forEach(child => {
+            if (child.matches('script, style')) return;
+            if (!child.matches(LEAF_SELECTORS) && !child.querySelector(LEAF_SELECTORS)) targets.add(child);
+          });
+        });
+        // Evita animar um bloco dentro de outro bloco (animações aninhadas)
+        return Array.from(targets).filter(el => {
+          let p = el.parentElement;
+          while (p) { if (targets.has(p)) return false; p = p.parentElement; }
+          return true;
+        });
+      }
+
+      function resetBlock(el) {
+        el.classList.remove('blk-entering', 'blk-in');
+        el.style.removeProperty('--exit');
+        el.style.removeProperty('--blk-delay');
+      }
+
+      function onIntersect(entries) {
+        const entering = [];
         entries.forEach(entry => {
+          const el = entry.target;
+          const r = entry.boundingClientRect;
           if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-            entry.target.classList.remove('passed-above');
-            entry.target.classList.remove('passed-below');
+            visible.add(el);
+            if (!el.classList.contains('blk-entering') && !el.classList.contains('blk-in')) entering.push(entry);
           } else {
-            entry.target.classList.remove('in-view');
-            if (entry.boundingClientRect.top < 0) {
-              // Saiu pelo topo da tela (ao descer a página)
-              entry.target.classList.add('passed-above');
-              entry.target.classList.remove('passed-below');
-            } else {
-              // Saiu pelo fundo da tela (ao subir a página)
-              entry.target.classList.add('passed-below');
-              entry.target.classList.remove('passed-above');
-            }
+            visible.delete(el);
+            // Oculto (aba trocada / filtrado) ou saiu por baixo: volta a esperar para encaixar de novo
+            if ((r.width === 0 && r.height === 0) || r.top > 0) resetBlock(el);
           }
         });
-      }, {
-        threshold: 0.08,
-        rootMargin: '0px 0px -25px 0px'
-      });
 
-      targets.forEach(el => observer.observe(el));
+        // Cascata: ordena por linha e coluna e escalona o encaixe
+        entering.sort((a, b) => (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left));
+        entering.forEach((entry, i) => {
+          const el = entry.target;
+          // Blocos que reaparecem pelo topo (rolando para cima) não re-animam: apenas reaparecem
+          if (entry.boundingClientRect.top < getTopEdge()) { el.classList.add('blk-in'); return; }
+          el.style.setProperty('--blk-delay', Math.min(i, 9) * 70 + 'ms');
+          el.classList.add('blk-entering');
+        });
+        requestUpdate();
+      }
+
+      function onAnimationEnd(e) {
+        if (e.animationName !== 'blkSnapIn') return;
+        const el = e.target;
+        if (!el.classList.contains('blk-entering')) return;
+        el.classList.remove('blk-entering');
+        el.classList.add('blk-in');
+        requestUpdate();
+      }
+
+      // Desaparecimento progressivo ligado à posição de rolagem
+      function update() {
+        rafPending = false;
+        const topEdge = getTopEdge();
+        const zone = window.innerHeight * 0.2;
+        const start = topEdge + zone;
+        visible.forEach(el => {
+          if (!el.classList.contains('blk-in')) return;
+          const r = el.getBoundingClientRect();
+          let p = (start - r.top) / Math.max(1, (start - topEdge) + r.height - 10);
+          p = Math.min(1, Math.max(0, p));
+          p = Math.pow(p, 1.25);
+          el.style.setProperty('--exit', p.toFixed(3));
+        });
+      }
+
+      function requestUpdate() {
+        if (!rafPending) { rafPending = true; requestAnimationFrame(update); }
+      }
+
+      function init() {
+        if (reduceMotion || !('IntersectionObserver' in window)) return;
+        const targets = collectTargets();
+        observer = new IntersectionObserver(onIntersect, { threshold: 0, rootMargin: '0px 0px -6% 0px' });
+        targets.forEach(el => { el.classList.add('blk'); observer.observe(el); });
+        document.addEventListener('animationend', onAnimationEnd, true);
+        window.addEventListener('scroll', requestUpdate, { passive: true });
+        window.addEventListener('resize', requestUpdate, { passive: true });
+      }
+
+      return { init, refresh: requestUpdate };
+    })();
+
+    // ── Menu lateral fixo: posição abaixo do cabeçalho, recolher e gaveta mobile ──
+    function atualizarTopoSidebar() {
+      const header = document.querySelector('.main-portal-header');
+      const bottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+      document.documentElement.style.setProperty('--sb-top', Math.round(bottom) + 'px');
     }
 
+    function toggleSidebarCollapse() {
+      const collapsed = document.body.classList.toggle('sb-collapsed');
+      try { localStorage.setItem('hrmj_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+    }
+
+    function toggleSidebarMobile(force) {
+      const open = typeof force === 'boolean' ? force : !document.body.classList.contains('sb-open');
+      document.body.classList.toggle('sb-open', open);
+    }
+
+    (function initSidebarFixa() {
+      try { if (localStorage.getItem('hrmj_sidebar_collapsed') === '1') document.body.classList.add('sb-collapsed'); } catch (e) {}
+      let ticking = false;
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { atualizarTopoSidebar(); ticking = false; });
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      document.addEventListener('click', () => setTimeout(atualizarTopoSidebar, 50));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleSidebarMobile(false); });
+      atualizarTopoSidebar();
+      // O banner da ONA aparece após a splash e desloca o cabeçalho
+      [400, 4000, 4300].forEach(t => setTimeout(atualizarTopoSidebar, t));
+    })();
+
+    // Ao trocar de aba: fecha a gaveta mobile e permite novo encaixe dos blocos
+    const _trocarTabOriginal = trocarTab;
+    trocarTab = function(tabId) {
+      _trocarTabOriginal(tabId);
+      toggleSidebarMobile(false);
+      BlockScroll.refresh();
+    };
+
     window.addEventListener('DOMContentLoaded', () => {
-      initScrollReveal();
+      BlockScroll.init();
       initHeroMetasCarrossel();
     });
   </script>
