@@ -4123,6 +4123,7 @@ router.get('/ti/daily/api/dashboard', (req, res) => {
   const dias = db.dias || {};
 
   let total_checkins = 0;
+  let total_faltas = 0;
   let anomalias = 0;
   let backups_total = 0;
   let backups_sucesso = 0;
@@ -4133,13 +4134,72 @@ router.get('/ti/daily/api/dashboard', (req, res) => {
   const storage_status_list = [];
   const storage_device_entries = [];
 
-  const sortedDates = Object.keys(dias)
-    .filter(d => d >= data_inicio && d <= data_fim)
-    .sort().reverse();
+  const todayStr = todayLocal.dateStr;
+  const padDate = (n) => String(n).padStart(2, '0');
+  const allPeriodDatesSet = new Set(
+    Object.keys(dias).filter(d => d >= data_inicio && d <= data_fim)
+  );
+  let curRange = new Date(`${data_inicio}T12:00:00`);
+  const endRange = new Date(`${data_fim}T12:00:00`);
+  while (curRange <= endRange) {
+    const dStr = `${curRange.getFullYear()}-${padDate(curRange.getMonth() + 1)}-${padDate(curRange.getDate())}`;
+    if (dStr <= todayStr) {
+      allPeriodDatesSet.add(dStr);
+    }
+    curRange.setDate(curRange.getDate() + 1);
+  }
+
+  const sortedDates = Array.from(allPeriodDatesSet).sort().reverse();
 
   sortedDates.forEach(dataStr => {
     const dia = dias[dataStr];
-    if (!dia) return;
+    const hasShift = dia && (dia.entrada || dia.tarde || dia.noite);
+
+    if (!hasShift) {
+      if (dataStr <= todayStr) {
+        total_faltas++;
+        if (ultimos.length < 200) {
+          ultimos.push({
+            data: dataStr,
+            turno: 'entrada',
+            hora_registro: '--:--',
+            atrasado: false,
+            faltou: true,
+            tecnico: 'NÃO REGISTRADO (FALTA)',
+            anomalia: '❌ FALTA (Não Realizado)',
+            temp: '',
+            ac: '',
+            observacoes: 'Rotina Daily Check não realizada nesta data (FALTA)',
+            monitoramento: '',
+            storage_pve1_total: '',
+            storage_pve1_ocupado: '',
+            storage_pve2_total: '',
+            storage_pve2_ocupado: '',
+            storage_migration_total: '',
+            storage_migration_ocupado: '',
+            storage_vm_total: '',
+            storage_vm_ocupado: '',
+            status_storage: '',
+            total_jobs: '',
+            jobs_sucesso: '',
+            jobs_falha: '',
+            servicos: '',
+            chamado: ''
+          });
+        }
+        temperaturas.push({
+          data: dataStr,
+          hora: '--:--',
+          turno: 'entrada',
+          tecnico: 'NÃO REGISTRADO (FALTA)',
+          ac: '-',
+          observacoes: 'Medição térmica não realizada (Falta no Daily Check)',
+          temp: null,
+          faltou: true
+        });
+      }
+      return;
+    }
 
     ['entrada', 'tarde', 'noite'].forEach(turno => {
       const turnoData = dia[turno];
@@ -4263,7 +4323,7 @@ router.get('/ti/daily/api/dashboard', (req, res) => {
 
   temperaturas.sort((a, b) => a.data.localeCompare(b.data) || (a.hora || '').localeCompare(b.hora || ''));
 
-  const tempVals = temperaturas.map(t => t.temp).filter(v => !isNaN(v));
+  const tempVals = temperaturas.filter(t => !t.faltou && t.temp !== null).map(t => t.temp).filter(v => !isNaN(v));
   const temp_media = tempVals.length > 0
     ? Math.round((tempVals.reduce((acc, v) => acc + v, 0) / tempVals.length) * 10) / 10
     : 0;
@@ -4278,17 +4338,17 @@ router.get('/ti/daily/api/dashboard', (req, res) => {
     minima: temp_min,
     maxima: temp_max,
     total_medicoes: tempVals.length,
+    total_faltas,
     conformes: temp_conformes,
     pct_conformidade: temp_pct_conformidade
   };
 
   const mapa_compliance = {};
-  const todayStr = getLocalDateTime().dateStr;
-  let cur = new Date(data_inicio + 'T00:00:00');
-  const endDate = new Date(data_fim + 'T00:00:00');
+  let cur = new Date(`${data_inicio}T12:00:00`);
+  const endDate = new Date(`${data_fim}T12:00:00`);
 
   while (cur <= endDate) {
-    const dStr = cur.toISOString().split('T')[0];
+    const dStr = `${cur.getFullYear()}-${padDate(cur.getMonth() + 1)}-${padDate(cur.getDate())}`;
     const diaObj = dias[dStr];
     if (dStr > todayStr) {
       mapa_compliance[dStr] = { status: 'futuro', hora: '', tecnico: '' };
@@ -4310,6 +4370,7 @@ router.get('/ti/daily/api/dashboard', (req, res) => {
 
   res.json({
     total_checkins,
+    total_faltas,
     anomalias,
     backups_sucesso,
     backups_total,
@@ -5511,9 +5572,20 @@ router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
     const db = getTiDaily();
     const dias = db.dias || {};
 
-    const sortedDates = Object.keys(dias)
-      .filter(d => d >= data_inicio && d <= data_fim)
-      .sort(); // ascending chronological for audit report
+    const allPeriodDatesSet = new Set(
+      Object.keys(dias).filter(d => d >= data_inicio && d <= data_fim)
+    );
+    let curRange = new Date(`${data_inicio}T12:00:00`);
+    const endRange = new Date(`${data_fim}T12:00:00`);
+    while (curRange <= endRange) {
+      const dStr = `${curRange.getFullYear()}-${pad(curRange.getMonth() + 1)}-${pad(curRange.getDate())}`;
+      if (dStr <= todayStr) {
+        allPeriodDatesSet.add(dStr);
+      }
+      curRange.setDate(curRange.getDate() + 1);
+    }
+
+    const sortedDates = Array.from(allPeriodDatesSet).sort(); // ascending chronological for audit report
 
     const workbook = new ExcelJS.Workbook();
     workbook.creator = 'Portal HRMJ - Tecnologia da Informação';
@@ -5583,6 +5655,7 @@ router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
     };
 
     let totalCheckins = 0;
+    let totalFaltas = 0;
     let onTimeCheckins = 0;
     let totalAnomalias = 0;
     let sumTemp = 0;
@@ -5596,7 +5669,81 @@ router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
 
     sortedDates.forEach((dataStr, idx) => {
       const dia = dias[dataStr];
-      if (!dia) return;
+      const hasShift = dia && (dia.entrada || dia.tarde || dia.noite);
+
+      if (!hasShift) {
+        if (dataStr <= todayStr) {
+          totalFaltas++;
+          tempHistoryRows.push({
+            dataFmt: dataStr.split('-').reverse().join('/'),
+            hora: '--:--',
+            turno: 'Entrada (Matutino)',
+            tecnico: 'NÃO REGISTRADO (FALTA)',
+            temp: null,
+            faltou: true,
+            ac: '-',
+            status: '❌ FALTA (Não Realizado)',
+            obs: 'Medição de temperatura não realizada (Falta no Daily Check)'
+          });
+
+          const faltaRow = sheet.addRow({
+            data: dataStr.split('-').reverse().join('/'),
+            turno: 'Entrada (Matutino)',
+            hora: '--:--',
+            sla: '❌ FALTA (Não Realizado)',
+            tecnico: 'NÃO REGISTRADO (FALTA)',
+            temp: 'FALTA',
+            clima_status: '❌ Sem Medição (Falta)',
+            ac: '-',
+            vms_on: '-',
+            vms_off: '-',
+            vms_tot: '-',
+            pve1_cpu: '-',
+            pve2_cpu: '-',
+            pve1_ram_t: '-',
+            pve1_ram_u: '-',
+            pve1_ram_pct: '-',
+            pve2_ram_t: '-',
+            pve2_ram_u: '-',
+            pve2_ram_pct: '-',
+            pve1_loc_t: '-',
+            pve1_loc_u: '-',
+            pve1_loc_pct: '-',
+            pve2_loc_t: '-',
+            pve2_loc_u: '-',
+            pve2_loc_pct: '-',
+            mig_t: '-',
+            mig_u: '-',
+            mig_pct: '-',
+            vm_t: '-',
+            vm_u: '-',
+            vm_pct: '-',
+            jobs_t: '-',
+            jobs_s: '-',
+            jobs_f: '-',
+            jobs_pct: '-',
+            infra: '-',
+            servicos: '-',
+            anomalia: '❌ FALTA DE REGISTRO',
+            chamado: '-',
+            obs: 'Rotina Daily Check não realizada nesta data (FALTA)'
+          });
+
+          faltaRow.height = 20;
+          faltaRow.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FF991B1B' } };
+          faltaRow.alignment = { vertical: 'middle', horizontal: 'center' };
+          faltaRow.getCell('tecnico').alignment = { vertical: 'middle', horizontal: 'left' };
+          faltaRow.getCell('obs').alignment = { vertical: 'middle', horizontal: 'left' };
+          faltaRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' } };
+          faltaRow.border = {
+            top: { style: 'thin', color: { argb: 'FFFCA5A5' } },
+            bottom: { style: 'thin', color: { argb: 'FFFCA5A5' } },
+            left: { style: 'thin', color: { argb: 'FFFCA5A5' } },
+            right: { style: 'thin', color: { argb: 'FFFCA5A5' } }
+          };
+        }
+        return;
+      }
 
       ['entrada', 'tarde', 'noite'].forEach(turno => {
         const turnoData = dia[turno];
@@ -5725,22 +5872,22 @@ router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
     const bkSuccPct = sumJobsT > 0 ? (Math.round((sumJobsS / sumJobsT) * 1000) / 10) : 100;
 
     // Linha de Resumo / Média de Temperatura da Sala na Aba 1 (Auditoria Proxmox & CPD)
-    if (totalCheckins > 0) {
+    if (totalCheckins > 0 || totalFaltas > 0) {
       const avgFooterRow = sheet.addRow({
         data: 'MÉDIA / TOTAL',
-        turno: `${totalCheckins} registros`,
+        turno: `${totalCheckins} ok | ${totalFaltas} falta(s)`,
         hora: '-',
         sla: `${slaPct}% no Prazo`,
         tecnico: 'MÉDIA DE TEMPERATURA DA SALA (CPD):',
-        temp: `${avgTemp.toFixed(1)} °C`,
-        clima_status: `Mín: ${minTempVal.toFixed(1)}°C | Máx: ${maxTempVal.toFixed(1)}°C`,
+        temp: countTemp > 0 ? `${avgTemp.toFixed(1)} °C` : '-',
+        clima_status: countTemp > 0 ? `Mín: ${minTempVal.toFixed(1)}°C | Máx: ${maxTempVal.toFixed(1)}°C` : 'Sem medições',
         ac: (avgTemp >= 17 && avgTemp <= 22) ? '🟢 Média Ideal' : '🟡 Atenção',
         jobs_t: sumJobsT,
         jobs_s: sumJobsS,
         jobs_f: Math.max(0, sumJobsT - sumJobsS),
         jobs_pct: `${bkSuccPct}%`,
-        anomalia: `${totalAnomalias} anomalia(s)`,
-        obs: `Média térmica da sala de servidores no período (${data_inicio.split('-').reverse().join('/')} a ${data_fim.split('-').reverse().join('/')}): ${avgTemp.toFixed(1)} °C`
+        anomalia: `${totalAnomalias} anomalia(s) | ${totalFaltas} falta(s)`,
+        obs: `Média térmica da sala de servidores no período (${data_inicio.split('-').reverse().join('/')} a ${data_fim.split('-').reverse().join('/')}): ${avgTemp.toFixed(1)} °C (${totalFaltas} dia(s) com falta)`
       });
       avgFooterRow.height = 24;
       avgFooterRow.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF4A0E17' } };
@@ -5780,6 +5927,36 @@ router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
     tempHeader.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
 
     tempHistoryRows.forEach((tr, i) => {
+      if (tr.faltou) {
+        const r = tempSheet.addRow({
+          data: tr.dataFmt,
+          hora: '--:--',
+          turno: tr.turno,
+          tecnico: tr.tecnico,
+          temp: 'FALTA',
+          media: countTemp > 0 ? Number(avgTemp.toFixed(1)) : '-',
+          delta: 'Sem medição',
+          faixa: '18.0 °C a 22.0 °C',
+          ac: '-',
+          status: tr.status,
+          obs: tr.obs
+        });
+        r.height = 21;
+        r.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: 'FF991B1B' } };
+        r.alignment = { vertical: 'middle', horizontal: 'center' };
+        r.getCell('tecnico').alignment = { vertical: 'middle', horizontal: 'left' };
+        r.getCell('obs').alignment = { vertical: 'middle', horizontal: 'left' };
+        if (countTemp > 0) r.getCell('media').numFmt = '0.0" °C"';
+        r.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' } };
+        r.border = {
+          top: { style: 'thin', color: { argb: 'FFFCA5A5' } },
+          bottom: { style: 'thin', color: { argb: 'FFFCA5A5' } },
+          left: { style: 'thin', color: { argb: 'FFFCA5A5' } },
+          right: { style: 'thin', color: { argb: 'FFFCA5A5' } }
+        };
+        return;
+      }
+
       const diff = Math.round((tr.temp - avgTemp) * 10) / 10;
       const diffStr = (diff > 0 ? `+${diff.toFixed(1)} °C` : `${diff.toFixed(1)} °C`);
       const r = tempSheet.addRow({
@@ -5817,7 +5994,7 @@ router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
     // Linha Final de Consolidação da Média de Temperatura da Sala
     const tempSummaryRow = tempSheet.addRow({
       data: 'MÉDIA DA SALA',
-      hora: `${countTemp} medições`,
+      hora: `${countTemp} medições | ${totalFaltas} falta(s)`,
       turno: 'Período Consolidado',
       tecnico: 'MÉDIA GERAL DE TEMPERATURA DA SALA (CPD):',
       temp: Number(avgTemp.toFixed(1)),
@@ -5826,7 +6003,7 @@ router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
       faixa: '18.0 °C a 22.0 °C',
       ac: `${tempConfPct}% dentro da meta`,
       status: (avgTemp >= 17 && avgTemp <= 22) ? '🟢 MÉDIA IDEAL CONFORME' : '🟡 ATENÇÃO TÉRMICA',
-      obs: `Média aritmética das ${countTemp} medições da sala de servidores no período: ${avgTemp.toFixed(1)} °C`
+      obs: `Média aritmética das ${countTemp} medições da sala de servidores no período: ${avgTemp.toFixed(1)} °C (${totalFaltas} falta(s))`
     });
     tempSummaryRow.height = 26;
     tempSummaryRow.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF4A0E17' } };
@@ -5861,7 +6038,8 @@ router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
 
     const summaryData = [
       { kpi: 'Período Auditado', val: `${data_inicio} até ${data_fim}`, meta: 'Mensal / Periódico', status: 'Concluído' },
-      { kpi: 'Total de Rotinas Daily Check Realizadas', val: `${totalCheckins} check-ins`, meta: '1 por dia (100%)', status: totalCheckins > 0 ? '🟢 Conforme' : '🔴 Sem dados' },
+      { kpi: 'Total de Rotinas Daily Check Realizadas', val: `${totalCheckins} check-in(s) realizado(s)`, meta: '1 por dia (100%)', status: totalCheckins > 0 ? '🟢 Conforme' : '🔴 Sem dados' },
+      { kpi: 'Total de Dias com FALTA (Não Realizados)', val: `${totalFaltas} falta(s) no período`, meta: '0 Faltas (Assiduidade 100%)', status: totalFaltas === 0 ? '🟢 0 Faltas' : `🔴 ${totalFaltas} Falta(s) Registrada(s)` },
       { kpi: 'Índice de Pontualidade SLA (Entrada ≤ 08:30 AM)', val: `${slaPct}% (${onTimeCheckins}/${totalCheckins})`, meta: '≥ 95.0% no Prazo', status: slaPct >= 95 ? '🟢 Excelente' : (slaPct >= 80 ? '🟡 Atenção' : '🔴 Crítico') },
       { kpi: 'Temperatura Média da Sala de Servidores (CPD)', val: `${avgTemp.toFixed(1)} °C (${countTemp} medições)`, meta: '18.0°C a 22.0°C', status: (avgTemp >= 17 && avgTemp <= 22) ? '🟢 Ideal' : '🟡 Atenção' },
       { kpi: 'Oscilação Térmica da Sala (Mínima / Máxima)', val: `Mín: ${minTempVal.toFixed(1)} °C | Máx: ${maxTempVal.toFixed(1)} °C`, meta: 'Amplitude ≤ 4.0°C', status: (maxTempVal <= 22) ? '🟢 Estável' : '🟡 Oscilação' },

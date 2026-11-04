@@ -711,11 +711,15 @@ const tiDaily = {
 
     // Calculate SLA Rate from ultimos
     let onTimeCount = 0;
+    let totalRealizados = 0;
+    let totalFaltas = data.total_faltas || 0;
     const ultimos = data.ultimos || [];
     ultimos.forEach(u => {
+      if (u.faltou) return;
+      totalRealizados++;
       if (!u.atrasado) onTimeCount++;
     });
-    const slaRate = ultimos.length > 0 ? Math.round((onTimeCount / ultimos.length) * 100) : 100;
+    const slaRate = totalRealizados > 0 ? Math.round((onTimeCount / totalRealizados) * 100) : 100;
     const elSla = document.getElementById('dash-sla-rate');
     if (elSla) {
       elSla.textContent = slaRate + '%';
@@ -725,12 +729,14 @@ const tiDaily = {
     }
 
     const elCount = document.getElementById('dash-table-count');
-    if (elCount) elCount.textContent = ultimos.length + ' registro(s) encontrado(s)';
+    if (elCount) {
+      elCount.textContent = totalRealizados + ' realizado(s)' + (totalFaltas > 0 ? ' · ' + totalFaltas + ' falta(s)' : '');
+    }
 
     // Temperature Statistics & Room Average KPIs
     const tempsList = data.temperaturas || [];
     const tempStats = data.temp_stats || {};
-    const validTemps = tempsList.map(t => parseFloat(t.temp)).filter(n => !isNaN(n) && n > 0);
+    const validTemps = tempsList.filter(t => !t.faltou && t.temp !== null).map(t => parseFloat(t.temp)).filter(n => !isNaN(n) && n > 0);
     const mediaTempSala = (tempStats.media !== undefined && tempStats.media !== null)
       ? parseFloat(tempStats.media)
       : (validTemps.length > 0 ? Number((validTemps.reduce((a, b) => a + b, 0) / validTemps.length).toFixed(1)) : null);
@@ -792,7 +798,7 @@ const tiDaily = {
 
     const elTempHistCount = document.getElementById('dash-temp-history-count');
     if (elTempHistCount) {
-      elTempHistCount.textContent = tempsList.length + ' medição(ões)';
+      elTempHistCount.textContent = validTemps.length + ' medição(ões)' + (totalFaltas > 0 ? ' · ' + totalFaltas + ' falta(s)' : '');
     }
 
     // Temperature History Table & Average Footer
@@ -806,6 +812,26 @@ const tiDaily = {
         // Display newest first in table
         const sortedTemps = tempsList.slice().reverse();
         sortedTemps.forEach(function(item) {
+          const dParts = (item.data || '').split('-');
+          const dFmt = dParts.length === 3 ? (dParts[2] + '/' + dParts[1] + '/' + dParts[0]) : (item.data || '-');
+          const turnoFmt = turnoLabels[item.turno] || item.turno || 'Matutino';
+
+          if (item.faltou) {
+            tempHistBody.insertAdjacentHTML('beforeend',
+              '<tr style="background:#fef2f2;">' +
+                '<td><strong style="color:#991b1b;">' + dFmt + '</strong> <span style="color:#dc2626;font-weight:800;font-size:0.76rem;margin-left:4px;">--:--</span></td>' +
+                '<td><span style="font-size:0.78rem;font-weight:700;color:#991b1b;">' + turnoFmt + '</span></td>' +
+                '<td><span style="font-weight:800;color:#dc2626;"><i class="fas fa-user-xmark"></i> NÃO REGISTRADO (FALTA)</span></td>' +
+                '<td><span style="font-weight:900;font-size:0.82rem;color:#dc2626;background:#fee2e2;padding:2px 8px;border-radius:6px;border:1px solid #fca5a5;">FALTA</span></td>' +
+                '<td><span style="font-weight:800;color:#1e293b;background:#f1f5f9;padding:2px 8px;border-radius:6px;">' + (mediaTempSala !== null ? mediaTempSala.toFixed(1) + ' °C' : '-') + '</span></td>' +
+                '<td><span style="font-weight:700;color:#991b1b;font-size:0.76rem;">Sem medição</span></td>' +
+                '<td><span style="font-size:0.78rem;font-weight:700;color:#991b1b;">-</span></td>' +
+                '<td><span style="background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);padding:3px 9px;border-radius:99px;font-size:0.73rem;font-weight:800;white-space:nowrap;"><i class="fas fa-circle-xmark"></i> FALTA (Não Realizado)</span></td>' +
+              '</tr>'
+            );
+            return;
+          }
+
           const tVal = parseFloat(item.temp);
           const diff = (mediaTempSala !== null && !isNaN(tVal)) ? (tVal - mediaTempSala) : 0;
           const diffStr = (diff > 0 ? '+' : '') + diff.toFixed(1) + ' °C';
@@ -824,10 +850,7 @@ const tiDaily = {
             tempValColor = '#dc2626';
           }
 
-          const dParts = (item.data || '').split('-');
-          const dFmt = dParts.length === 3 ? (dParts[2] + '/' + dParts[1] + '/' + dParts[0]) : (item.data || '-');
           const hFmt = item.hora || '08:00';
-          const turnoFmt = turnoLabels[item.turno] || item.turno || 'Matutino';
           const acFmt = likertLabels[String(item.ac)] || item.ac || 'Operacional';
 
           tempHistBody.insertAdjacentHTML('beforeend',
@@ -855,7 +878,7 @@ const tiDaily = {
                 'Mín: ' + (minTempSala !== null ? minTempSala.toFixed(1) : '-') + ' °C · Máx: ' + (maxTempSala !== null ? maxTempSala.toFixed(1) : '-') + ' °C' +
               '</td>' +
               '<td colspan="2" style="font-weight:800;color:#15803d;font-size:0.80rem;padding:12px 14px;">' +
-                'Conformidade Térmica: ' + pctConfTemp + '% (' + validTemps.length + ' medições)' +
+                'Conformidade: ' + pctConfTemp + '% (' + validTemps.length + ' medições' + (totalFaltas > 0 ? ' · ' + totalFaltas + ' falta(s)' : '') + ')' +
               '</td>' +
             '</tr>';
         }
@@ -915,6 +938,37 @@ const tiDaily = {
       tbody.innerHTML = '';
       if (ultimos && ultimos.length > 0) {
         ultimos.forEach(function(u) {
+          if (u.faltou) {
+            tbody.insertAdjacentHTML('beforeend',
+              '<tr style="background:#fef2f2;">' +
+              '<td>' +
+                '<div style="font-weight:800;color:#991b1b;font-size:0.88rem;">' + u.data.split('-').reverse().join('/') + ' <span style="color:#dc2626;font-weight:800;margin-left:4px;">--:--</span></div>' +
+                '<div style="margin-top:4px;"><span style="background:var(--red-bg);color:var(--red);font-weight:800;font-size:0.72rem;padding:3px 8px;border-radius:6px;border:1px solid var(--red-border);white-space:nowrap;"><i class="fas fa-circle-xmark"></i> FALTA (Não Realizado)</span></div>' +
+              '</td>' +
+              '<td>' +
+                '<div style="display:flex;align-items:center;gap:8px;">' +
+                '  <div style="width:28px;height:28px;border-radius:50%;background:#fee2e2;border:1px solid #fca5a5;color:#dc2626;font-size:0.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;"><i class="fas fa-user-xmark"></i></div>' +
+                '  <div><div style="font-weight:800;color:#dc2626;">NÃO REGISTRADO (FALTA)</div>' +
+                '  <div style="font-size:0.72rem;color:#991b1b;font-weight:600;">Sem Check-in na Data</div></div>' +
+                '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div style="font-weight:800;color:#dc2626;"><i class="fas fa-temperature-empty"></i> FALTA</div>' +
+                '<div style="font-size:0.75rem;color:#991b1b;margin-top:2px;">Sem medição</div>' +
+              '</td>' +
+              '<td><span style="color:#991b1b;font-weight:700;font-size:0.78rem;">Não verificado (Falta)</span></td>' +
+              '<td><span style="color:#991b1b;font-weight:700;font-size:0.78rem;">Não verificado (Falta)</span></td>' +
+              '<td><span style="color:#991b1b;font-weight:700;font-size:0.78rem;">Não verificado (Falta)</span></td>' +
+              '<td>' +
+                '<div style="font-size:0.80rem;font-weight:800;color:#dc2626;display:flex;align-items:center;gap:5px;">' +
+                '  <i class="fas fa-circle-xmark"></i> FALTA DE REGISTRO' +
+                '</div>' +
+              '</td>' +
+              '</tr>'
+            );
+            return;
+          }
+
           const anomaliaClass = u.anomalia && u.anomalia.startsWith('🔴') ? 'dash-anom-sim' : 'dash-anom-nao';
           const anomaliaIcon = u.anomalia && u.anomalia.startsWith('🔴') ? 'fa-triangle-exclamation' : 'fa-circle-check';
 
@@ -998,7 +1052,8 @@ const tiDaily = {
     if (typeof Chart !== 'undefined') {
       if (this.tempChart) { this.tempChart.destroy(); }
       const canvas = document.getElementById('tempChart');
-      if (canvas && data.temperaturas && data.temperaturas.length > 0) {
+      const chartTemps = (data.temperaturas || []).filter(function(t) { return !t.faltou && t.temp !== null && !isNaN(parseFloat(t.temp)); });
+      if (canvas && chartTemps.length > 0) {
         const ctx = canvas.getContext('2d');
         
         // Gradient fill for chart
@@ -1008,7 +1063,7 @@ const tiDaily = {
 
         const chartDatasets = [{
           label: 'Temperatura da Sala (°C)',
-          data: data.temperaturas.map(function(t) { return t.temp; }),
+          data: chartTemps.map(function(t) { return t.temp; }),
           borderColor: '#4a0e17',
           backgroundColor: gradient,
           borderWidth: 2.5,
@@ -1024,7 +1079,7 @@ const tiDaily = {
         if (mediaTempSala !== null && !isNaN(mediaTempSala)) {
           chartDatasets.push({
             label: 'Média da Sala (' + mediaTempSala.toFixed(1) + ' °C)',
-            data: data.temperaturas.map(function() { return mediaTempSala; }),
+            data: chartTemps.map(function() { return mediaTempSala; }),
             borderColor: '#15803d',
             borderDash: [6, 4],
             borderWidth: 2,
@@ -1037,7 +1092,7 @@ const tiDaily = {
         this.tempChart = new Chart(ctx, {
           type: 'line',
           data: {
-            labels: data.temperaturas.map(function(t) { return t.data.split('-')[2] + '/' + t.data.split('-')[1]; }),
+            labels: chartTemps.map(function(t) { return t.data.split('-')[2] + '/' + t.data.split('-')[1]; }),
             datasets: chartDatasets
           },
           options: {
