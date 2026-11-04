@@ -1308,17 +1308,23 @@ function initAdUserAutocomplete(inputId, suggestionsId, spinnerId) {
 
         let html = '';
         data.users.forEach(u => {
-          const name = u.displayName || u.name || u.fullName || u.username;
+          const name = u.fullName || u.displayName || u.name || u.username;
           const username = u.username || '';
-          const dept = u.department ? ` • ${u.department}` : '';
-          const safeUserJson = JSON.stringify({ name, username }).replace(/"/g, '&quot;');
+          const ou = u.ou || u.department || '';
+          const safeUserJson = JSON.stringify({ name, username, ou }).replace(/"/g, '&quot;');
 
           html += `
-            <div class="ad-user-suggestion-item" data-user="${safeUserJson}" style="padding:9px 12px; cursor:pointer; border-bottom:1px solid #f1f5f9; display:flex; flex-direction:column; gap:2px; transition:background 0.15s ease;">
-              <span style="font-size:0.86rem; font-weight:700; color:#0f172a;">${name}</span>
-              <span style="font-size:0.75rem; color:#64748b;">
-                <i class="fas fa-id-badge" style="color:var(--primary); font-size:0.72rem;"></i> ${username || 'AD'}${dept}
-              </span>
+            <div class="ad-user-suggestion-item" data-user="${safeUserJson}" style="padding:10px 14px; cursor:pointer; border-bottom:1px solid #f1f5f9; display:flex; flex-direction:column; gap:3px; transition:all 0.15s ease;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span style="font-size:0.88rem; font-weight:800; color:#0f172a;">${escapeHtml(name)}</span>
+                <span style="font-size:0.75rem; font-weight:700; background:#f1f5f9; color:#1e293b; padding:2px 8px; border-radius:6px; font-family:monospace;">@${escapeHtml(username)}</span>
+              </div>
+              ${ou ? `
+                <div style="font-size:0.74rem; color:#475569; margin-top:2px; display:flex; align-items:center; gap:5px;">
+                  <span style="background:#f0fdf4; color:#166534; padding:2px 8px; border-radius:6px; font-weight:700; border:1px solid #bbf7d0; display:inline-flex; align-items:center; gap:5px;">
+                    <i class="fas fa-sitemap" style="color:#0f766e; font-size:0.72rem;"></i> OU: ${escapeHtml(ou)}
+                  </span>
+                </div>` : ''}
             </div>
           `;
         });
@@ -1335,6 +1341,7 @@ function initAdUserAutocomplete(inputId, suggestionsId, spinnerId) {
               input.value = uData.username ? `${uData.name} (${uData.username})` : uData.name;
               input.dataset.username = uData.username || '';
               input.dataset.name = uData.name || '';
+              input.dataset.ou = uData.ou || '';
               suggestionsBox.innerHTML = '';
               suggestionsBox.style.display = 'none';
             } catch (e) {

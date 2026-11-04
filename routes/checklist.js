@@ -11,8 +11,8 @@ const permissionsManager = require('../utils/permissions');
 const prisma = require('../utils/prisma');
 
 // ── Constants & Configurations ────────────────────────────────────────────────
-const AD_SERVER = process.env.AD_SERVER || '10.172.0.28';
-const AD_PORT = parseInt(process.env.AD_PORT, 10) || 636;
+const AD_SERVER = process.env.AD_SERVER || '10.172.0.25';
+const AD_PORT = parseInt(process.env.AD_PORT, 10) || 389;
 const AD_DOMAIN = 'hrmj.pa.org';
 const SEARCH_BASE = 'OU=HRMJ,DC=hrmj,DC=pa,DC=org';
 const AD_REQUIRED_GROUP = 'CN=TI,OU=TI,OU=ADM,OU=Users,OU=HRMJ,DC=hrmj,DC=pa,DC=org';
@@ -1294,69 +1294,100 @@ router.get(['/api/ad-users', '/api/users/search', '/api/dupla-search'], async (r
     return res.json({ success: true, users: [] });
   }
 
-  // Tentar busca ao vivo no Active Directory caso tenhamos credenciais na sessão
+  // Tentar busca ao vivo no Active Directory (com credenciais da sessão ou com admin client de serviço)
+  let bound = null;
   const sessionUser = req.session.checklist_user || req.session.user?.username || req.session.rsat_user;
   const sessionPass = req.session.checklist_password || req.session.rsat_password;
 
   if (sessionUser && sessionPass && q.length >= 2) {
     try {
-      const bound = await adClient.getBoundClient(sessionUser, sessionPass);
-      if (bound && bound.client) {
-        const client = bound.client;
-        const escapedQ = q.replace(/[\*\(\)\\]/g, '');
-        const opts = {
-          scope: 'sub',
-          filter: `(&(objectCategory=person)(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2))(|(sAMAccountName=*${escapedQ}*)(displayName=*${escapedQ}*)(cn=*${escapedQ}*)))`,
-          attributes: ['dn', 'displayName', 'cn', 'sAMAccountName', 'department', 'title', 'mail'],
-          sizeLimit: 25
-        };
+      bound = await adClient.getBoundClient(sessionUser, sessionPass);
+    } catch (_) {}
+  }
 
-        const liveUsers = await new Promise((resolve) => {
-          const results = [];
-          const timer = setTimeout(() => resolve(results), 2500);
-          client.search('OU=HRMJ,DC=hrmj,DC=pa,DC=org', opts, (err, searchRes) => {
-            if (err) {
-              clearTimeout(timer);
-              return resolve(results);
-            }
-            searchRes.on('searchEntry', (entry) => {
-              const obj = entry.object;
-              if (obj && (obj.sAMAccountName || obj.displayName)) {
-                const sAM = String(obj.sAMAccountName || '').toLowerCase().trim();
-                const disp = String(obj.displayName || obj.cn || sAM).trim();
-                results.push({
-                  name: disp,
-                  displayName: disp,
-                  fullName: disp,
-                  username: sAM,
-                  department: obj.department || obj.title || '',
-                  mail: obj.mail || '',
-                  dn: obj.dn || ''
-                });
+  // Fallback: usar cliente autenticado administrativo (glpi.server @ 10.172.0.25)
+  if (!bound || !bound.client) {
+    try {
+      bound = await adClient.getAdminBoundClient();
+    } catch (e) {
+      console.warn('[AD Search] Falha ao obter admin client:', e.message);
+    }
+  }
+
+  if (bound && bound.client && q.length >= 2) {
+    try {
+      const client = bound.client;
+      const escapedQ = q.replace(/[\*\(\)\\]/g, '');
+      const opts = {
+        scope: 'sub',
+        filter: `(&(objectCategory=person)(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2))(|(sAMAccountName=*${escapedQ}*)(displayName=*${escapedQ}*)(cn=*${escapedQ}*)))`,
+        attributes: ['dn', 'displayName', 'cn', 'sAMAccountName', 'department', 'title', 'mail'],
+        sizeLimit: 30
+      };
+
+      const liveUsers = await new Promise((resolve) => {
+        const results = [];
+        let done = false;
+        const timer = setTimeout(() => {
+          if (!done) { done = true; resolve(results); }
+        }, 3000);
+
+        client.search('OU=HRMJ,DC=hrmj,DC=pa,DC=org', opts, (err, searchRes) => {
+          if (err) {
+            clearTimeout(timer);
+            if (!done) { done = true; resolve(results); }
+            return;
+          }
+          searchRes.on('searchEntry', (entry) => {
+            const obj = entry.object;
+            if (obj && (obj.sAMAccountName || obj.displayName)) {
+              const dn = obj.dn || '';
+              const dnLower = dn.toLowerCase();
+              if (dnLower.includes('desligados') || dnLower.includes('genericos')) {
+                return;
               }
-            });
-            searchRes.on('error', () => {
-              clearTimeout(timer);
-              resolve(results);
-            });
-            searchRes.on('end', () => {
-              clearTimeout(timer);
-              resolve(results);
-            });
+              const sAM = String(obj.sAMAccountName || '').toLowerCase().trim();
+              const disp = String(obj.displayName || obj.cn || sAM).trim();
+              const ou = adClient.extractOUHierarchy(dn);
+              const dept = (obj.department || obj.title || '').trim();
+              results.push({
+                name: disp,
+                displayName: disp,
+                fullName: disp,
+                username: sAM,
+                ou: ou,
+                department: dept || ou,
+                mail: obj.mail || '',
+                dn: dn
+              });
+            }
+          });
+          searchRes.on('error', () => {
+            clearTimeout(timer);
+            if (!done) { done = true; resolve(results); }
+          });
+          searchRes.on('end', () => {
+            clearTimeout(timer);
+            if (!done) { done = true; resolve(results); }
           });
         });
+      });
 
-        if (liveUsers.length > 0) {
-          try {
-            const currentCache = adSearch.loadCachedUsers();
-            const merged = [...liveUsers, ...currentCache];
-            adSearch.saveCachedUsers(merged);
-          } catch (_) {}
-          return res.json({ success: true, users: liveUsers });
-        }
+      try { client.unbind(); } catch (_) {}
+      try { client.destroy(); } catch (_) {}
+
+      if (liveUsers.length > 0) {
+        try {
+          const currentCache = adSearch.loadCachedUsers();
+          const merged = [...liveUsers, ...currentCache];
+          adSearch.saveCachedUsers(merged);
+        } catch (_) {}
+        return res.json({ success: true, users: liveUsers });
       }
     } catch (e) {
-      // Ignora erro e recorre ao cache local
+      if (bound && bound.client) {
+        try { bound.client.destroy(); } catch (_) {}
+      }
     }
   }
 
@@ -2321,19 +2352,27 @@ router.post('/admin/api/sync-ad-now', requireChecklistAdmin, async (req, res) =>
     const sessionUser = req.session.checklist_user || req.session.user?.username || req.session.rsat_user;
     const sessionPass = req.session.checklist_password || req.session.rsat_password;
 
-    if (!sessionUser || !sessionPass) {
-      return res.status(400).json({
-        success: false,
-        error: 'Credenciais do Active Directory não encontradas na sessão atual. Por favor, efetue login com sua senha do domínio AD para sincronizar.'
-      });
+    let bound = null;
+    if (sessionUser && sessionPass) {
+      try {
+        bound = await adClient.getBoundClient(sessionUser, sessionPass);
+      } catch (e) {
+        console.warn('[Sync AD] Falha ao autenticar com credenciais da sessão, tentando admin client:', e.message);
+      }
     }
 
-    const bound = await adClient.getBoundClient(sessionUser, sessionPass);
     if (!bound || !bound.client) {
-      return res.status(500).json({ success: false, error: 'Falha ao conectar no servidor LDAP do Active Directory.' });
+      bound = await adClient.getAdminBoundClient();
+    }
+
+    if (!bound || !bound.client) {
+      return res.status(500).json({ success: false, error: 'Falha ao conectar no servidor LDAP do Active Directory (10.172.0.25:389).' });
     }
 
     await adSearch.syncFromAd(bound.client);
+    try { bound.client.unbind(); } catch (_) {}
+    try { bound.client.destroy(); } catch (_) {}
+
     const totalUsers = await prisma.portalUser.count();
     return res.json({
       success: true,

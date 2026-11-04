@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const dbAdapter = require('./dbAdapter');
 const prisma = require('./prisma');
+const adClient = require('./adClient');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const CACHE_FILE = path.join(DATA_DIR, 'ad_users_cache.json');
@@ -17,9 +18,7 @@ function normalizeText(str) {
 
 function getDeptFromDn(dn) {
   if (!dn) return '';
-  const parts = dn.split(',').map(s => s.trim());
-  const ous = parts.filter(p => p.startsWith('OU=') && !p.includes('Users') && !p.includes('HRMJ') && !p.includes('ADM') && !p.includes('ASSISTENCIAL')).map(p => p.replace('OU=', ''));
-  return ous.length ? ous[0] : '';
+  return adClient.extractOUHierarchy(dn);
 }
 
 function toTitleCase(str) {
@@ -51,12 +50,14 @@ function deduplicateUsers(list) {
 
   for (const u of list) {
     if (!u) continue;
-    let rawName = (u.name || u.displayName || u.username || '').trim();
+    let rawName = (u.fullName || u.displayName || u.name || u.username || '').trim();
     if (!rawName) continue;
     if (rawName === rawName.toUpperCase()) rawName = toTitleCase(rawName);
 
     let username = (u.username || '').trim().toLowerCase();
-    let department = (u.department || getDeptFromDn(u.dn) || '').trim();
+    let dn = u.dn || '';
+    let ou = u.ou || adClient.extractOUHierarchy(dn) || '';
+    let department = (u.department || ou || '').trim();
 
     if (!username && u.mail && u.mail.includes('@')) {
       username = u.mail.split('@')[0].trim().toLowerCase();
@@ -74,19 +75,27 @@ function deduplicateUsers(list) {
 
     if (target) {
       if (!target.username && username) target.username = username;
+      if (!target.ou && ou) target.ou = ou;
       if (!target.department && department) target.department = department;
       if (!target.mail && u.mail) target.mail = u.mail;
-      if (!target.dn && u.dn) target.dn = u.dn;
+      if (!target.dn && dn) target.dn = dn;
+      if (rawName.length > (target.fullName || '').length) {
+        target.fullName = rawName;
+        target.name = rawName;
+        target.displayName = rawName;
+      }
     } else {
       const shortName = getShortName(rawName);
       const obj = {
-        name: shortName,
-        displayName: shortName,
+        name: rawName,
+        displayName: rawName,
         fullName: rawName,
+        shortName,
         username,
+        ou,
         department,
         mail: u.mail || '',
-        dn: u.dn || ''
+        dn
       };
       if (flKey) map.set('fl_' + flKey, obj);
       if (userKey) map.set('user_' + userKey, obj);
@@ -140,7 +149,7 @@ function saveCachedUsers(users) {
       if (!u || !u.username) continue;
       const uname = u.username.trim().toLowerCase();
       const nome = u.fullName || u.displayName || u.name || uname;
-      const setor = u.department || null;
+      const setor = u.department || u.ou || null;
       const email = u.mail || null;
 
       try {
@@ -163,7 +172,7 @@ function saveCachedUsers(users) {
 }
 
 // Approximate search function
-function searchUsers(query, limit = 15) {
+function searchUsers(query, limit = 20) {
   const q = normalizeText(query);
   if (!q) return [];
 
@@ -173,9 +182,10 @@ function searchUsers(query, limit = 15) {
   const scored = [];
 
   for (const u of users) {
-    const nameNorm = normalizeText(u.name || u.displayName);
+    const nameNorm = normalizeText(u.fullName || u.displayName || u.name);
     const userNorm = normalizeText(u.username);
     const deptNorm = normalizeText(u.department);
+    const ouNorm = normalizeText(u.ou);
 
     let score = 0;
 
@@ -189,12 +199,12 @@ function searchUsers(query, limit = 15) {
     }
     // All words present
     else {
-      const allWordsMatch = qWords.every(w => nameNorm.includes(w) || userNorm.includes(w) || deptNorm.includes(w));
+      const allWordsMatch = qWords.every(w => nameNorm.includes(w) || userNorm.includes(w) || deptNorm.includes(w) || ouNorm.includes(w));
       if (allWordsMatch) {
         score += 50;
       } else {
         // Partial word matches
-        const matchesCount = qWords.filter(w => nameNorm.includes(w) || userNorm.includes(w) || deptNorm.includes(w)).length;
+        const matchesCount = qWords.filter(w => nameNorm.includes(w) || userNorm.includes(w) || deptNorm.includes(w) || ouNorm.includes(w)).length;
         if (matchesCount > 0) {
           score += 20 * matchesCount;
         }
@@ -221,7 +231,7 @@ function syncFromAd(client) {
         finished = true;
         resolve(false);
       }
-    }, 6000);
+    }, 8000);
 
     const opts = {
       scope: 'sub',
@@ -252,19 +262,26 @@ function syncFromAd(client) {
       res.on('searchEntry', (entry) => {
         const obj = entry.object;
         if (!obj) return;
+        const dn = obj.dn || '';
+        const dnLower = dn.toLowerCase();
+        if (dnLower.includes('desligados') || dnLower.includes('genericos')) return;
+
         const sAM = String(obj.sAMAccountName || '').trim();
         const disp = String(obj.displayName || obj.cn || sAM).trim();
-        const dept = String(obj.department || obj.title || '').trim();
+        const ou = adClient.extractOUHierarchy(dn);
+        const dept = String(obj.department || obj.title || ou || '').trim();
 
         if (sAM || disp) {
           const key = normalizeText(sAM || disp);
           map.set(key, {
             name: disp || sAM,
             displayName: disp || sAM,
+            fullName: disp || sAM,
             username: sAM.toLowerCase(),
+            ou: ou,
             department: dept,
             mail: obj.mail || '',
-            dn: obj.dn || ''
+            dn: dn
           });
           count++;
         }

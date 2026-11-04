@@ -1,19 +1,34 @@
 const ldap = require('ldapjs');
 
-// Active Directory Domain Controllers in priority order (HRMJSER001 -> HRMJSER002 -> HRMJSER004)
-const DEFAULT_SERVERS = ['10.172.0.28', '10.172.0.6', '10.172.0.27', '10.172.0.25'];
+// Active Directory Domain Controllers in priority order (10.172.0.25 primário)
+const DEFAULT_SERVERS = ['10.172.0.25', '10.172.0.27', '10.172.0.28', '10.172.0.6'];
 const envServers = (process.env.AD_SERVERS || process.env.AD_SERVER || '')
   .split(',')
   .map(s => s.trim())
   .filter(Boolean);
 
-const AD_SERVERS = Array.from(new Set([...DEFAULT_SERVERS, ...envServers]));
+const AD_SERVERS = Array.from(new Set([...envServers, ...DEFAULT_SERVERS]));
 
-const AD_PORT = parseInt(process.env.AD_PORT, 10) || 636;
+const AD_PORT = parseInt(process.env.AD_PORT, 10) || 389;
 const AD_DOMAIN = 'hrmj.pa.org';
 const SEARCH_BASE = 'OU=HRMJ,DC=hrmj,DC=pa,DC=org';
+const AD_ADMIN_USER = process.env.AD_ADMIN_USER || 'glpi.server';
+const AD_ADMIN_PASSWORD = process.env.AD_ADMIN_PASSWORD || 'H55m@ti2026';
 
 let lastWorkingUrl = null;
+
+function extractOUHierarchy(dn) {
+  if (!dn) return '';
+  const parts = String(dn).split(',').map(s => s.trim());
+  const ous = parts
+    .filter(p => p.toUpperCase().startsWith('OU='))
+    .map(p => p.replace(/^OU=/i, '').trim())
+    .filter(ou => {
+      const lower = ou.toLowerCase();
+      return lower !== 'users' && lower !== 'hrmj' && !lower.includes('desligados') && !lower.includes('genericos');
+    });
+  return ous.join(' / ');
+}
 
 function cleanUsername(u) {
   if (!u) return '';
@@ -232,14 +247,21 @@ async function simpleAuth(username, password) {
   }
 }
 
+async function getAdminBoundClient() {
+  return getBoundClient(AD_ADMIN_USER, AD_ADMIN_PASSWORD);
+}
+
 module.exports = {
   AD_SERVERS,
   AD_PORT,
   AD_DOMAIN,
   SEARCH_BASE,
+  AD_ADMIN_USER,
   cleanUsername,
   authenticate,
   simpleAuth,
   getBoundClient,
-  searchUserDetails
+  getAdminBoundClient,
+  searchUserDetails,
+  extractOUHierarchy
 };
