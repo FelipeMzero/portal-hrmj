@@ -34,7 +34,7 @@
       margin-top: 1.75rem;
       background: white;
       border-radius: 20px;
-      border: 1px solid rgba(93,18,31,0.15);
+      border: 1px solid rgba(3, 64, 120,0.15);
       box-shadow: 0 6px 24px rgba(0,0,0,0.06);
       padding: 2rem;
     }
@@ -43,13 +43,13 @@
     .read-tabs-nav {
       display: flex;
       gap: 8px;
-      border-bottom: 2px solid rgba(93,18,31,0.12);
+      border-bottom: 2px solid rgba(3, 64, 120,0.12);
       margin-bottom: 1.5rem;
       padding-bottom: 4px;
     }
     .read-tab-btn {
       background: #f8faf9;
-      border: 1px solid rgba(93,18,31,0.15);
+      border: 1px solid rgba(3, 64, 120,0.15);
       padding: 10px 20px;
       border-radius: 10px 10px 0 0;
       font-family: 'Outfit', sans-serif;
@@ -66,7 +66,7 @@
       background: #5d121f;
       color: white;
       border-color: #5d121f;
-      box-shadow: 0 4px 12px rgba(93,18,31,0.25);
+      box-shadow: 0 4px 12px rgba(3, 64, 120,0.25);
     }
 
     .read-table-view {
@@ -84,7 +84,7 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       padding: 12px 16px;
-      border-bottom: 2px solid rgba(93,18,31,0.12);
+      border-bottom: 2px solid rgba(3, 64, 120,0.12);
     }
     .read-table-view td {
       padding: 12px 16px;
@@ -93,13 +93,13 @@
       color: #0f172a;
     }
     .read-table-view tr:last-child td { border-bottom: none; }
-    .read-table-view tr:hover td { background: rgba(93,18,31,0.015); }
+    .read-table-view tr:hover td { background: rgba(3, 64, 120,0.015); }
     
     .status-badge-lg { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 99px; font-size: 0.8rem; font-weight: 800; }
     .kpi-row-demandas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
     .kpi-card-box {
       background: #fafcfb;
-      border: 1.5px solid rgba(93,18,31,0.15);
+      border: 1.5px solid rgba(3, 64, 120,0.15);
       border-radius: 14px;
       padding: 1rem 1.25rem;
       display: flex;
@@ -142,7 +142,7 @@
 
       <div class="card-body">
         <% if (isAdmin) { %>
-        <a href="/huddle/admin" class="btn-admin-huddle" style="display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 18px; padding: 14px 20px; background: linear-gradient(135deg, #3b0713 0%, #5d121f 60%, #6b1d29 100%); color: white; border-radius: 14px; font-weight: 800; text-decoration: none; box-shadow: 0 6px 20px rgba(93,18,31,0.35); font-size: 0.95rem; border: 1px solid rgba(223, 168, 42, 0.4); letter-spacing: 0.02em;">
+        <a href="/huddle/admin" class="btn-admin-huddle" style="display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 18px; padding: 14px 20px; background: linear-gradient(135deg, #02244a 0%, #034078 60%, #0284c7 100%); color: white; border-radius: 14px; font-weight: 800; text-decoration: none; box-shadow: 0 6px 20px rgba(3, 64, 120,0.35); font-size: 0.95rem; border: 1px solid rgba(223, 168, 42, 0.4); letter-spacing: 0.02em;">
           <i class="fas fa-chart-line" style="color: #dfa82a;"></i> Acessar Painel Executivo Huddle Admin
         </a>
         <% } %>
@@ -221,7 +221,7 @@
             Visualização das informações assistenciais e matriz de problemas mapeados hoje (<%= hoje.split('-').reverse().join('/') %>)
           </p>
         </div>
-        <span style="font-size: 0.82rem; font-weight: 800; background: rgba(93,18,31,0.08); color: #5d121f; padding: 7px 16px; border-radius: 99px; border: 1.5px solid rgba(93,18,31,0.2); display: inline-flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.82rem; font-weight: 800; background: rgba(3, 64, 120,0.08); color: #5d121f; padding: 7px 16px; border-radius: 99px; border: 1.5px solid rgba(3, 64, 120,0.2); display: inline-flex; align-items: center; gap: 6px;">
           <i class="fas fa-eye"></i> Somente Leitura
         </span>
       </div>
@@ -242,7 +242,7 @@
       <div style="margin-bottom: 1.5rem;">
         <div style="position: relative; width: 100%;">
           <i class="fas fa-search" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 1rem;"></i>
-          <input type="text" id="readPautaSearch" placeholder="Buscar por setor, pergunta, demanda mapeada ou responsável..." style="width: 100%; padding: 0.85rem 1rem 0.85rem 2.8rem; border: 1.5px solid rgba(93,18,31,0.22); border-radius: 99px; font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 600; outline: none; background: #fafcfb;">
+          <input type="text" id="readPautaSearch" placeholder="Buscar por setor, pergunta, demanda mapeada ou responsável..." style="width: 100%; padding: 0.85rem 1rem 0.85rem 2.8rem; border: 1.5px solid rgba(3, 64, 120,0.22); border-radius: 99px; font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 600; outline: none; background: #fafcfb;">
         </div>
       </div>
 

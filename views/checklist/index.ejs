@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Checklist HRMJ">
-  <meta name="theme-color" content="#4a0e1b">
+  <meta name="theme-color" content="#022c54">
   <title>Checklist de Segurança do Paciente | HRMJ</title>
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -145,7 +145,7 @@
     <% } %>
 
     <!-- Banner de Boas-Vindas & Dupla Vinculada pelo NQSP -->
-    <div class="chk-dupla-welcome-banner" style="background: linear-gradient(135deg, #4a111b 0%, #6b1d29 50%, #9c384f 100%); color: #ffffff; border-radius: 20px; padding: 20px 24px; margin-bottom: 1.5rem; box-shadow: 0 10px 25px rgba(107, 29, 41, 0.25); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+    <div class="chk-dupla-welcome-banner" style="background: linear-gradient(135deg, #022c54 0%, #034078 50%, #0284c7 100%); color: #ffffff; border-radius: 20px; padding: 20px 24px; margin-bottom: 1.5rem; box-shadow: 0 10px 25px rgba(3, 64, 120, 0.25); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
       <div style="display: flex; align-items: center; gap: 16px;">
         <div style="width: 56px; height: 56px; border-radius: 16px; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); border: 1.5px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center; font-size: 1.7rem; flex-shrink: 0;">
           <i class="fas fa-users-viewfinder"></i>
@@ -194,12 +194,12 @@
     <!-- Header Info Card (Audit Team & Timestamp) -->
     <div class="chk-info-card">
       <div class="chk-info-item">
-        <div class="chk-info-icon" style="background: rgba(156, 56, 79, 0.1); color: #9c384f; border-color: rgba(156, 56, 79, 0.25);">
+        <div class="chk-info-icon" style="background: rgba(2, 132, 199, 0.1); color: #0284c7; border-color: rgba(2, 132, 199, 0.25);">
           <i class="fas fa-id-badge"></i>
         </div>
         <div>
           <div class="chk-info-label">Identificação da Dupla</div>
-          <div class="chk-info-val"><strong style="color:#9c384f;"><%= duplaNome || 'Dupla Escalada' %></strong></div>
+          <div class="chk-info-val"><strong style="color:#0284c7;"><%= duplaNome || 'Dupla Escalada' %></strong></div>
         </div>
       </div>
 
@@ -243,7 +243,7 @@
             <h3 id="pairSyncStatusTitle" style="margin: 0; font-size: 1.15rem; font-weight: 800; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               Auditoria em Dupla — Metas & Locais
               <% if (typeof duplaNome !== 'undefined' && duplaNome) { %>
-                <span style="font-size:0.78rem; background:#9c384f; color:#fff; padding:2px 10px; border-radius:999px; font-weight:800; display:inline-flex; align-items:center; gap:4px;">
+                <span style="font-size:0.78rem; background:#0284c7; color:#fff; padding:2px 10px; border-radius:999px; font-weight:800; display:inline-flex; align-items:center; gap:4px;">
                   <i class="fas fa-id-badge"></i> <%= duplaNome %>
                 </span>
               <% } %>
@@ -722,7 +722,7 @@
       <!-- Observações Gerais da Auditoria -->
       <div class="chk-card" style="margin-top: 1.5rem; margin-bottom: 2.5rem; border-left: 4px solid var(--vinho);">
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
-          <div style="width:36px; height:36px; border-radius:10px; background:rgba(156, 56, 79, 0.1); color:var(--vinho); display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
+          <div style="width:36px; height:36px; border-radius:10px; background:rgba(2, 132, 199, 0.1); color:var(--vinho); display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
             <i class="fas fa-comment-dots"></i>
           </div>
           <div>
@@ -774,7 +774,7 @@
   <!-- Submit Confirmation Modal -->
   <div id="submitModalBackdrop" class="chk-modal-backdrop">
     <div class="chk-modal" style="max-width:560px;">
-      <div class="chk-modal-icon" style="background:rgba(156, 56, 79, 0.12); color:var(--vinho);">
+      <div class="chk-modal-icon" style="background:rgba(2, 132, 199, 0.12); color:var(--vinho);">
         <i class="fas fa-shield-heart"></i>
       </div>
       <h3 style="font-size:1.35rem; font-weight:900; color:#0f172a; margin-bottom:6px;">

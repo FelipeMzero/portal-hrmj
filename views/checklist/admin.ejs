@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="NQSP Admin HRMJ">
-  <meta name="theme-color" content="#4a0e1b">
+  <meta name="theme-color" content="#022c54">
   <title>Painel Executivo KPIs — Checklist de Segurança do Paciente | NQSP & TI</title>
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -324,7 +324,7 @@
     <div class="chk-section" style="margin-top: 1rem;">
       <div class="chk-section-header">
         <h2 style="font-size: 1.05rem; margin-bottom: 0.5rem;"><i class="fas fa-list-check" style="color:var(--primary);"></i> Desempenho Detalhado por Meta</h2>
-        <div style="background-color: #fdf2f4; border: 1px solid #f3d9df; border-left: 4px solid #9c384f; border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; font-size: 0.85rem; color: #6b1d29; display: flex; gap: 12px; align-items: flex-start;">
+        <div style="background-color: #f0f7ff; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; font-size: 0.85rem; color: #034078; display: flex; gap: 12px; align-items: flex-start;">
           <i class="fas fa-calculator" style="margin-top: 4px; font-size: 1.1rem;"></i>
           <div style="line-height: 1.5; width: 100%;">
             <strong style="display: block; margin-bottom: 4px; font-size: 0.9rem;">Como as fórmulas funcionam?</strong>
@@ -441,7 +441,7 @@
           <button type="button" class="btn-primary" onclick="openAdUsersModal()" style="display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:10px; background:#0f766e; color:#ffffff; border:none; font-weight:800; font-size:0.88rem; cursor:pointer; box-shadow:0 4px 12px rgba(15, 118, 110, 0.25);" title="Visualizar catálogo de usuários do AD no Prisma">
             <i class="fas fa-address-book"></i> Catálogo AD (<span id="adUsersCountBadgeSec"><%= typeof totalAdUsers !== 'undefined' ? totalAdUsers : 0 %></span>)
           </button>
-          <button type="button" class="btn-primary" onclick="abrirModalNovaDupla()" style="display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:10px; background:linear-gradient(135deg, #6b1d29, #9c384f); color:#ffffff; border:none; font-weight:800; font-size:0.88rem; cursor:pointer; box-shadow:0 4px 12px rgba(107, 29, 41, 0.25);">
+          <button type="button" class="btn-primary" onclick="abrirModalNovaDupla()" style="display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:10px; background:linear-gradient(135deg, #034078, #0284c7); color:#ffffff; border:none; font-weight:800; font-size:0.88rem; cursor:pointer; box-shadow:0 4px 12px rgba(3, 64, 120, 0.25);">
             <i class="fas fa-plus"></i> Adicionar Nova Dupla
           </button>
         </div>
@@ -470,7 +470,7 @@
               <% duplasConfig.forEach(d => { %>
                 <tr id="duplaRow_<%= d.id %>">
                   <td>
-                    <span style="background:#9c384f; color:#ffffff; font-weight:900; font-size:0.82rem; padding:4px 10px; border-radius:8px; display:inline-block;">
+                    <span style="background:#0284c7; color:#ffffff; font-weight:900; font-size:0.82rem; padding:4px 10px; border-radius:8px; display:inline-block;">
                       <%= d.nome || ('Dupla ' + (d.numero || '')) %>
                     </span>
                   </td>
@@ -588,7 +588,7 @@
                       <% } %>
                       <div>
                         <% if (d.duplaNome) { %>
-                          <span style="font-size:0.72rem; font-weight:800; background:#e0f2fe; color:#6b1d29; padding:2px 7px; border-radius:6px; display:inline-block; margin-bottom:3px;"><%= d.duplaNome %></span>
+                          <span style="font-size:0.72rem; font-weight:800; background:#e0f2fe; color:#034078; padding:2px 7px; border-radius:6px; display:inline-block; margin-bottom:3px;"><%= d.duplaNome %></span>
                         <% } %>
                         <strong style="color:#0f172a; font-size:0.92rem; display:block;"><%= d.auditor1_nome %></strong>
                         <div style="font-size:0.8rem; color:#475569; display:flex; align-items:center; gap:4px; margin-top:2px;">
@@ -821,7 +821,7 @@
                       <button type="button" class="btn-table-action" onclick="viewAuditDetail('<%= a.id %>')" title="Ver todas as respostas">
                         <i class="fas fa-eye"></i> Detalhes
                       </button>
-                      <button type="button" class="btn-table-action" style="color:#9c384f; border-color:#f3d9df;" onclick="abrirEdicaoAuditoriaAdmin('<%= a.id %>')" title="Editar dados do paciente, setor ou respostas desta auditoria">
+                      <button type="button" class="btn-table-action" style="color:#0284c7; border-color:#bae6fd;" onclick="abrirEdicaoAuditoriaAdmin('<%= a.id %>')" title="Editar dados do paciente, setor ou respostas desta auditoria">
                         <i class="fas fa-pen-to-square"></i> Editar
                       </button>
                       <form action="<%= _base %>/admin/toggle-status/<%= a.id %>" method="POST" style="display:inline;" onsubmit="return confirm('<%= isInactive ? 'Deseja reativar esta auditoria?' : 'Deseja inativar esta auditoria? O setor será liberado para novo preenchimento.' %>');">
@@ -935,7 +935,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
               <label style="font-size:0.88rem; font-weight:800; color:#0f172a; margin:0;">
                 <i class="fas fa-location-dot" style="color:var(--primary);"></i> Setores Vinculados pelo Cronograma
-                <span id="cfgSetoresContador" style="font-size:0.78rem; font-weight:800; background:#e0f2fe; color:#6b1d29; padding:2px 8px; border-radius:6px; margin-left:6px;">0 selecionados</span>
+                <span id="cfgSetoresContador" style="font-size:0.78rem; font-weight:800; background:#e0f2fe; color:#034078; padding:2px 8px; border-radius:6px; margin-left:6px;">0 selecionados</span>
               </label>
               <div style="display:flex; gap:6px;">
                 <button type="button" onclick="selecionarTodosSetores(false)" style="font-size:0.75rem; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:3px 8px; cursor:pointer;">Limpar Seleção</button>
@@ -967,7 +967,7 @@
           <button type="button" onclick="fecharModalDuplaConfig()" style="padding:10px 18px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; font-weight:700; color:#475569; cursor:pointer;">
             Cancelar
           </button>
-          <button type="submit" id="btnSalvarDuplaConfig" style="padding:10px 24px; border-radius:10px; border:none; background:linear-gradient(135deg, #6b1d29, #9c384f); color:white; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:8px; font-size:0.92rem; box-shadow:0 4px 12px rgba(107, 29, 41, 0.28);">
+          <button type="submit" id="btnSalvarDuplaConfig" style="padding:10px 24px; border-radius:10px; border:none; background:linear-gradient(135deg, #034078, #0284c7); color:white; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:8px; font-size:0.92rem; box-shadow:0 4px 12px rgba(3, 64, 120, 0.28);">
             <i class="fas fa-check-circle"></i> Confirmar e Salvar Dupla
           </button>
         </div>
@@ -1045,7 +1045,7 @@
           <button type="button" onclick="fecharModalEdicaoAuditoriaAdmin()" style="padding:10px 18px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; font-weight:700; color:#475569; cursor:pointer;">
             Cancelar
           </button>
-          <button type="submit" id="btnSalvarEdicaoAuditAdmin" style="padding:10px 22px; border-radius:10px; border:none; background:linear-gradient(135deg, #9c384f, #6b1d29); color:white; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+          <button type="submit" id="btnSalvarEdicaoAuditAdmin" style="padding:10px 22px; border-radius:10px; border:none; background:linear-gradient(135deg, #0284c7, #034078); color:white; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
             <i class="fas fa-floppy-disk"></i> Salvar Alterações
           </button>
         </div>

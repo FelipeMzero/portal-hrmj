@@ -8,12 +8,12 @@
 
 :root {
   /* Vinho Institucional HRMJ */
-  --vinho:          #9c384f;
-  --vinho-deep:     #6b1d29;
+  --vinho:          #0284c7;
+  --vinho-deep:     #034078;
   --vinho-darkest:  #420f18;
   --vinho-light:    #b94b63;
-  --vinho-faint:    rgba(156, 56, 79, 0.06);
-  --vinho-glow:     rgba(156, 56, 79, 0.16);
+  --vinho-faint:    rgba(2, 132, 199, 0.06);
+  --vinho-glow:     rgba(2, 132, 199, 0.16);
 
   --primary:        var(--vinho);
   --primary-dark:   var(--vinho-deep);
@@ -26,7 +26,7 @@
   --card-bg:        #ffffff;
   --surface-subtle: #f1f5f9;
   --border-color:   #e2e8f0;
-  --border-focus:   #9c384f;
+  --border-focus:   #0284c7;
 
   /* Tipografia */
   --text-main:      #0f172a;
@@ -50,10 +50,10 @@
 
   /* Sombras & Arredondamentos */
   --shadow-xs:      0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm:      0 2px 8px rgba(107, 29, 41, 0.05);
-  --shadow-md:      0 6px 20px rgba(107, 29, 41, 0.08);
-  --shadow-lg:      0 12px 36px rgba(107, 29, 41, 0.12);
-  --shadow-xl:      0 20px 50px rgba(107, 29, 41, 0.16);
+  --shadow-sm:      0 2px 8px rgba(3, 64, 120, 0.05);
+  --shadow-md:      0 6px 20px rgba(3, 64, 120, 0.08);
+  --shadow-lg:      0 12px 36px rgba(3, 64, 120, 0.12);
+  --shadow-xl:      0 20px 50px rgba(3, 64, 120, 0.16);
 
   --radius-sm:      8px;
   --radius-md:      12px;
@@ -85,7 +85,7 @@ input, select, textarea, button {
    1. Cabeçalho Corporativo HRMJ
    ───────────────────────────────────────────────────────────── */
 .chk-header {
-  background: linear-gradient(135deg, #420f18 0%, #6b1d29 55%, #9c384f 100%);
+  background: linear-gradient(135deg, #022c54 0%, #034078 55%, #0284c7 100%);
   color: #ffffff;
   padding: 1.25rem 1rem 3.5rem 1rem;
   position: relative;
@@ -405,7 +405,7 @@ input, select, textarea, button {
 }
 
 @keyframes metaSectionGlow {
-  0% { box-shadow: 0 0 0 4px rgba(107, 29, 41, 0.4); border-color: var(--vinho-deep); }
+  0% { box-shadow: 0 0 0 4px rgba(3, 64, 120, 0.4); border-color: var(--vinho-deep); }
   50% { box-shadow: 0 0 0 8px rgba(198, 146, 20, 0.45); border-color: #c69214; }
   100% { box-shadow: var(--shadow-sm); border-color: var(--border-color); }
 }
@@ -436,7 +436,7 @@ input, select, textarea, button {
 
 .chk-card:hover {
   box-shadow: var(--shadow-md);
-  border-color: rgba(156, 56, 79, 0.2);
+  border-color: rgba(2, 132, 199, 0.2);
 }
 
 /* Info Bar Horizontal */
@@ -464,7 +464,7 @@ input, select, textarea, button {
   border-radius: 12px;
   background: var(--vinho-faint);
   color: var(--vinho);
-  border: 1px solid rgba(156, 56, 79, 0.2);
+  border: 1px solid rgba(2, 132, 199, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -508,7 +508,7 @@ input, select, textarea, button {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #6b1d29, #9c384f, #10b981);
+  background: linear-gradient(90deg, #034078, #0284c7, #10b981);
 }
 
 .chk-pair-sync-header {
@@ -640,8 +640,8 @@ input, select, textarea, button {
 }
 
 .chk-loc-card.active {
-  border-color: rgba(156, 56, 79, 0.35);
-  background: linear-gradient(180deg, #ffffff 0%, rgba(156, 56, 79, 0.02) 100%);
+  border-color: rgba(2, 132, 199, 0.35);
+  background: linear-gradient(180deg, #ffffff 0%, rgba(2, 132, 199, 0.02) 100%);
 }
 
 .chk-loc-card.completed {
@@ -723,7 +723,7 @@ input, select, textarea, button {
   backdrop-filter: blur(16px);
   padding: 8px;
   border-radius: var(--radius-lg);
-  border: 1px solid rgba(156, 56, 79, 0.15);
+  border: 1px solid rgba(2, 132, 199, 0.15);
   box-shadow: var(--shadow-md);
 }
 
@@ -763,14 +763,14 @@ input, select, textarea, button {
 }
 
 .chk-tab-btn:hover {
-  background: rgba(156, 56, 79, 0.05);
+  background: rgba(2, 132, 199, 0.05);
   color: var(--vinho);
 }
 
 .chk-tab-btn.active {
   background: linear-gradient(135deg, var(--vinho-deep), var(--vinho));
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(107, 29, 41, 0.25);
+  box-shadow: 0 4px 14px rgba(3, 64, 120, 0.25);
 }
 
 .chk-tab-badge {
@@ -1047,7 +1047,7 @@ input, select, textarea, button {
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(20px);
   border-radius: var(--radius-xl);
-  border: 1px solid rgba(156, 56, 79, 0.2);
+  border: 1px solid rgba(2, 132, 199, 0.2);
   box-shadow: 0 16px 40px rgba(66, 15, 24, 0.22);
   display: flex;
   align-items: center;
@@ -1096,8 +1096,8 @@ input, select, textarea, button {
   font-size: 0.95rem;
   font-weight: 900;
   color: #0f172a;
-  background: #fdf2f4;
-  border: 1.5px solid rgba(156, 56, 79, 0.3);
+  background: #f0f7ff;
+  border: 1.5px solid rgba(2, 132, 199, 0.3);
   padding: 5px 14px;
   border-radius: 999px;
   display: inline-flex;
@@ -1145,7 +1145,7 @@ input, select, textarea, button {
 }
 
 .chk-btn-finish {
-  background: linear-gradient(135deg, #6b1d29 0%, #9c384f 100%);
+  background: linear-gradient(135deg, #034078 0%, #0284c7 100%);
   color: #ffffff;
   border: none;
   padding: 11px 24px;
@@ -1156,14 +1156,14 @@ input, select, textarea, button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 4px 16px rgba(107, 29, 41, 0.35);
+  box-shadow: 0 4px 16px rgba(3, 64, 120, 0.35);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   user-select: none;
 }
 
 .chk-btn-finish:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(107, 29, 41, 0.45);
+  box-shadow: 0 8px 24px rgba(3, 64, 120, 0.45);
   background: linear-gradient(135deg, #7c2230 0%, #a83d54 100%);
 }
 

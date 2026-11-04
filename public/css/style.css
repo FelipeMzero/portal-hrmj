@@ -1,54 +1,55 @@
 /* ═══════════════════════════════════════════════════
    INSTITUTO MAIS SAÚDE — INTRANET PORTAL
    Design System v2.0 | TI HRMJ
-   Tema: Vinho Institucional HRMJ
+   Tema: Novembro Azul — Saúde do Homem & Prevenção
    Desenvolvido por Felipe Monteiro
 ═══════════════════════════════════════════════════ */
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
 
 :root {
-    --vinho:         #9c384f;
-    --vinho-deep:    #6b1d29;
-    --vinho-light:   #a85062;
-    --vinho-glow:    rgba(156, 56, 79, 0.18);
-    --vinho-faint:   rgba(156, 56, 79, 0.07);
-    --bg-std:        #f5f3f5;
+    /* ─── TOKENS NOVEMBRO AZUL ─── */
+    --vinho:         #0284c7; /* Azul Royal / Cobalto vibrante */
+    --vinho-deep:    #034078; /* Azul Marinho profundo */
+    --vinho-light:   #38bdf8; /* Azul Celeste / Claro */
+    --vinho-glow:    rgba(2, 132, 199, 0.22);
+    --vinho-faint:   rgba(2, 132, 199, 0.08);
+    --bg-std:        #f0f7ff;
     --card-std:      #ffffff;
 
-    --azul:          #1e8449;
-    --azul-deep:     #145a32;
-    --azul-light:    #27ae60;
-    --azul-glow:     rgba(30, 132, 73, 0.18);
-    --azul-faint:    rgba(30, 132, 73, 0.07);
+    --azul:          #0284c7;
+    --azul-deep:     #034078;
+    --azul-light:    #38bdf8;
+    --azul-glow:     rgba(2, 132, 199, 0.22);
+    --azul-faint:    rgba(2, 132, 199, 0.08);
 
-    --verde:         #16a34a;
-    --verde-deep:    #15803d;
-    --verde-light:   #22c55e;
-    --verde-glow:    rgba(22, 163, 74, 0.18);
-    --verde-faint:   rgba(22, 163, 74, 0.07);
+    --verde:         #10b981;
+    --verde-deep:    #059669;
+    --verde-light:   #34d399;
+    --verde-glow:    rgba(16, 185, 129, 0.18);
+    --verde-faint:   rgba(16, 185, 129, 0.07);
 
     --cardapio:      var(--vinho);
-    --laranja:       #d97706;
+    --laranja:       #f59e0b;
     --moodle:        #2563eb;
-    --video:         #7c3aed;
-    --games:         #059669;
+    --video:         #0284c7;
+    --games:         #0ea5e9;
 
     --bg:            var(--bg-std);
     --bg-card:       var(--card-std);
 
-    --text:          #1a1a1a;
-    --text-muted:    #5a4a50;
-    --text-light:    #a89098;
-    --text-white:    rgba(255, 255, 255, 0.9);
+    --text:          #0f172a;
+    --text-muted:    #334155;
+    --text-light:    #64748b;
+    --text-white:    rgba(255, 255, 255, 0.95);
 
-    --border:        rgba(156, 56, 79, 0.12);
-    --border-strong: rgba(156, 56, 79, 0.28);
+    --border:        rgba(2, 132, 199, 0.14);
+    --border-strong: rgba(2, 132, 199, 0.30);
 
-    --shadow-sm:     0 2px 8px rgba(107, 29, 41, 0.06);
-    --shadow-md:     0 6px 24px rgba(107, 29, 41, 0.11);
-    --shadow-lg:     0 16px 48px rgba(107, 29, 41, 0.15);
-    --shadow-xl:     0 24px 64px rgba(107, 29, 41, 0.18);
+    --shadow-sm:     0 2px 8px rgba(3, 64, 120, 0.06);
+    --shadow-md:     0 6px 24px rgba(3, 64, 120, 0.11);
+    --shadow-lg:     0 16px 48px rgba(3, 64, 120, 0.15);
+    --shadow-xl:     0 24px 64px rgba(3, 64, 120, 0.18);
 
     --radius-sm:     8px;
     --radius-md:     14px;
@@ -56,7 +57,7 @@
     --radius-xl:     28px;
 
     --mix-grad:      linear-gradient(135deg, var(--vinho-deep), var(--vinho));
-    --mix-glow:      linear-gradient(135deg, var(--vinho-glow), rgba(156, 56, 79, 0.12));
+    --mix-glow:      linear-gradient(135deg, var(--vinho-glow), rgba(2, 132, 199, 0.12));
 
     --ease:          cubic-bezier(0.25, 0.46, 0.45, 0.94);
     --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
@@ -78,9 +79,9 @@
 }
 
 @keyframes pulseSoft {
-    0%   { box-shadow: 0 0 0 0 rgba(156,56,79, 0.3); }
-    70%  { box-shadow: 0 0 0 12px rgba(156,56,79, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(156,56,79, 0); }
+    0%   { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.35); }
+    70%  { box-shadow: 0 0 0 12px rgba(2, 132, 199, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
 }
 
 @keyframes floatGentle {
@@ -127,8 +128,8 @@ body {
     line-height: 1.6;
     min-height: 100vh;
     
-    /* Aurora Background Effect */
-    background: linear-gradient(-45deg, #f0f6fc, #e1edfb, #e8f5ed, #f0f6fc);
+    /* Aurora Background Effect — Tons de Novembro Azul */
+    background: linear-gradient(-45deg, #f0f7ff, #e0f2fe, #dbeafe, #f0f9ff);
     background-size: 400% 400%;
     animation: aurora 20s var(--ease-smooth) infinite;
     background-attachment: fixed;
@@ -136,8 +137,8 @@ body {
 
 ::-webkit-scrollbar { width: 12px; height: 12px; }
 ::-webkit-scrollbar-track { background: #f1f5f9; }
-::-webkit-scrollbar-thumb { background: #9c384f; border-radius: 99px; border: 2px solid #f1f5f9; }
-::-webkit-scrollbar-thumb:hover { background: #6b1d29; }
+::-webkit-scrollbar-thumb { background: #0284c7; border-radius: 99px; border: 2px solid #f0f7ff; }
+::-webkit-scrollbar-thumb:hover { background: #034078; }
 
 /* ── Puzzle de fundo — canto superior direito ── */
 body::before {

@@ -357,7 +357,7 @@ function initCharts() {
         datasets: [{
           label: 'Conformidade Média (%)',
           data: [],
-          backgroundColor: '#9c384f',
+          backgroundColor: '#0284c7',
           borderRadius: 6
         }]
       },
@@ -1078,7 +1078,7 @@ function renderDuplasTable(duplas) {
           <div style="display:flex; align-items:center; gap:8px;">
             ${d.onlineAgora ? '<span class="duplas-live-dot" title="Auditor conectado agora" style="flex-shrink:0;"></span>' : ''}
             <div>
-              ${d.duplaNome ? `<span style="font-size:0.72rem; font-weight:800; background:#fce7eb; color:#6b1d29; padding:2px 7px; border-radius:6px; display:inline-block; margin-bottom:3px;">${escapeHtml(d.duplaNome)}</span>` : ''}
+              ${d.duplaNome ? `<span style="font-size:0.72rem; font-weight:800; background:#e0f2fe; color:#034078; padding:2px 7px; border-radius:6px; display:inline-block; margin-bottom:3px;">${escapeHtml(d.duplaNome)}</span>` : ''}
               <strong style="color:#0f172a; font-size:0.92rem; display:block;">${escapeHtml(d.auditor1_nome || "N/A")}</strong>
               <div style="font-size:0.8rem; color:#475569; display:flex; align-items:center; gap:4px; margin-top:2px;">
                 <i class="fas fa-user-group" style="color:var(--text-muted); font-size:0.75rem;"></i>
@@ -1247,8 +1247,8 @@ function atualizarContadorSetoresDupla() {
       countEl.style.background = '#fee2e2';
       countEl.style.color = '#b91c1c';
     } else {
-      countEl.style.background = '#fce7eb';
-      countEl.style.color = '#6b1d29';
+      countEl.style.background = '#e0f2fe';
+      countEl.style.color = '#034078';
     }
   }
 }

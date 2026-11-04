@@ -200,7 +200,7 @@
         datasets: [{
           data: totals,
           backgroundColor: [
-            '#4a0e1b', '#6b1d29', '#9c384f', '#c69214', '#dfa82a', '#059669', '#0284c7', '#d97706'
+            '#022c54', '#034078', '#0284c7', '#c69214', '#dfa82a', '#059669', '#0284c7', '#d97706'
           ],
           borderWidth: 2,
           borderColor: '#ffffff'

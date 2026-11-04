@@ -9,10 +9,10 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap');
     :root {
-      --vinho-deep: #6b1d29; --vinho: #9c384f; --vinho-light: #a85062; --vinho-glow: rgba(156,56,79,0.18);
-      --navy-deep: #6b1d29; --navy: #9c384f; --navy-light: #a85062; --navy-glow: rgba(156,56,79,0.18);
-      --bg: #f8fafc; --card: #ffffff; --text: #1a1e2e; --text-muted: #5a7a68; --border: rgba(156,56,79,0.12);
-      --shadow-sm: 0 2px 8px rgba(107,29,41,0.06); --shadow-md: 0 6px 24px rgba(107,29,41,0.10); --shadow-lg: 0 16px 48px rgba(107,29,41,0.14);
+      --vinho-deep: #034078; --vinho: #0284c7; --vinho-light: #38bdf8; --vinho-glow: rgba(2, 132, 199,0.18);
+      --navy-deep: #034078; --navy: #0284c7; --navy-light: #38bdf8; --navy-glow: rgba(2, 132, 199,0.18);
+      --bg: #f8fafc; --card: #ffffff; --text: #1a1e2e; --text-muted: #5a7a68; --border: rgba(2, 132, 199,0.12);
+      --shadow-sm: 0 2px 8px rgba(3, 64, 120,0.06); --shadow-md: 0 6px 24px rgba(3, 64, 120,0.10); --shadow-lg: 0 16px 48px rgba(3, 64, 120,0.14);
       --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --t: all 0.25s cubic-bezier(0.4,0,0.2,1);
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,7 +22,7 @@
     .admin-layout { display: flex; width: 100%; min-height: 100vh; }
 
     /* Sidebar */
-    .sidebar-admin { width: 280px; background: #50131d; color: white; display: flex; flex-direction: column; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-admin { width: 280px; background: #02244a; color: white; display: flex; flex-direction: column; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.08); }
     .sidebar-header { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.18); }
     .sidebar-logo { height: 42px; width: auto; object-fit: contain; filter: brightness(0) invert(1); }
     .sidebar-brand h3 { font-size: 0.95rem; font-weight: 800; letter-spacing: 0.04em; color: white; line-height: 1.15; }
@@ -32,14 +32,14 @@
     .nav-group-title { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.5); margin: 14px 10px 6px; }
 
     .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius-sm); color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.86rem; font-weight: 600; transition: var(--t); }
-    .nav-item i { font-size: 1rem; width: 20px; text-align: center; color: #fecdd3; transition: var(--t); }
+    .nav-item i { font-size: 1rem; width: 20px; text-align: center; color: #bae6fd; transition: var(--t); }
     .nav-item:hover { background: rgba(255,255,255,0.12); color: white; transform: translateX(3px); }
     .nav-item:hover i { color: #fde047; }
-    .nav-item.active { background: linear-gradient(90deg, #6b1d29, #9c384f); color: white; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.25); border-left: 3px solid #fde047; }
+    .nav-item.active { background: linear-gradient(90deg, #034078, #0284c7); color: white; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.25); border-left: 3px solid #fde047; }
 
     .sidebar-footer { padding: 16px; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.22); display: flex; align-items: center; justify-content: space-between; }
     .user-info { display: flex; align-items: center; gap: 10px; overflow: hidden; }
-    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: #6b1d29; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; color: #ffffff; border: 1.5px solid #fecdd3; }
+    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: #034078; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; color: #ffffff; border: 1.5px solid #bae6fd; }
     .user-name { font-size: 0.8rem; font-weight: 700; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
     .user-role { font-size: 0.68rem; color: #fde047; }
     .btn-logout-icon { color: #fca5a5; padding: 8px; border-radius: 8px; text-decoration: none; transition: var(--t); }
@@ -65,7 +65,7 @@
     .action-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--navy-light); }
     .action-card:hover::before { opacity: 1; }
     .card-top { display: flex; align-items: center; justify-content: space-between; }
-    .card-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(107,29,41,0.08); color: var(--navy-deep); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .card-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(3, 64, 120,0.08); color: var(--navy-deep); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
     .action-card:hover .card-icon { background: var(--navy); color: white; }
     .action-card h3 { font-size: 0.98rem; font-weight: 800; color: var(--text); }
     .action-card p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.35; }
@@ -137,7 +137,7 @@
           <span>Painel de Gestão da Intranet</span>
         </div>
         <div class="topbar-actions">
-          <a href="/" target="_blank" style="font-size:0.82rem;font-weight:700;color:var(--navy-deep);text-decoration:none;display:flex;align-items:center;gap:6px;background:#fff1f2;padding:7px 14px;border-radius:99px;border:1px solid #fecdd3;">
+          <a href="/" target="_blank" style="font-size:0.82rem;font-weight:700;color:var(--navy-deep);text-decoration:none;display:flex;align-items:center;gap:6px;background:#fff1f2;padding:7px 14px;border-radius:99px;border:1px solid #bae6fd;">
             <i class="fas fa-external-link-alt"></i> Ver Portal Público
           </a>
         </div>

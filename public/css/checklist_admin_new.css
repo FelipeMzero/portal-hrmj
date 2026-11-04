@@ -8,12 +8,12 @@
 
 :root {
   /* Paleta Vinho HRMJ */
-  --vinho:          #9c384f;
-  --vinho-deep:     #6b1d29;
+  --vinho:          #0284c7;
+  --vinho-deep:     #034078;
   --vinho-darkest:  #420f18;
   --vinho-light:    #b94b63;
-  --vinho-glow:     rgba(156, 56, 79, 0.16);
-  --vinho-faint:    rgba(156, 56, 79, 0.05);
+  --vinho-glow:     rgba(2, 132, 199, 0.16);
+  --vinho-faint:    rgba(2, 132, 199, 0.05);
 
   /* Dourado Real HRMJ */
   --dourado:        #c69214;
@@ -47,10 +47,10 @@
 
   /* Sombras & Arredondamentos */
   --shadow-xs:      0 1px 3px rgba(15, 23, 42, 0.04);
-  --shadow-sm:      0 2px 8px rgba(107, 29, 41, 0.05);
-  --shadow-md:      0 6px 20px rgba(107, 29, 41, 0.08);
-  --shadow-lg:      0 12px 36px rgba(107, 29, 41, 0.12);
-  --shadow-xl:      0 24px 60px rgba(107, 29, 41, 0.18);
+  --shadow-sm:      0 2px 8px rgba(3, 64, 120, 0.05);
+  --shadow-md:      0 6px 20px rgba(3, 64, 120, 0.08);
+  --shadow-lg:      0 12px 36px rgba(3, 64, 120, 0.12);
+  --shadow-xl:      0 24px 60px rgba(3, 64, 120, 0.18);
 
   --radius-sm:      8px;
   --radius-md:      12px;
@@ -82,7 +82,7 @@ input, select, textarea, button {
    1. Cabeçalho Executivo do Painel
    ───────────────────────────────────────────────────────────── */
 .admin-header {
-  background: linear-gradient(135deg, #420f18 0%, #6b1d29 55%, #9c384f 100%);
+  background: linear-gradient(135deg, #022c54 0%, #034078 55%, #0284c7 100%);
   color: #ffffff;
   padding: 1.25rem 1.75rem;
   box-shadow: 0 4px 24px rgba(66, 15, 24, 0.28);
@@ -237,7 +237,7 @@ input, select, textarea, button {
 .kpi-card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-md);
-  border-color: rgba(156, 56, 79, 0.25);
+  border-color: rgba(2, 132, 199, 0.25);
 }
 
 .kpi-card-info h3 {
@@ -331,7 +331,7 @@ input, select, textarea, button {
   align-items: center;
   justify-content: center;
   font-size: 1.15rem;
-  border: 1px solid rgba(156, 56, 79, 0.15);
+  border: 1px solid rgba(2, 132, 199, 0.15);
   flex-shrink: 0;
 }
 
@@ -426,7 +426,7 @@ input, select, textarea, button {
   background: linear-gradient(135deg, var(--vinho-deep), var(--vinho));
   color: #ffffff;
   border-color: var(--vinho-deep);
-  box-shadow: 0 3px 10px rgba(107, 29, 41, 0.25);
+  box-shadow: 0 3px 10px rgba(3, 64, 120, 0.25);
 }
 
 .filter-btn-quick.active i {
@@ -578,7 +578,7 @@ input, select, textarea, button {
 .summary-pill.period {
   background: var(--vinho-faint);
   color: var(--vinho-deep);
-  border: 1px solid rgba(156, 56, 79, 0.15);
+  border: 1px solid rgba(2, 132, 199, 0.15);
 }
 
 .summary-pill.period i {
@@ -631,13 +631,13 @@ input, select, textarea, button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  box-shadow: 0 2px 8px rgba(107, 29, 41, 0.25);
+  box-shadow: 0 2px 8px rgba(3, 64, 120, 0.25);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-apply-filter:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(107, 29, 41, 0.35);
+  box-shadow: 0 4px 14px rgba(3, 64, 120, 0.35);
 }
 
 .btn-apply-filter:active {
@@ -684,13 +684,13 @@ input, select, textarea, button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  box-shadow: 0 2px 8px rgba(107, 29, 41, 0.25);
+  box-shadow: 0 2px 8px rgba(3, 64, 120, 0.25);
   transition: all 0.2s ease;
 }
 
 .btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(107, 29, 41, 0.35);
+  box-shadow: 0 4px 14px rgba(3, 64, 120, 0.35);
 }
 
 .btn-export {
@@ -829,7 +829,7 @@ input, select, textarea, button {
 }
 
 .chk-table tbody tr:hover td {
-  background: #fdf2f4;
+  background: #f0f7ff;
 }
 
 .chk-table tfoot tr td {
@@ -1083,7 +1083,7 @@ input, select, textarea, button {
 }
 
 .duplas-table tbody tr:hover td {
-  background: #fdf2f4;
+  background: #f0f7ff;
 }
 
 /* Badges das Duplas */

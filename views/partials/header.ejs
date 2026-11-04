@@ -1,4 +1,4 @@
-<header class="main-portal-header" style="background:linear-gradient(135deg, #6b1d29 0%, #9c384f 100%); padding:0; box-shadow:0 4px 28px rgba(107,29,41,0.35); position:sticky; top:0; z-index:900; border-bottom:1px solid rgba(255,255,255,0.12);">
+<header class="main-portal-header" style="background:linear-gradient(135deg, #034078 0%, #0284c7 100%); padding:0; box-shadow:0 4px 28px rgba(3,64,120,0.35); position:sticky; top:0; z-index:900; border-bottom:1px solid rgba(255,255,255,0.12);">
   <div class="header-flex" style="display:flex; justify-content:space-between; align-items:center; width:94%; max-width:1400px; margin:0 auto; height:72px;">
     <!-- Identificação Institucional & Breadcrumbs -->
     <div class="header-ribbon" style="display:flex; align-items:center; gap:14px;">
@@ -10,7 +10,9 @@
       <div class="header-breadcrumbs-tag" style="display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:700; color:rgba(255,255,255,0.85); background:rgba(0,0,0,0.22); padding:5px 12px; border-radius:99px; border:1px solid rgba(255,255,255,0.18);">
         <span>Portal institucional</span>
         <i class="fas fa-chevron-right" style="font-size:0.6rem; opacity:0.6;"></i>
-        <span style="color:#fde047;" id="headerCurrentPage">Início</span>
+        <span style="color:#7dd3fc;" id="headerCurrentPage">Início</span>
+        <span style="opacity:0.4;">|</span>
+        <span style="display:inline-flex; align-items:center; gap:5px; color:#ffffff;"><i class="fas fa-ribbon" style="color:#38bdf8;"></i> Novembro Azul</span>
       </div>
     </div>
 
@@ -44,12 +46,12 @@
       <div style="position:relative; display:inline-block;">
         <button id="btnNotif" class="nav-link-talentos" onclick="toggleNotifications()" title="Notificações & Pendências" style="cursor:pointer; position:relative; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); color:white; padding:7px 12px; border-radius:99px;">
           <i class="fas fa-bell"></i>
-          <span id="notifBadge" style="display:none; position:absolute; top:-4px; right:-4px; background:#dc2626; color:white; font-size:0.65rem; font-weight:900; padding:2px 6px; border-radius:99px; border:2px solid #6b1d29;">0</span>
+          <span id="notifBadge" style="display:none; position:absolute; top:-4px; right:-4px; background:#dc2626; color:white; font-size:0.65rem; font-weight:900; padding:2px 6px; border-radius:99px; border:2px solid #034078;">0</span>
         </button>
 
         <div id="dropdownNotif" style="display:none; position:absolute; right:0; top:42px; width:320px; background:white; color:#1e293b; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.2); border:1px solid rgba(0,0,0,0.1); z-index:99999; padding:12px; font-family:'Outfit',sans-serif;">
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:8px;">
-            <strong style="font-size:0.85rem; color:#0f172a;"><i class="fas fa-bell" style="color:#9c384f;"></i> Pendências Huddle</strong>
+            <strong style="font-size:0.85rem; color:#0f172a;"><i class="fas fa-bell" style="color:#0284c7;"></i> Pendências Huddle</strong>
             <span id="notifCountLabel" style="font-size:0.7rem; font-weight:700; color:#64748b;">0 pendências</span>
           </div>
           <div id="notifListContainer" style="max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
@@ -60,7 +62,7 @@
 
       <!-- Perfil / Iniciais: HR -->
       <div style="display:flex; align-items:center; gap:6px; margin-left:4px;" title="Hospital Regional Menino Jesus">
-        <div style="width:34px; height:34px; border-radius:50%; background:#ffffff; color:#6b1d29; font-weight:900; font-size:0.82rem; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.2); border:2px solid #fecdd3;">
+        <div style="width:34px; height:34px; border-radius:50%; background:#ffffff; color:#034078; font-weight:900; font-size:0.82rem; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.2); border:2px solid #bae6fd;">
           <%= (typeof user !== 'undefined' && user && user.username) ? user.username.slice(0, 2).toUpperCase() : 'HR' %>
         </div>
       </div>
@@ -91,7 +93,7 @@
   <div style="background:white; width:100%; max-width:580px; border-radius:18px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.3); overflow:hidden; border:1px solid rgba(0,0,0,0.1); animation:fadeSlideUp 0.25s ease;">
     <div style="padding:18px 24px; border-bottom:1px solid #e2e8f0; background:#f8faf9; display:flex; align-items:center; justify-content:space-between;">
       <div style="display:flex; align-items:center; gap:12px;">
-        <div style="width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,#6b1d29,#9c384f); color:white; display:flex; align-items:center; justify-content:center; font-size:1.15rem; box-shadow:0 4px 12px rgba(107,29,41,0.25);">
+        <div style="width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,#034078,#0284c7); color:white; display:flex; align-items:center; justify-content:center; font-size:1.15rem; box-shadow:0 4px 12px rgba(3,64,120,0.25);">
           <i class="fas fa-desktop"></i>
         </div>
         <div>
@@ -104,14 +106,14 @@
 
     <div style="padding:22px 24px;">
       <!-- Seção Minha Estação -->
-      <div style="background:#fdf2f4; border:1px solid #fecdd3; border-radius:12px; padding:14px 16px; margin-bottom:18px;">
-        <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#6b1d29; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+      <div style="background:#f0f7ff; border:1px solid #bae6fd; border-radius:12px; padding:14px 16px; margin-bottom:18px;">
+        <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#034078; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
           <i class="fas fa-laptop-code"></i> Dados da Estação do Colaborador
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:0.84rem;">
           <div>
             <span style="color:#64748b; font-size:0.73rem; display:block;">Endereço IP:</span>
-            <strong style="color:#6b1d29; font-family:monospace; font-size:0.92rem;"><%= headerIp %></strong>
+            <strong style="color:#034078; font-family:monospace; font-size:0.92rem;"><%= headerIp %></strong>
           </div>
           <div>
             <span style="color:#64748b; font-size:0.73rem; display:block;">Segmento de Rede:</span>
@@ -133,7 +135,7 @@
       </div>
 
       <div id="diagnosticoLoading" style="text-align:center; padding:24px 10px; display:none;">
-        <i class="fas fa-spinner fa-spin" style="font-size:2rem; color:#9c384f;"></i>
+        <i class="fas fa-spinner fa-spin" style="font-size:2rem; color:#0284c7;"></i>
         <div style="margin-top:10px; font-weight:700; font-size:0.88rem; color:#475569;">Verificando alcance dos sistemas e servidores...</div>
       </div>
 
@@ -196,7 +198,7 @@
       </div>
 
       <div style="margin-top:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-        <button onclick="carregarDiagnosticoRede()" style="background:linear-gradient(135deg, #6b1d29, #9c384f); color:white; border:none; padding:10px 22px; border-radius:99px; font-size:0.85rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 4px 12px rgba(107,29,41,0.25);">
+        <button onclick="carregarDiagnosticoRede()" style="background:linear-gradient(135deg, #034078, #0284c7); color:white; border:none; padding:10px 22px; border-radius:99px; font-size:0.85rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 4px 12px rgba(3,64,120,0.25);">
           <i class="fas fa-rotate"></i> Testar novamente
         </button>
         <span style="font-size:0.73rem; color:#64748b; font-style:italic;">
@@ -211,7 +213,7 @@
 <div id="modalGlobalSearch" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(6px); z-index:999999; align-items:flex-start; justify-content:center; padding-top:80px; font-family:'Outfit',sans-serif;">
   <div style="background:white; width:90%; max-width:640px; border-radius:16px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.3); overflow:hidden; border:1px solid rgba(0,0,0,0.1); animation:fadeSlideUp 0.25s ease;">
     <div style="display:flex; align-items:center; padding:14px 18px; border-bottom:1px solid #e2e8f0; background:#f8faf9; gap:12px;">
-      <i class="fas fa-magnifying-glass" style="color:#9c384f; font-size:1.1rem;"></i>
+      <i class="fas fa-magnifying-glass" style="color:#0284c7; font-size:1.1rem;"></i>
       <input type="text" id="globalSearchInput" placeholder="Buscar ramais, documentos, módulos ou demandas Huddle..." style="flex:1; border:none; background:transparent; outline:none; font-family:'Outfit',sans-serif; font-size:0.95rem; font-weight:600; color:#0f172a;">
       <kbd style="font-size:0.7rem; background:#e2e8f0; color:#475569; padding:3px 7px; border-radius:6px; font-weight:700;">ESC</kbd>
     </div>
@@ -358,7 +360,7 @@
                 html += `
                   <a href="${item.url}" style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:8px; text-decoration:none; background:#f8faf9; border:1px solid #e2e8f0; transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8faf9'">
                     <div style="display:flex; align-items:center; gap:12px;">
-                      <div style="width:34px; height:34px; border-radius:8px; background:rgba(156,56,79,0.08); color:#9c384f; display:flex; align-items:center; justify-content:center;">
+                      <div style="width:34px; height:34px; border-radius:8px; background:rgba(2,132,199,0.1); color:#0284c7; display:flex; align-items:center; justify-content:center;">
                         <i class="${item.icon || 'fas fa-link'}"></i>
                       </div>
                       <div>
