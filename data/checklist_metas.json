@@ -626,7 +626,7 @@
         "padrao": "Não se Aplica",
         "originalId": "r89e49819e0644239acf75141f16e2269",
         "numeroGlobal": 42,
-        "tituloOriginal": "1.O prontuário contém identificação completa do paciente (nome, data de nascimento, número do prontuário)?"
+        "tituloOriginal": "1. O prontuário contém identificação completa do paciente (nome, data de nascimento, número do prontuário)?"
       },
       {
         "id": "q_meta4_2",
