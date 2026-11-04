@@ -210,6 +210,16 @@
             <button type="button" class="filter-btn-quick" data-period="todos" onclick="setQuickPeriod('todos', this)" title="Todo o histórico de auditorias">
               <i class="fas fa-infinity"></i> Todos
             </button>
+            <div style="display:inline-flex; align-items:center; margin-left:4px;">
+              <select id="filterMonthSelect" class="filter-select-month" onchange="onSelectMonthYear(this.value)" title="Selecionar ciclo mensal específico">
+                <option value="">📅 Mês específico...</option>
+                <% if (typeof availableMonths !== 'undefined' && Array.isArray(availableMonths)) { %>
+                  <% availableMonths.forEach(m => { %>
+                    <option value="<%= m.value %>" <%= m.selected ? 'selected' : '' %>><%= m.label %></option>
+                  <% }) %>
+                <% } %>
+              </select>
+            </div>
           </div>
         </div>
 

@@ -121,13 +121,23 @@ function normalizeKey(str) {
 function resolveCanonicalAuditor(id) {
   let searchStr = id;
   let fallbackName = id;
+  let nameStr = '';
   if (typeof id === 'object' && id !== null) {
     searchStr = id.username || id.name || '';
-    fallbackName = id.name || searchStr;
+    fallbackName = id.name || id.fullName || searchStr;
+    nameStr = id.name || id.fullName || id.displayName || '';
   }
   const cached = adSearch.loadCachedUsers() || [];
   const clean = cleanU(searchStr);
-  const found = cached.find(u => cleanU(u.username) === clean) || cached.find(u => normalizeKey(u.name) === normalizeKey(searchStr));
+  const cleanName = normalizeKey(nameStr || fallbackName);
+
+  let found = cached.find(u => cleanU(u.username) === clean);
+  if (!found && clean) {
+    found = cached.find(u => normalizeKey(u.name) === clean || normalizeKey(u.fullName) === clean || normalizeKey(u.shortName) === clean);
+  }
+  if (!found && cleanName) {
+    found = cached.find(u => normalizeKey(u.name) === cleanName || normalizeKey(u.fullName) === cleanName || normalizeKey(u.shortName) === cleanName);
+  }
   return found || { username: clean, name: fallbackName };
 }
 
@@ -635,32 +645,77 @@ function getPairSessionData(req) {
 }
 
 function getAllChecklistAuditoriasHistorical() {
-  let all = getChecklistAuditoriasCombined();
+  const auditMap = new Map();
+
+  // 1. Current combined audits (including drafts)
+  const current = getChecklistAuditoriasCombined();
+  current.forEach(a => {
+    if (a && a.id) auditMap.set(String(a.id), a);
+  });
+
+  // 2. Archive files in data/archive
   const archiveDir = path.join(__dirname, '../data/archive');
   if (fs.existsSync(archiveDir)) {
-    const files = fs.readdirSync(archiveDir);
-    for (const f of files) {
-      if (f.startsWith('checklist_seguranca_') && f.endsWith('.json')) {
-        try {
-          const arqData = fs.readFileSync(path.join(archiveDir, f), 'utf8');
-          const arq = JSON.parse(arqData);
-          if (arq && Array.isArray(arq.auditorias)) {
-            all = all.concat(arq.auditorias);
-          }
-        } catch (e) {}
+    try {
+      const files = fs.readdirSync(archiveDir);
+      for (const f of files) {
+        if (f.startsWith('checklist_seguranca_') && f.endsWith('.json')) {
+          try {
+            const arqData = fs.readFileSync(path.join(archiveDir, f), 'utf8');
+            const arq = JSON.parse(arqData);
+            if (arq && Array.isArray(arq.auditorias)) {
+              arq.auditorias.forEach(a => {
+                if (a && a.id && !auditMap.has(String(a.id))) {
+                  auditMap.set(String(a.id), a);
+                }
+              });
+            }
+          } catch (e) {}
+        }
       }
-    }
+    } catch (e) {}
   }
-  return all;
+
+  // 3. Fallback from Prisma DataStore cache if available
+  try {
+    const ds = dbAdapter.readJSON(CHECKLIST_DATA_PATH, null);
+    if (ds && Array.isArray(ds.auditorias)) {
+      ds.auditorias.forEach(a => {
+        if (a && a.id && !auditMap.has(String(a.id))) {
+          auditMap.set(String(a.id), a);
+        }
+      });
+    }
+  } catch (e) {}
+
+  return Array.from(auditMap.values());
 }
 
 // ── getDuplasStatusOverview ────────────────────────────────────────────────────
-function getDuplasStatusOverview(filterDate = null) {
-  const allAudits = getChecklistAuditorias();
+function getDuplasStatusOverview(data_inicio = null, data_fim = null, filterDate = null) {
+  const allAudits = getAllChecklistAuditoriasHistorical();
   const allSessions = getChecklistSessions() || {};
   const nowInfo = getLocalDateTime();
   const todayStr = nowInfo.dateStr || new Date().toISOString().slice(0, 10);
-  const activeDate = (filterDate && filterDate !== 'todos' && filterDate !== 'ciclo') ? filterDate : null;
+
+  function isAuditInDateRange(audit) {
+    const aDate = audit.data || (audit.dataHora ? audit.dataHora.slice(0, 10) : '');
+    if (!aDate) return false;
+    if (filterDate && filterDate !== 'todos' && filterDate !== 'ciclo') {
+      if (filterDate.length === 7) {
+        if (!aDate.startsWith(filterDate)) return false;
+      } else if (aDate !== filterDate) {
+        return false;
+      }
+    }
+    if (data_inicio && aDate < data_inicio) return false;
+    if (data_fim && aDate > data_fim) return false;
+    return true;
+  }
+
+  const isTodayInRange = (!data_inicio && !data_fim && !filterDate) || 
+    (filterDate === 'todos' || filterDate === 'ciclo') ||
+    isAuditInDateRange({ data: todayStr });
 
   const duplasMap = new Map();
 
@@ -668,8 +723,8 @@ function getDuplasStatusOverview(filterDate = null) {
   const configuredDuplas = getChecklistDuplasConfig();
   configuredDuplas.forEach(cfg => {
     if (cfg.ativo === false) return;
-    const c1 = resolveCanonicalAuditor(cfg.membro1?.username || cfg.membro1?.name);
-    const c2 = resolveCanonicalAuditor(cfg.membro2?.username || cfg.membro2?.name);
+    const c1 = resolveCanonicalAuditor(cfg.membro1 || cfg.membro1?.username || cfg.membro1?.name);
+    const c2 = resolveCanonicalAuditor(cfg.membro2 || cfg.membro2?.username || cfg.membro2?.name);
     const u1 = cleanU(c1.username || cfg.membro1?.username);
     const u2 = cleanU(c2.username || cfg.membro2?.username);
     const key = getPairSessionKey(u1, u2);
@@ -688,7 +743,8 @@ function getDuplasStatusOverview(filterDate = null) {
       setoresAuditados: new Set(), setoresAuditadosHoje: new Set(),
       setorAtual: '', taxas: [], ultimaAtividade: '',
       status: 'aguardando', statusDesc: 'Aguardando Início',
-      emPreenchimentoAgora: false, itensRascunho: 0, onlineAgora: false, lastTs: 0
+      emPreenchimentoAgora: false, itensRascunho: 0, onlineAgora: false, lastTs: 0,
+      isConfigured: true
     });
   });
 
@@ -724,14 +780,17 @@ function getDuplasStatusOverview(filterDate = null) {
       if (u1c && u2c && u1c !== u2c) {
         const key = getPairSessionKey(u1c, u2c);
         d = {
-          duplaKey: key, dupla_identificador: key, duplaConfigId: null, duplaNumero: 99, duplaNome: null,
-          setoresVinculados: [], auditor1_username: u1c, auditor1_nome: a.auditor1_nome || c1.name || u1c,
+          duplaKey: key, dupla_identificador: key, duplaConfigId: null, duplaNumero: 99,
+          duplaNome: `${a.auditor1_nome || c1.name || u1c} & ${a.auditor2_nome || c2.name || u2c}`,
+          setoresVinculados: [],
+          auditor1_username: u1c, auditor1_nome: a.auditor1_nome || c1.name || u1c,
           auditor2_username: u2c, auditor2_nome: a.auditor2_nome || c2.name || u2c,
           auditoriasCiclo: 0, auditoriasHoje: 0, auditoriasTotal: 0,
           auditor1Count: 0, auditor2Count: 0, auditor1CountHoje: 0, auditor2CountHoje: 0,
           setoresMap: {}, setoresMapHoje: {}, setoresAuditados: new Set(), setoresAuditadosHoje: new Set(),
           setorAtual: '', taxas: [], ultimaAtividade: '', status: 'aguardando',
-          statusDesc: 'Aguardando Início', emPreenchimentoAgora: false, itensRascunho: 0, onlineAgora: false, lastTs: 0
+          statusDesc: 'Aguardando Início', emPreenchimentoAgora: false, itensRascunho: 0, onlineAgora: false, lastTs: 0,
+          isConfigured: false
         };
         duplasMap.set(key, d);
       }
@@ -739,7 +798,7 @@ function getDuplasStatusOverview(filterDate = null) {
     if (!d) return;
 
     d.auditoriasTotal++;
-    const isTargetDate = !activeDate || (aDate === activeDate);
+    const isTargetDate = isAuditInDateRange(a);
     if (isTargetDate) {
       d.auditoriasCiclo++;
       const avalU = cleanU(a.auditor_avaliador_username || a.auditor1_username);
@@ -753,6 +812,12 @@ function getDuplasStatusOverview(filterDate = null) {
       d.setoresMap[s].total++;
       if (isA1) d.setoresMap[s].a1++;
       else d.setoresMap[s].a2++;
+      if (a.estatisticas && a.estatisticas.taxaGeral != null) d.taxas.push(a.estatisticas.taxaGeral);
+      const ts = new Date(a.dataHora || a.data || 0).getTime();
+      if (!d.lastTs || ts > d.lastTs) {
+        d.lastTs = ts;
+        d.ultimaAtividade = a.hora ? (a.data_formatada || a.data) + ' ' + a.hora : (a.dataHora || a.data);
+      }
     }
 
     if (aDate === todayStr) {
@@ -768,33 +833,28 @@ function getDuplasStatusOverview(filterDate = null) {
       if (isA1) d.setoresMapHoje[s].a1++;
       else d.setoresMapHoje[s].a2++;
     }
-
-    if (a.estatisticas && a.estatisticas.taxaGeral != null) d.taxas.push(a.estatisticas.taxaGeral);
-    const ts = new Date(a.dataHora || a.data || 0).getTime();
-    if (!d.lastTs || ts > d.lastTs) {
-      d.lastTs = ts;
-      d.ultimaAtividade = a.hora ? (a.data_formatada || a.data) + ' ' + a.hora : (a.dataHora || a.data);
-    }
   });
 
-  // 3. Processar sessões ativas
-  Object.entries(allSessions).forEach(([sKey, s]) => {
-    if (!s) return;
-    const u1 = s.auditorA && s.auditorA.username;
-    const u2 = s.auditorB && s.auditorB.username;
-    if (!u1 || !u2) return;
-    const d = findDuplaEntry(u1, u2);
-    if (!d) return;
-    if (!d.setorAtual && s.setor) d.setorAtual = s.setor;
-    const respA = Object.keys((s.auditorA && s.auditorA.respostas) || {}).length;
-    const respB = Object.keys((s.auditorB && s.auditorB.respostas) || {}).length;
-    d.itensRascunho = Math.max(d.itensRascunho, respA, respB);
-    const now = Date.now();
-    const lastA = s.auditorA?.lastSeen || 0;
-    const lastB = s.auditorB?.lastSeen || 0;
-    if ((now - lastA) < 90000 || (now - lastB) < 90000) d.onlineAgora = true;
-    if (d.itensRascunho > 0) d.emPreenchimentoAgora = true;
-  });
+  // 3. Processar sessões ativas (somente se o dia de hoje estiver no período filtrado)
+  if (isTodayInRange) {
+    Object.entries(allSessions).forEach(([sKey, s]) => {
+      if (!s) return;
+      const u1 = s.auditorA && s.auditorA.username;
+      const u2 = s.auditorB && s.auditorB.username;
+      if (!u1 || !u2) return;
+      const d = findDuplaEntry(u1, u2);
+      if (!d) return;
+      if (!d.setorAtual && s.setor) d.setorAtual = s.setor;
+      const respA = Object.keys((s.auditorA && s.auditorA.respostas) || {}).length;
+      const respB = Object.keys((s.auditorB && s.auditorB.respostas) || {}).length;
+      d.itensRascunho = Math.max(d.itensRascunho, respA, respB);
+      const now = Date.now();
+      const lastA = s.auditorA?.lastSeen || 0;
+      const lastB = s.auditorB?.lastSeen || 0;
+      if ((now - lastA) < 90000 || (now - lastB) < 90000) d.onlineAgora = true;
+      if (d.itensRascunho > 0) d.emPreenchimentoAgora = true;
+    });
+  }
 
   // 4. Construir resultado
   const result = [];
@@ -810,6 +870,9 @@ function getDuplasStatusOverview(filterDate = null) {
         n1Lower.includes('teste') || n2Lower.includes('teste') ||
         u1Lower === 'imp.user' || u2Lower === 'imp.user' ||
         u1Lower === 'admin' || u2Lower === 'admin') return;
+
+    // Se a dupla é apenas histórica (não está configurada atualmente) e teve 0 auditorias no período filtrado, ignora
+    if (!d.isConfigured && d.auditoriasCiclo === 0) return;
 
     const irregularidades = [];
     const totalAudits = d.auditoriasCiclo;
@@ -863,7 +926,13 @@ function getDuplasStatusOverview(filterDate = null) {
     });
   });
 
-  result.sort((a, b) => (a.duplaNumero || 999) - (b.duplaNumero || 999));
+  // Prioriza duplas com auditorias no período filtrado; caso empatado, ordena por duplaNumero
+  result.sort((a, b) => {
+    if (b.auditoriasCiclo > 0 && a.auditoriasCiclo === 0) return 1;
+    if (a.auditoriasCiclo > 0 && b.auditoriasCiclo === 0) return -1;
+    if (b.auditoriasCiclo !== a.auditoriasCiclo && b.auditoriasCiclo > 0 && a.auditoriasCiclo > 0) return b.auditoriasCiclo - a.auditoriasCiclo;
+    return (a.duplaNumero || 999) - (b.duplaNumero || 999);
+  });
   return result;
 }
 
@@ -2024,33 +2093,44 @@ router.get('/admin', requireChecklistAdmin, async (req, res) => {
   const nowInfo    = getLocalDateTime();
   const monthRange = getCurrentMonthRange();
   const metas      = getChecklistMetas();
-  const duplasStatus = getDuplasStatusOverview();
   const totalAdUsers = await prisma.portalUser.count().catch(() => adSearch.loadCachedUsers().length);
 
-  // Obter auditorias combinadas (incluindo rascunhos)
-  const allAuditorias = getChecklistAuditoriasCombined();
-  
-  // Filtrar por padrão pelo MÊS ATUAL para exibição inicial no admin
-  const auditoriasDoMes = allAuditorias.filter(a => {
+  // Obter todas as auditorias históricas (deduplicadas, incluindo rascunhos)
+  const allAuditorias = getAllChecklistAuditoriasHistorical();
+
+  // Determinar o intervalo inicial (suporta query params ou padrão para o mês atual)
+  let defaultDataInicio = req.query.data_inicio || monthRange.data_inicio;
+  let defaultDataFim    = req.query.data_fim    || monthRange.data_fim;
+
+  const duplasStatus = getDuplasStatusOverview(defaultDataInicio, defaultDataFim);
+
+  // Lista dinâmica de meses disponíveis para o filtro rápido por mês/ano
+  const monthsSet = new Set();
+  const curMonthKey = (nowInfo.dateStr || new Date().toISOString().slice(0, 10)).slice(0, 7);
+  monthsSet.add(curMonthKey);
+  allAuditorias.forEach(a => {
     const d = a.data || (a.dataHora ? a.dataHora.slice(0, 10) : '');
-    return !d || (d >= monthRange.data_inicio && d <= monthRange.data_fim);
+    if (d && d.length >= 7) monthsSet.add(d.slice(0, 7));
+  });
+  const monthNamesPt = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const availableMonths = Array.from(monthsSet).sort().reverse().map(m => {
+    const [y, mm] = m.split('-');
+    const mIdx = parseInt(mm, 10) - 1;
+    const name = monthNamesPt[mIdx] || mm;
+    const isCur = m === curMonthKey;
+    return {
+      value: m,
+      label: `${name} / ${y}${isCur ? ' (Mês Atual)' : ''}`,
+      selected: m === (defaultDataInicio ? defaultDataInicio.slice(0, 7) : curMonthKey)
+    };
   });
 
-  const hasMonthAudits = auditoriasDoMes.some(a => a.status !== 'inativo' && !a.isDraft && a.status !== 'em_andamento');
-  const auditoriasExibir = hasMonthAudits ? auditoriasDoMes : allAuditorias;
-
-  let defaultDataInicio = monthRange.data_inicio;
-  let defaultDataFim = monthRange.data_fim;
-  if (!hasMonthAudits && allAuditorias.length > 0) {
-    const allDates = allAuditorias
-      .map(a => a.data || (a.dataHora ? a.dataHora.slice(0, 10) : ''))
-      .filter(Boolean)
-      .sort();
-    if (allDates.length > 0) {
-      defaultDataInicio = allDates[0];
-      defaultDataFim = allDates[allDates.length - 1];
-    }
-  }
+  // Filtrar auditorias para a exibição inicial
+  const auditoriasDoRange = allAuditorias.filter(a => {
+    const d = a.data || (a.dataHora ? a.dataHora.slice(0, 10) : '');
+    return !d || (d >= defaultDataInicio && d <= defaultDataFim);
+  });
+  const auditoriasExibir = auditoriasDoRange;
 
   // Calcula KPIs para o painel admin (usando auditoriasExibir)
   const auditoriasAtivas = auditoriasExibir.filter(a => a.status !== 'inativo' && !a.isDraft && a.status !== 'em_andamento');
@@ -2108,6 +2188,7 @@ router.get('/admin', requireChecklistAdmin, async (req, res) => {
     duplas: duplasStatus,
     duplasStatus,
     duplasConfig,
+    availableMonths,
     auditoriasAbertas: getChecklistConfig().auditoriasAbertas,
     hospitalSetores: HOSPITAL_SETORES,
     hoje: nowInfo.displayDate,
@@ -2132,8 +2213,11 @@ router.get('/admin', requireChecklistAdmin, async (req, res) => {
 
 // ── 15. Admin APIs: KPIs & Analytics ─────────────────────────────────────────
 router.get('/admin/api/duplas-status', requireChecklistAdmin, (req, res) => {
-  const date = (req.query.date && req.query.date !== 'todos' && req.query.date !== 'ciclo') ? req.query.date : null;
-  const duplas = getDuplasStatusOverview(date);
+  let { data_inicio, data_fim, periodo, date } = req.query;
+  const resolved = resolvePeriodRange(periodo, data_inicio, data_fim);
+  data_inicio = resolved.data_inicio;
+  data_fim    = resolved.data_fim;
+  const duplas = getDuplasStatusOverview(data_inicio, data_fim, date);
   res.json({ success: true, duplas });
 });
 
@@ -2292,7 +2376,7 @@ router.get('/admin/api/kpis', requireChecklistAdmin, (req, res) => {
 
 // ── Admin: Detalhes da Auditoria (API) ───────────────────────────────────────
 router.get('/admin/api/auditoria/:id', requireChecklistAdmin, (req, res) => {
-  const auditorias = getChecklistAuditoriasCombined();
+  const auditorias = getAllChecklistAuditoriasHistorical();
   const auditId = req.params.id;
   const audit = auditorias.find(a => a.id === auditId);
   

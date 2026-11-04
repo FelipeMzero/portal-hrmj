@@ -160,18 +160,22 @@ window.setQuickPeriod = function(period, btn) {
 
   const inputInicio = document.getElementById('filterDataInicio');
   const inputFim = document.getElementById('filterDataFim');
+  const monthSelect = document.getElementById('filterMonthSelect');
 
   if (period === 'hoje') {
     inputInicio.value = todayStr;
     inputFim.value = todayStr;
+    if (monthSelect) monthSelect.value = '';
   } else if (period === '7dias') {
     const d7 = new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000));
     inputInicio.value = d7.toISOString().slice(0, 10);
     inputFim.value = todayStr;
+    if (monthSelect) monthSelect.value = '';
   } else if (period === 'mes') {
     const lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate();
     inputInicio.value = `${yyyy}-${mm}-01`;
     inputFim.value = `${yyyy}-${mm}-${String(lastDay).padStart(2, '0')}`;
+    if (monthSelect) monthSelect.value = `${yyyy}-${mm}`;
   } else if (period === 'mes_anterior') {
     const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     const py = prevMonth.getFullYear();
@@ -179,17 +183,51 @@ window.setQuickPeriod = function(period, btn) {
     const pLast = new Date(py, prevMonth.getMonth() + 1, 0).getDate();
     inputInicio.value = `${py}-${pm}-01`;
     inputFim.value = `${py}-${pm}-${String(pLast).padStart(2, '0')}`;
+    if (monthSelect) monthSelect.value = `${py}-${pm}`;
   } else if (period === 'todos') {
     inputInicio.value = '';
     inputFim.value = '';
+    if (monthSelect) monthSelect.value = '';
   }
 
   loadKpis(period === 'todos' ? 'todos' : null);
 };
 
+// Seletor rápido de ciclo mensal histórico
+window.onSelectMonthYear = function(monthVal) {
+  if (!monthVal) return;
+  const parts = monthVal.split('-');
+  if (parts.length !== 2) return;
+  const yyyy = parseInt(parts[0], 10);
+  const mm = parseInt(parts[1], 10);
+  const lastDay = new Date(yyyy, mm, 0).getDate();
+
+  const inputInicio = document.getElementById('filterDataInicio');
+  const inputFim = document.getElementById('filterDataFim');
+  if (inputInicio) inputInicio.value = `${yyyy}-${String(mm).padStart(2, '0')}-01`;
+  if (inputFim) inputFim.value = `${yyyy}-${String(mm).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+
+  // Atualizar visual dos botões rápidos
+  document.querySelectorAll('.filter-btn-quick').forEach(b => b.classList.remove('active'));
+  const now = new Date();
+  const curMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const prevMonthKey = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+
+  if (monthVal === curMonthKey) {
+    document.querySelector('.filter-btn-quick[data-period="mes"]')?.classList.add('active');
+  } else if (monthVal === prevMonthKey) {
+    document.querySelector('.filter-btn-quick[data-period="mes_anterior"]')?.classList.add('active');
+  }
+
+  loadKpis();
+};
+
 window.resetFilters = function() {
   const filterSetor = document.getElementById('filterSetor');
   if (filterSetor) filterSetor.value = 'todos';
+  const monthSelect = document.getElementById('filterMonthSelect');
+  if (monthSelect) monthSelect.value = '';
   setQuickPeriod('mes');
 };
 
@@ -278,10 +316,8 @@ async function loadKpis(forcedPeriod = null) {
       renderAuditoriasTable(data.auditorias);
     }
     
-    // Apply sector filter to active duplas as well
-    if (typeof applyDuplasFilters === 'function') {
-      applyDuplasFilters();
-    }
+    // Synchronize duplas table with the filtered period
+    await refreshDuplasStatus(true);
   } catch (err) {
     console.error('Error loading KPIs:', err);
   }
@@ -998,8 +1034,17 @@ async function refreshDuplasStatus(silent = false) {
   const icon = document.getElementById('refreshDuplasIcon');
   if (!silent && icon) icon.classList.add('fa-spin');
 
+  const data_inicio = document.getElementById('filterDataInicio')?.value || '';
+  const data_fim    = document.getElementById('filterDataFim')?.value || '';
+  const setor       = document.getElementById('filterSetor')?.value || 'todos';
+
+  const params = new URLSearchParams();
+  if (data_inicio) params.append('data_inicio', data_inicio);
+  if (data_fim)    params.append('data_fim', data_fim);
+  if (setor && setor !== 'todos') params.append('setor', setor);
+
   try {
-    const res = await fetch(`${BASE_URL}/admin/api/duplas-status`);
+    const res = await fetch(`${BASE_URL}/admin/api/duplas-status?` + params.toString());
     if (!res.ok) return;
     const data = await res.json();
     if (!data.success || !Array.isArray(data.duplas)) return;
