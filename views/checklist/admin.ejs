@@ -1183,9 +1183,26 @@
       });
       const data = await res.json();
       if (data.success) {
-        window.location.reload();
+        const btn = document.getElementById('btnToggleStatus');
+        const txt = document.getElementById('txtToggleStatus');
+        if (btn) {
+          btn.style.background = !newState ? '#ef4444' : '#1e293b';
+          btn.setAttribute('onclick', `toggleSystemStatus(${newState})`);
+          const icon = btn.querySelector('i');
+          if (icon) {
+            icon.className = !newState ? 'fas fa-lock' : 'fas fa-lock-open';
+          }
+        }
+        if (txt) {
+          txt.textContent = !newState ? 'Reabrir Auditorias' : 'Encerrar Auditorias';
+        }
+        if (typeof toastSuccess === 'function') {
+          toastSuccess(newState ? 'Sistema REABERTO para auditorias com sucesso!' : 'Sistema ENCERRADO com sucesso!');
+        } else {
+          alert(newState ? 'Sistema REABERTO para auditorias!' : 'Sistema ENCERRADO!');
+        }
       } else {
-        alert('Erro ao alterar status.');
+        alert('Erro ao alterar status: ' + (data.error || 'Falha ao processar'));
       }
     } catch (e) {
       alert('Erro de comunicação com o servidor.');

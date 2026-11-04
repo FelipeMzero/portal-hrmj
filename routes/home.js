@@ -64,10 +64,10 @@ function formatarDataExtenso(d = new Date()) {
 }
 
 const DEFAULT_ADMIN_USERS = [
-  'admin', 'ti', 'felipe.picanco', 'felipe.monteiro', 'gerencia.adm',
-  'glenda.printes', 'pedro.santos', 'marcus.ferreira',
+  'admin', 'ti', 'suporte', 'glpi.server', 'felipe.picanco', 'felipe.monteiro', 'gerencia.adm',
+  'glenda.printes', 'pedro.santos', 'marcus.ferreira', 'marcus.vinicius', 'marcos.vinicius',
   'douglas.silva', 'taylon.tavares', 'kesley.lima', 'mayara.melo',
-  'christian.narciso', 'marcos.vinicius'
+  'christian.narciso', 'katiuscya.braga', 'iandra.joice', 'aida.picanco'
 ];
 
 const HUDDLE_ADMIN_USERS = [
@@ -1300,15 +1300,35 @@ function requireAdmin(req, res, next) {
 
   if (!req.session.isAuthenticated) {
     req.session.returnTo = currentUrl;
-    req.session.error = 'Faça login para acessar esta página.';
-    return res.redirect(isEstoqueRoute ? '/login/estoque' : '/auth/login');
+    req.session.error = 'Faça login para acessar o Painel de Gestão & TI.';
+    return res.redirect(isEstoqueRoute ? '/login/estoque' : (isDocRoute ? '/login/documentos' : '/login/ti'));
   }
   if (req.session.is_admin) return next();
 
   const userObj = req.session.user;
-  const username = (userObj?.username || userObj?.sAMAccountName || '').toLowerCase().trim();
+  const username = (
+    userObj?.username || 
+    userObj?.sAMAccountName || 
+    req.session.checklist_user || 
+    req.session.huddle_user || 
+    req.session.username || 
+    ''
+  ).toLowerCase().trim();
 
-  if (DEFAULT_ADMIN_USERS.includes(username) || HUDDLE_ADMIN_USERS.includes(username)) {
+  // Superadmins do permissionsManager
+  const superadmins = (permissionsManager.getPermissions()?.superadmins || []).map(u => String(u).toLowerCase().trim());
+  const allAdmins = [...new Set([...DEFAULT_ADMIN_USERS, ...HUDDLE_ADMIN_USERS, ...superadmins])];
+
+  if (
+    allAdmins.includes(username) || 
+    username === 'suporte' || 
+    username === 'admin' || 
+    username === 'ti' || 
+    username === 'glpi.server' ||
+    username.startsWith('ti.') || 
+    username.endsWith('.ti')
+  ) {
+    req.session.is_admin = true;
     return next();
   }
 
@@ -1319,8 +1339,11 @@ function requireAdmin(req, res, next) {
   const fullStr = `${memberOfList.join(';')};${userDn};${deptStr}`;
 
   const isTI = memberOfList.some(m => m.includes('OU=TI') || m.includes('CN=TI')) ||
-    userDn.includes('OU=TI') || deptStr.includes('TI') || deptStr.includes('TECNOLOGIA');
-  if (isTI) return next();
+    userDn.includes('OU=TI') || deptStr.includes('TI') || deptStr.includes('TECNOLOGIA') || deptStr.includes('INFORMATICA');
+  if (isTI) {
+    req.session.is_admin = true;
+    return next();
+  }
 
   // Se a rota for de Estoque / Almoxarifado, permitir membros de Suprimentos / Almoxarifado / CAF
   if (isEstoqueRoute) {
@@ -1345,9 +1368,12 @@ function requireAdmin(req, res, next) {
     }
   }
 
-  const autorizados = readJSON(getDataFile('usuarios_autorizados.json'));
-  const isManual = autorizados.some(u => (u.username || '').toLowerCase().trim() === username);
-  if (isManual) return next();
+  const autorizados = readJSON(getDataFile('usuarios_autorizados.json'), []);
+  const isManual = Array.isArray(autorizados) && autorizados.some(u => (u.username || '').toLowerCase().trim() === username);
+  if (isManual) {
+    req.session.is_admin = true;
+    return next();
+  }
 
   // Verificação dinâmica através da Gerência ADM
   let modId = null;
@@ -1373,11 +1399,12 @@ function requireAdmin(req, res, next) {
     }
   }
 
-  req.session.error = 'Acesso negado. Você não possui permissão para acessar esta página administrativa.';
+  req.session.returnTo = currentUrl;
+  req.session.error = 'Acesso negado. Esta página é restrita a administradores de TI. Faça login com um usuário autorizado.';
   if (modId) {
     return res.redirect(`/login/${modId}`);
   }
-  res.redirect('/login');
+  return res.redirect('/login/ti');
 }
 
 router.get('/', (req, res) => {

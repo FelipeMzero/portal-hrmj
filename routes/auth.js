@@ -109,7 +109,9 @@ const ROUTE_GROUPS = {
   huddle: [AD_GROUP_TI],
   checklist: [AD_GROUP_TI],
   cme: [AD_GROUP_CME_ENF, AD_GROUP_CME_TEC, AD_GROUP_TI],
-  gerencia: [AD_GROUP_TI]
+  gerencia: [AD_GROUP_TI],
+  ti: [AD_GROUP_TI],
+  adm: [AD_GROUP_TI]
 };
 
 const cleanU = (u) => {
@@ -121,10 +123,10 @@ const cleanU = (u) => {
 };
 
 const DEFAULT_ADMIN_USERS = [
-  'admin', 'ti', 'felipe.picanco', 'gerencia.adm',
-  'glenda.printes', 'pedro.santos', 'marcus.ferreira',
+  'admin', 'ti', 'suporte', 'glpi.server', 'felipe.picanco', 'felipe.monteiro', 'gerencia.adm',
+  'glenda.printes', 'pedro.santos', 'marcus.ferreira', 'marcus.vinicius', 'marcos.vinicius',
   'douglas.silva', 'taylon.tavares', 'kesley.lima', 'mayara.melo',
-  'katiuscya.braga', 'iandra.joice', 'aida.picanco'
+  'christian.narciso', 'katiuscya.braga', 'iandra.joice', 'aida.picanco'
 ];
 
 const NEP_USERS = [
@@ -318,7 +320,17 @@ function checkGroupMembership(username, password, groups = []) {
 // Principal TI Login routes (/login and /auth/login)
 router.get(['/login', '/auth/login'], (req, res) => {
   if (req.session.isAuthenticated) {
-    if (req.session.is_admin) return res.redirect('/adm');
+    if (req.session.is_admin) {
+      const dest = req.session.returnTo || '/ti';
+      delete req.session.returnTo;
+      return res.redirect(dest);
+    }
+    // Se o usuário está autenticado mas não é admin e estava tentando acessar rota de admin (/adm ou /ti):
+    if (req.session.returnTo && (req.session.returnTo.includes('/adm') || req.session.returnTo.includes('/ti'))) {
+      const error = req.session.error || 'Acesso restrito à TI. Faça login com credenciais de Administrador.';
+      req.session.error = null;
+      return res.render('auth/login', { route: 'ti', error });
+    }
     if (req.session.auth_treinamentos) return res.redirect('/treinamentos');
     if (req.session.auth_admaniversario) return res.redirect('/admaniversario');
     if (req.session.auth_estoque) return res.redirect('/adm/estoque');
@@ -327,7 +339,9 @@ router.get(['/login', '/auth/login'], (req, res) => {
     if (req.session.auth_cme) return res.redirect('/cme');
     return res.redirect('/');
   }
-  res.render('auth/login', { route: null });
+  const error = req.session.error || null;
+  req.session.error = null;
+  res.render('auth/login', { route: 'ti', error });
 });
 
 router.post(['/login', '/auth/login'], async (req, res) => {
@@ -485,8 +499,10 @@ router.get(['/logout', '/auth/logout'], (req, res) => {
 });
 
 // Admin aliases
-router.get(['/admin/login', '/auth/admin/login', '/ti/login'], (req, res) => res.redirect('/login'));
-router.get(['/admin/logout', '/auth/admin/logout', '/ti/logout'], (req, res) => res.redirect('/logout'));
+router.get(['/admin/login', '/auth/admin/login'], (req, res) => res.redirect('/login'));
+router.get(['/admin/logout', '/auth/admin/logout'], (req, res) => res.redirect('/logout'));
+router.get(['/ti/login', '/adm/login'], (req, res) => res.redirect('/login/ti'));
+router.get(['/ti/logout', '/adm/logout'], (req, res) => res.redirect('/logout/ti'));
 
 // Module login/logout (/login/:route and /auth/login/:route)
 router.get(['/login/:route', '/auth/login/:route'], (req, res) => {
@@ -516,7 +532,9 @@ router.get(['/login/:route', '/auth/login/:route'], (req, res) => {
     huddle: '/huddle/admin',
     checklist: '/checklist/admin',
     cme: '/cme/admin',
-    gerencia: '/adm/gerencia'
+    gerencia: '/adm/gerencia',
+    ti: '/ti',
+    adm: '/adm'
   };
 
   // Para o refeitório, só redireciona se já tiver feito login ESPECÍFICO deste módulo na sessão
@@ -563,7 +581,9 @@ router.post(['/login/:route', '/auth/login/:route'], async (req, res) => {
     huddle: '/huddle/admin',
     checklist: '/checklist/admin',
     cme: '/cme/admin',
-    gerencia: '/adm/gerencia'
+    gerencia: '/adm/gerencia',
+    ti: '/ti',
+    adm: '/adm'
   };
   const dest = destMap[route] || `/${route}`;
 
@@ -592,9 +612,12 @@ router.post(['/login/:route', '/auth/login/:route'], async (req, res) => {
     const userDn = String(result.user.dn || '').toUpperCase();
     const userDept = String(result.user.department || '').toUpperCase();
     const fullStr = memberOfList.join(';').toUpperCase() + ';' + userDn + ';' + userDept;
+    const uClean = cleanU(username);
 
-    if (result.isTi || fullStr.includes('OU=TI') || fullStr.includes('CN=TI') || userDept.includes('TI') || userDept.includes('TECNOLOGIA')) {
+    if (result.isTi || route === 'ti' || route === 'adm' || DEFAULT_ADMIN_USERS.includes(uClean) || fullStr.includes('OU=TI') || fullStr.includes('CN=TI') || userDept.includes('TI') || userDept.includes('TECNOLOGIA')) {
       req.session.is_admin = true;
+      req.session.auth_ti = true;
+      req.session.auth_adm = true;
       req.session.auth_treinamentos = true;
       if (route === 'refeitorio') {
         req.session.auth_refeitorio = true;

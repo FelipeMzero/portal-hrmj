@@ -1770,7 +1770,9 @@ window.salvarDuplaConfig = async function(e) {
     }
 
     toastSuccess(`Configuração da dupla salva com sucesso!`);
-    window.location.reload();
+    fecharModalDuplaConfig();
+    await refreshDuplasConfig();
+    await refreshDuplasStatus(true);
   } catch (err) {
     alert('Erro ao salvar dupla: ' + err.message);
     if (btn) {
@@ -1795,7 +1797,8 @@ window.excluirDuplaConfig = async function(id) {
     }
 
     toastSuccess(`Dupla removida com sucesso!`);
-    window.location.reload();
+    await refreshDuplasConfig();
+    await refreshDuplasStatus(true);
   } catch (err) {
     alert('Erro ao excluir dupla: ' + err.message);
   }
@@ -1966,7 +1969,10 @@ window.salvarEdicaoAuditoriaAdmin = async function(e) {
     }
 
     toastSuccess(`Auditoria atualizada com sucesso pelo Administrador!`);
-    window.location.reload();
+    fecharEdicaoAuditoriaAdmin();
+    if (typeof loadKPIs === 'function') {
+      await loadKPIs();
+    }
   } catch (err) {
     alert('Erro ao salvar alterações da auditoria: ' + err.message);
     if (btn) {
