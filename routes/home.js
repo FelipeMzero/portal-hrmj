@@ -517,7 +517,7 @@ const HUDDLE_PAUTA_AREAS = [
       { texto: 'Escala da equipe está completa?' },
       { texto: 'Algum leito bloqueado?' },
       { texto: 'Pacientes aguardando OPME fora do prazo' },
-      { texto: 'Algum paciente crítico aguardando leito de UTI ou exame urgente?' }
+      { texto: 'Algum paciente crítico aguardando leito de UTI?' }
     ]},
     { nome: 'UTI ADULTO', perguntas: [
       { texto: 'Algum paciente aguardando avaliação/parecer/exame?' },
@@ -530,6 +530,11 @@ const HUDDLE_PAUTA_AREAS = [
       { texto: 'Há pendência de laudos?' },
       { texto: 'Houve intercorrência com contrastes?' },
       { texto: 'Algum equipamento de diagnóstico inoperante?' }
+    ]},
+    { nome: 'LABORATÓRIO', perguntas: [
+      { texto: 'Exames laboratoriais de urgência liberados no prazo?' },
+      { texto: 'Pendência de reagentes ou insumos críticos?' },
+      { texto: 'Equipamentos de análise laboratorial operando normalmente?' }
     ]},
     { nome: 'TRS (TERAPIA RENAL SUBSTITUTIVA)', perguntas: [
       { texto: 'Há paciente crítico em TRS com intercorrência?' },
@@ -550,13 +555,12 @@ const HUDDLE_PAUTA_AREAS = [
     ]},
     { nome: 'EQUIPE MULTIPROFISSIONAL', perguntas: [
       { texto: 'Pacientes críticos acompanhados por equipe multiprofissional?' },
-      { texto: 'Dificuldade em atendimento (fisioterapia, nutrição, etc.)?' },
       { texto: 'Encaminhamentos interdisciplinares pendentes?' }
     ]},
     { nome: 'NVE / SCIH', perguntas: [
-      { texto: 'Aumento de infecções identificado?' },
-      { texto: 'Pacientes em isolamento/vigilância?' },
-      { texto: 'Bundles sendo seguidos?' },
+      { texto: 'Aumento de infecções identificado?', apenasInformativo: true },
+      { texto: 'Pacientes em isolamento/vigilância?', apenasInformativo: true },
+      { texto: 'Bundles sendo seguidos?', apenasInformativo: true },
       { texto: 'Comunicação assistencial atualizada?' }
     ]}
   ]},
@@ -573,7 +577,7 @@ const HUDDLE_PAUTA_AREAS = [
   ]},
   { tipo: 'REGULAÇÃO & GESTÃO DE LEITOS', areas: [
     { nome: 'NIR (REGULAÇÃO)', perguntas: [
-      { texto: 'Taxa de ocupação atual (%)', tipo: 'porcentagem' },
+      { texto: 'Taxa de ocupação atual (%)', tipo: 'porcentagem', apenasInformativo: true },
       { texto: 'Pacientes aguardando regulação (internação/transferência)?' },
       { texto: 'Há previsão de altas para hoje?' }
     ]}
@@ -590,9 +594,8 @@ const HUDDLE_PAUTA_AREAS = [
       { texto: 'Estoque de suplementos adequado?' }
     ]},
     { nome: 'NQSP (QUALIDADE E SEGURANÇA)', perguntas: [
-      { texto: 'Notificações pendentes?' },
-      { texto: 'Evento adverso grave recente?' },
-      { texto: 'Indicadores dentro da meta?' }
+      { texto: 'Número de notificações pendentes', tipo: 'numero' },
+      { texto: 'Evento adverso grave recente?' }
     ]},
     { nome: 'MANUTENÇÃO', perguntas: [
       { texto: 'Falhas estruturais (energia, gases)?' },
@@ -611,10 +614,6 @@ const HUDDLE_PAUTA_AREAS = [
       { texto: 'Sistemas críticos (SUS, prontuário) operando normalmente?' },
       { texto: 'Há chamados abertos urgentes de TI?' },
       { texto: 'Plano de contingência disponível?' }
-    ]},
-    { nome: 'ENCAMINHAMENTOS', perguntas: [
-      { texto: 'Encaminhamentos interdisciplinares pendentes?' },
-      { texto: 'Pendências de transferência ou pareceres internos?' }
     ]}
   ]}
 ];
@@ -3403,53 +3402,117 @@ router.get('/huddle/pauta/dashboard', requireHuddlePendencias, (req, res) => {
     const areas = (pauta && pauta.areas) || {};
     let diaDemandas = 0;
     let diaResolvidas = 0;
+    let diaCriticas = 0;
+    let diaCriticasResolvidas = 0;
 
     for (const [areaNome, areaData] of Object.entries(areas)) {
-      if (!totais[areaNome]) totais[areaNome] = { total: 0, resolvidas: 0, pendentes: 0 };
       const perguntas = (areaData && areaData.perguntas) || [];
 
       perguntas.forEach((p, pIdx) => {
-        if (p.demanda && p.demanda.trim()) {
-          totais[areaNome].total += 1;
-          diaDemandas += 1;
-          if (p.status === 'Resolvido') {
-            totais[areaNome].resolvidas += 1;
-            diaResolvidas += 1;
+        const demandaText = (p.demanda || '').trim();
+        const statusVal = (p.status || '').trim();
+        const isDemanda = !!(demandaText && statusVal);
+
+        if (!isDemanda) return;
+
+        const resp = (p.responsavel || '').trim();
+        const setorResp = resp || (areaNome ? areaNome + ' (Não atribuído)' : 'Geral');
+        const isCritica = (p.critica === 'SIM' || p.critica === true || p.critica === 'Sim');
+
+        if (!totais[setorResp]) {
+          totais[setorResp] = {
+            total: 0,
+            resolvidas: 0,
+            pendentes: 0,
+            no_prazo_24h: 0,
+            fora_prazo: 0,
+            criticas_total: 0,
+            criticas_no_prazo: 0
+          };
+        }
+
+        totais[setorResp].total += 1;
+        diaDemandas += 1;
+        if (isCritica) {
+          totais[setorResp].criticas_total += 1;
+          diaCriticas += 1;
+        }
+
+        // SLA 24 Horas
+        let diffDays = null;
+        let resolvidoNoPrazo = false;
+        if (p.data_resolucao && p.data_resolucao.trim()) {
+          try {
+            const dtRes = new Date(p.data_resolucao);
+            const dtDem = new Date(dataStr);
+            diffDays = Math.round((dtRes - dtDem) / 86400000);
+          } catch (e) {
+            diffDays = 0;
+          }
+        } else if (statusVal === 'Resolvido') {
+          diffDays = 0;
+        }
+
+        if (statusVal === 'Resolvido') {
+          resolvidoNoPrazo = (diffDays !== null && diffDays <= 1);
+          totais[setorResp].resolvidas += 1;
+          diaResolvidas += 1;
+
+          if (resolvidoNoPrazo) {
+            totais[setorResp].no_prazo_24h += 1;
+            if (isCritica) {
+              totais[setorResp].criticas_no_prazo += 1;
+              diaCriticasResolvidas += 1;
+            }
           } else {
-            totais[areaNome].pendentes += 1;
+            totais[setorResp].fora_prazo += 1;
+          }
+        } else {
+          totais[setorResp].pendentes += 1;
+        }
+
+        if (resp) {
+          if (!porResponsavel[resp]) {
+            porResponsavel[resp] = { responsavel: resp, total: 0, resolvidas: 0, pendentes: 0, no_prazo_24h: 0 };
+          }
+          porResponsavel[resp].total += 1;
+          if (statusVal === 'Resolvido') {
+            porResponsavel[resp].resolvidas += 1;
+            if (resolvidoNoPrazo) porResponsavel[resp].no_prazo_24h += 1;
+          } else {
+            porResponsavel[resp].pendentes += 1;
           }
         }
 
-        const resp = (p.responsavel || '').trim();
-        if (resp) {
-          if (!porResponsavel[resp]) porResponsavel[resp] = { responsavel: resp, total: 0, resolvidas: 0, pendentes: 0 };
-          porResponsavel[resp].total += 1;
-          if (p.status === 'Resolvido') porResponsavel[resp].resolvidas += 1;
-          else porResponsavel[resp].pendentes += 1;
-        }
-
-        if (p.demanda && p.demanda.trim() && p.prazo && p.prazo.trim()) {
-          prazosLista.push({
-            data: dataStr,
-            area: areaNome,
-            index: pIdx,
-            demanda: p.demanda,
-            responsavel: p.responsavel || '',
-            status: p.status || '',
-            prazo: p.prazo || '',
-            retorno: p.retorno || '',
-            data_resolucao: p.data_resolucao || ''
-          });
-        }
+        prazosLista.push({
+          data: dataStr,
+          area: areaNome,
+          setor_responsavel: setorResp,
+          index: pIdx,
+          demanda: demandaText,
+          responsavel: resp,
+          status: statusVal,
+          prazo: (p.prazo && p.prazo.trim()) ? p.prazo.trim() : '24h (Padrão)',
+          retorno: p.retorno || '',
+          data_resolucao: p.data_resolucao || '',
+          critica: isCritica ? 'SIM' : 'NAO',
+          resolvido_no_prazo: resolvidoNoPrazo,
+          tempo_resolucao_dias: diffDays
+        });
       });
     }
 
-    diario[dataStr] = {
-      demandas: diaDemandas,
-      resolvidas: diaResolvidas,
-      pendentes: diaDemandas - diaResolvidas,
-      taxa: diaDemandas > 0 ? Math.round((diaResolvidas / diaDemandas) * 100) : 0
-    };
+    if (diaDemandas > 0) {
+      diario[dataStr] = {
+        demandas: diaDemandas,
+        resolvidas: diaResolvidas,
+        pendentes: diaDemandas - diaResolvidas,
+        taxa: Math.round((diaResolvidas / diaDemandas) * 100),
+        criticas: diaCriticas,
+        criticas_resolvidas: diaCriticasResolvidas,
+        taxa_critica: diaCriticas > 0 ? Math.round((diaCriticasResolvidas / diaCriticas) * 100) : 100
+      };
+    }
   }
 
   let dashSetores = Object.entries(totais).map(([nome, vals]) => ({
@@ -3458,44 +3521,44 @@ router.get('/huddle/pauta/dashboard', requireHuddlePendencias, (req, res) => {
     resolvidas: vals.resolvidas,
     pendentes: vals.total - vals.resolvidas,
     pct_resolucao: vals.total > 0 ? Math.round((vals.resolvidas / vals.total) * 100) : 0,
-    pct_pendencia: vals.total > 0 ? Math.round(((vals.total - vals.resolvidas) / vals.total) * 100) : 0
+    no_prazo_24h: vals.no_prazo_24h || 0,
+    fora_prazo: vals.fora_prazo || 0,
+    pct_resolucao_24h: vals.total > 0 ? Math.round(((vals.no_prazo_24h || 0) / vals.total) * 100) : 0,
+    criticas_total: vals.criticas_total || 0,
+    criticas_no_prazo: vals.criticas_no_prazo || 0
   }));
 
-  dashSetores.sort((a, b) => b.pct_resolucao - a.pct_resolucao);
+  dashSetores.sort((a, b) => b.pct_resolucao - a.pct_resolucao || b.resolvidas - a.resolvidas);
   dashSetores.forEach((s, i) => { s.rank = i + 1; });
 
-  for (const item of prazosLista) {
-    const dRes = item.data_resolucao;
-    const dDem = item.data;
-    if (dRes && dDem) {
-      try {
-        const dtRes = new Date(dRes);
-        const dtDem = new Date(dDem);
-        item.tempo_resolucao_dias = Math.round((dtRes - dtDem) / 86400000);
-      } catch (e) {
-        item.tempo_resolucao_dias = null;
-      }
-    } else {
-      item.tempo_resolucao_dias = null;
-    }
-  }
+  const menosResolutivos = [...dashSetores]
+    .filter(s => s.pendentes > 0)
+    .sort((a, b) => b.pendentes - a.pendentes || a.pct_resolucao - b.pct_resolucao);
 
   const totalGeral = Object.values(totais).reduce((s, v) => s + v.total, 0);
   const totalResolvidas = Object.values(totais).reduce((s, v) => s + v.resolvidas, 0);
+  const totalPendentes = totalGeral - totalResolvidas;
+  const totalCriticas = Object.values(totais).reduce((s, v) => s + (v.criticas_total || 0), 0);
+  const criticasNoPrazo = Object.values(totais).reduce((s, v) => s + (v.criticas_no_prazo || 0), 0);
+  const taxaResolucaoCritica = totalCriticas > 0 ? Math.round((criticasNoPrazo / totalCriticas) * 100) : (totalGeral > 0 ? Math.round((totalResolvidas / totalGeral) * 100) : 100);
   const taxaMensal = totalGeral > 0 ? Math.round((totalResolvidas / totalGeral) * 100) : 0;
 
   res.json({
     setores: dashSetores,
+    menos_resolutivos: menosResolutivos,
     por_responsavel: Object.values(porResponsavel).sort((a, b) => a.responsavel.localeCompare(b.responsavel)),
     prazos: prazosLista.sort((a, b) => {
       if (a.status === 'Resolvido' && b.status !== 'Resolvido') return 1;
       if (a.status !== 'Resolvido' && b.status === 'Resolvido') return -1;
-      return (a.data + a.area).localeCompare(b.data + b.area);
+      return (b.data + b.area).localeCompare(a.data + a.area);
     }),
     diario: Object.entries(diario).sort(([a], [b]) => a.localeCompare(b)).map(([d, v]) => ({ data: d, ...v })),
     total_geral: totalGeral,
     total_resolvidas: totalResolvidas,
-    total_pendentes: totalGeral - totalResolvidas,
+    total_pendentes: totalPendentes,
+    total_criticas: totalCriticas,
+    criticas_no_prazo: criticasNoPrazo,
+    taxa_critica_24h: taxaResolucaoCritica,
     taxa_mensal: taxaMensal
   });
 });
@@ -3544,9 +3607,6 @@ function getPautasDataForExport(startDate, endDate, statusFilter) {
     let diaResolvidas = 0;
 
     for (const [areaNome, areaData] of Object.entries(areas)) {
-      if (!setoresMap[areaNome]) {
-        setoresMap[areaNome] = { setor: areaNome, total: 0, resolvidas: 0, pendentes: 0 };
-      }
       const perguntas = (areaData && areaData.perguntas) || [];
 
       perguntas.forEach((p, qIdx) => {
@@ -3554,20 +3614,26 @@ function getPautasDataForExport(startDate, endDate, statusFilter) {
         const conf = (p.confirmacao || p.resposta || '').trim();
         const qtd = p.quantidade !== undefined && p.quantidade !== null ? String(p.quantidade) : '';
         const resp = (p.responsavel || '').trim();
-        const st = (p.status || (demanda ? 'Pendente' : '')).trim();
+        const st = (p.status || '').trim();
         const prazo = (p.prazo || '').trim();
         const retorno = (p.retorno || '').trim();
         const dtRes = (p.data_resolucao || '').trim();
+        const isCritica = (p.critica === 'SIM' || p.critica === true || p.critica === 'Sim');
         const perguntaText = getPautaQuestionText(areaNome, qIdx);
+        const isDemanda = !!(demanda && st);
 
-        if (demanda) {
-          setoresMap[areaNome].total += 1;
+        const setorResp = resp || (areaNome ? areaNome + ' (Não atribuído)' : 'Geral');
+        if (isDemanda) {
+          if (!setoresMap[setorResp]) {
+            setoresMap[setorResp] = { setor: setorResp, total: 0, resolvidas: 0, pendentes: 0 };
+          }
+          setoresMap[setorResp].total += 1;
           diaDemandas += 1;
           if (st === 'Resolvido') {
-            setoresMap[areaNome].resolvidas += 1;
+            setoresMap[setorResp].resolvidas += 1;
             diaResolvidas += 1;
           } else {
-            setoresMap[areaNome].pendentes += 1;
+            setoresMap[setorResp].pendentes += 1;
           }
         }
 
@@ -3579,13 +3645,15 @@ function getPautasDataForExport(startDate, endDate, statusFilter) {
           items.push({
             data: dateStr,
             area: areaNome,
+            setor_responsavel: setorResp,
             pergunta: perguntaText,
             confirmacao: conf,
             quantidade: qtd,
             responsavel: resp,
-            status: st || (demanda ? 'Pendente' : '-'),
-            prazo: prazo || '-',
+            status: st || '-',
+            prazo: prazo || '24h (Padrão)',
             demanda: demanda || '-',
+            critica: isCritica ? 'SIM' : 'NAO',
             retorno: retorno || '-',
             data_resolucao: dtRes || '-'
           });

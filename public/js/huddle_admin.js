@@ -91,7 +91,12 @@
       $('#dash-total-geral').text(res.total_geral || 0);
       $('#dash-total-resolvidas').text(res.total_resolvidas || 0);
       $('#dash-total-pendentes').text(res.total_pendentes || 0);
-      $('#dash-taxa-resolucao').text((res.taxa_mensal || 0) + '%');
+      $('#dash-taxa-resolucao').text((res.taxa_critica_24h !== undefined ? res.taxa_critica_24h : (res.taxa_mensal || 0)) + '%');
+      $('#dash-taxa-critica').text((res.taxa_critica_24h !== undefined ? res.taxa_critica_24h : 100) + '%');
+      $('#dash-taxa-geral').text((res.taxa_mensal || 0) + '%');
+      $('#dash-total-criticas-sub').text(`${res.total_criticas || 0} Crítica(s) | ${(res.total_geral || 0) - (res.total_criticas || 0)} Rotina`);
+      $('#dash-resolvidas-sub').text(`${res.total_resolvidas || 0} resolvidas (${res.criticas_no_prazo || 0} no prazo 24h)`);
+      $('#dash-pendentes-sub').text(`${res.total_pendentes || 0} aguardando solução`);
 
       // Update Export tab copy
       $('#export-total-geral').text(res.total_geral || 0);
@@ -106,8 +111,8 @@
       RenderChartSector(res.setores || []);
       RenderChartResp(res.por_responsavel || []);
 
-      // 3. Render Top 5 Ranking
-      RenderRanking(res.setores || []);
+      // 3. Render Top e Menos Resolutivos
+      RenderRanking(res.setores || [], res.menos_resolutivos || []);
 
       // 4. Render Sector Detail Table
       RenderSectorTable(res.setores || []);
@@ -182,49 +187,51 @@
     });
   }
 
-  // Chart 2: Sector Distribution
+  // Chart 2: Sector Distribution / Performance por Setor Responsável
   function RenderChartSector(setores) {
     const ctx = document.getElementById('dashChartSector');
     if (!ctx) return;
 
     if (window.huddleAdmin.chartSector) window.huddleAdmin.chartSector.destroy();
 
-    const topSetores = setores.slice(0, 8);
-    const labels = topSetores.map(s => s.setor);
-    const totals = topSetores.map(s => s.total);
+    const topSetores = (setores || []).filter(s => s.total > 0).slice(0, 8);
+    const labels = topSetores.map(s => s.setor.length > 25 ? s.setor.substring(0, 23) + '...' : s.setor);
+    const resolvidas = topSetores.map(s => s.resolvidas);
+    const pendentes = topSetores.map(s => s.pendentes);
 
     window.huddleAdmin.chartSector = new Chart(ctx, {
-      type: 'doughnut',
+      type: 'bar',
       data: {
         labels: labels,
-        datasets: [{
-          data: totals,
-          backgroundColor: [
-            '#022c54', '#034078', '#0284c7', '#c69214', '#dfa82a', '#059669', '#0284c7', '#d97706'
-          ],
-          borderWidth: 2,
-          borderColor: '#ffffff'
-        }]
+        datasets: [
+          { label: 'Resolvidas', data: resolvidas, backgroundColor: '#059669', borderRadius: 4 },
+          { label: 'Pendentes', data: pendentes, backgroundColor: '#e11d48', borderRadius: 4 }
+        ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        indexAxis: 'y',
         plugins: {
-          legend: { position: 'right', labels: { font: { family: 'Outfit', weight: '600', size: 11 } } }
+          legend: { position: 'top', labels: { font: { family: 'Outfit', weight: '700' } } }
+        },
+        scales: {
+          x: { stacked: true, beginAtZero: true, title: { display: true, text: 'Qtd. Demandas' } },
+          y: { stacked: true, grid: { display: false } }
         }
       }
     });
   }
 
-  // Chart 3: Performance by Responsible
+  // Chart 3: Performance por Responsável
   function RenderChartResp(responsaveis) {
     const ctx = document.getElementById('dashChartResp');
     if (!ctx) return;
 
     if (window.huddleAdmin.chartResp) window.huddleAdmin.chartResp.destroy();
 
-    const list = responsaveis.slice(0, 8);
-    const labels = list.map(r => r.responsavel);
+    const list = (responsaveis || []).filter(r => r.total > 0).slice(0, 8);
+    const labels = list.map(r => r.responsavel.length > 25 ? r.responsavel.substring(0, 23) + '...' : r.responsavel);
     const resolvidas = list.map(r => r.resolvidas);
     const pendentes = list.map(r => r.pendentes);
 
@@ -233,8 +240,8 @@
       data: {
         labels: labels,
         datasets: [
-          { label: 'Resolvidas', data: resolvidas, backgroundColor: '#059669', borderRadius: 4 },
-          { label: 'Pendentes', data: pendentes, backgroundColor: '#e11d48', borderRadius: 4 }
+          { label: 'Resolvidas', data: resolvidas, backgroundColor: '#0284c7', borderRadius: 4 },
+          { label: 'Pendentes', data: pendentes, backgroundColor: '#d97706', borderRadius: 4 }
         ]
       },
       options: {
@@ -252,12 +259,82 @@
     });
   }
 
-  // Render Top Ranking List
-  function RenderRanking(setores) {
+  // Render Rankings (Top e Menos Resolutivos)
+  function RenderRanking(setores, menosResolutivos) {
     const container = document.getElementById('dash-ranking-container');
-    if (!container) return;
+    const containerMenos = document.getElementById('dash-ranking-menos-container');
 
-    const sorted = [...setores].sort((a, b) => b.pct_resolucao - a.pct_resolucao).slice(0, 5);
+    if (container) {
+      const sorted = [...(setores || [])].filter(s => s.total > 0).sort((a, b) => b.pct_resolucao - a.pct_resolucao || b.resolvidas - a.resolvidas).slice(0, 5);
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:1rem;">Nenhum dado de setor no período.</div>`;
+      } else {
+        let html = '';
+        sorted.forEach((item, idx) => {
+          let medalSvg = `<span class="ranking-pos-num">#${idx + 1}</span>`;
+          if (idx === 0) medalSvg = MEDAL_SVGS.gold;
+          else if (idx === 1) medalSvg = MEDAL_SVGS.silver;
+          else if (idx === 2) medalSvg = MEDAL_SVGS.bronze;
+
+          html += `
+            <div class="ranking-item">
+              <div class="ranking-left">
+                <div class="ranking-pos">${medalSvg}</div>
+                <div class="ranking-info">
+                  <span class="ranking-setor">${item.setor}</span>
+                  <span class="ranking-stats">${item.resolvidas} de ${item.total} demandas solucionadas</span>
+                </div>
+              </div>
+              <div class="ranking-right">
+                <div class="ranking-pct-bar">
+                  <div class="ranking-pct-fill" style="width:${item.pct_resolucao}%"></div>
+                </div>
+                <span class="ranking-pct-num">${item.pct_resolucao}%</span>
+              </div>
+            </div>
+          `;
+        });
+        container.innerHTML = html;
+      }
+    }
+
+    if (containerMenos) {
+      const listMenos = (menosResolutivos && menosResolutivos.length > 0)
+        ? menosResolutivos.slice(0, 5)
+        : [...(setores || [])].filter(s => s.pendentes > 0).sort((a, b) => b.pendentes - a.pendentes || a.pct_resolucao - b.pct_resolucao).slice(0, 5);
+
+      if (listMenos.length === 0) {
+        containerMenos.innerHTML = `
+          <div style="text-align:center;color:#059669;padding:1.2rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Excelente! 100% das demandas foram resolvidas, sem pendências em aberto.
+          </div>`;
+      } else {
+        let html = '';
+        listMenos.forEach((item, idx) => {
+          html += `
+            <div class="ranking-item" style="border-left: 3px solid #e11d48;">
+              <div class="ranking-left">
+                <div class="ranking-pos" style="color:#e11d48;font-weight:800;">#${idx + 1}</div>
+                <div class="ranking-info">
+                  <span class="ranking-setor" style="color:#991b1b;font-weight:700;">${item.setor}</span>
+                  <span class="ranking-stats" style="color:#b91c1c;">${item.pendentes} pendência(s) de ${item.total} demanda(s)</span>
+                </div>
+              </div>
+              <div class="ranking-right">
+                <div class="ranking-pct-bar" style="background:#fee2e2;">
+                  <div class="ranking-pct-fill" style="width:${item.pct_resolucao}%;background:#e11d48;"></div>
+                </div>
+                <span class="ranking-pct-num" style="color:#e11d48;">${item.pct_resolucao}%</span>
+              </div>
+            </div>
+          `;
+        });
+        containerMenos.innerHTML = html;
+      }
+    }
+  }
 
     if (sorted.length === 0) {
       container.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:1rem;">Nenhum dado de setor.</div>`;
@@ -367,15 +444,15 @@
     if (!tbody) return;
 
     const currentFilter = window.huddleAdmin.prazosFilter;
-    const filtered = prazos.filter(p => {
+    const filtered = (prazos || []).filter(p => {
       if (currentFilter === 'todos') return true;
       return p.status === currentFilter;
     });
 
-    if (counter) counter.innerText = prazos.filter(p => p.status !== 'Resolvido').length || '';
+    if (counter) counter.innerText = (prazos || []).filter(p => p.status !== 'Resolvido').length || '';
 
     if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="9" class="empty-table">Nenhuma demanda encontrada no filtro selecionado.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" class="empty-table">Nenhuma demanda encontrada no filtro selecionado.</td></tr>`;
       return;
     }
 
@@ -385,14 +462,27 @@
       if (p.status === 'Resolvido') statusBadge = `<span class="status-pill status-resolvido">Resolvido</span>`;
       else if (p.status === 'Pendente') statusBadge = `<span class="status-pill status-pendente">Pendente</span>`;
 
-      // SLA Tempo Badge
-      let tempoBadge = `<span class="tempo-badge tempo-pending">-</span>`;
-      if (p.tempo_resolucao_dias !== null && p.tempo_resolucao_dias !== undefined) {
-        const dias = p.tempo_resolucao_dias;
-        if (dias <= 1) tempoBadge = `<span class="tempo-badge tempo-fast">${dias}d (Ultra Rápido)</span>`;
-        else if (dias <= 3) tempoBadge = `<span class="tempo-badge tempo-ok">${dias}d (No Prazo)</span>`;
-        else if (dias <= 7) tempoBadge = `<span class="tempo-badge tempo-warn">${dias}d (Atenção)</span>`;
-        else tempoBadge = `<span class="tempo-badge tempo-slow">${dias}d (Crítico)</span>`;
+      // Criticidade Badge
+      const isCritica = (p.critica === 'SIM' || p.critica === true);
+      const criticaBadge = isCritica
+        ? `<span class="status-pill" style="background:#fee2e2;color:#b91c1c;font-weight:700;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle;margin-right:2px;"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/></svg> Crítica (24h)</span>`
+        : `<span class="status-pill" style="background:#f1f5f9;color:#64748b;">Rotina</span>`;
+
+      // SLA 24 Horas Badge
+      let slaBadge = `<span class="tempo-badge tempo-pending">-</span>`;
+      if (p.status === 'Resolvido') {
+        if (p.resolvido_no_prazo) {
+          slaBadge = `<span class="tempo-badge tempo-fast" title="Resolvido no prazo de 24h">No Prazo (≤24h)</span>`;
+        } else {
+          const dText = p.tempo_resolucao_dias !== null && p.tempo_resolucao_dias !== undefined ? `${p.tempo_resolucao_dias}d` : 'fora';
+          slaBadge = `<span class="tempo-badge tempo-slow" title="Resolvido fora da meta de 24h">Fora do Prazo (${dText})</span>`;
+        }
+      } else {
+        if (isCritica) {
+          slaBadge = `<span class="tempo-badge tempo-slow" title="Demanda crítica com prazo de 24h">Atenção Crítica</span>`;
+        } else {
+          slaBadge = `<span class="tempo-badge tempo-warn" title="Em acompanhamento normal">Em Aberto</span>`;
+        }
       }
 
       const dFormatted = p.data ? p.data.split('-').reverse().join('/') : '-';
@@ -408,12 +498,13 @@
         <tr>
           <td><strong>${dFormatted}</strong></td>
           <td><span class="status-pill" style="background:#f1f5f9;color:#334155;">${p.area}</span></td>
-          <td><strong>${p.responsavel || '-'}</strong></td>
+          <td><strong>${p.setor_responsavel || p.responsavel || '-'}</strong></td>
+          <td>${criticaBadge}</td>
           <td style="max-width:280px;line-height:1.3;">${p.demanda}</td>
-          <td>${p.prazo || '-'}</td>
+          <td>${p.prazo || '24h (Padrão)'}</td>
           <td>${statusBadge}</td>
           <td>${dResFormatted}</td>
-          <td>${tempoBadge}</td>
+          <td>${slaBadge}</td>
           <td style="max-width:220px;font-size:0.78rem;color:#64748b;">${p.retorno || '-'}</td>
           <td style="text-align:center;">${actionCell}</td>
         </tr>
@@ -466,15 +557,16 @@
           <tr>
             <td>${p.data ? p.data.split('-').reverse().join('/') : '-'}</td>
             <td>${p.area}</td>
-            <td>${p.responsavel || '-'}</td>
+            <td>${p.setor_responsavel || p.responsavel || '-'}</td>
+            <td>${p.critica === 'SIM' ? 'Crítica (24h)' : 'Rotina'}</td>
             <td>${p.demanda}</td>
-            <td>${p.prazo || '-'}</td>
+            <td>${p.prazo || '24h'}</td>
             <td>${p.status || '-'}</td>
             <td>${p.retorno || '-'}</td>
           </tr>
         `;
       });
-      tPrazos.innerHTML = html || `<tr><td colspan="7" class="empty-table">Sem demandas.</td></tr>`;
+      tPrazos.innerHTML = html || `<tr><td colspan="8" class="empty-table">Sem demandas.</td></tr>`;
     }
   }
 
@@ -514,14 +606,15 @@
                 <thead>
                   <tr>
                     <th style="width:20%;">Pergunta</th>
-                    <th style="width:9%;">Confirmação</th>
+                    <th style="width:8%;">Confirmação</th>
+                    <th style="width:7%;">Crítica?</th>
                     <th style="width:12%;">Responsável</th>
                     <th style="width:9%;">Status</th>
                     <th style="width:7%;">Prazo</th>
                     <th style="width:15%;">Demanda / Problema</th>
-                    <th style="width:10%;">Retorno / Feedback</th>
-                    <th style="width:9%;">Data Resolução</th>
-                    <th style="width:9%;text-align:center;">Ação</th>
+                    <th style="width:8%;">Retorno / Feedback</th>
+                    <th style="width:7%;">Data Resolução</th>
+                    <th style="width:7%;text-align:center;">Ação</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -530,6 +623,7 @@
         (area.perguntas || []).forEach((qObj, qIdx) => {
           const salva = perguntasSalvas[qIdx] || {};
           const perguntaText = typeof qObj === 'string' ? qObj : (qObj.texto || '');
+          const isApenasInformativo = !!qObj.apenasInformativo;
           const isNumero = qObj.tipo === 'numero';
           const isPorcentagem = qObj.tipo === 'porcentagem';
           const isSimNaoQtd = qObj.tipo === 'simnao_qtd';
@@ -540,7 +634,8 @@
 
           const demandaVal = salva.demanda || '';
           const responsavelVal = salva.responsavel || '';
-          const statusVal = salva.status || 'Pendente';
+          const statusVal = salva.status || '';
+          const criticaVal = salva.critica || 'NAO';
           const prazoVal = salva.prazo || '';
           const retornoVal = salva.retorno || '';
           const dataResolucaoVal = salva.data_resolucao || '';
@@ -580,6 +675,22 @@
                 <option value="Ausente" ${confirmacaoVal === 'Ausente' || respostaVal === 'Ausente' ? 'selected' : ''}>Ausente</option>
               </select>
             `;
+          }
+
+          if (isApenasInformativo) {
+            html += `
+              <tr class="pauta-row-item pauta-row-informativo" data-area="${area.nome}" data-idx="${qIdx}" data-informativo="true">
+                <td class="pauta-q-text" style="font-weight:600;line-height:1.3;color:var(--text);">${perguntaText}</td>
+                <td>${confirmacaoCellHtml}</td>
+                <td colspan="8" style="background:#f8fafc;color:#64748b;font-size:0.8rem;font-style:italic;text-align:center;padding:10px;">
+                  <span style="display:inline-flex;align-items:center;gap:5px;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    Comunicação assistencial / informativo diário (não gera demanda)
+                  </span>
+                </td>
+              </tr>
+            `;
+            return;
           }
 
           const SETORES_CENTROS_CUSTO = [
@@ -638,9 +749,16 @@
             <tr class="pauta-row-item" data-area="${area.nome}" data-idx="${qIdx}">
               <td class="pauta-q-text" style="font-weight:600;line-height:1.3;color:var(--text);">${perguntaText}</td>
               <td>${confirmacaoCellHtml}</td>
+              <td>
+                <select class="pauta-critica" ${dis} style="font-size:0.8rem;">
+                  <option value="NAO" ${criticaVal !== 'SIM' ? 'selected' : ''}>Não</option>
+                  <option value="SIM" ${criticaVal === 'SIM' ? 'selected' : ''} style="color:#b91c1c;font-weight:700;">Sim (24h)</option>
+                </select>
+              </td>
               <td><select class="pauta-responsavel" ${dis}>${respSelectOptions}</select></td>
               <td>
                 <select class="pauta-status" ${dis}>
+                  <option value="" ${!statusVal ? 'selected' : ''}>-- Em branco --</option>
                   <option value="Pendente" ${statusVal === 'Pendente' ? 'selected' : ''}>Pendente</option>
                   <option value="Em Andamento" ${statusVal === 'Em Andamento' ? 'selected' : ''}>Em Andamento</option>
                   <option value="Resolvido" ${statusVal === 'Resolvido' ? 'selected' : ''}>Resolvido</option>
@@ -738,8 +856,11 @@
 
       const confirmacao = row.querySelector('.pauta-confirmacao')?.value || '';
       const quantidade = row.querySelector('.pauta-quantidade')?.value || '';
+      const isInformativo = row.getAttribute('data-informativo') === 'true';
+
+      const critica = row.querySelector('.pauta-critica')?.value || 'NAO';
       const responsavel = row.querySelector('.pauta-responsavel')?.value || '';
-      const status = row.querySelector('.pauta-status')?.value || 'Pendente';
+      const status = row.querySelector('.pauta-status')?.value || '';
       const prazo = row.querySelector('.pauta-prazo')?.value || '';
       const demanda = row.querySelector('.pauta-demanda')?.value || '';
       const retorno = row.querySelector('.pauta-retorno')?.value || '';
@@ -749,12 +870,13 @@
         confirmacao,
         quantidade,
         resposta: confirmacao,
-        responsavel,
-        status,
-        prazo,
-        demanda,
-        retorno,
-        data_resolucao: dataResolucao
+        critica: isInformativo ? 'NAO' : critica,
+        responsavel: isInformativo ? '' : responsavel,
+        status: isInformativo ? '' : status,
+        prazo: isInformativo ? '' : prazo,
+        demanda: isInformativo ? '' : demanda,
+        retorno: isInformativo ? '' : retorno,
+        data_resolucao: isInformativo ? '' : dataResolucao
       };
     });
 

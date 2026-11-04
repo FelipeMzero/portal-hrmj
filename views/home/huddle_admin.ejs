@@ -164,7 +164,7 @@
         <div class="kpi-content">
           <span class="kpi-label">Total de Demandas</span>
           <span id="dash-total-geral" class="kpi-value">0</span>
-          <span class="kpi-sub">Demandas cadastradas no período</span>
+          <span id="dash-total-criticas-sub" class="kpi-sub">0 Crítica(s) | 0 Rotina</span>
         </div>
       </div>
 
@@ -175,7 +175,7 @@
         <div class="kpi-content">
           <span class="kpi-label">Demandas Resolvidas</span>
           <span id="dash-total-resolvidas" class="kpi-value">0</span>
-          <span class="kpi-sub">Ações concluídas com sucesso</span>
+          <span id="dash-resolvidas-sub" class="kpi-sub">Ações concluídas no período</span>
         </div>
       </div>
 
@@ -186,7 +186,7 @@
         <div class="kpi-content">
           <span class="kpi-label">Demandas Pendentes</span>
           <span id="dash-total-pendentes" class="kpi-value">0</span>
-          <span class="kpi-sub">Ações aguardando solução</span>
+          <span id="dash-pendentes-sub" class="kpi-sub">Ações aguardando solução</span>
         </div>
       </div>
 
@@ -195,9 +195,9 @@
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         </div>
         <div class="kpi-content">
-          <span class="kpi-label">Taxa de Resolutividade</span>
+          <span class="kpi-label">Resolutividade Crítica (24h)</span>
           <span id="dash-taxa-resolucao" class="kpi-value">0%</span>
-          <span class="kpi-sub">Meta hospitalar: &ge; 80%</span>
+          <span id="dash-taxas-sub" class="kpi-sub">Crítica (24h): <strong id="dash-taxa-critica">0%</strong> | Geral: <strong id="dash-taxa-geral">0%</strong></span>
         </div>
       </div>
     </div>
@@ -224,7 +224,7 @@
         <div class="card-header-clean">
           <div class="card-header-titles">
             <h3>Top Setores Mais Resolutivos</h3>
-            <p>Classificação de eficiência por unidade hospitalar</p>
+            <p>Classificação de eficiência por unidade responsável</p>
           </div>
         </div>
         <div class="card-body-ranking">
@@ -235,14 +235,14 @@
       </div>
     </div>
 
-    <!-- Additional Charts Row: Setores & Responsáveis -->
+    <!-- Additional Charts Row: Setores Responsáveis & Menos Resolutivos -->
     <div class="charts-row">
-      <!-- Chart 2: Distribuição por Setor -->
-      <div class="chart-card">
+      <!-- Chart 2: Resolutividade por Setor Responsável -->
+      <div class="chart-card card-span-2">
         <div class="card-header-clean">
           <div class="card-header-titles">
-            <h3>Resolutividade por Setor (Rosca)</h3>
-            <p>Proporção de resoluções por área assistencial</p>
+            <h3>Resolutividade por Setor Responsável</h3>
+            <p>Demandas resolvidas vs pendências por centro de custo/área</p>
           </div>
         </div>
         <div class="card-body-chart">
@@ -252,17 +252,17 @@
         </div>
       </div>
 
-      <!-- Chart 3: Desempenho por Responsável -->
-      <div class="chart-card card-span-2">
+      <!-- Menos Resolutivos / Pendências Card -->
+      <div class="chart-card" style="border-top: 3px solid #e11d48;">
         <div class="card-header-clean">
           <div class="card-header-titles">
-            <h3>Desempenho por Responsável</h3>
-            <p>Volume total de demandas tratadas por gestor de área</p>
+            <h3 style="color:#b91c1c;">Atenção: Setores com Mais Pendências</h3>
+            <p>Unidades com pendências em aberto para acompanhamento</p>
           </div>
         </div>
-        <div class="card-body-chart">
-          <div class="chart-wrapper">
-            <canvas id="dashChartResp"></canvas>
+        <div class="card-body-ranking">
+          <div id="dash-ranking-menos-container" class="ranking-list">
+            <!-- Dynamic Ranking via JS -->
           </div>
         </div>
       </div>
@@ -413,13 +413,14 @@
           <thead>
             <tr>
               <th>Data</th>
-              <th>Setor / Área</th>
-              <th>Responsável</th>
+              <th>Setor Origem</th>
+              <th>Setor Responsável</th>
+              <th>Criticidade</th>
               <th>Demanda Mapeada</th>
               <th>Prazo Definido</th>
               <th>Status</th>
               <th>Data Resolução</th>
-              <th>Tempo Resolução (dias)</th>
+              <th>SLA / Prazo (24h)</th>
               <th>Retorno / Feedback</th>
               <th style="text-align:center;">Ação (Fechar & Salvar)</th>
             </tr>
@@ -727,8 +728,9 @@
           <thead>
             <tr>
               <th>Data</th>
-              <th>Setor</th>
-              <th>Responsável</th>
+              <th>Setor Origem</th>
+              <th>Setor Responsável</th>
+              <th>Criticidade</th>
               <th>Demanda</th>
               <th>Prazo</th>
               <th>Status</th>
