@@ -2650,40 +2650,68 @@ router.delete('/admin/api/duplas-config/:id', requireChecklistAdmin, (req, res) 
 });
 
 // ── 22. Admin: Fechar Ciclo (Reset Mensal) ────────────────────────────────────
-router.post('/admin/api/fechar-ciclo', requireChecklistAdmin, (req, res) => {
+router.post('/admin/api/fechar-ciclo', requireChecklistAdmin, async (req, res) => {
   try {
     const archiveDir = path.join(__dirname, '../data/archive');
     if (!fs.existsSync(archiveDir)) fs.mkdirSync(archiveDir, { recursive: true });
 
     const ts = new Date().toISOString().replace(/[:.]/g, '-');
 
-    const fileAudits = path.join(__dirname, '../data/checklist_seguranca.json');
-    if (fs.existsSync(fileAudits)) {
-      fs.copyFileSync(fileAudits, path.join(archiveDir, `checklist_seguranca_${ts}.json`));
-      fs.writeFileSync(fileAudits, JSON.stringify({ auditorias: [] }, null, 2), 'utf8');
-    }
+    // 1. Obter dados atuais antes de arquivar
+    const currentAudits = getChecklistAuditorias();
+    const currentSessions = getChecklistSessions();
+    const currentDuplas = getChecklistDuplasConfig();
 
-    const fileSessions = path.join(__dirname, '../data/checklist_sessions.json');
-    if (fs.existsSync(fileSessions)) {
-      fs.copyFileSync(fileSessions, path.join(archiveDir, `checklist_sessions_${ts}.json`));
-      fs.writeFileSync(fileSessions, JSON.stringify({ sessions: {} }, null, 2), 'utf8');
-    }
+    // 2. Gravar arquivos de backup histórico no diretório de arquivos
+    const fileAuditsArchive = path.join(archiveDir, `checklist_seguranca_${ts}.json`);
+    const fileSessionsArchive = path.join(archiveDir, `checklist_sessions_${ts}.json`);
+    const fileDuplasArchive = path.join(archiveDir, `checklist_duplas_${ts}.json`);
 
-    const fileDuplas = path.join(__dirname, '../data/checklist_duplas.json');
-    if (fs.existsSync(fileDuplas)) {
-      fs.copyFileSync(fileDuplas, path.join(archiveDir, `checklist_duplas_${ts}.json`));
-      fs.writeFileSync(fileDuplas, JSON.stringify({ duplas: [] }, null, 2), 'utf8');
+    fs.writeFileSync(fileAuditsArchive, JSON.stringify({ auditorias: currentAudits, arquivado_em: new Date().toISOString(), ts }, null, 2), 'utf8');
+    fs.writeFileSync(fileSessionsArchive, JSON.stringify({ sessions: currentSessions, arquivado_em: new Date().toISOString(), ts }, null, 2), 'utf8');
+    fs.writeFileSync(fileDuplasArchive, JSON.stringify({ duplas: currentDuplas, arquivado_em: new Date().toISOString(), ts }, null, 2), 'utf8');
+
+    // 3. Atualizar status das auditorias anteriores no Prisma para 'arquivado'
+    await prisma.checklistAuditLog.updateMany({
+      where: { status: 'ativo' },
+      data: { status: 'arquivado', meta: `Ciclo Encerrado (${ts})` }
+    }).catch(e => console.error('[Prisma Fechar Ciclo] Erro update auditorias:', e.message));
+
+    // 4. Remover rascunhos temporários do Prisma
+    await prisma.checklistAuditLog.deleteMany({
+      where: { status: 'em_andamento' }
+    }).catch(e => console.error('[Prisma Fechar Ciclo] Erro delete rascunhos:', e.message));
+
+    // 5. Zerar auditorias ativas no JSON e no dbAdapter (atualiza cache de memória e Prisma DataStore)
+    saveChecklistAuditorias([]);
+    dbAdapter.writeJSON(CHECKLIST_DATA_PATH, { auditorias: [], updated_at: new Date().toISOString() });
+
+    // 6. Zerar sessões e rascunhos no JSON e no dbAdapter
+    saveChecklistSessions({});
+    dbAdapter.writeJSON(CHECKLIST_SESSIONS_PATH, { sessions: {}, updated_at: new Date().toISOString() });
+
+    // 7. Manter a escala de duplas cadastrada (para que não seja necessário redigitar as duplas), mas com todo o progresso de monitoramento ZERADO!
+    if (req.body.limparDuplas === true) {
+      saveChecklistDuplasConfig([]);
+      dbAdapter.writeJSON(CHECKLIST_DUPLAS_PATH, { duplas: [] });
+      await prisma.checklistDupla.deleteMany({}).catch(() => {});
     }
 
     logChecklistEvent({
       evento: 'FECHAMENTO_CICLO', tipo: 'ADMIN_CICLO',
-      admin: req.session.checklist_user, ts
+      admin: req.session.checklist_user, ts,
+      auditorias_arquivadas: currentAudits.length,
+      monitoramento_zerado: true
     });
 
-    res.json({ success: true, message: 'Ciclo fechado com sucesso. Dados arquivados e zerados.' });
+    res.json({
+      success: true,
+      message: `Ciclo fechado com sucesso! ${currentAudits.length} auditorias foram arquivadas. O monitoramento das duplas foi 100% zerado para o novo ciclo.`,
+      ts
+    });
   } catch (err) {
     console.error('Erro ao fechar ciclo:', err);
-    res.status(500).json({ success: false, error: 'Erro interno ao fechar o ciclo.' });
+    res.status(500).json({ success: false, error: 'Erro interno ao fechar o ciclo: ' + err.message });
   }
 });
 
