@@ -54,7 +54,18 @@ function writeJSON(filePath, data) {
 
 function getChecklistMetas()        { return readJSON(CHECKLIST_METAS_PATH, []); }
 function getChecklistSessions()     { return readJSON(CHECKLIST_SESSIONS_PATH, { sessions: {} }).sessions || {}; }
-function saveChecklistSessions(s)   { return writeJSON(CHECKLIST_SESSIONS_PATH, { sessions: s }); }
+function saveChecklistSessions(s) {
+  if (s && typeof s === 'object') {
+    Promise.resolve().then(async () => {
+      for (const [pairKey, session] of Object.entries(s)) {
+        if (session) {
+          await syncSessionToPrisma(pairKey, session);
+        }
+      }
+    }).catch(e => console.error('[Prisma Checklist] Falha sync sessões:', e.message));
+  }
+  return writeJSON(CHECKLIST_SESSIONS_PATH, { sessions: s });
+}
 function getChecklistIpSessions()   { return readJSON(CHECKLIST_IP_SESSIONS_PATH, {}); }
 function getChecklistDuplasConfig() { return readJSON(CHECKLIST_DUPLAS_PATH, { duplas: [] }).duplas || []; }
 function saveChecklistDuplasConfig(d) {
@@ -195,6 +206,42 @@ async function syncDuplasToPrisma(duplas) {
     }
   } catch (err) {
     console.error('[Prisma Checklist] Erro ao sincronizar duplas com banco:', err.message);
+  }
+}
+
+async function syncSessionToPrisma(pairKey, session) {
+  if (!pairKey || !session) return;
+  try {
+    const auditId = 'sess_' + pairKey;
+    const setor = session.setor || 'Setor em definição';
+    const auditor1 = session.auditorA?.username || '';
+    const auditor2 = session.auditorB?.username || '';
+    const auditor = auditor1 || auditor2 || 'dupla';
+    const auditorNome = [session.auditorA?.name, session.auditorB?.name].filter(Boolean).join(' & ') || auditor;
+    const dataStr = session.updated_at ? session.updated_at.slice(0, 10) : new Date().toISOString().slice(0, 10);
+    const horaStr = session.updated_at ? session.updated_at.slice(11, 16) : '';
+
+    const existing = await prisma.checklistAuditLog.findFirst({ where: { auditId } });
+    if (existing) {
+      await prisma.checklistAuditLog.update({
+        where: { id: existing.id },
+        data: {
+          setor, auditor, auditorNome, data: dataStr, hora: horaStr,
+          score: 0, status: 'em_andamento', meta: 'Rascunho em Andamento',
+          payload: { ...session, isDraft: true, pairKey }
+        }
+      });
+    } else {
+      await prisma.checklistAuditLog.create({
+        data: {
+          auditId, setor, auditor, auditorNome, data: dataStr, hora: horaStr,
+          score: 0, status: 'em_andamento', meta: 'Rascunho em Andamento',
+          payload: { ...session, isDraft: true, pairKey }
+        }
+      });
+    }
+  } catch (err) {
+    console.error('[Prisma Checklist] Erro ao sincronizar sessão temporária:', err.message);
   }
 }
 
@@ -1863,6 +1910,10 @@ router.post('/salvar', (req, res) => {
 
     auditorias.unshift(newAudit);
     saveChecklistAuditorias(auditorias);
+    syncAuditToPrisma(newAudit);
+    if (bothCompleted) {
+      removeAuditFromPrisma('sess_' + data.currentPairKey);
+    }
 
     // Atualizar session
     const updatedAuditorias = getChecklistAuditorias();
@@ -1938,11 +1989,12 @@ router.get('/sucesso/:id', (req, res) => {
 // ══════════════════════════════════════════════════════════════════════════════
 
 // ── 14. GET /admin ────────────────────────────────────────────────────────────
-router.get('/admin', requireChecklistAdmin, (req, res) => {
+router.get('/admin', requireChecklistAdmin, async (req, res) => {
   const nowInfo    = getLocalDateTime();
   const monthRange = getCurrentMonthRange();
   const metas      = getChecklistMetas();
   const duplasStatus = getDuplasStatusOverview();
+  const totalAdUsers = await prisma.portalUser.count().catch(() => adSearch.loadCachedUsers().length);
 
   // Obter auditorias combinadas (incluindo rascunhos)
   const allAuditorias = getChecklistAuditoriasCombined();
@@ -2041,6 +2093,7 @@ router.get('/admin', requireChecklistAdmin, (req, res) => {
     totalNaoSeAplicaGeral,
     totalSetoresAuditados,
     totalEmAndamento,
+    totalAdUsers,
     success: successMsg,
     error:   errorMsg
   });
@@ -2224,6 +2277,74 @@ router.get('/admin/api/logs', requireChecklistAdmin, (req, res) => {
   res.json({ success: true, logs });
 });
 
+// ── Admin: Catálogo de Usuários do Active Directory no Prisma ────────────────
+router.get('/admin/api/ad-users', requireChecklistAdmin, async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim().toLowerCase();
+    const prismaUsers = await prisma.portalUser.findMany({
+      orderBy: { nome: 'asc' }
+    });
+
+    let users = prismaUsers.map(u => ({
+      username: u.username,
+      name: u.nome || u.username,
+      displayName: u.nome || u.username,
+      fullName: u.nome || u.username,
+      department: u.setor || '',
+      mail: u.email || '',
+      ativo: u.ativo,
+      source: 'Prisma (portal_users)'
+    }));
+
+    if (users.length === 0) {
+      users = adSearch.loadCachedUsers();
+    }
+
+    if (q) {
+      users = users.filter(u => 
+        (u.name && u.name.toLowerCase().includes(q)) ||
+        (u.username && u.username.toLowerCase().includes(q)) ||
+        (u.department && u.department.toLowerCase().includes(q))
+      );
+    }
+
+    res.json({ success: true, total: users.length, users });
+  } catch (err) {
+    console.error('[Prisma Checklist] Erro ao listar usuários AD:', err.message);
+    const cached = adSearch.loadCachedUsers();
+    res.json({ success: true, total: cached.length, users: cached });
+  }
+});
+
+router.post('/admin/api/sync-ad-now', requireChecklistAdmin, async (req, res) => {
+  try {
+    const sessionUser = req.session.checklist_user || req.session.user?.username || req.session.rsat_user;
+    const sessionPass = req.session.checklist_password || req.session.rsat_password;
+
+    if (!sessionUser || !sessionPass) {
+      return res.status(400).json({
+        success: false,
+        error: 'Credenciais do Active Directory não encontradas na sessão atual. Por favor, efetue login com sua senha do domínio AD para sincronizar.'
+      });
+    }
+
+    const bound = await adClient.getBoundClient(sessionUser, sessionPass);
+    if (!bound || !bound.client) {
+      return res.status(500).json({ success: false, error: 'Falha ao conectar no servidor LDAP do Active Directory.' });
+    }
+
+    await adSearch.syncFromAd(bound.client);
+    const totalUsers = await prisma.portalUser.count();
+    return res.json({
+      success: true,
+      message: `Sincronização com Active Directory concluída com sucesso! Total no Prisma: ${totalUsers} usuários.`,
+      total: totalUsers
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message || 'Erro durante a sincronização com o AD.' });
+  }
+});
+
 // ── 16. Admin: Continuar Sessão em Andamento ──────────────────────────────────
 const handleContinuarSessao = (req, res) => {
   const pairKey  = decodeURIComponent(req.params.pairKey);
@@ -2274,6 +2395,7 @@ router.post('/admin/descartar-sessao/:pairKey', requireChecklistAdmin, (req, res
     const s = sessions[pairKey];
     delete sessions[pairKey];
     writeJSON(CHECKLIST_SESSIONS_PATH, { sessions, updated_at: new Date().toISOString() });
+    removeAuditFromPrisma('sess_' + pairKey);
     logChecklistEvent({
       evento: 'DESCARTE_RASCUNHO', tipo: 'ADMIN_DESCARTE',
       dupla: pairKey, setor: s?.setor || 'Não especificado',

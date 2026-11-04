@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const dbAdapter = require('./dbAdapter');
+const prisma = require('./prisma');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const CACHE_FILE = path.join(DATA_DIR, 'ad_users_cache.json');
@@ -132,6 +133,33 @@ function loadCachedUsers() {
 function saveCachedUsers(users) {
   const cleanUsers = deduplicateUsers(users);
   dbAdapter.writeJSON(CACHE_FILE, cleanUsers);
+
+  // Sincronizar memória temporária no Prisma para que o adm de sistemas possa ver
+  Promise.resolve().then(async () => {
+    for (const u of cleanUsers) {
+      if (!u || !u.username) continue;
+      const uname = u.username.trim().toLowerCase();
+      const nome = u.fullName || u.displayName || u.name || uname;
+      const setor = u.department || null;
+      const email = u.mail || null;
+
+      try {
+        await prisma.portalUser.upsert({
+          where: { username: uname },
+          update: { nome, setor, email, ativo: true },
+          create: { username: uname, nome, setor, email, role: 'user', ativo: true }
+        });
+      } catch (_) {}
+
+      try {
+        await prisma.usuarioAutorizado.upsert({
+          where: { username: uname },
+          update: { nome, setor, ativo: true },
+          create: { username: uname, nome, setor, tipo: 'ad_cache', cargo: 'Colaborador AD', ativo: true }
+        });
+      } catch (_) {}
+    }
+  }).catch(err => console.error('[Prisma AD Users] Erro sync cache:', err.message));
 }
 
 // Approximate search function

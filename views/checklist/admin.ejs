@@ -73,6 +73,9 @@
         <button type="button" class="admin-btn-h" style="background:#0f172a; color:#fff;" onclick="openAuditLogsModal()">
           <i class="fas fa-file-waveform"></i> Logs
         </button>
+        <button type="button" class="admin-btn-h" style="background:#0f766e; color:#fff;" onclick="openAdUsersModal()" title="Visualizar catálogo de usuários do Active Directory em memória Prisma">
+          <i class="fas fa-users-gear"></i> Catálogo AD (<span id="adUsersCountBadge"><%= typeof totalAdUsers !== 'undefined' ? totalAdUsers : 0 %></span>)
+        </button>
         <a href="<%= _base %>/admin/historico-ciclos" class="admin-btn-h" style="background:#0284c7; color:#fff; text-decoration:none;">
           <i class="fas fa-chart-line"></i> Comparativo de Ciclos
         </a>
@@ -434,7 +437,10 @@
           </div>
         </div>
 
-        <div class="duplas-actions">
+        <div class="duplas-actions" style="display:flex; align-items:center; gap:8px;">
+          <button type="button" class="btn-primary" onclick="openAdUsersModal()" style="display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:10px; background:#0f766e; color:#ffffff; border:none; font-weight:800; font-size:0.88rem; cursor:pointer; box-shadow:0 4px 12px rgba(15, 118, 110, 0.25);" title="Visualizar catálogo de usuários do AD no Prisma">
+            <i class="fas fa-address-book"></i> Catálogo AD (<span id="adUsersCountBadgeSec"><%= typeof totalAdUsers !== 'undefined' ? totalAdUsers : 0 %></span>)
+          </button>
           <button type="button" class="btn-primary" onclick="abrirModalNovaDupla()" style="display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:10px; background:linear-gradient(135deg, #6b1d29, #9c384f); color:#ffffff; border:none; font-weight:800; font-size:0.88rem; cursor:pointer; box-shadow:0 4px 12px rgba(107, 29, 41, 0.25);">
             <i class="fas fa-plus"></i> Adicionar Nova Dupla
           </button>
@@ -1076,6 +1082,71 @@
         <h4 style="margin-bottom:10px;">Ciclos Anteriores (Arquivos)</h4>
         <div id="ciclosListContainer" style="max-height:300px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
           <!-- Lista injetada via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Catálogo de Usuários AD no Prisma -->
+  <div id="adUsersModal" class="modal-overlay">
+    <div class="modal-content-lg" style="max-width: 950px; width: calc(100% - 24px); max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header" style="background: linear-gradient(135deg, #0f766e, #115e59); color: #fff; padding: 1.25rem 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+            <i class="fas fa-users-gear"></i>
+          </div>
+          <div>
+            <h2 style="margin: 0; font-size: 1.2rem; color: #fff; font-weight: 800;">Catálogo de Usuários do Active Directory (Memória Prisma)</h2>
+            <p style="margin: 2px 0 0; font-size: 0.8rem; color: #ccfbf1;">Base de usuários sincronizada no PostgreSQL (Prisma) para montagem de duplas e autenticação</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeAdUsersModal()" style="color: #fff;">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body" style="padding: 1.25rem 1.5rem; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;">
+        <!-- Barra de Ferramentas / Busca -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 12px 16px; border-radius: 12px; border: 1px solid #e2e8f0;">
+          <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 260px;">
+            <div style="position: relative; width: 100%;">
+              <i class="fas fa-magnifying-glass" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+              <input type="text" id="adUserFilterInput" placeholder="Pesquisar por nome, usuário (@login) ou departamento..." style="width: 100%; padding: 9px 12px 9px 36px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-size: 0.88rem; outline: none;" onkeyup="filtrarUsuariosAdModal()">
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 0.82rem; font-weight: 800; background: #ccfbf1; color: #0f766e; padding: 6px 12px; border-radius: 8px;">
+              <i class="fas fa-database"></i> <span id="adModalTotalCount"><%= typeof totalAdUsers !== 'undefined' ? totalAdUsers : 0 %></span> usuários no Prisma
+            </span>
+            <button type="button" onclick="sincronizarAdAgora()" id="btnSyncAdNow" style="background: #0f766e; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fas fa-rotate"></i> Sincronizar AD Agora
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabela de Usuários -->
+        <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #fff;">
+          <div style="max-height: 480px; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
+              <thead style="position: sticky; top: 0; background: #f1f5f9; z-index: 10; border-bottom: 1.5px solid #cbd5e1;">
+                <tr>
+                  <th style="padding: 10px 14px; font-weight: 800; color: #334155; width: 50px;">#</th>
+                  <th style="padding: 10px 14px; font-weight: 800; color: #334155;">Nome Completo</th>
+                  <th style="padding: 10px 14px; font-weight: 800; color: #334155;">Usuário AD</th>
+                  <th style="padding: 10px 14px; font-weight: 800; color: #334155;">Departamento / Setor</th>
+                  <th style="padding: 10px 14px; font-weight: 800; color: #334155; text-align: right; width: 110px;">Status</th>
+                </tr>
+              </thead>
+              <tbody id="adUsersTableBody">
+                <tr>
+                  <td colspan="5" style="text-align: center; padding: 2.5rem; color: #64748b;">
+                    <i class="fas fa-spinner fa-spin fa-2x" style="color: #0f766e; display: block; margin-bottom: 8px;"></i>
+                    Carregando catálogo de usuários do Prisma...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

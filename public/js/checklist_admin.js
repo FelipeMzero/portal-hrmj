@@ -1852,3 +1852,165 @@ window.fecharCicloAtual = async function() {
     alert('Erro ao fechar ciclo: ' + err.message);
   }
 };
+
+// ─────────────────────────────────────────────────────────────
+// Modal de Catálogo de Usuários AD (Memória Prisma)
+// ─────────────────────────────────────────────────────────────
+let gAdUsersList = [];
+
+window.openAdUsersModal = async function() {
+  const modal = document.getElementById('adUsersModal');
+  if (!modal) return;
+  modal.classList.add('show');
+  modal.style.display = 'flex';
+  await carregarUsuariosAdModal();
+};
+
+window.closeAdUsersModal = function() {
+  const modal = document.getElementById('adUsersModal');
+  if (modal) {
+    modal.classList.remove('show');
+    modal.style.display = 'none';
+  }
+};
+
+window.carregarUsuariosAdModal = async function(query = '') {
+  const tbody = document.getElementById('adUsersTableBody');
+  const countBadge = document.getElementById('adModalTotalCount');
+  const headerBadge = document.getElementById('adUsersCountBadge');
+  const secBadge = document.getElementById('adUsersCountBadgeSec');
+  if (!tbody) return;
+
+  tbody.innerHTML = `
+    <tr>
+      <td colspan="5" style="text-align: center; padding: 2.5rem; color: #64748b;">
+        <i class="fas fa-spinner fa-spin fa-2x" style="color: #0f766e; display: block; margin-bottom: 8px;"></i>
+        Consultando memória temporária do Prisma...
+      </td>
+    </tr>
+  `;
+
+  try {
+    const url = `${BASE_URL}/admin/api/ad-users` + (query ? `?q=${encodeURIComponent(query)}` : '');
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (!data.success || !Array.isArray(data.users)) {
+      throw new Error(data.error || 'Erro ao carregar catálogo.');
+    }
+
+    gAdUsersList = data.users;
+    if (countBadge) countBadge.textContent = data.total || gAdUsersList.length;
+    if (headerBadge) headerBadge.textContent = data.total || gAdUsersList.length;
+    if (secBadge) secBadge.textContent = data.total || gAdUsersList.length;
+
+    renderAdUsersTable(gAdUsersList);
+  } catch (err) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" style="text-align: center; padding: 2rem; color: #dc2626;">
+          <i class="fas fa-circle-exclamation fa-2x" style="display: block; margin-bottom: 8px;"></i>
+          ${escapeHtml(err.message)}
+        </td>
+      </tr>
+    `;
+  }
+};
+
+function renderAdUsersTable(users) {
+  const tbody = document.getElementById('adUsersTableBody');
+  if (!tbody) return;
+
+  if (users.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" style="text-align: center; padding: 2.5rem; color: #64748b;">
+          <i class="fas fa-inbox fa-2x" style="display: block; margin-bottom: 8px; opacity: 0.4;"></i>
+          Nenhum usuário encontrado na memória do Prisma.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  let html = '';
+  users.forEach((u, idx) => {
+    const nome = escapeHtml(u.name || u.displayName || u.username);
+    const username = escapeHtml(u.username || '');
+    const dept = escapeHtml(u.department || 'Geral / Não informado');
+
+    html += `
+      <tr style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s ease;">
+        <td style="padding: 10px 14px; color: #64748b; font-weight: 700;">#${idx + 1}</td>
+        <td style="padding: 10px 14px;">
+          <strong style="color: #0f172a; font-size: 0.9rem;">${nome}</strong>
+          ${u.mail ? `<div style="font-size: 0.74rem; color: #64748b;"><i class="fas fa-envelope" style="font-size: 0.7rem;"></i> ${escapeHtml(u.mail)}</div>` : ''}
+        </td>
+        <td style="padding: 10px 14px;">
+          <span style="font-size: 0.82rem; font-weight: 700; background: #f1f5f9; color: #1e293b; padding: 3px 8px; border-radius: 6px; font-family: monospace;">
+            <i class="fas fa-id-badge" style="color: #0f766e;"></i> @${username}
+          </span>
+        </td>
+        <td style="padding: 10px 14px;">
+          <span style="font-size: 0.8rem; color: #475569; font-weight: 600;">
+            <i class="fas fa-building" style="color: #94a3b8; font-size: 0.75rem;"></i> ${dept}
+          </span>
+        </td>
+        <td style="padding: 10px 14px; text-align: right;">
+          <span style="background: #dcfce7; color: #15803d; font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
+            <i class="fas fa-circle-check"></i> Sincronizado
+          </span>
+        </td>
+      </tr>
+    `;
+  });
+
+  tbody.innerHTML = html;
+}
+
+window.filtrarUsuariosAdModal = function() {
+  const input = document.getElementById('adUserFilterInput');
+  const term = (input ? input.value : '').toLowerCase().trim();
+  if (!term) {
+    renderAdUsersTable(gAdUsersList);
+    return;
+  }
+  const filtered = gAdUsersList.filter(u => {
+    const n = (u.name || u.displayName || '').toLowerCase();
+    const un = (u.username || '').toLowerCase();
+    const d = (u.department || '').toLowerCase();
+    return n.includes(term) || un.includes(term) || d.includes(term);
+  });
+  renderAdUsersTable(filtered);
+};
+
+window.sincronizarAdAgora = async function() {
+  const btn = document.getElementById('btnSyncAdNow');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sincronizando com AD...';
+  }
+
+  try {
+    const res = await fetch(`${BASE_URL}/admin/api/sync-ad-now`, { method: 'POST' });
+    const data = await res.json();
+
+    if (data.success) {
+      if (typeof showAlert === 'function') showAlert(data.message);
+      else alert(data.message);
+      await carregarUsuariosAdModal();
+    } else {
+      if (typeof showAlert === 'function') showAlert(data.error || 'Erro ao sincronizar com AD.', true);
+      else alert('Erro: ' + (data.error || 'Falha ao sincronizar'));
+    }
+  } catch (err) {
+    if (typeof showAlert === 'function') showAlert('Erro de conexão ao sincronizar: ' + err.message, true);
+    else alert('Erro: ' + err.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+};
