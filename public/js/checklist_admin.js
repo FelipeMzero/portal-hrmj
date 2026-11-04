@@ -2223,3 +2223,259 @@ window.sincronizarAdAgora = async function() {
     }
   }
 };
+
+// ─────────────────────────────────────────────────────────────
+// Gestão de Perguntas das Metas de Segurança do Paciente
+// ─────────────────────────────────────────────────────────────
+let gMetasData = [];
+let gCurrentMetaId = 'meta1';
+
+window.abrirModalGerenciarPerguntas = async function() {
+  const modal = document.getElementById('modalPerguntasMetas');
+  if (modal) {
+    modal.classList.add('show');
+    modal.style.display = 'flex';
+  }
+  await carregarMetasParaGestao();
+};
+
+window.fecharModalGerenciarPerguntas = function() {
+  const modal = document.getElementById('modalPerguntasMetas');
+  if (modal) {
+    modal.classList.remove('show');
+    modal.style.display = 'none';
+  }
+};
+
+window.carregarMetasParaGestao = async function() {
+  const tbody = document.getElementById('tabelaPerguntasBody');
+  if (tbody) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:2.5rem; color:#64748b;"><i class="fas fa-spinner fa-spin fa-2x" style="color:#4338ca; display:block; margin-bottom:8px;"></i>Carregando perguntas das metas...</td></tr>`;
+  }
+  try {
+    const res = await fetch(`${BASE_URL}/admin/api/metas`);
+    const data = await res.json();
+    if (data.success && Array.isArray(data.metas)) {
+      gMetasData = data.metas;
+      if (!gMetasData.some(m => m.id === gCurrentMetaId) && gMetasData.length > 0) {
+        gCurrentMetaId = gMetasData[0].id;
+      }
+      popularSelectMetas();
+      renderizarPerguntasDaMeta(gCurrentMetaId);
+    } else {
+      throw new Error(data.error || 'Falha ao obter lista de metas');
+    }
+  } catch (err) {
+    console.error('Erro ao carregar metas:', err);
+    if (tbody) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:2rem; color:#ef4444;"><i class="fas fa-triangle-exclamation"></i> Erro ao carregar perguntas: ${err.message}</td></tr>`;
+    }
+  }
+};
+
+function popularSelectMetas() {
+  const sel = document.getElementById('selectMetaFiltro');
+  if (!sel) return;
+  sel.innerHTML = gMetasData.map(m => `
+    <option value="${m.id}" ${m.id === gCurrentMetaId ? 'selected' : ''}>
+      ${m.codigo} — ${m.titulo} (${(m.perguntas || []).length} perguntas)
+    </option>
+  `).join('');
+}
+
+window.aoMudarMetaPerguntas = function(metaId) {
+  gCurrentMetaId = metaId;
+  const inputFiltro = document.getElementById('filtroTextoPergunta');
+  if (inputFiltro) inputFiltro.value = '';
+  renderizarPerguntasDaMeta(metaId);
+};
+
+function renderizarPerguntasDaMeta(metaId) {
+  const meta = gMetasData.find(m => m.id === metaId);
+  const tbody = document.getElementById('tabelaPerguntasBody');
+  const bannerCodigo = document.getElementById('metaCodigoBadge');
+  const bannerTitulo = document.getElementById('metaTituloDisplay');
+  const bannerTotal = document.getElementById('metaTotalBadge');
+
+  if (!meta) return;
+
+  if (bannerCodigo) bannerCodigo.textContent = meta.codigo || meta.id;
+  if (bannerTitulo) bannerTitulo.textContent = meta.titulo || '';
+  if (bannerTotal) bannerTotal.textContent = `${(meta.perguntas || []).length} perguntas cadastradas`;
+
+  if (!tbody) return;
+
+  if (!meta.perguntas || meta.perguntas.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:2.5rem; color:#94a3b8;"><i class="fas fa-inbox fa-2x" style="display:block; margin-bottom:8px; opacity:0.5;"></i>Nenhuma pergunta cadastrada nesta meta. Clique em "+ Nova Pergunta" para adicionar.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = meta.perguntas.map((p, idx) => `
+    <tr class="item-pergunta-row" data-texto="${escapeHtml(p.texto).toLowerCase()}" style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#fff'">
+      <td style="padding: 12px; font-weight: 800; text-align: center; color: #4338ca; vertical-align: top;">
+        ${p.numero || (idx + 1)}
+      </td>
+      <td style="padding: 12px; color: #1e293b; line-height: 1.45;">
+        <div style="font-size: 0.88rem; font-weight: 600; color: #0f172a;">${escapeHtml(p.texto)}</div>
+        <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px; display: flex; gap: 8px;">
+          <span>Código: <b>${p.id}</b></span>
+          ${p.numeroGlobal ? `<span>• Posição Global: <b>#${p.numeroGlobal}</b></span>` : ''}
+        </div>
+      </td>
+      <td style="padding: 12px; text-align: center; vertical-align: top;">
+        <span style="background: #f1f5f9; color: #475569; font-size: 0.75rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; border: 1px solid #e2e8f0; white-space: nowrap; display: inline-block;">
+          <i class="fas fa-list-ol"></i> ${(p.opcoes || []).length} opções
+        </span>
+      </td>
+      <td style="padding: 12px; text-align: center; vertical-align: top; white-space: nowrap;">
+        <div style="display: inline-flex; gap: 6px;">
+          <button type="button" onclick="abrirModalEditarPergunta('${meta.id}', '${p.id}')" title="Editar redação da pergunta" style="background: #3b82f6; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 700; transition: transform 0.1s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
+            <i class="fas fa-pen-to-square"></i>
+          </button>
+          <button type="button" onclick="excluirPerguntaMeta('${meta.id}', '${p.id}')" title="Excluir pergunta permanentemente" style="background: #ef4444; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 700; transition: transform 0.1s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
+            <i class="fas fa-trash-can"></i>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+window.filtrarTabelaPerguntas = function() {
+  const query = (document.getElementById('filtroTextoPergunta')?.value || '').toLowerCase().trim();
+  const rows = document.querySelectorAll('#tabelaPerguntasBody .item-pergunta-row');
+  rows.forEach(r => {
+    const texto = r.getAttribute('data-texto') || '';
+    r.style.display = texto.includes(query) ? '' : 'none';
+  });
+};
+
+window.abrirModalNovaPergunta = function() {
+  const meta = gMetasData.find(m => m.id === gCurrentMetaId);
+  if (!meta) return;
+  document.getElementById('formPerguntaId').value = '';
+  document.getElementById('formPerguntaMetaId').value = meta.id;
+  document.getElementById('modalFormPerguntaTitle').innerHTML = `<i class="fas fa-plus"></i> Nova Pergunta — ${meta.codigo}`;
+  document.getElementById('formPerguntaMetaNome').textContent = `${meta.codigo} — ${meta.titulo}`;
+  document.getElementById('formPerguntaTexto').value = '';
+
+  const modal = document.getElementById('modalFormPergunta');
+  if (modal) {
+    modal.classList.add('show');
+    modal.style.display = 'flex';
+  }
+};
+
+window.abrirModalEditarPergunta = function(metaId, perguntaId) {
+  const meta = gMetasData.find(m => m.id === metaId);
+  if (!meta) return;
+  const p = (meta.perguntas || []).find(q => q.id === perguntaId);
+  if (!p) return;
+
+  document.getElementById('formPerguntaId').value = p.id;
+  document.getElementById('formPerguntaMetaId').value = meta.id;
+  document.getElementById('modalFormPerguntaTitle').innerHTML = `<i class="fas fa-pen-to-square"></i> Editar Pergunta #${p.numero} — ${meta.codigo}`;
+  document.getElementById('formPerguntaMetaNome').textContent = `${meta.codigo} — ${meta.titulo}`;
+  document.getElementById('formPerguntaTexto').value = p.texto || '';
+
+  const modal = document.getElementById('modalFormPergunta');
+  if (modal) {
+    modal.classList.add('show');
+    modal.style.display = 'flex';
+  }
+};
+
+window.fecharModalFormPergunta = function() {
+  const modal = document.getElementById('modalFormPergunta');
+  if (modal) {
+    modal.classList.remove('show');
+    modal.style.display = 'none';
+  }
+};
+
+window.salvarPerguntaAdmin = async function(e) {
+  e.preventDefault();
+  const id = document.getElementById('formPerguntaId').value;
+  const metaId = document.getElementById('formPerguntaMetaId').value;
+  const texto = document.getElementById('formPerguntaTexto').value.trim();
+  const btn = document.getElementById('btnSalvarPergunta');
+
+  if (!texto) {
+    alert('Por favor, informe a redação da pergunta.');
+    return;
+  }
+
+  const isEdit = !!id;
+  const url = isEdit
+    ? `${BASE_URL}/admin/api/metas/${encodeURIComponent(metaId)}/perguntas/${encodeURIComponent(id)}`
+    : `${BASE_URL}/admin/api/metas/${encodeURIComponent(metaId)}/perguntas`;
+  const method = isEdit ? 'PUT' : 'POST';
+
+  try {
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Salvando...`;
+    }
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texto })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Erro ao salvar pergunta.');
+    }
+
+    if (typeof toastSuccess === 'function') {
+      toastSuccess(isEdit ? 'Pergunta atualizada com sucesso!' : 'Nova pergunta criada com sucesso!');
+    } else {
+      alert(isEdit ? 'Pergunta atualizada com sucesso!' : 'Nova pergunta criada com sucesso!');
+    }
+
+    fecharModalFormPergunta();
+    await carregarMetasParaGestao();
+    if (typeof loadKPIs === 'function') {
+      loadKPIs().catch(() => {});
+    }
+  } catch (err) {
+    alert('Erro ao salvar pergunta: ' + err.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fas fa-floppy-disk"></i> Salvar Pergunta`;
+    }
+  }
+};
+
+window.excluirPerguntaMeta = async function(metaId, perguntaId) {
+  const meta = gMetasData.find(m => m.id === metaId);
+  const p = meta ? (meta.perguntas || []).find(q => q.id === perguntaId) : null;
+  const textoResumo = p ? `\n\n"${p.texto}"` : '';
+
+  if (!confirm(`Tem certeza que deseja EXCLUIR permanentemente esta pergunta da ${meta?.codigo || metaId}?${textoResumo}`)) {
+    return;
+  }
+
+  try {
+    const res = await fetch(`${BASE_URL}/admin/api/metas/${encodeURIComponent(metaId)}/perguntas/${encodeURIComponent(perguntaId)}`, {
+      method: 'DELETE'
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Erro ao excluir pergunta.');
+    }
+
+    if (typeof toastSuccess === 'function') {
+      toastSuccess('Pergunta excluída com sucesso!');
+    } else {
+      alert('Pergunta excluída com sucesso!');
+    }
+
+    await carregarMetasParaGestao();
+    if (typeof loadKPIs === 'function') {
+      loadKPIs().catch(() => {});
+    }
+  } catch (err) {
+    alert('Erro ao excluir pergunta: ' + err.message);
+  }
+};

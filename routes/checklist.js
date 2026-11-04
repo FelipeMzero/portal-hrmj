@@ -53,6 +53,31 @@ function writeJSON(filePath, data) {
 }
 
 function getChecklistMetas()        { return readJSON(CHECKLIST_METAS_PATH, []); }
+function saveChecklistMetas(metas) {
+  if (!Array.isArray(metas)) return false;
+  let globalNum = 1;
+  metas.forEach(m => {
+    m.perguntas = Array.isArray(m.perguntas) ? m.perguntas : [];
+    m.perguntas.forEach((p, idx) => {
+      p.numero = idx + 1;
+      p.numeroGlobal = globalNum++;
+      if (p.tituloOriginal && p.tituloOriginal.match(/^\d+\.\s*/)) {
+        p.tituloOriginal = p.numero + '. ' + p.tituloOriginal.replace(/^\d+\.\s*/, '');
+      } else if (!p.tituloOriginal) {
+        p.tituloOriginal = p.numero + '. ' + (p.texto || '');
+      }
+    });
+    m.totalPerguntas = m.perguntas.length;
+  });
+
+  writeJSON(CHECKLIST_METAS_PATH, metas);
+  try {
+    fs.writeFileSync(CHECKLIST_METAS_PATH, JSON.stringify(metas, null, 2), 'utf8');
+  } catch (e) {
+    console.error('[Checklist] Erro ao gravar cópia local de metas:', e.message);
+  }
+  return true;
+}
 function getChecklistSessions()     { return readJSON(CHECKLIST_SESSIONS_PATH, { sessions: {} }).sessions || {}; }
 function saveChecklistSessions(s) {
   if (s && typeof s === 'object') {
@@ -2917,6 +2942,123 @@ router.delete('/admin/api/duplas-config/:id', requireChecklistAdmin, (req, res) 
   res.json({ success: true });
 });
 
+// ── Gestão de Perguntas das Metas de Segurança ─────────────────────────────
+router.get('/admin/api/metas', requireChecklistAdmin, (req, res) => {
+  try {
+    const metas = getChecklistMetas();
+    res.json({ success: true, metas });
+  } catch (err) {
+    res.status(500).json({ success: false, error: 'Erro ao carregar metas.' });
+  }
+});
+
+router.post('/admin/api/metas/:metaId/perguntas', requireChecklistAdmin, (req, res) => {
+  const { metaId } = req.params;
+  const { texto, opcoes, padrao } = req.body;
+
+  if (!texto || !texto.trim()) {
+    return res.status(400).json({ success: false, error: 'O texto da pergunta é obrigatório.' });
+  }
+
+  const metas = getChecklistMetas();
+  const meta = metas.find(m => m.id === metaId);
+  if (!meta) {
+    return res.status(404).json({ success: false, error: 'Meta não encontrada.' });
+  }
+
+  const cleanText = texto.trim();
+  const nextNum = (meta.perguntas?.length || 0) + 1;
+  const novaPergunta = {
+    id: `q_${metaId}_` + Date.now(),
+    texto: cleanText,
+    numero: nextNum,
+    opcoes: Array.isArray(opcoes) && opcoes.length > 0 ? opcoes : ["Conforme", "Não Conforme", "Não se Aplica"],
+    padrao: padrao || "Não se Aplica",
+    originalId: 'r' + Math.random().toString(36).substring(2, 10),
+    numeroGlobal: 0,
+    tituloOriginal: `${nextNum}. ${cleanText}`
+  };
+
+  if (!Array.isArray(meta.perguntas)) meta.perguntas = [];
+  meta.perguntas.push(novaPergunta);
+
+  saveChecklistMetas(metas);
+
+  logChecklistEvent({
+    evento: 'CRIACAO_PERGUNTA_META', tipo: 'CONFIG_METAS',
+    admin: req.session.checklist_user,
+    metaId, perguntaId: novaPergunta.id, texto: novaPergunta.texto
+  });
+
+  res.json({ success: true, pergunta: novaPergunta, meta });
+});
+
+router.put('/admin/api/metas/:metaId/perguntas/:perguntaId', requireChecklistAdmin, (req, res) => {
+  const { metaId, perguntaId } = req.params;
+  const { texto, opcoes, padrao } = req.body;
+
+  if (!texto || !texto.trim()) {
+    return res.status(400).json({ success: false, error: 'O texto da pergunta é obrigatório.' });
+  }
+
+  const metas = getChecklistMetas();
+  const meta = metas.find(m => m.id === metaId);
+  if (!meta) {
+    return res.status(404).json({ success: false, error: 'Meta não encontrada.' });
+  }
+
+  const pergunta = (meta.perguntas || []).find(p => p.id === perguntaId || String(p.numero) === String(perguntaId));
+  if (!pergunta) {
+    return res.status(404).json({ success: false, error: 'Pergunta não encontrada.' });
+  }
+
+  const cleanText = texto.trim();
+  pergunta.texto = cleanText;
+  pergunta.tituloOriginal = `${pergunta.numero}. ${cleanText}`;
+  if (Array.isArray(opcoes) && opcoes.length > 0) {
+    pergunta.opcoes = opcoes;
+  }
+  if (padrao) {
+    pergunta.padrao = padrao;
+  }
+
+  saveChecklistMetas(metas);
+
+  logChecklistEvent({
+    evento: 'EDICAO_PERGUNTA_META', tipo: 'CONFIG_METAS',
+    admin: req.session.checklist_user,
+    metaId, perguntaId: pergunta.id, texto: pergunta.texto
+  });
+
+  res.json({ success: true, pergunta, meta });
+});
+
+router.delete('/admin/api/metas/:metaId/perguntas/:perguntaId', requireChecklistAdmin, (req, res) => {
+  const { metaId, perguntaId } = req.params;
+
+  const metas = getChecklistMetas();
+  const meta = metas.find(m => m.id === metaId);
+  if (!meta) {
+    return res.status(404).json({ success: false, error: 'Meta não encontrada.' });
+  }
+
+  const idx = (meta.perguntas || []).findIndex(p => p.id === perguntaId || String(p.numero) === String(perguntaId));
+  if (idx === -1) {
+    return res.status(404).json({ success: false, error: 'Pergunta não encontrada.' });
+  }
+
+  const removed = meta.perguntas.splice(idx, 1)[0];
+  saveChecklistMetas(metas);
+
+  logChecklistEvent({
+    evento: 'EXCLUSAO_PERGUNTA_META', tipo: 'CONFIG_METAS',
+    admin: req.session.checklist_user,
+    metaId, perguntaId: removed.id, texto: removed.texto
+  });
+
+  res.json({ success: true, removed, meta });
+});
+
 // ── 22. Admin: Fechar Ciclo (Reset Mensal) ────────────────────────────────────
 router.post('/admin/api/fechar-ciclo', requireChecklistAdmin, async (req, res) => {
   try {
@@ -3452,6 +3594,65 @@ function createChecklistRouter(options = {}) {
     cfg.auditoriasAbertas = req.body.abertas;
     saveChecklistConfig(cfg);
     res.json({ success: true, auditoriasAbertas: cfg.auditoriasAbertas });
+  });
+
+  homologRouter.get('/admin/api/metas', requireAdmin, (req, res) => {
+    res.json({ success: true, metas: getMetasLocal() });
+  });
+
+  homologRouter.post('/admin/api/metas/:metaId/perguntas', requireAdmin, (req, res) => {
+    const { metaId } = req.params;
+    const { texto, opcoes, padrao } = req.body;
+    if (!texto || !texto.trim()) return res.status(400).json({ success: false, error: 'O texto da pergunta é obrigatório.' });
+    const metas = getMetasLocal();
+    const meta = metas.find(m => m.id === metaId);
+    if (!meta) return res.status(404).json({ success: false, error: 'Meta não encontrada.' });
+    const cleanText = texto.trim();
+    const nextNum = (meta.perguntas?.length || 0) + 1;
+    const novaPergunta = {
+      id: `q_${metaId}_` + Date.now(),
+      texto: cleanText,
+      numero: nextNum,
+      opcoes: Array.isArray(opcoes) && opcoes.length > 0 ? opcoes : ["Conforme", "Não Conforme", "Não se Aplica"],
+      padrao: padrao || "Não se Aplica",
+      originalId: 'r' + Math.random().toString(36).substring(2, 10),
+      numeroGlobal: 0,
+      tituloOriginal: `${nextNum}. ${cleanText}`
+    };
+    if (!Array.isArray(meta.perguntas)) meta.perguntas = [];
+    meta.perguntas.push(novaPergunta);
+    saveChecklistMetas(metas);
+    res.json({ success: true, pergunta: novaPergunta, meta });
+  });
+
+  homologRouter.put('/admin/api/metas/:metaId/perguntas/:perguntaId', requireAdmin, (req, res) => {
+    const { metaId, perguntaId } = req.params;
+    const { texto, opcoes, padrao } = req.body;
+    if (!texto || !texto.trim()) return res.status(400).json({ success: false, error: 'O texto da pergunta é obrigatório.' });
+    const metas = getMetasLocal();
+    const meta = metas.find(m => m.id === metaId);
+    if (!meta) return res.status(404).json({ success: false, error: 'Meta não encontrada.' });
+    const pergunta = (meta.perguntas || []).find(p => p.id === perguntaId || String(p.numero) === String(perguntaId));
+    if (!pergunta) return res.status(404).json({ success: false, error: 'Pergunta não encontrada.' });
+    const cleanText = texto.trim();
+    pergunta.texto = cleanText;
+    pergunta.tituloOriginal = `${pergunta.numero}. ${cleanText}`;
+    if (Array.isArray(opcoes) && opcoes.length > 0) pergunta.opcoes = opcoes;
+    if (padrao) pergunta.padrao = padrao;
+    saveChecklistMetas(metas);
+    res.json({ success: true, pergunta, meta });
+  });
+
+  homologRouter.delete('/admin/api/metas/:metaId/perguntas/:perguntaId', requireAdmin, (req, res) => {
+    const { metaId, perguntaId } = req.params;
+    const metas = getMetasLocal();
+    const meta = metas.find(m => m.id === metaId);
+    if (!meta) return res.status(404).json({ success: false, error: 'Meta não encontrada.' });
+    const idx = (meta.perguntas || []).findIndex(p => p.id === perguntaId || String(p.numero) === String(perguntaId));
+    if (idx === -1) return res.status(404).json({ success: false, error: 'Pergunta não encontrada.' });
+    const removed = meta.perguntas.splice(idx, 1)[0];
+    saveChecklistMetas(metas);
+    res.json({ success: true, removed, meta });
   });
 
   return homologRouter;

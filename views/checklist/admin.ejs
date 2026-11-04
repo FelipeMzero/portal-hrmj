@@ -76,6 +76,9 @@
         <button type="button" class="admin-btn-h" style="background:#0f766e; color:#fff;" onclick="openAdUsersModal()" title="Visualizar catálogo de usuários do Active Directory em memória Prisma">
           <i class="fas fa-users-gear"></i> Catálogo AD (<span id="adUsersCountBadge"><%= typeof totalAdUsers !== 'undefined' ? totalAdUsers : 0 %></span>)
         </button>
+        <button type="button" class="admin-btn-h" style="background:#4338ca; color:#fff;" onclick="abrirModalGerenciarPerguntas()" title="Gerenciar perguntas das 7 Metas de Segurança do Paciente">
+          <i class="fas fa-list-check"></i> Perguntas das Metas
+        </button>
         <a href="<%= _base %>/admin/historico-ciclos" class="admin-btn-h" style="background:#0284c7; color:#fff; text-decoration:none;">
           <i class="fas fa-chart-line"></i> Comparativo de Ciclos
         </a>
@@ -1165,6 +1168,144 @@
     </div>
   </div>
 
+
+  <!-- Modal de Gestão de Perguntas das Metas -->
+  <div id="modalPerguntasMetas" class="modal-overlay">
+    <div class="modal-content-lg" style="max-width: 1000px; width: calc(100% - 24px); max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header" style="background: linear-gradient(135deg, #3730a3, #4338ca); color: #fff; padding: 1.25rem 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+            <i class="fas fa-list-check"></i>
+          </div>
+          <div>
+            <h2 style="margin: 0; font-size: 1.2rem; color: #fff; font-weight: 800;">Gerenciamento de Perguntas das Metas</h2>
+            <p style="margin: 2px 0 0; font-size: 0.8rem; color: #c7d2fe;">Crie, edite a redação ou remova perguntas das 7 Metas de Segurança do Paciente</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="fecharModalGerenciarPerguntas()" style="color: #fff;">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body" style="padding: 1.25rem 1.5rem; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;">
+        <!-- Barra de Ferramentas: Seleção de Meta + Busca + Botão Nova Pergunta -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 12px 16px; border-radius: 12px; border: 1px solid #e2e8f0;">
+          <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 280px;">
+            <label for="selectMetaFiltro" style="font-size: 0.82rem; font-weight: 800; color: #475569; white-space: nowrap;">
+              <i class="fas fa-shield-halved" style="color: #4338ca;"></i> Meta:
+            </label>
+            <select id="selectMetaFiltro" style="padding: 8px 12px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-size: 0.88rem; font-weight: 700; color: #1e293b; outline: none; background: #fff; max-width: 380px; flex: 1;" onchange="aoMudarMetaPerguntas(this.value)">
+              <!-- Preenchido via JS com as metas -->
+            </select>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="position: relative;">
+              <i class="fas fa-magnifying-glass" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.8rem;"></i>
+              <input type="text" id="filtroTextoPergunta" placeholder="Filtrar perguntas..." style="padding: 8px 12px 8px 30px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-size: 0.82rem; outline: none;" onkeyup="filtrarTabelaPerguntas()">
+            </div>
+            <button type="button" onclick="abrirModalNovaPergunta()" style="background: #16a34a; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fas fa-plus"></i> Nova Pergunta
+            </button>
+          </div>
+        </div>
+
+        <!-- Banner com resumo da Meta Selecionada -->
+        <div id="metaInfoBanner" style="background: #eef2ff; border: 1px solid #c7d2fe; padding: 10px 14px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span id="metaCodigoBadge" style="background: #4338ca; color: #fff; font-size: 0.75rem; font-weight: 900; padding: 3px 8px; border-radius: 6px;">META 1</span>
+            <strong id="metaTituloDisplay" style="font-size: 0.9rem; color: #1e1b4b;">Identificação Correta do Paciente</strong>
+          </div>
+          <span id="metaTotalBadge" style="font-size: 0.78rem; font-weight: 800; background: #fff; color: #4338ca; padding: 4px 10px; border-radius: 99px; border: 1px solid #c7d2fe;">
+            0 perguntas cadastradas
+          </span>
+        </div>
+
+        <!-- Tabela de Perguntas -->
+        <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #fff;">
+          <div style="max-height: 480px; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
+              <thead style="position: sticky; top: 0; background: #f1f5f9; z-index: 10; border-bottom: 1.5px solid #cbd5e1;">
+                <tr>
+                  <th style="padding: 10px 12px; font-weight: 800; color: #334155; width: 45px; text-align: center;">#</th>
+                  <th style="padding: 10px 12px; font-weight: 800; color: #334155;">Redação da Pergunta</th>
+                  <th style="padding: 10px 12px; font-weight: 800; color: #334155; width: 140px; text-align: center;">Opções</th>
+                  <th style="padding: 10px 12px; font-weight: 800; color: #334155; width: 110px; text-align: center;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaPerguntasBody">
+                <!-- Injetado dinamicamente via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-modal para Criar / Editar Pergunta -->
+  <div id="modalFormPergunta" class="modal-overlay" style="z-index: 100010;">
+    <div class="modal-content" style="max-width: 600px; width: calc(100% - 24px); background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.35);">
+      <div class="modal-header" style="background: linear-gradient(135deg, #1e293b, #0f172a); color: #fff; padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+        <h3 id="modalFormPerguntaTitle" style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #fff;">
+          <i class="fas fa-pen-to-square"></i> Editar Pergunta
+        </h3>
+        <button type="button" class="modal-close-btn" onclick="fecharModalFormPergunta()" style="color: #fff; background: none; border: none; font-size: 1.2rem; cursor: pointer;">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="formPerguntaAdmin" onsubmit="salvarPerguntaAdmin(event)">
+        <input type="hidden" id="formPerguntaId" value="">
+        <input type="hidden" id="formPerguntaMetaId" value="">
+
+        <div class="modal-body" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 14px;">
+          <div>
+            <label style="display: block; font-size: 0.82rem; font-weight: 800; color: #334155; margin-bottom: 6px;">
+              Meta de Destino:
+            </label>
+            <div id="formPerguntaMetaNome" style="padding: 8px 12px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; font-weight: 700; color: #4338ca; font-size: 0.88rem;">
+              META 1 — Identificação Correta do Paciente
+            </div>
+          </div>
+
+          <div>
+            <label for="formPerguntaTexto" style="display: block; font-size: 0.82rem; font-weight: 800; color: #334155; margin-bottom: 6px;">
+              Texto da Pergunta: <span style="color: #dc2626;">*</span>
+            </label>
+            <textarea id="formPerguntaTexto" rows="4" required placeholder="Digite a redação clara e objetiva da pergunta..." style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-size: 0.88rem; outline: none; font-family: inherit; resize: vertical; box-sizing: border-box;"></textarea>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.82rem; font-weight: 800; color: #334155; margin-bottom: 6px;">
+              Opções de Avaliação Padrão:
+            </label>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <span style="background: #dcfce7; color: #166534; font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 6px;">
+                <i class="fas fa-check"></i> Conforme
+              </span>
+              <span style="background: #fee2e2; color: #991b1b; font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 6px;">
+                <i class="fas fa-xmark"></i> Não Conforme
+              </span>
+              <span style="background: #f1f5f9; color: #475569; font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 6px;">
+                <i class="fas fa-ban"></i> Não se Aplica
+              </span>
+            </div>
+            <small style="color: #64748b; font-size: 0.75rem; display: block; margin-top: 4px;">As perguntas utilizam a escala padrão de conformidade hospitalar NQSP.</small>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding: 1rem 1.5rem; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" onclick="fecharModalFormPergunta()" style="padding: 8px 16px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: 700; color: #475569; cursor: pointer;">
+            Cancelar
+          </button>
+          <button type="submit" id="btnSalvarPergunta" style="padding: 8px 18px; border-radius: 8px; border: none; background: #16a34a; color: #fff; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fas fa-floppy-disk"></i> Salvar Pergunta
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
 <script>
   async function toggleSystemStatus(isCurrentlyOpen) {
