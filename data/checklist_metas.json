@@ -1,0 +1,1801 @@
+[
+  {
+    "id": "meta1",
+    "cor": "#3b82f6",
+    "icone": "fa-id-card-clip",
+    "codigo": "META 1",
+    "titulo": "Identificação Correta do Paciente",
+    "descricao": "Garantir a correta identificação do paciente para evitar erros e procedimentos em pacientes errados.",
+    "perguntas": [
+      {
+        "id": "q_meta1_1",
+        "texto": "Protocolo de Identificação do Paciente descrito, disponível em pasta de gestão sendo de conhecimento e cumprido por todos os profissionais?",
+        "numero": 1,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rb077eff1ba014f11a0fd5fc8b518089f",
+        "numeroGlobal": 1,
+        "tituloOriginal": "1. Protocolo de Identificação do Paciente descrito, disponível em pasta de gestão sendo de conhecimento e cumprido por todos os profissionais?"
+      },
+      {
+        "id": "q_meta1_2",
+        "texto": "Disponível pulseira (ou etiqueta) de identificação no paciente com todas as marcações preenchidas corretamente?",
+        "numero": 2,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r048c53fa147245b7a76dbd4c9d029390",
+        "numeroGlobal": 2,
+        "tituloOriginal": "2. Disponível pulseira (ou etiqueta) de identificação no paciente com todas as marcações preenchidas corretamente?"
+      },
+      {
+        "id": "q_meta1_3",
+        "texto": "Paciente orientado quanto ao uso da pulseira (ou etiqueta) de identificação?",
+        "numero": 3,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r22cf8fc56d0c4ea7b9c47fe4ca593a49",
+        "numeroGlobal": 3,
+        "tituloOriginal": "3. Paciente orientado quanto ao uso da pulseira (ou etiqueta) de identificação?"
+      },
+      {
+        "id": "q_meta1_4",
+        "texto": "Placa de identificação beira leito preenchida corretamente com os dados do paciente?",
+        "numero": 4,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rccbb52f216704bd785030d42823a4632",
+        "numeroGlobal": 4,
+        "tituloOriginal": "4. Placa de identificação beira leito preenchida corretamente com os dados do paciente?"
+      },
+      {
+        "id": "q_meta1_5",
+        "texto": "Acompanhante identificado conforme protocolo institucional?",
+        "numero": 5,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r164523abd0e94c2ab21c0f9ebdfc4b3c",
+        "numeroGlobal": 5,
+        "tituloOriginal": "5. Acompanhante identificado conforme protocolo institucional?"
+      },
+      {
+        "id": "q_meta1_6",
+        "texto": "Paciente e acompanhante orientados sobre pulseira de identificação, conferência das informações antes de procedimentos/exames e alertar caso pulseira esteja ausente, ilegível, cause desconforto ou haja dados incorretos?",
+        "numero": 6,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r7770e1dc5c3244bf84fbb3a7f03a1dd4",
+        "numeroGlobal": 6,
+        "tituloOriginal": "6. Paciente e acompanhante orientados sobre pulseira de identificação, conferência das informações antes de procedimentos/exames e alertar caso pulseira esteja ausente, ilegível, cause desconforto ou haja dados incorretos?"
+      },
+      {
+        "id": "q_meta1_7",
+        "texto": "Prontuário contendo as Identificações corretas do paciente (nome completo correto, data de nascimento, nome da mãe)?",
+        "numero": 7,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rde1fbfffb9a14bda8c8f6bf9a44f2a60",
+        "numeroGlobal": 7,
+        "tituloOriginal": "7. Prontuário contendo as Identificações corretas do paciente (nome completo correto, data de nascimento, nome da mãe)?"
+      },
+      {
+        "id": "q_meta1_8",
+        "texto": "Há mecanismo de diferenciação da identificação para os casos de homônimos?",
+        "numero": 8,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rbd2072d877474fd8a011ae210eae377d",
+        "numeroGlobal": 8,
+        "tituloOriginal": "8. Há mecanismo de diferenciação da identificação para os casos de homônimos?"
+      },
+      {
+        "id": "q_meta1_9",
+        "texto": "Evidenciada dupla checagem antes da realização de procedimentos como exames, cirurgias, entrega de dietas, curativos e administração de medicamentos e hemocomponentes?",
+        "numero": 9,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rb3aa25909e6f463b9f71ec16b259ccbf",
+        "numeroGlobal": 9,
+        "tituloOriginal": "9. Evidenciada dupla checagem antes da realização de procedimentos como exames, cirurgias, entrega de dietas, curativos e administração de medicamentos e hemocomponentes?"
+      },
+      {
+        "id": "q_meta1_10",
+        "texto": "Todas os frascos para as amostras de exames, soros, medicações e dietas estão identificadas corretamente?",
+        "numero": 10,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rd6c8b8053a6c485d9fa7d2cc70a3ff33",
+        "numeroGlobal": 10,
+        "tituloOriginal": "10. Todas os frascos para as amostras de exames, soros, medicações e dietas estão identificadas corretamente?"
+      },
+      {
+        "id": "q_meta1_11",
+        "texto": "Estabelece uma sistemática de treinamento periódico, baseado no Protocolo de Identificação do Paciente, envolvendo toda a equipe do setor?",
+        "numero": 11,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r333fb751d24c49c0a3a4abd67198ecd8",
+        "numeroGlobal": 11,
+        "tituloOriginal": "11. Estabelece uma sistemática de treinamento periódico, baseado no Protocolo de Identificação do Paciente, envolvendo toda a equipe do setor?"
+      },
+      {
+        "id": "q_meta1_12",
+        "texto": "Os indicadores do protocolo encontram-se implantados e são monitorados?",
+        "numero": 12,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r3306ff7ce0c44a718985672f168049a2",
+        "numeroGlobal": 12,
+        "tituloOriginal": "12. Os indicadores do protocolo encontram-se implantados e são monitorados?"
+      },
+      {
+        "id": "q_meta1_13",
+        "texto": "As equipes possuem conhecimento dos indicadores do protocolo e seus resultados?",
+        "numero": 13,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r1a2ec6a1c0204e2bb534ed5fb483e9cf",
+        "numeroGlobal": 13,
+        "tituloOriginal": "13. As equipes possuem conhecimento dos indicadores do protocolo e seus resultados?"
+      },
+      {
+        "id": "q_meta1_14",
+        "texto": "Os incidentes, eventos adversos e quase falhas relacionadas a identificação são notificadas? As equipes conhecem o processo de notificação e tem acesso as ferramentas? As equipes participam de sistemática de análise de ocorrências para implementar planos de ação e melhorias?",
+        "numero": 14,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rf6a4416b816d430bba85920ca7232777",
+        "numeroGlobal": 14,
+        "tituloOriginal": "14. Os incidentes, eventos adversos e quase falhas relacionadas a identificação são notificadas? As equipes conhecem o processo de notificação e tem acesso as ferramentas? As equipes participam de sistemática de análise de ocorrências para implementar planos de ação e melhorias?"
+      }
+    ],
+    "totalPerguntas": 14
+  },
+  {
+    "id": "meta2",
+    "cor": "#0ea5e9",
+    "icone": "fa-comments",
+    "codigo": "META 2",
+    "titulo": "Comunicação Efetiva",
+    "descricao": "Melhorar a eficácia da comunicação entre profissionais de saúde, reduzindo falhas nas passagens de plantão e ordens verbais.",
+    "perguntas": [
+      {
+        "id": "q_meta2_1",
+        "texto": "Protocolo de Comunicação Efetiva descrito, disponível em pasta de gestão sendo de conhecimento e cumprido por todos os profissionais?",
+        "numero": 1,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r6b087c198cdd4077bc1d6f026424b145",
+        "numeroGlobal": 15,
+        "tituloOriginal": "1. Protocolo de Comunicação Efetiva descrito, disponível em pasta de gestão sendo de conhecimento e cumprido por todos os profissionais?"
+      },
+      {
+        "id": "q_meta2_2",
+        "texto": "Existe disponibilidade de escala de passagem de plantão no posto de enfermagem?",
+        "numero": 2,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r52377e7041ad4938b4dc8b891f2f2aa2",
+        "numeroGlobal": 16,
+        "tituloOriginal": "2. Existe disponibilidade de escala de passagem de plantão no posto de enfermagem?"
+      },
+      {
+        "id": "q_meta2_3",
+        "texto": "O registro das informações nos prontuários é claro, objetivo, com data, hora, assinatura e com o número de registro profissional?",
+        "numero": 3,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r8617291803124dc3b14013bea5f0730a",
+        "numeroGlobal": 17,
+        "tituloOriginal": "3. O registro das informações nos prontuários é claro, objetivo, com data, hora, assinatura e com o número de registro profissional?"
+      },
+      {
+        "id": "q_meta2_4",
+        "texto": "A equipe multiprofissional foi treinada e aplica a técnica de leia de volta (read back) para comunicação eficaz, principalmente nos casos de emergência e contatos telefônicos?",
+        "numero": 4,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r666fc81a491843ddb14e8d92311eff9f",
+        "numeroGlobal": 18,
+        "tituloOriginal": "4. A equipe multiprofissional foi treinada e aplica a técnica de leia de volta (read back) para comunicação eficaz, principalmente nos casos de emergência e contatos telefônicos?"
+      },
+      {
+        "id": "q_meta2_5",
+        "texto": "Há placa de alerta de sinalização de jejum?",
+        "numero": 5,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r8db317a5ea0949ce84163de31aec0071",
+        "numeroGlobal": 19,
+        "tituloOriginal": "5. Há placa de alerta de sinalização de jejum?"
+      },
+      {
+        "id": "q_meta2_6",
+        "texto": "Disponível transferência do cuidado temporária?",
+        "numero": 6,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r0e147690006d4e118503f125ad07ff0d",
+        "numeroGlobal": 20,
+        "tituloOriginal": "6. Disponível transferência do cuidado temporária?"
+      },
+      {
+        "id": "q_meta2_7",
+        "texto": "O preenchimento da transição do cuidado está completo e com assinatura do enfermeiro emissor?",
+        "numero": 7,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r3f05418b12604f1ab7a400dd929b5aa2",
+        "numeroGlobal": 21,
+        "tituloOriginal": "7. O preenchimento da transição do cuidado está completo e com assinatura do enfermeiro emissor?"
+      },
+      {
+        "id": "q_meta2_8",
+        "texto": "O preenchimento da transição do cuidado está completo e com assinatura do enfermeiro receptor?",
+        "numero": 8,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r7b10d1844a7c43228a7a8f54bc4db87f",
+        "numeroGlobal": 22,
+        "tituloOriginal": "8. O preenchimento da transição do cuidado está completo e com assinatura do enfermeiro receptor?"
+      },
+      {
+        "id": "q_meta2_9",
+        "texto": "É estabelecida uma sistemática de treinamento periódico, baseado no protocolo de comunicação entre os profissionais de saúde envolvendo toda a equipe do hospital?",
+        "numero": 9,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rff5bf7bd246a4407a6641aeef074c68a",
+        "numeroGlobal": 23,
+        "tituloOriginal": "9. É estabelecida uma sistemática de treinamento periódico, baseado no protocolo de comunicação entre os profissionais de saúde envolvendo toda a equipe do hospital?"
+      },
+      {
+        "id": "q_meta2_10",
+        "texto": "Os indicadores mencionados no Protocolo são monitorados periodicamente?",
+        "numero": 10,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r74d52c86e3624451a514beac75cacb28",
+        "numeroGlobal": 24,
+        "tituloOriginal": "10. Os indicadores mencionados no Protocolo são monitorados periodicamente?"
+      },
+      {
+        "id": "q_meta2_11",
+        "texto": "Há evidência da análise dos indicadores implantados, com ações de melhoria?",
+        "numero": 11,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r958b88da9b8f4a5da15abcbbd72063de",
+        "numeroGlobal": 25,
+        "tituloOriginal": "11. Há evidência da análise dos indicadores implantados, com ações de melhoria?"
+      },
+      {
+        "id": "q_meta2_12",
+        "texto": "Os eventos são notificados? A equipe conhece e participa desta sistemática como notificadores e como parte envolvida nas análises e proposição de planos de ação?",
+        "numero": 12,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r14feaddae33d4446894ce7a867bd5885",
+        "numeroGlobal": 26,
+        "tituloOriginal": "12. Os eventos são notificados? A equipe conhece e participa desta sistemática como notificadores e como parte envolvida nas análises e proposição de planos de ação?"
+      }
+    ],
+    "totalPerguntas": 12
+  },
+  {
+    "id": "meta3",
+    "cor": "#f59e0b",
+    "icone": "fa-pills",
+    "codigo": "META 3",
+    "titulo": "Segurança na Prescrição, Uso e Administração de Medicamentos",
+    "descricao": "Aumentar a segurança no processo medicamentoso, prevenindo erros de prescrição, dispensação e administração.",
+    "perguntas": [
+      {
+        "id": "q_meta3_1",
+        "texto": "Existe protocolo de Segurança na prescrição, uso e administração de medicamentos, descrito, do conhecimento e cumprimento por todos os profissionais?",
+        "numero": 1,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rb7b10f69a24a47b784622eb9fdc06f0f",
+        "numeroGlobal": 27,
+        "tituloOriginal": "1. Existe protocolo de Segurança na prescrição, uso e administração de medicamentos, descrito, do conhecimento e comprimento por todos os profissionais?"
+      },
+      {
+        "id": "q_meta3_2",
+        "texto": "Evidência práticas seguras para distribuição de medicamentos?",
+        "numero": 2,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r34fc2ee8d89c49b7996a83e4c2c0fefd",
+        "numeroGlobal": 28,
+        "tituloOriginal": "2. Evidência práticas seguras para distribuição de medicamentos?"
+      },
+      {
+        "id": "q_meta3_3",
+        "texto": "Há evidência de itens de verificação para prescrição segura de medicamentos?",
+        "numero": 3,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rf9d0ed8435744fd5906c17e3fa6dafa3",
+        "numeroGlobal": 29,
+        "tituloOriginal": "3. Há evidência de itens de verificação para prescrição segura de medicamentos?"
+      },
+      {
+        "id": "q_meta3_4",
+        "texto": "Os medicamentos termolábeis são monitorados formalmente?",
+        "numero": 4,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r182b5b380077491b8e867663f3f695c8",
+        "numeroGlobal": 30,
+        "tituloOriginal": "4. Os medicamentos termolábeis são monitorados formalmente?"
+      },
+      {
+        "id": "q_meta3_5",
+        "texto": "Os medicamentos com embalagens semelhantes e nomes são diferenciados através de algum método (etiqueta, cor, pode ser utilizada letras maiúsculas ou negrito)?",
+        "numero": 5,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r5afad13790a945b1b08309cb098ceffe",
+        "numeroGlobal": 31,
+        "tituloOriginal": "5. Os medicamentos com embalagens semelhantes e nomes são diferenciados através de algum método (etiqueta, cor, pode ser utilizada letras maiúsculas ou negrito)?"
+      },
+      {
+        "id": "q_meta3_6",
+        "texto": "Evidencia conciliação de medicamento e como procede o fluxo?",
+        "numero": 6,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r94d82e7c835b4198ae851dc07b475a2e",
+        "numeroGlobal": 32,
+        "tituloOriginal": "6. Evidencia conciliação de medicamento e como procede o fluxo?"
+      },
+      {
+        "id": "q_meta3_7",
+        "texto": "Evidência de dupla checagem antes da dispensação dos medicamentos à enfermagem?",
+        "numero": 7,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r4a1bef3e924d4eb0a13d2486e3a4c2aa",
+        "numeroGlobal": 33,
+        "tituloOriginal": "7. Evidência de dupla checagem antes da dispensação dos medicamentos à enfermagem?"
+      },
+      {
+        "id": "q_meta3_8",
+        "texto": "Há método implantado para identificar, caso usuário refira ser alérgico a algum tipo de medicamento?",
+        "numero": 8,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rf8ee63eabc4b4cfd902b6355e1717d57",
+        "numeroGlobal": 34,
+        "tituloOriginal": "8. Há método implantado para identificar, caso usuário refira ser alérgico a algum tipo de medicamento?"
+      },
+      {
+        "id": "q_meta3_9",
+        "texto": "Todas as prescrições médicas são avaliadas pelos farmacêuticos antes da dispensação?",
+        "numero": 9,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r39532d2e76ea4bfbb36b08621caa0487",
+        "numeroGlobal": 35,
+        "tituloOriginal": "9. Todas as prescrições médicas são avaliadas pelos farmacêuticos antes da dispensação?"
+      },
+      {
+        "id": "q_meta3_10",
+        "texto": "No momento da administração de medicamentos é realizada dupla checagem?",
+        "numero": 10,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r6c163d447ffd4368b2b4a68d464e35b6",
+        "numeroGlobal": 36,
+        "tituloOriginal": "10. No momento da administração de medicamentos é realizada dupla checagem?"
+      },
+      {
+        "id": "q_meta3_11",
+        "texto": "Os 9 certos são evidenciados?",
+        "numero": 11,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r134ee762dbb64b1c87ce803417bafdae",
+        "numeroGlobal": 37,
+        "tituloOriginal": "11. Os 9 certos são evidenciados?"
+      },
+      {
+        "id": "q_meta3_12",
+        "texto": "Estabelece uma sistemática de treinamento periódico, baseada no protocolo de Segurança na prescrição, uso e administração de medicamentos envolvendo toda a equipe do hospital?",
+        "numero": 12,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "racc3dc4989ab4819bd87afea922375ce",
+        "numeroGlobal": 38,
+        "tituloOriginal": "12. Estabelece uma sistemática de treinamento periódico, baseada no protocolo de Segurança na prescrição, uso e administração de medicamentos envolvendo toda a equipe do hospital?"
+      },
+      {
+        "id": "q_meta3_13",
+        "texto": "São realizados registros de eventos adversos relacionados à medicamentos? (Efeitos colaterais e reações)",
+        "numero": 13,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r1cc2b683cf9347d68a8429cc2f769e36",
+        "numeroGlobal": 39,
+        "tituloOriginal": "13. São realizados registros de eventos adversos relacionados à medicamentos? (Efeitos colaterais e reações)"
+      },
+      {
+        "id": "q_meta3_14",
+        "texto": "As não conformidades do processo são notificadas, e a equipe conhece e participa desta sistemática.",
+        "numero": 14,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r5ce6427dd4e045808037325ea6a759a8",
+        "numeroGlobal": 40,
+        "tituloOriginal": "14. As não conformidades do processo são notificadas, e a equipe conhece e participa desta sistemática."
+      },
+      {
+        "id": "q_meta3_15",
+        "texto": "Existe sistemática para analises de não conformidade como ações de melhoria, envolvimento das áreas e feedbacks?",
+        "numero": 15,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rf5768cb85c7549e0b8809a33036a9534",
+        "numeroGlobal": 41,
+        "tituloOriginal": "15. Existe sistemática para analises de não conformidade como ações de melhoria, envolvimento das áreas e feedbacks?"
+      }
+    ],
+    "totalPerguntas": 15
+  },
+  {
+    "id": "meta4",
+    "cor": "#ef4444",
+    "icone": "fa-syringe",
+    "codigo": "META 4",
+    "titulo": "Cirurgia Segura",
+    "descricao": "Assegurar procedimentos cirúrgicos corretos, no local correto e no paciente correto com aplicação do Time Out e lista de verificação.",
+    "perguntas": [
+      {
+        "id": "q_meta4_1",
+        "texto": "O prontuário contém identificação completa do paciente (nome, data de nascimento, número do prontuário)?",
+        "numero": 1,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r89e49819e0644239acf75141f16e2269",
+        "numeroGlobal": 42,
+        "tituloOriginal": "1.O prontuário contém identificação completa do paciente (nome, data de nascimento, número do prontuário)?"
+      },
+      {
+        "id": "q_meta4_2",
+        "texto": "Existe registro do uso de pulseira de identificação no paciente?",
+        "numero": 2,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r24484c06a6784b9c936360f7830cf4c5",
+        "numeroGlobal": 43,
+        "tituloOriginal": "2. Existe registro do uso de pulseira de identificação no paciente?"
+      },
+      {
+        "id": "q_meta4_3",
+        "texto": "O termo de consentimento informado está devidamente preenchido e assinado?",
+        "numero": 3,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r325a682e9ac6477bbfbce0d392f11bf2",
+        "numeroGlobal": 44,
+        "tituloOriginal": "3. O termo de consentimento informado está devidamente preenchido e assinado?"
+      },
+      {
+        "id": "q_meta4_4",
+        "texto": "O procedimento descrito no termo está claro e corresponde ao indicado no prontuário?",
+        "numero": 4,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rc04f8b66a73849039a77bb3d26b1f1ee",
+        "numeroGlobal": 45,
+        "tituloOriginal": "4. O procedimento descrito no termo está claro e corresponde ao indicado no prontuário?"
+      },
+      {
+        "id": "q_meta4_5",
+        "texto": "Há registro da verificação da identidade do paciente antes da anestesia?",
+        "numero": 5,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r8fbd505474ea45c8ae191f5c424e9f15",
+        "numeroGlobal": 46,
+        "tituloOriginal": "5. Há registro da verificação da identidade do paciente antes da anestesia?"
+      },
+      {
+        "id": "q_meta4_6",
+        "texto": "O local e o tipo de cirurgia foram confirmados e registrados?",
+        "numero": 6,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r7160f9ab74b340c0ad89df4c4345abf7",
+        "numeroGlobal": 47,
+        "tituloOriginal": "6. O local e o tipo de cirurgia foram confirmados e registrados?"
+      },
+      {
+        "id": "q_meta4_7",
+        "texto": "Há registro de alergias do paciente?",
+        "numero": 7,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r177a20804d5d40b981e3b73f9f2c1968",
+        "numeroGlobal": 48,
+        "tituloOriginal": "7. Há registro de alergias do paciente?"
+      },
+      {
+        "id": "q_meta4_8",
+        "texto": "A avaliação pré anestésica foi documentada no prontuário?",
+        "numero": 8,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r4cf4683362ec4ec98db89de6345a207e",
+        "numeroGlobal": 49,
+        "tituloOriginal": "8. A avaliação pré anestésica foi documentada no prontuário?"
+      },
+      {
+        "id": "q_meta4_9",
+        "texto": "Os exames complementares necessários estão anexados e disponíveis?",
+        "numero": 9,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rf4ee3e45d710455f91e5f2361350ec54",
+        "numeroGlobal": 50,
+        "tituloOriginal": "9. Os exames complementares necessários estão anexados e disponíveis?"
+      },
+      {
+        "id": "q_meta4_10",
+        "texto": "O jejum pré operatório foi registrado no prontuário e está de acordo com o protocolo institucional?",
+        "numero": 10,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r1941834a9c414f4196322992499e375a",
+        "numeroGlobal": 51,
+        "tituloOriginal": "10. O jejum pré operatório foi registrado no prontuário e está de acordo com o protocolo institucional?"
+      },
+      {
+        "id": "q_meta4_11",
+        "texto": "Foi realizada a pausa de segurança cirúrgica (time out) com registro de horário e participantes?",
+        "numero": 11,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "ra8c34bcf2afc4b9ab49b7136021e82b5",
+        "numeroGlobal": 52,
+        "tituloOriginal": "11. Foi realizada a pausa de segurança cirúrgica (time out) com registro de horário e participantes?"
+      },
+      {
+        "id": "q_meta4_12",
+        "texto": "A equipe confirmou paciente, procedimento e lateralidade?",
+        "numero": 12,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r9872104dd8964d34bef24631618cc683",
+        "numeroGlobal": 53,
+        "tituloOriginal": "12. A equipe confirmou paciente, procedimento e lateralidade?"
+      },
+      {
+        "id": "q_meta4_13",
+        "texto": "Os materiais, próteses e implantes foram conferidos e registrados?",
+        "numero": 13,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "radb4dfac6045415fa9fb9804655d6f7c",
+        "numeroGlobal": 54,
+        "tituloOriginal": "13. Os materiais, próteses e implantes foram conferidos e registrados?"
+      },
+      {
+        "id": "q_meta4_14",
+        "texto": "Há registro da profilaxia antibiótica (quando indicada) 60 minutos antes do procedimento?",
+        "numero": 14,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r531e6cc1d55f4edb863ac1b6a3e2d623",
+        "numeroGlobal": 55,
+        "tituloOriginal": "14. Há registro da profilaxia antibiótica (quando indicada) 60 minutos antes do procedimento?"
+      },
+      {
+        "id": "q_meta4_15",
+        "texto": "A equipe cirúrgica foi identificada no prontuário (cirurgião, anestesista, enfermagem)?",
+        "numero": 15,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rb60ac1f40e9744beaceab6360bb2633a",
+        "numeroGlobal": 56,
+        "tituloOriginal": "15. A equipe cirúrgica foi identificada no prontuário (cirurgião, anestesista, enfermagem)?"
+      },
+      {
+        "id": "q_meta4_16",
+        "texto": "A contagem de compressas, instrumentais e agulhas foi registrada?",
+        "numero": 16,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r0704c2ddda1d438d874ad0a3bd96c1f0",
+        "numeroGlobal": 57,
+        "tituloOriginal": "16. A contagem de compressas, instrumentais e agulhas foi registrada?"
+      },
+      {
+        "id": "q_meta4_17",
+        "texto": "As amostras cirúrgicas para exame anatomopatológico (quando aplicáveis) foram identificadas corretamente no prontuário?",
+        "numero": 17,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r6f0b4f9a6b6446e48a89d121d6fd653b",
+        "numeroGlobal": 58,
+        "tituloOriginal": "17. As amostras cirúrgicas para exame anatomopatológico (quando aplicáveis) foram identificadas corretamente no prontuário?"
+      },
+      {
+        "id": "q_meta4_18",
+        "texto": "Houve registro de eventos adversos intraoperatórios (quando presentes)?",
+        "numero": 18,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r99b6ce56a4be462f9d86aa27145d0f36",
+        "numeroGlobal": 59,
+        "tituloOriginal": "18. Houve registro de eventos adversos intraoperatórios (quando presentes)?"
+      },
+      {
+        "id": "q_meta4_19",
+        "texto": "A condição pós operatória do paciente foi documentada?",
+        "numero": 19,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rae01ace1b4ac43c6b33729e1e9a7a53d",
+        "numeroGlobal": 60,
+        "tituloOriginal": "19. A condição pós operatória do paciente foi documentada?"
+      },
+      {
+        "id": "q_meta4_20",
+        "texto": "Existe registro do planejamento do cuidado pós operatório?",
+        "numero": 20,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r6b193ae9bec14626a235c745b631747a",
+        "numeroGlobal": 61,
+        "tituloOriginal": "20. Existe registro do planejamento do cuidado pós operatório?"
+      },
+      {
+        "id": "q_meta4_21",
+        "texto": "Houve registro de passagem de plantão entre equipe cirúrgica, anestesia e enfermagem?",
+        "numero": 21,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r064b86bda16e4d86b0367c961f2ed65d",
+        "numeroGlobal": 62,
+        "tituloOriginal": "21. Houve registro de passagem de plantão entre equipe cirúrgica, anestesia e enfermagem?"
+      },
+      {
+        "id": "q_meta4_22",
+        "texto": "As medicações administradas durante a cirurgia foram registradas?",
+        "numero": 22,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r654e9e88c35d4299a9b20e2dba65e77c",
+        "numeroGlobal": 63,
+        "tituloOriginal": "22. As medicações administradas durante a cirurgia foram registradas?"
+      },
+      {
+        "id": "q_meta4_23",
+        "texto": "A prescrição médica pós-cirúrgica está registrada?",
+        "numero": 23,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rb14225b4696d4c499c89c64ac4296097",
+        "numeroGlobal": 64,
+        "tituloOriginal": "23. A prescrição médica pós-cirúrgica está registrada?"
+      },
+      {
+        "id": "q_meta4_24",
+        "texto": "Existe implantado protocolo de cirurgia segura sendo de conhecimento de todos das equipes assistenciais e multiprofissionais?",
+        "numero": 24,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r909ade8cf4994cc3968bf2a4ebe27066",
+        "numeroGlobal": 65,
+        "tituloOriginal": "24. Existe implantado protocolo de cirurgia segura sendo de conhecimento de todos das equipes assistenciais e multiprofissionais?"
+      },
+      {
+        "id": "q_meta4_25",
+        "texto": "Os indicadores presentes no protocolo de segurança da cirurgia segura são mensalmente monitorados e apresentados às equipes?",
+        "numero": 25,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r48a1d6f7d0f548bf80d28d12394da005",
+        "numeroGlobal": 66,
+        "tituloOriginal": "25. Os indicadores presentes no protocolo de segurança da cirurgia segura são mensalmente monitorados e apresentados às equipes?"
+      }
+    ],
+    "totalPerguntas": 25
+  },
+  {
+    "id": "meta5",
+    "cor": "#10b981",
+    "icone": "fa-hands-bubbles",
+    "codigo": "META 5",
+    "titulo": "Higienização das Mãos",
+    "descricao": "Reduzir o risco de infecções associadas aos cuidados de saúde através da correta higiene das mãos.",
+    "perguntas": [
+      {
+        "id": "q_meta5_1",
+        "texto": "O Protocolo de Higiene de Mãos encontra-se descrito, disponível em pasta de gestão, sendo de conhecimento e aplicado por todos os profissionais?",
+        "numero": 1,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r9b8148a7732d4d709075c8c25d0c4a94",
+        "numeroGlobal": 67,
+        "tituloOriginal": "1. O Protocolo de Higiene de Mãos encontra-se descrito, disponível em pasta de gestão, sendo de conhecimento e aplicado por todos os profissionais?"
+      },
+      {
+        "id": "q_meta5_2",
+        "texto": "As condições estruturais para a higiene das mãos estão adequadas (pias, dispensers, sabonete líquido, álcool gel, papel toalha, escova cirúrgica) e em local acessível?",
+        "numero": 2,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r0db05cfcc6c640c2a565178bda8b96de",
+        "numeroGlobal": 68,
+        "tituloOriginal": "2. As condições estruturais para a higiene das mãos estão adequadas (pias, dispensers, sabonete líquido, álcool gel, papel toalha, escova cirúrgica) e em local acessível?"
+      },
+      {
+        "id": "q_meta5_3",
+        "texto": "As pias estão identificadas com as orientações voltadas à higienização das mãos?",
+        "numero": 3,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "readf8fbdfaaf418e85104d45838c9bf0",
+        "numeroGlobal": 69,
+        "tituloOriginal": "3. As pias estão identificadas com as orientações voltadas à higienização das mãos?"
+      },
+      {
+        "id": "q_meta5_4",
+        "texto": "A SCIH possui sistemática de monitoramento da higienização de mãos na área?",
+        "numero": 4,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r31d9c0acfb684772880bfc23da346480",
+        "numeroGlobal": 70,
+        "tituloOriginal": "4. A SCIH possui sistemática de monitoramento da higienização de mãos na área?"
+      },
+      {
+        "id": "q_meta5_5",
+        "texto": "Há evidências das campanhas de higienização das mãos?",
+        "numero": 5,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r6e38c736fbd544f491728f810b9c805b",
+        "numeroGlobal": 71,
+        "tituloOriginal": "5. Há evidências das campanhas de higienização das mãos?"
+      },
+      {
+        "id": "q_meta5_6",
+        "texto": "Os treinamentos de Higienização das Mãos estão evidenciados, possuem meta e monitoramento da população capacitada?",
+        "numero": 6,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r37ad20aaeee348c483b89fe1dd6808ea",
+        "numeroGlobal": 72,
+        "tituloOriginal": "6. Os treinamentos de Higienização das Mãos estão evidenciados, possuem meta e monitoramento da população capacitada?"
+      },
+      {
+        "id": "q_meta5_7",
+        "texto": "Estabelece uma sistemática de treinamento periódico, baseado no Protocolo de Higiene de Mãos, envolvendo toda a equipe do setor?",
+        "numero": 7,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rb47ab90c7046441db8f6a7b0b54b805c",
+        "numeroGlobal": 73,
+        "tituloOriginal": "7. Estabelece uma sistemática de treinamento periódico, baseado no Protocolo de Higiene de Mãos, envolvendo toda a equipe do setor?"
+      },
+      {
+        "id": "q_meta5_8",
+        "texto": "Os indicadores do protocolo encontram-se implantados e são monitorados?",
+        "numero": 8,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r24b5cfcec76947e4a9e0fe5202c8e555",
+        "numeroGlobal": 74,
+        "tituloOriginal": "8. Os indicadores do protocolo encontram-se encontram-se implantados e são monitorados?"
+      },
+      {
+        "id": "q_meta5_9",
+        "texto": "As equipes têm conhecimento dos indicadores do protocolo e seus resultados?",
+        "numero": 9,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rc57aa24c1931450d88c4e7fd4f91ab22",
+        "numeroGlobal": 75,
+        "tituloOriginal": "9. As equipes têm conhecimento dos indicadores do protocolo e seus resultados?"
+      },
+      {
+        "id": "q_meta5_10",
+        "texto": "As ocorrências relacionadas à higiene de mãos são notificadas? As equipes conhecem o processo de notificação e têm acesso às ferramentas?",
+        "numero": 10,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rd8b3b0f1040e46c286a57008287f8b48",
+        "numeroGlobal": 76,
+        "tituloOriginal": "10. As ocorrências relacionadas à higiene de mãos são notificadas? As equipes conhecem o processo de notificação e têm acesso às ferramentas?"
+      },
+      {
+        "id": "q_meta5_11",
+        "texto": "Foi realizada higiene de mãos cirúrgica antes da paramentação?",
+        "numero": 11,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rdb564150090c4b61b999fb9ad5ccb540",
+        "numeroGlobal": 77,
+        "tituloOriginal": "11. Foi realizada higiene de mãos cirúrgica antes da paramentação?"
+      },
+      {
+        "id": "q_meta5_12",
+        "texto": "A técnica de escovação cirúrgica foi adequada (incluindo unhas, mãos, antebraços até cotovelos, respeitando o tempo recomendado – 2 a 5 minutos, conforme protocolo institucional)?",
+        "numero": 12,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r4773d10ef3d64615919e04c733806bb6",
+        "numeroGlobal": 78,
+        "tituloOriginal": "12. A técnica de escovação cirúrgica foi adequada (incluindo unhas, mãos, antebraços até cotovelos, respeitando o tempo recomendado – 2 a 5 minutos, conforme protocolo institucional)?"
+      },
+      {
+        "id": "q_meta5_13",
+        "texto": "Foi utilizado produto antisséptico recomendado (clorexidina degermante 2%?",
+        "numero": 13,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r86f94de1a9994c2b8cc3d3cb0b49920c",
+        "numeroGlobal": 79,
+        "tituloOriginal": "13. Foi utilizado produto antisséptico recomendado (clorexidina degermante 2%?"
+      },
+      {
+        "id": "q_meta5_14",
+        "texto": "Houve secagem adequada das mãos e braços com toalha estéril antes da paramentação?",
+        "numero": 14,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r67ed504756d64b99a9257900f034995f",
+        "numeroGlobal": 80,
+        "tituloOriginal": "14. Houve secagem adequada das mãos e braços com toalha estéril antes da paramentação?"
+      },
+      {
+        "id": "q_meta5_15",
+        "texto": "Há registros ou observações de reaplicação de álcool a 70% em situações indicadas (manipulação de dispositivos, medicações, sondas)?",
+        "numero": 15,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "ra28f030e0db541c3ae11dbfa3b254583",
+        "numeroGlobal": 81,
+        "tituloOriginal": "15. Há registros ou observações de reaplicação de álcool a 70% em situações indicadas (manipulação de dispositivos, medicações, sondas)?"
+      },
+      {
+        "id": "q_meta5_16",
+        "texto": "Todos os membros da equipe cirúrgica que entraram em contato com o campo estéril realizaram escovação cirúrgica adequada?",
+        "numero": 16,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rfc617fb82cfa468e9f0e6a10bd985fcf",
+        "numeroGlobal": 82,
+        "tituloOriginal": "16. Todos os membros da equipe cirúrgica que entraram em contato com o campo estéril realizaram escovação cirúrgica adequada?"
+      }
+    ],
+    "totalPerguntas": 16
+  },
+  {
+    "id": "meta6a",
+    "cor": "#8b5cf6",
+    "icone": "fa-person-falling",
+    "codigo": "META 6A",
+    "titulo": "Prevenção e Manejo de Quedas",
+    "descricao": "Avaliar e reduzir o risco de quedas em todos os pacientes através de escalas e medidas preventivas.",
+    "perguntas": [
+      {
+        "id": "q_meta6a_1",
+        "texto": "O Protocolo de pPREVENÇÃO de quedas está descrito, disponível em pasta de gestão sendo de conhecimento e cumprido por todos os profissionais?",
+        "numero": 1,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r960f0b521dd14697a9417ed45f2f1580",
+        "numeroGlobal": 83,
+        "tituloOriginal": "1. O Protocolo de prevenção de quedas está descrito, disponível em pasta de gestão sendo de conhecimento e cumprido por todos os profissionais?"
+      },
+      {
+        "id": "q_meta6a_2",
+        "texto": "A unidade possui estrutura física adequada para a pPREVENÇÃO de quedas (de mobiliários, macas, cadeiras de rodas, escada beira leito, cadeira de banho)",
+        "numero": 2,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r01addd4cecc44414b108f5b451672738",
+        "numeroGlobal": 84,
+        "tituloOriginal": "2. A unidade possui estrutura física adequada para a prevenção de quedas (de mobiliários, macas, cadeiras de rodas, escada beira leito, cadeira de banho)"
+      },
+      {
+        "id": "q_meta6a_3",
+        "texto": "No ambiente existem sinalizações voltadas a pPREVENÇÃO de quedas (placas de atenção, cartazes e etc.)?",
+        "numero": 3,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rb1077361a45c4072a7c4451313197be4",
+        "numeroGlobal": 85,
+        "tituloOriginal": "3. No ambiente existem sinalizações voltadas a prevenção de quedas (placas de atenção, cartazes e etc.)?"
+      },
+      {
+        "id": "q_meta6a_5",
+        "texto": "A iluminação no ambiente está funcionante e está adequada?",
+        "numero": 4,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r372495273bbb48a5ba21d9f04445a0f5",
+        "numeroGlobal": 86,
+        "tituloOriginal": "4. A iluminação no ambiente está funcionante e está adequada?"
+      },
+      {
+        "id": "q_meta6a_6",
+        "texto": "O piso encontra-se adequado e integro?",
+        "numero": 5,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r47a2983963c3449f8c6ca3894f545cc7",
+        "numeroGlobal": 87,
+        "tituloOriginal": "5. O piso encontra-se adequado e integro?"
+      },
+      {
+        "id": "q_meta6a_7",
+        "texto": "Os banheiros possuem barras de segurança e iluminação adequada?",
+        "numero": 6,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rd12895650c1f456ba184102d2bf3d863",
+        "numeroGlobal": 88,
+        "tituloOriginal": "6. Os banheiros possuem barras de segurança e iluminação adequada?"
+      },
+      {
+        "id": "q_meta6a_8",
+        "texto": "As camas possuem grades de segurança adequadas e funcionando? As grades encontram-se elevadas?",
+        "numero": 7,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rb10e02bc458a4a588f440c48af6e7ca9",
+        "numeroGlobal": 89,
+        "tituloOriginal": "7. As camas possuem grades de segurança adequadas e funcionando? As grades encontram-se elevadas?"
+      },
+      {
+        "id": "q_meta6a_9",
+        "texto": "As camas encontram-se em posição baixa e com as rodas travadas?",
+        "numero": 8,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r3613dec044634cd89bae4531d455fb42",
+        "numeroGlobal": 90,
+        "tituloOriginal": "8. As camas encontram-se em posição baixa e com as rodas travadas?"
+      },
+      {
+        "id": "q_meta6a_10",
+        "texto": "Há presença de escada de dois degraus próximo ao leito?",
+        "numero": 9,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rc2401817426b4d688950931815c450c2",
+        "numeroGlobal": 91,
+        "tituloOriginal": "9. Há presença de escada de dois degraus próximo ao leito?"
+      },
+      {
+        "id": "q_meta6a_11",
+        "texto": "Há evidência de que o paciente foi avaliado com risco de queda em sua admissão utilizando as escalas padronizadas de Morse e Humpty Dumpty identificando todas as etapas da avaliação do risco de quedas)?",
+        "numero": 10,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rb436ed617d584de9b9bb713eaeba795b",
+        "numeroGlobal": 92,
+        "tituloOriginal": "10. Há evidência de que o paciente foi avaliado com risco de queda em sua admissão utilizando as escalas padronizadas de Morse e Humpty Dumpty identificando todas as etapas da avaliação do risco de quedas)?"
+      },
+      {
+        "id": "q_meta6a_12",
+        "texto": "Paciente está sendo reavaliado diariamente, com evidências de sua reclassificação?",
+        "numero": 11,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r20d65ad7c1cf486fbb1ef00f75edac37",
+        "numeroGlobal": 93,
+        "tituloOriginal": "11. Paciente está sendo reavaliado diariamente, com evidências de sua reclassificação?"
+      },
+      {
+        "id": "q_meta6a_13",
+        "texto": "Há evidência de que o risco de queda está sinalizado visualmente em placa beira leito e pulseira do paciente?",
+        "numero": 12,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rf537bddee16249448a56de37ead3f310",
+        "numeroGlobal": 94,
+        "tituloOriginal": "12. Há evidência de que o risco de queda está sinalizado visualmente em placa beira leito e pulseira do paciente?"
+      },
+      {
+        "id": "q_meta6a_14",
+        "texto": "Evidenciado que na prescrição de Enfermagem há prescrição de cuidados de enfermagem voltadas ao risco de queda avaliado?",
+        "numero": 13,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r3c84a7fc71da4d47983e0884050db1b9",
+        "numeroGlobal": 95,
+        "tituloOriginal": "13. Evidenciado que na prescrição de Enfermagem há prescrição de cuidados de enfermagem voltadas ao risco de queda avaliado?"
+      },
+      {
+        "id": "q_meta6a_15",
+        "texto": "Os cuidados prescritos foram realizados e checados na SAE pela equipe de enfermagem?",
+        "numero": 14,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r2835c86b355843d4bef1d44f95c8b813",
+        "numeroGlobal": 96,
+        "tituloOriginal": "14. Os cuidados prescritos foram realizados e checados na SAE pela equipe de enfermagem?"
+      },
+      {
+        "id": "q_meta6a_16",
+        "texto": "Evidenciado que paciente e acompanhante estão cientes do risco de queda?",
+        "numero": 15,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r261bd2399aef4815bd4ab3de56737dcc",
+        "numeroGlobal": 97,
+        "tituloOriginal": "15. Evidenciado que paciente e acompanhante estão cientes do risco de queda?"
+      },
+      {
+        "id": "q_meta6a_17",
+        "texto": "Estabelece uma sistemática de treinamento periódico, baseado no Protocolo de pPREVENÇÃO de quedas, envolvendo toda a equipe do setor?",
+        "numero": 16,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r4f795e9e7a9346e1a0edcc4e4a032db8",
+        "numeroGlobal": 98,
+        "tituloOriginal": "16. Estabelece uma sistemática de treinamento periódico, baseado no Protocolo de prevenção de quedas, envolvendo toda a equipe do setor?"
+      },
+      {
+        "id": "q_meta6a_18",
+        "texto": "Qual a conduta padronizada seguida pela equipe assistencial para pacientes de sofrem ocorrência de queda?",
+        "numero": 17,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r80cf4afad41f43e59b405023504aba35",
+        "numeroGlobal": 99,
+        "tituloOriginal": "17. Qual a conduta padronizada seguida pela equipe assistencial para pacientes de sofrem ocorrência de queda?"
+      },
+      {
+        "id": "q_meta6a_19",
+        "texto": "O conduta/Manual/Fluxo/Fluxograma está disponível em local acessível (pasta de gestão, posto de enfermagem, sistema eletrônico)?",
+        "numero": 18,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "ra43597992c4b45d0be3a1fa6fbcca2f5",
+        "numeroGlobal": 100,
+        "tituloOriginal": "18. O conduta/Manual/Fluxo/Fluxograma está disponível em local acessível (pasta de gestão, posto de enfermagem, sistema eletrônico)?"
+      },
+      {
+        "id": "q_meta6a_20",
+        "texto": "As equipes têm acesso e utilizam as ferramentas de notificação (formulário eletrônico ou físico)?",
+        "numero": 19,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rc7e971b71f9c435ba57a9c4e3bb2157c",
+        "numeroGlobal": 101,
+        "tituloOriginal": "19. As equipes têm acesso e utilizam as ferramentas de notificação (formulário eletrônico ou físico)?"
+      },
+      {
+        "id": "q_meta6a_21",
+        "texto": "Existe sistemática de análise das ocorrências de queda com definição de ações de melhoria e devolutiva para as equipes?",
+        "numero": 20,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rc65e653a91554afb87849451b420646e",
+        "numeroGlobal": 102,
+        "tituloOriginal": "20. Existe sistemática de análise das ocorrências de queda com definição de ações de melhoria e devolutiva para as equipes?"
+      },
+      {
+        "id": "q_meta6a_22",
+        "texto": "Os indicadores do protocolo encontram-se implantados e são monitorados?",
+        "numero": 21,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r2f3be6914e224f83ab94bb71582a98db",
+        "numeroGlobal": 103,
+        "tituloOriginal": "21. Os indicadores do protocolo encontram-se implantados e são monitorados?"
+      },
+      {
+        "id": "q_meta6a_23",
+        "texto": "As equipes tem conhecimento dos indicadores do protocolo e seus resultados?",
+        "numero": 22,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rd555f5b30f5942debeca61979d9f32c8",
+        "numeroGlobal": 104,
+        "tituloOriginal": "22. As equipes tem conhecimento dos indicadores do protocolo e seus resultados?"
+      }
+    ],
+    "totalPerguntas": 22
+  },
+  {
+    "id": "meta6b",
+    "cor": "#ec4899",
+    "icone": "fa-bed",
+    "codigo": "META 6B",
+    "titulo": "Prevenção de Lesão por Pressão (LPP)",
+    "descricao": "Identificar pacientes de risco e instituir medidas preventivas precoces para lesão por pressão.",
+    "perguntas": [
+      {
+        "id": "q_meta6b_1",
+        "texto": "O Protocolo de pPREVENÇÃO de lesão por pressão está descrito, disponível em pasta de gestão sendo de conhecimento e executado pelos profissionais?",
+        "numero": 1,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r2272d58b2f2e4576a14aa4f849106a48",
+        "numeroGlobal": 105,
+        "tituloOriginal": "1. O Protocolo de prevenção de lesão por pressão está descrito, disponível em pasta de gestão sendo de conhecimento e executado pelos profissionais?"
+      },
+      {
+        "id": "q_meta6b_2",
+        "texto": "Há evidência de que o paciente foi avaliado com risco de lesão por pressão em sua admissão utilizando a escala padronizada de Braden (adultos e Braden Q pediátrico) identificando todas os fatores de risco para LPP?",
+        "numero": 2,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r791b503f03c041868fcace2f2078e6bd",
+        "numeroGlobal": 106,
+        "tituloOriginal": "2. Há evidência de que o paciente foi avaliado com risco de lesão por pressão em sua admissão utilizando a escala padronizada de Braden (adultos e Braden Q pediátrico) identificando todas os fatores de risco para LPP?"
+      },
+      {
+        "id": "q_meta6b_3",
+        "texto": "Paciente está sendo reavaliado diariamente, com evidências de sua reclassificação?",
+        "numero": 3,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r846ec2a03269448ca2e2a395240228d6",
+        "numeroGlobal": 107,
+        "tituloOriginal": "3. Paciente está sendo reavaliado diariamente, com evidências de sua reclassificação?"
+      },
+      {
+        "id": "q_meta6b_4",
+        "texto": "Há evidência de que o risco de lesão por pressão está sinalizado visualmente em placa beira leito e pulseira do paciente?",
+        "numero": 4,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r7240a85fa1264840aec07d350cb69f2a",
+        "numeroGlobal": 108,
+        "tituloOriginal": "4. Há evidência de que o risco de lesão por pressão está sinalizado visualmente em placa beira leito e pulseira do paciente?"
+      },
+      {
+        "id": "q_meta6b_5",
+        "texto": "Evidenciado que na prescrição de Enfermagem há prescrição de cuidados de enfermagem voltadas ao risco de LPP avaliado?",
+        "numero": 5,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r0fe5da9eaef745bebdf5d28f022a9d04",
+        "numeroGlobal": 109,
+        "tituloOriginal": "5. Evidenciado que na prescrição de Enfermagem há prescrição de cuidados de enfermagem enfermagem voltadas ao risco de LPP avaliado?"
+      },
+      {
+        "id": "q_meta6b_6",
+        "texto": "Os cuidados prescritos foram realizados e checados na SAE pela equipe de enfermagem?",
+        "numero": 6,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r068334adf5c44f15a1756ced6ebf4094",
+        "numeroGlobal": 110,
+        "tituloOriginal": "6. Os cuidados prescritos foram realizados e checados na SAE pela equipe de enfermagem?"
+      },
+      {
+        "id": "q_meta6b_7",
+        "texto": "Evidenciado que paciente e acompanhante estão cientes do risco de lesão por pressão e dos cuidados a serem realizados?",
+        "numero": 7,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "ra859b10beb8a49729bd30cd97e31931b",
+        "numeroGlobal": 111,
+        "tituloOriginal": "7. Evidenciado que paciente e acompanhante estão cientes do risco de lesão por pressão e dos cuidados a serem realizados?"
+      },
+      {
+        "id": "q_meta6b_8",
+        "texto": "A unidade dispõe de formulário orientador de mudança de decúbito que oriente a equipe a realizar a mudança conforme horários estabelecidos?",
+        "numero": 8,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "raafb83c7a0cd4a3e85bad7c24a75aac9",
+        "numeroGlobal": 112,
+        "tituloOriginal": "8. A unidade dispõe de formulário orientador de mudança de decúbito que oriente a equipe a realizar a mudança conforme horários estabelecidos?"
+      },
+      {
+        "id": "q_meta6b_9",
+        "texto": "Existe evidencia da prática de mudança de decúbito a cada duas horas?",
+        "numero": 9,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r4a5d1324310b4e859933591530f3fa76",
+        "numeroGlobal": 113,
+        "tituloOriginal": "9. Existe evidencia da prática de mudança de decúbito a cada duas horas?"
+      },
+      {
+        "id": "q_meta6b_10",
+        "texto": "Possui mecanismo para minimizar a redistribuição da pressão (colchão específico, coxins)",
+        "numero": 10,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r05b15bf8a9a745dfb3243b8aacd7d1e7",
+        "numeroGlobal": 114,
+        "tituloOriginal": "10. Possui mecanismo para minimizar a redistribuição da pressão (colchão específico, coxins)"
+      },
+      {
+        "id": "q_meta6b_11",
+        "texto": "Está definido a conduta técnica para cada tipo de lesão de pele?",
+        "numero": 11,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rdf5379986023466d966c9fa7cfa8ec40",
+        "numeroGlobal": 115,
+        "tituloOriginal": "11. Está definido a conduta técnica para cada tipo de lesão de pele?"
+      },
+      {
+        "id": "q_meta6b_12",
+        "texto": "É realizada avaliação nutricional aos pacientes com risco de lesão por pressão?",
+        "numero": 12,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r3d55b149961546f7b99b9132d5b3f159",
+        "numeroGlobal": 116,
+        "tituloOriginal": "12. É realizada avaliação nutricional aos pacientes com risco de lesão por pressão?"
+      },
+      {
+        "id": "q_meta6b_13",
+        "texto": "Estabelece uma sistemática de treinamento periódico, baseado no protocolo de pPREVENÇÃO de lesão por pressão, envolvendo toda a equipe do setor?",
+        "numero": 13,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "rec75ec81c57a4ba291fa926052fb599c",
+        "numeroGlobal": 117,
+        "tituloOriginal": "13. Estabelece uma sistemática de treinamento periódico, baseado no protocolo de prevenção de lesão por pressão, envolvendo toda a equipe do setor?"
+      },
+      {
+        "id": "q_meta6b_14",
+        "texto": "A equipe conhece o fluxo de atuação em caso de ocorrência de lesão por pressão?",
+        "numero": 14,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r025ce10adc27401da4d4531165a02579",
+        "numeroGlobal": 118,
+        "tituloOriginal": "14. A equipe conhece o fluxo de atuação em caso de ocorrência de lesão por pressão?"
+      },
+      {
+        "id": "q_meta6b_15",
+        "texto": "O fluxo está disponível em local acessível (pasta de gestão, posto de enfermagem, sistema eletrônico)?",
+        "numero": 15,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r004a76e5525846dc9fbd39c140fd390e",
+        "numeroGlobal": 119,
+        "tituloOriginal": "15. O fluxo está disponível em local acessível (pasta de gestão, posto de enfermagem, sistema eletrônico)?"
+      },
+      {
+        "id": "q_meta6b_16",
+        "texto": "As equipes têm acesso e utilizam as ferramentas de notificação (formulário eletrônico ou físico)?",
+        "numero": 16,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r29b34059bdfb4d1394e02cdf5cb1dae2",
+        "numeroGlobal": 120,
+        "tituloOriginal": "16. As equipes têm acesso e utilizam as ferramentas de notificação (formulário eletrônico ou físico)?"
+      },
+      {
+        "id": "q_meta6b_17",
+        "texto": "Existe sistemática de análise das ocorrências de lesão por pressão com definição de ações de melhoria e devolutiva para as equipes?",
+        "numero": 17,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r9d8c6665ae7246d990577482cd169a09",
+        "numeroGlobal": 121,
+        "tituloOriginal": "17. Existe sistemática de análise das ocorrências de lesão por pressão com definição de ações de melhoria e devolutiva para as equipes?"
+      },
+      {
+        "id": "q_meta6b_18",
+        "texto": "Os indicadores do protocolo encontram-se implantados e são monitorados?",
+        "numero": 18,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r7873267ca3c840eebfa785336ddac272",
+        "numeroGlobal": 122,
+        "tituloOriginal": "18. Os indicadores do protocolo encontram-se implantados e são monitorados?"
+      },
+      {
+        "id": "q_meta6b_19",
+        "texto": "As equipes têm conhecimento dos indicadores do protocolo e seus resultados?",
+        "numero": 19,
+        "opcoes": [
+          "Conforme",
+          "Não Conforme",
+          "Não se Aplica"
+        ],
+        "padrao": "Não se Aplica",
+        "originalId": "r6eb204cf90264c95a3beb2829e2c6060",
+        "numeroGlobal": 123,
+        "tituloOriginal": "19. As equipes têm conhecimento dos indicadores do protocolo e seus resultados?"
+      }
+    ],
+    "totalPerguntas": 19
+  }
+]
