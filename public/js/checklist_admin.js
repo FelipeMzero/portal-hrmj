@@ -161,6 +161,8 @@ window.setQuickPeriod = function(period, btn) {
   const inputInicio = document.getElementById('filterDataInicio');
   const inputFim = document.getElementById('filterDataFim');
   const monthSelect = document.getElementById('filterMonthSelect');
+  const searchInput = document.getElementById('tableSearch');
+  if (searchInput) searchInput.value = '';
 
   if (period === 'hoje') {
     inputInicio.value = todayStr;
@@ -207,6 +209,9 @@ window.onSelectMonthYear = function(monthVal) {
   if (inputInicio) inputInicio.value = `${yyyy}-${String(mm).padStart(2, '0')}-01`;
   if (inputFim) inputFim.value = `${yyyy}-${String(mm).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
 
+  const searchInput = document.getElementById('tableSearch');
+  if (searchInput) searchInput.value = '';
+
   // Atualizar visual dos botões rápidos
   document.querySelectorAll('.filter-btn-quick').forEach(b => b.classList.remove('active'));
   const now = new Date();
@@ -228,6 +233,8 @@ window.resetFilters = function() {
   if (filterSetor) filterSetor.value = 'todos';
   const monthSelect = document.getElementById('filterMonthSelect');
   if (monthSelect) monthSelect.value = '';
+  const searchInput = document.getElementById('tableSearch');
+  if (searchInput) searchInput.value = '';
   setQuickPeriod('mes');
 };
 
@@ -318,6 +325,7 @@ async function loadKpis(forcedPeriod = null) {
     
     // Synchronize duplas table with the filtered period
     await refreshDuplasStatus(true);
+    await refreshDuplasConfig(data_inicio, data_fim);
   } catch (err) {
     console.error('Error loading KPIs:', err);
   }
@@ -632,9 +640,18 @@ function renderAuditoriasTable(auditorias) {
   if (!auditorias || auditorias.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="11" style="text-align:center; padding:2rem; color:var(--text-muted);">
+        <td colspan="11" style="text-align:center; padding:2.5rem; color:var(--text-muted);">
           <i class="fas fa-inbox fa-2x" style="display:block; margin-bottom:8px; opacity:0.4;"></i>
-          Nenhuma auditoria encontrada para os filtros selecionados.
+          <span style="font-size:0.95rem; font-weight:700; color:#334155;">Nenhuma auditoria concluída encontrada para os filtros selecionados.</span>
+          <p style="font-size:0.82rem; color:#64748b; margin-top:4px;">No ciclo atual as duplas podem estar com auditorias em andamento ou você pode consultar o histórico de ciclos anteriores.</p>
+          <div style="margin-top:12px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-table-action" onclick="setQuickPeriod('mes_anterior')" style="background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; padding:6px 14px; font-weight:700;">
+              <i class="fas fa-clock-rotate-left"></i> Ver Ciclo Anterior (Outubro/2026)
+            </button>
+            <button type="button" class="btn-table-action" onclick="setQuickPeriod('todos')" style="background:#f0f9ff; color:#0369a1; border:1px solid #bae6fd; padding:6px 14px; font-weight:700;">
+              <i class="fas fa-list-check"></i> Ver Todo o Histórico
+            </button>
+          </div>
         </td>
       </tr>
     `;
@@ -1196,6 +1213,140 @@ function filterDuplaAudits(auditorName) {
   if (tableCard) {
     tableCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+}
+
+// ── Sincroniza a Tabela de Gestão de Duplas e Escala com o Período Filtrado ──────
+async function refreshDuplasConfig(data_inicio, data_fim) {
+  const tbody = document.getElementById('duplasConfigTableBody');
+  if (!tbody) return;
+
+  const params = new URLSearchParams();
+  if (data_inicio) params.append('data_inicio', data_inicio);
+  if (data_fim)    params.append('data_fim', data_fim);
+
+  try {
+    const res = await fetch(`${BASE_URL}/admin/api/duplas-config?` + params.toString());
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data.success || !Array.isArray(data.duplas)) return;
+
+    renderDuplasConfigTable(data.duplas, data.isCurrentCycle, data.targetMonth);
+  } catch (err) {
+    console.warn('Erro ao atualizar tabela de gestão de duplas:', err);
+  }
+}
+
+function renderDuplasConfigTable(duplas, isCurrentCycle, targetMonth) {
+  const tbody = document.getElementById('duplasConfigTableBody');
+  if (!tbody) return;
+
+  // Atualiza badge de período na barra de título
+  const badge = document.getElementById('duplasConfigPeriodBadge');
+  if (badge) {
+    if (isCurrentCycle) {
+      badge.style.background = '#e0f2fe';
+      badge.style.color = '#0369a1';
+      badge.innerHTML = '<i class="fas fa-calendar-days"></i> Ciclo Atual (Novembro/2026)';
+    } else {
+      let monthLabel = targetMonth || '';
+      if (monthLabel.includes('-')) {
+        const parts = monthLabel.split('-');
+        const monthNames = ['', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+        const mIdx = parseInt(parts[1], 10);
+        monthLabel = `${monthNames[mIdx] || parts[1]}/${parts[0]}`;
+      }
+      badge.style.background = '#fef3c7';
+      badge.style.color = '#92400e';
+      badge.innerHTML = `<i class="fas fa-clock-rotate-left"></i> Histórico: ${escapeHtml(monthLabel)}`;
+    }
+  }
+
+  if (!duplas || duplas.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" style="text-align:center; padding:2rem; color:var(--text-muted);">
+          <i class="fas fa-users-slash fa-2x" style="display:block; margin-bottom:8px; opacity:0.4;"></i>
+          Nenhuma configuração de dupla encontrada para o período selecionado.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  let html = '';
+  duplas.forEach(d => {
+    const dNome = d.nome || ('Dupla ' + (d.numero || ''));
+    const m1Name = escapeHtml(d.membro1?.name || d.membro1?.username || 'Não informado');
+    const m1User = escapeHtml(d.membro1?.username || '');
+    const m2Name = escapeHtml(d.membro2?.name || d.membro2?.username || 'Não informado');
+    const m2User = escapeHtml(d.membro2?.username || '');
+
+    let setoresHtml = '<span style="font-size:0.78rem; color:#94a3b8; font-style:italic;">Todos os setores hospitalares livres</span>';
+    if (Array.isArray(d.setores) && d.setores.length > 0) {
+      setoresHtml = `<div style="display:flex; flex-wrap:wrap; gap:5px;">` +
+        d.setores.map(sec => `
+          <span style="background:#f1f5f9; color:#334155; font-size:0.75rem; font-weight:700; padding:3px 8px; border-radius:6px; border:1px solid #cbd5e1;">
+            <i class="fas fa-location-dot" style="color:var(--primary); font-size:0.7rem;"></i> ${escapeHtml(sec)}
+          </span>
+        `).join('') + `</div>`;
+    }
+
+    let statusHtml = '';
+    if (isCurrentCycle) {
+      statusHtml = (d.ativo !== false)
+        ? '<span style="background:#dcfce7; color:#15803d; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:6px;">Ativo</span>'
+        : '<span style="background:#fee2e2; color:#b91c1c; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:6px;">Inativo</span>';
+    } else {
+      statusHtml = '<span style="background:#e0f2fe; color:#0369a1; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;"><i class="fas fa-clock-rotate-left"></i> Histórico</span>';
+    }
+
+    let acoesHtml = '';
+    if (isCurrentCycle) {
+      acoesHtml = `
+        <button type="button" class="btn-table-action" onclick="editarDuplaConfig('${escapeHtml(d.id)}')" title="Editar membros ou setores desta dupla">
+          <i class="fas fa-pen-to-square"></i> Editar
+        </button>
+        <button type="button" class="btn-table-action btn-table-delete" onclick="excluirDuplaConfig('${escapeHtml(d.id)}')" title="Excluir dupla">
+          <i class="fas fa-trash-can"></i>
+        </button>
+      `;
+    } else {
+      acoesHtml = `
+        <button type="button" class="btn-table-action" onclick="filterDuplaAudits('${m1Name}')" title="Filtrar auditorias desta dupla no histórico" style="color:#0284c7; border-color:#bae6fd; background:#f0f9ff;">
+          <i class="fas fa-eye"></i> Ver Auditorias
+        </button>
+      `;
+    }
+
+    html += `
+      <tr id="duplaRow_${escapeHtml(d.id)}">
+        <td>
+          <span style="background:#0284c7; color:#ffffff; font-weight:900; font-size:0.82rem; padding:4px 10px; border-radius:8px; display:inline-block;">
+            ${escapeHtml(dNome)}
+          </span>
+        </td>
+        <td>
+          <strong style="color:#0f172a;">${m1Name}</strong>
+          ${m1User ? `<div style="font-size:0.75rem; color:#64748b;">@${m1User}</div>` : ''}
+        </td>
+        <td>
+          <strong style="color:#0f172a;">${m2Name}</strong>
+          ${m2User ? `<div style="font-size:0.75rem; color:#64748b;">@${m2User}</div>` : ''}
+        </td>
+        <td>
+          ${setoresHtml}
+        </td>
+        <td>
+          ${statusHtml}
+        </td>
+        <td style="text-align:right; white-space:nowrap;">
+          ${acoesHtml}
+        </td>
+      </tr>
+    `;
+  });
+
+  tbody.innerHTML = html;
 }
 
 // ─────────────────────────────────────────────────────────────

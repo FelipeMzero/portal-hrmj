@@ -279,14 +279,14 @@ function getChecklistAuditoriasCombined() {
   
   Object.entries(sessions).forEach(([pairKey, s]) => {
     if (!s) return;
-    if (!s.setor && s.status !== 'em_andamento') return;
-    
-    // Extract info from session
     const a1 = s.auditorA || {};
     const a2 = s.auditorB || {};
-    const dateStr = s.updated_at ? s.updated_at.slice(0, 10) : '';
+    if (!a1.username && !a2.username && !a1.name && !a2.name && !s.setor) return;
+    
+    // Extract info from session
+    const dateStr = s.updated_at ? s.updated_at.slice(0, 10) : (s.created_at ? s.created_at.slice(0, 10) : new Date().toISOString().slice(0, 10));
     const dateFormatted = dateStr.split('-').reverse().join('/');
-    const timeStr = s.updated_at ? s.updated_at.slice(11, 16) : '';
+    const timeStr = s.updated_at ? s.updated_at.slice(11, 16) : (s.created_at ? s.created_at.slice(11, 16) : '');
     const paciente = a1.paciente || a2.paciente || {};
     const respostasCount = (a1.respostas ? Object.keys(a1.respostas).length : 0) + (a2.respostas ? Object.keys(a2.respostas).length : 0);
 
@@ -2672,9 +2672,154 @@ router.post(['/admin/editar/:id', '/admin/edit/:id'], requireChecklistAdmin, (re
 });
 
 // ── 21. Admin: Duplas Config CRUD ─────────────────────────────────────────────
-router.get('/admin/api/duplas-config', requireChecklistAdmin, (req, res) => {
-  const duplas = getChecklistDuplasConfig();
-  res.json({ success: true, duplas, hospitalSetores: HOSPITAL_SETORES });
+async function getDuplasConfigByPeriod(data_inicio = null, data_fim = null, filterDate = null) {
+  let targetMonth = '';
+  if (filterDate && filterDate.length === 7) targetMonth = filterDate;
+  else if (data_inicio && data_fim && data_inicio.slice(0, 7) === data_fim.slice(0, 7)) targetMonth = data_inicio.slice(0, 7);
+  else if (data_inicio && data_inicio.length >= 7) targetMonth = data_inicio.slice(0, 7);
+
+  const nowInfo = getLocalDateTime();
+  const currentMonth = (nowInfo.dateStr || new Date().toISOString().slice(0, 10)).slice(0, 7);
+  const isCurrentMonthOrNoFilter = (!targetMonth || targetMonth === currentMonth || targetMonth === 'ciclo' || targetMonth === 'todos');
+
+  // 1. Se for o mês corrente ou sem filtro específico, retorna duplas ativas do checklist_duplas
+  if (isCurrentMonthOrNoFilter) {
+    const currentDuplas = getChecklistDuplasConfig();
+    return {
+      duplas: currentDuplas.map(d => ({
+        ...d,
+        isCurrentCycle: true,
+        periodo: currentMonth.split('-').reverse().join('/')
+      })),
+      isCurrentCycle: true,
+      targetMonth: targetMonth || currentMonth,
+      hospitalSetores: HOSPITAL_SETORES
+    };
+  }
+
+  // 2. Tentar buscar registros de checklistDupla no Prisma salvos para o mês alvo
+  try {
+    const prismaRecords = await prisma.checklistDupla.findMany({
+      where: { data: { startsWith: targetMonth } },
+      orderBy: { id: 'asc' }
+    });
+
+    if (prismaRecords && prismaRecords.length > 0) {
+      function parseAuditorField(str) {
+        if (!str) return { name: '', username: '' };
+        const match = str.match(/^(.*?)\s*\((.*?)\)$/);
+        if (match) {
+          const canonical = resolveCanonicalAuditor(match[2].trim());
+          return { name: canonical.name || match[1].trim(), username: canonical.username || match[2].trim() };
+        }
+        const canonical = resolveCanonicalAuditor(str.trim());
+        return { name: canonical.name || str.trim(), username: canonical.username || str.trim() };
+      }
+
+      const formatted = prismaRecords.map((r, idx) => {
+        const m1 = parseAuditorField(r.auditor1);
+        const m2 = parseAuditorField(r.auditor2);
+        const numMatch = (r.turno || '').match(/\d+/);
+        const num = numMatch ? parseInt(numMatch[0], 10) : (idx + 1);
+        const setores = r.setor ? r.setor.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+        return {
+          id: 'prisma_' + r.id,
+          nome: r.turno || `Dupla ${num}`,
+          numero: num,
+          ativo: r.ativo !== false,
+          membro1: m1,
+          membro2: m2,
+          setores: setores,
+          isCurrentCycle: false,
+          periodo: targetMonth.split('-').reverse().join('/'),
+          dataCriacao: r.data || r.createdAt
+        };
+      });
+
+      return {
+        duplas: formatted,
+        isCurrentCycle: false,
+        targetMonth: targetMonth,
+        hospitalSetores: HOSPITAL_SETORES
+      };
+    }
+  } catch (err) {
+    console.error('[getDuplasConfigByPeriod] Erro ao buscar checklistDupla no Prisma:', err.message);
+  }
+
+  // 3. Fallback: derivar duplas e seus setores a partir das auditorias registradas naquele mês
+  const allAudits = getAllChecklistAuditoriasHistorical();
+  const monthAudits = allAudits.filter(a => (a.data || (a.dataHora ? a.dataHora.slice(0, 10) : '')).startsWith(targetMonth));
+  if (monthAudits.length > 0) {
+    const pairMap = new Map();
+    monthAudits.forEach(a => {
+      const u1 = a.auditor1_username || a.auditor1_nome;
+      const u2 = a.auditor2_username || a.auditor2_nome;
+      if (!u1 || !u2) return;
+      const c1 = resolveCanonicalAuditor(u1);
+      const c2 = resolveCanonicalAuditor(u2);
+      const pairKey = getPairSessionKey(c1.username || u1, c2.username || u2);
+      if (!pairMap.has(pairKey)) {
+        pairMap.set(pairKey, {
+          pairKey,
+          m1: { name: a.auditor1_nome || c1.name, username: a.auditor1_username || c1.username },
+          m2: { name: a.auditor2_nome || c2.name, username: a.auditor2_username || c2.username },
+          setores: new Set()
+        });
+      }
+      if (a.setor) pairMap.get(pairKey).setores.add(a.setor);
+    });
+
+    let num = 1;
+    const derivedDuplas = Array.from(pairMap.values()).map(p => ({
+      id: 'hist_' + p.pairKey,
+      nome: `Dupla ${num}`,
+      numero: num++,
+      ativo: true,
+      membro1: p.m1,
+      membro2: p.m2,
+      setores: Array.from(p.setores),
+      isCurrentCycle: false,
+      periodo: targetMonth.split('-').reverse().join('/')
+    }));
+
+    return {
+      duplas: derivedDuplas,
+      isCurrentCycle: false,
+      targetMonth: targetMonth,
+      hospitalSetores: HOSPITAL_SETORES
+    };
+  }
+
+  return {
+    duplas: [],
+    isCurrentCycle: false,
+    targetMonth: targetMonth,
+    hospitalSetores: HOSPITAL_SETORES
+  };
+}
+
+router.get('/admin/api/duplas-config', requireChecklistAdmin, async (req, res) => {
+  try {
+    let { data_inicio, data_fim, periodo, date } = req.query;
+    if (periodo && !data_inicio && !data_fim) {
+      const resolved = resolvePeriodRange(periodo, data_inicio, data_fim);
+      data_inicio = resolved.data_inicio;
+      data_fim = resolved.data_fim;
+    }
+    const result = await getDuplasConfigByPeriod(data_inicio, data_fim, date);
+    res.json({
+      success: true,
+      duplas: result.duplas,
+      isCurrentCycle: result.isCurrentCycle,
+      targetMonth: result.targetMonth,
+      hospitalSetores: result.hospitalSetores || HOSPITAL_SETORES
+    });
+  } catch (err) {
+    console.error('Erro em /admin/api/duplas-config:', err);
+    res.status(500).json({ success: false, error: 'Erro ao carregar escala de duplas' });
+  }
 });
 
 router.post('/admin/api/duplas-config', requireChecklistAdmin, (req, res) => {
