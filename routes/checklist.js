@@ -8,6 +8,7 @@ const adSearch = require('../utils/adSearch');
 const adClient = require('../utils/adClient');
 const dbAdapter = require('../utils/dbAdapter');
 const permissionsManager = require('../utils/permissions');
+const prisma = require('../utils/prisma');
 
 // ── Constants & Configurations ────────────────────────────────────────────────
 const AD_SERVER = process.env.AD_SERVER || '10.172.0.28';
@@ -56,7 +57,12 @@ function getChecklistSessions()     { return readJSON(CHECKLIST_SESSIONS_PATH, {
 function saveChecklistSessions(s)   { return writeJSON(CHECKLIST_SESSIONS_PATH, { sessions: s }); }
 function getChecklistIpSessions()   { return readJSON(CHECKLIST_IP_SESSIONS_PATH, {}); }
 function getChecklistDuplasConfig() { return readJSON(CHECKLIST_DUPLAS_PATH, { duplas: [] }).duplas || []; }
-function saveChecklistDuplasConfig(d) { return writeJSON(CHECKLIST_DUPLAS_PATH, { duplas: d }); }
+function saveChecklistDuplasConfig(d) {
+  if (Array.isArray(d)) {
+    Promise.resolve().then(() => syncDuplasToPrisma(d)).catch(e => console.error('[Prisma Checklist] Falha sync duplas:', e.message));
+  }
+  return writeJSON(CHECKLIST_DUPLAS_PATH, { duplas: d });
+}
 function getChecklistAuditLogs()    { return readJSON(CHECKLIST_AUDIT_LOG_PATH, []); }
 
 // ── Função para arquivar auditorias excluídas na pasta dell_chelist ─────────
@@ -120,12 +126,92 @@ function getPairSessionKey(u1, u2) {
   return [k1, k2].sort().join('_');
 }
 
+async function syncAuditToPrisma(audit) {
+  if (!audit || !audit.id) return;
+  try {
+    const auditId = audit.id;
+    const setor = audit.setor || 'Geral';
+    const auditor = (audit.auditor_avaliador_username || audit.auditor1_username || audit.auditor2_username || '').trim().toLowerCase();
+    const auditorNome = audit.auditor_avaliador_nome || audit.auditor1_nome || audit.auditor2_nome || '';
+    const dataStr = audit.data || (audit.dataHora ? audit.dataHora.slice(0, 10) : '');
+    const horaStr = audit.hora || (audit.dataHora ? audit.dataHora.slice(11, 16) : '');
+    const scoreVal = typeof audit.estatisticas?.taxaGeral === 'number' ? audit.estatisticas.taxaGeral : (parseFloat(audit.estatisticas?.taxaGeral) || 0);
+    const statusVal = audit.status || 'ativo';
+    const metaVal = audit.ciclo || audit.tipo_auditoria || '';
+
+    const existing = await prisma.checklistAuditLog.findFirst({ where: { auditId } });
+    if (existing) {
+      await prisma.checklistAuditLog.update({
+        where: { id: existing.id },
+        data: { setor, auditor, auditorNome, data: dataStr, hora: horaStr, score: scoreVal, status: statusVal, meta: metaVal, payload: audit }
+      });
+    } else {
+      await prisma.checklistAuditLog.create({
+        data: { auditId, setor, auditor, auditorNome, data: dataStr, hora: horaStr, score: scoreVal, status: statusVal, meta: metaVal, payload: audit }
+      });
+    }
+  } catch (err) {
+    console.error('[Prisma Checklist] Erro ao sincronizar auditoria com banco:', err.message);
+  }
+}
+
+async function removeAuditFromPrisma(auditId) {
+  if (!auditId) return;
+  try {
+    const existing = await prisma.checklistAuditLog.findFirst({ where: { auditId } });
+    if (existing) {
+      await prisma.checklistAuditLog.delete({ where: { id: existing.id } });
+    }
+  } catch (err) {
+    console.error('[Prisma Checklist] Erro ao remover auditoria do banco:', err.message);
+  }
+}
+
+async function syncDuplasToPrisma(duplas) {
+  if (!Array.isArray(duplas)) return;
+  try {
+    for (const item of duplas) {
+      if (!item || !item.id) continue;
+      const duplaId = item.id;
+      const nome = item.nome || `Dupla ${item.numero || ''}`;
+      const membro1 = item.membro1?.username || '';
+      const membro2 = item.membro2?.username || '';
+      const membro1Nome = item.membro1?.name || item.membro1?.displayName || membro1;
+      const membro2Nome = item.membro2?.name || item.membro2?.displayName || membro2;
+      const setores = Array.isArray(item.setores) ? item.setores : [];
+      const ativo = item.ativo !== false;
+
+      const existing = await prisma.checklistDupla.findFirst({ where: { duplaId } });
+      if (existing) {
+        await prisma.checklistDupla.update({
+          where: { id: existing.id },
+          data: { nome, membro1, membro2, membro1Nome, membro2Nome, setores, ativo }
+        });
+      } else {
+        await prisma.checklistDupla.create({
+          data: { duplaId, nome, membro1, membro2, membro1Nome, membro2Nome, setores, ativo }
+        });
+      }
+    }
+  } catch (err) {
+    console.error('[Prisma Checklist] Erro ao sincronizar duplas com banco:', err.message);
+  }
+}
+
 function getChecklistAuditorias() {
   const data = readJSON(CHECKLIST_DATA_PATH, { auditorias: [] });
   return data && data.auditorias ? data.auditorias : [];
 }
 
 function saveChecklistAuditorias(a) {
+  if (Array.isArray(a)) {
+    // Sincronizar itens recentes no Prisma em background
+    Promise.resolve().then(async () => {
+      for (const item of a.slice(0, 5)) {
+        await syncAuditToPrisma(item);
+      }
+    }).catch(e => console.error('[Prisma Checklist] Sincronização falhou:', e.message));
+  }
   return writeJSON(CHECKLIST_DATA_PATH, { auditorias: a, updated_at: new Date().toISOString() });
 }
 
@@ -883,8 +969,9 @@ router.get('/', (req, res) => {
     const cdN = normalizeKey(cu2.name || currentDupla);
     const u1N = normalizeKey(a.auditor1_nome || a.auditor_avaliador_nome || '');
     const u2N = normalizeKey(a.auditor2_nome || '');
-    return (u1 === cu || u2 === cu || u1N === cuN || u2N === cuN) && 
-           (u1 === cd || u2 === cd || u1N === cdN || u2N === cdN || !u2);
+    const isMe = (cu && (u1 === cu || u2 === cu)) || (cuN && (u1N === cuN || u2N === cuN));
+    const isPartner = (cd && (u1 === cd || u2 === cd)) || (cdN && (u1N === cdN || u2N === cdN));
+    return isMe || isPartner;
   });
 
   const auditoriasDuplaHistorico = allPairAudits.map(a => {
@@ -1004,6 +1091,7 @@ router.post('/login', async (req, res) => {
         });
       }
       req.session.checklist_user   = uClean;
+      req.session.checklist_password = password;
       req.session.checklist_name   = displayName;
       req.session.checklist_dupla  = userPerm.canEdit ? 'Administrador NQSP/TI' : 'Visualizador NQSP';
       req.session.checklist_memberOf = memberOfList;
@@ -1014,6 +1102,11 @@ router.post('/login', async (req, res) => {
       req.session.checklist_access_role = userPerm.role;
       req.session.user             = { username: uClean, displayName, dn: userDn, department, memberOf: memberOfList };
       req.session.isAuthenticated  = true;
+
+      // Sincronizar catálogo do Active Directory em background caso bind funcione
+      adClient.getBoundClient(uClean, password).then(({ client }) => {
+        adSearch.syncFromAd(client);
+      }).catch(() => {});
       const returnTo = req.session.returnTo || '/checklist/admin';
       delete req.session.returnTo;
       return res.redirect(returnTo);
@@ -1025,6 +1118,7 @@ router.post('/login', async (req, res) => {
     if (!duplaConfigMatch) {
       if (isAdminUser) {
         req.session.checklist_user   = uClean;
+        req.session.checklist_password = password;
         req.session.checklist_name   = displayName;
         req.session.checklist_dupla  = 'Administrador NQSP/TI';
         req.session.checklist_memberOf = memberOfList;
@@ -1033,6 +1127,11 @@ router.post('/login', async (req, res) => {
         req.session.auth_nqsp        = true;
         req.session.user             = { username: uClean, displayName, dn: userDn, department, memberOf: memberOfList };
         req.session.isAuthenticated  = true;
+
+        adClient.getBoundClient(uClean, password).then(({ client }) => {
+          adSearch.syncFromAd(client);
+        }).catch(() => {});
+
         return res.redirect('/checklist/admin');
       }
       return res.render('checklist/login', {
@@ -1047,6 +1146,7 @@ router.post('/login', async (req, res) => {
     const partnerUsername = partner?.username || cleanU(partnerName);
 
     req.session.checklist_user           = uClean;
+    req.session.checklist_password       = password;
     req.session.checklist_name           = displayName;
     req.session.checklist_dupla          = partnerName;
     req.session.checklist_dupla_username = partnerUsername;
@@ -1055,6 +1155,10 @@ router.post('/login', async (req, res) => {
     req.session.checklist_dn             = userDn;
     req.session.user                     = { username: uClean, displayName, dn: userDn, department, memberOf: memberOfList };
     req.session.isAuthenticated          = true;
+
+    adClient.getBoundClient(uClean, password).then(({ client }) => {
+      adSearch.syncFromAd(client);
+    }).catch(() => {});
 
     if (isAdminUser) {
       req.session.is_admin  = true;
@@ -1070,13 +1174,14 @@ router.post('/login', async (req, res) => {
     // Fallback para admin manual ou homologação
     if (isManualAdmin && (password === 'hrmj2026' || password === 'admin' || password === 'ti' || password.length >= 3)) {
       if (adminMode) {
-        req.session.checklist_user  = uClean;
-        req.session.checklist_name  = uClean;
-        req.session.checklist_dupla = 'Administrador NQSP/TI';
-        req.session.is_admin        = true;
-        req.session.auth_nqsp       = true;
-        req.session.user            = { username: uClean, displayName: uClean };
-        req.session.isAuthenticated = true;
+        req.session.checklist_user     = uClean;
+        req.session.checklist_password = password;
+        req.session.checklist_name     = uClean;
+        req.session.checklist_dupla    = 'Administrador NQSP/TI';
+        req.session.is_admin           = true;
+        req.session.auth_nqsp          = true;
+        req.session.user               = { username: uClean, displayName: uClean };
+        req.session.isAuthenticated    = true;
         const returnTo = req.session.returnTo || '/checklist/admin';
         delete req.session.returnTo;
         return res.redirect(returnTo);
@@ -1089,6 +1194,7 @@ router.post('/login', async (req, res) => {
         const partnerUsername = partner?.username || cleanU(partnerName);
         const myName         = duplaConfigMatch.myUser?.name || uClean;
         req.session.checklist_user           = uClean;
+        req.session.checklist_password       = password;
         req.session.checklist_name           = myName;
         req.session.checklist_dupla          = partnerName;
         req.session.checklist_dupla_username = partnerUsername;
@@ -1135,10 +1241,81 @@ router.get('/logout', (req, res) => {
 });
 
 // ── 3. API AD Users Search ────────────────────────────────────────────────────
-router.get(['/api/ad-users', '/api/users/search', '/api/dupla-search'], (req, res) => {
-  const q = req.query.q || req.query.term || req.query.query || '';
-  const users = adSearch.searchUsers(q, 25).filter(u => u && u.username && cleanU(u.username));
-  res.json({ success: true, users });
+router.get(['/api/ad-users', '/api/users/search', '/api/dupla-search'], async (req, res) => {
+  const q = (req.query.q || req.query.term || req.query.query || '').trim();
+  if (!q) {
+    return res.json({ success: true, users: [] });
+  }
+
+  // Tentar busca ao vivo no Active Directory caso tenhamos credenciais na sessão
+  const sessionUser = req.session.checklist_user || req.session.user?.username || req.session.rsat_user;
+  const sessionPass = req.session.checklist_password || req.session.rsat_password;
+
+  if (sessionUser && sessionPass && q.length >= 2) {
+    try {
+      const bound = await adClient.getBoundClient(sessionUser, sessionPass);
+      if (bound && bound.client) {
+        const client = bound.client;
+        const escapedQ = q.replace(/[\*\(\)\\]/g, '');
+        const opts = {
+          scope: 'sub',
+          filter: `(&(objectCategory=person)(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2))(|(sAMAccountName=*${escapedQ}*)(displayName=*${escapedQ}*)(cn=*${escapedQ}*)))`,
+          attributes: ['dn', 'displayName', 'cn', 'sAMAccountName', 'department', 'title', 'mail'],
+          sizeLimit: 25
+        };
+
+        const liveUsers = await new Promise((resolve) => {
+          const results = [];
+          const timer = setTimeout(() => resolve(results), 2500);
+          client.search('OU=HRMJ,DC=hrmj,DC=pa,DC=org', opts, (err, searchRes) => {
+            if (err) {
+              clearTimeout(timer);
+              return resolve(results);
+            }
+            searchRes.on('searchEntry', (entry) => {
+              const obj = entry.object;
+              if (obj && (obj.sAMAccountName || obj.displayName)) {
+                const sAM = String(obj.sAMAccountName || '').toLowerCase().trim();
+                const disp = String(obj.displayName || obj.cn || sAM).trim();
+                results.push({
+                  name: disp,
+                  displayName: disp,
+                  fullName: disp,
+                  username: sAM,
+                  department: obj.department || obj.title || '',
+                  mail: obj.mail || '',
+                  dn: obj.dn || ''
+                });
+              }
+            });
+            searchRes.on('error', () => {
+              clearTimeout(timer);
+              resolve(results);
+            });
+            searchRes.on('end', () => {
+              clearTimeout(timer);
+              resolve(results);
+            });
+          });
+        });
+
+        if (liveUsers.length > 0) {
+          try {
+            const currentCache = adSearch.loadCachedUsers();
+            const merged = [...liveUsers, ...currentCache];
+            adSearch.saveCachedUsers(merged);
+          } catch (_) {}
+          return res.json({ success: true, users: liveUsers });
+        }
+      }
+    } catch (e) {
+      // Ignora erro e recorre ao cache local
+    }
+  }
+
+  // Fallback: busca rápida no cache enriquecido do hospital
+  const users = adSearch.searchUsers(q, 25).filter(u => u && (u.username || u.name));
+  return res.json({ success: true, users });
 });
 
 // ── 3.1 API Check Active Dupla ────────────────────────────────────────────────
@@ -1445,6 +1622,7 @@ router.post('/api/auditoria/:id/excluir', (req, res) => {
     }
     const deletedAudit = auditorias.splice(index, 1)[0];
     saveToDellChelist(deletedAudit);
+    removeAuditFromPrisma(deletedAudit.id);
     saveChecklistAuditorias(auditorias);
 
     // Recalcular status da sessão da dupla se aplicável
@@ -1775,10 +1953,26 @@ router.get('/admin', requireChecklistAdmin, (req, res) => {
     return !d || (d >= monthRange.data_inicio && d <= monthRange.data_fim);
   });
 
-  // Calcula KPIs para o painel admin (apenas auditorias ativas e concluídas no mês atual)
-  const auditoriasAtivas = auditoriasDoMes.filter(a => a.status !== 'inativo' && !a.isDraft && a.status !== 'em_andamento');
+  const hasMonthAudits = auditoriasDoMes.some(a => a.status !== 'inativo' && !a.isDraft && a.status !== 'em_andamento');
+  const auditoriasExibir = hasMonthAudits ? auditoriasDoMes : allAuditorias;
+
+  let defaultDataInicio = monthRange.data_inicio;
+  let defaultDataFim = monthRange.data_fim;
+  if (!hasMonthAudits && allAuditorias.length > 0) {
+    const allDates = allAuditorias
+      .map(a => a.data || (a.dataHora ? a.dataHora.slice(0, 10) : ''))
+      .filter(Boolean)
+      .sort();
+    if (allDates.length > 0) {
+      defaultDataInicio = allDates[0];
+      defaultDataFim = allDates[allDates.length - 1];
+    }
+  }
+
+  // Calcula KPIs para o painel admin (usando auditoriasExibir)
+  const auditoriasAtivas = auditoriasExibir.filter(a => a.status !== 'inativo' && !a.isDraft && a.status !== 'em_andamento');
   const totalAuditorias  = auditoriasAtivas.length;
-  const totalEmAndamento = auditoriasDoMes.filter(a => a.isDraft || a.status === 'em_andamento').length;
+  const totalEmAndamento = auditoriasExibir.filter(a => a.isDraft || a.status === 'em_andamento').length;
 
   let somaTaxas = 0, totalConformesGeral = 0, totalNaoConformesGeral = 0, totalNaoSeAplicaGeral = 0;
   const conformidadePorMeta = {};
@@ -1826,7 +2020,7 @@ router.get('/admin', requireChecklistAdmin, (req, res) => {
   const duplasConfig = getChecklistDuplasConfig();
 
   res.render('checklist/admin', {
-    auditorias: auditoriasDoMes,
+    auditorias: auditoriasExibir,
     metas,
     duplas: duplasStatus,
     duplasStatus,
@@ -1835,8 +2029,8 @@ router.get('/admin', requireChecklistAdmin, (req, res) => {
     hospitalSetores: HOSPITAL_SETORES,
     hoje: nowInfo.displayDate,
     horaAtual: nowInfo.displayTime,
-    defaultDataInicio: monthRange.data_inicio,
-    defaultDataFim: monthRange.data_fim,
+    defaultDataInicio,
+    defaultDataFim,
     isAdmin: true,
     canEdit: req.session.checklist_can_edit !== false,
     accessRole: req.session.checklist_access_role || 'editor',
@@ -1876,6 +2070,18 @@ router.get('/admin/api/kpis', requireChecklistAdmin, (req, res) => {
       auditor_avaliador_nome: a.auditor_avaliador_nome ? (resolveCanonicalAuditor(a.auditor_avaliador_nome).name || a.auditor_avaliador_nome) : a.auditor_avaliador_nome
     };
   });
+
+  if (!req.query.periodo && !req.query.data_inicio && !req.query.data_fim) {
+    const hasCurrent = auditorias.some(a => {
+      if (a.status === 'inativo' || a.isDraft || a.status === 'em_andamento') return false;
+      const d = a.data || (a.dataHora ? a.dataHora.slice(0, 10) : '');
+      return d >= data_inicio && d <= data_fim;
+    });
+    if (!hasCurrent) {
+      data_inicio = '';
+      data_fim = '';
+    }
+  }
 
   if (data_inicio) auditorias = auditorias.filter(a => (a.data || (a.dataHora ? a.dataHora.slice(0, 10) : '')) >= data_inicio);
   if (data_fim)    auditorias = auditorias.filter(a => (a.data || (a.dataHora ? a.dataHora.slice(0, 10) : '')) <= data_fim);
@@ -2092,6 +2298,7 @@ router.post(['/admin/delete/:id', '/admin/excluir/:id'], requireChecklistAdmin, 
   }
   const deleted = auditorias.splice(index, 1)[0];
   saveToDellChelist(deleted);
+  removeAuditFromPrisma(deleted.id);
   saveChecklistAuditorias(auditorias);
   logChecklistEvent({
     evento: 'EXCLUSAO_AUDITORIA', tipo: 'ADMIN_EXCLUSAO',
@@ -2116,6 +2323,7 @@ router.post(['/admin/toggle-status/:id', '/admin/inativar/:id'], requireChecklis
   audit.inativado_em  = audit.status === 'inativo' ? new Date().toISOString() : null;
   audit.inativado_por = audit.status === 'inativo' ? (req.session.checklist_name || req.session.user?.displayName || 'Admin NQSP/TI') : null;
   saveChecklistAuditorias(auditorias);
+  syncAuditToPrisma(audit);
   logChecklistEvent({
     evento: 'STATUS_ALTERADO',
     tipo: audit.status === 'inativo' ? 'INATIVACAO' : 'REATIVACAO',
@@ -2311,6 +2519,7 @@ router.delete('/admin/api/duplas-config/:id', requireChecklistAdmin, (req, res) 
   if (!existing) return res.status(404).json({ success: false, error: 'Dupla não encontrada.' });
   duplas = duplas.filter(d => d.id !== id);
   saveChecklistDuplasConfig(duplas);
+  prisma.checklistDupla.deleteMany({ where: { duplaId: id } }).catch(() => {});
   logChecklistEvent({
     evento: 'EXCLUSAO_DUPLA_CONFIG', tipo: 'CONFIG_DUPLA',
     admin: req.session.checklist_user, dupla_id: id, nome: existing.nome
