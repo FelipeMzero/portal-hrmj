@@ -105,9 +105,11 @@ const tiDaily = {
     const elMes = document.getElementById('cal-mes');
     if (elMes) elMes.value = dt.data.substring(0, 7);
 
-    // Check if initial tab was specified via URL param or admin route
+    // Check if initial tab was specified via URL param, sessionStorage, or admin route
     const urlParams = new URLSearchParams(window.location.search);
-    const targetTab = urlParams.get('tab') || (window.location.pathname.includes('/adm/daily') ? 'dash' : 'form');
+    let savedTab = null;
+    try { savedTab = sessionStorage.getItem('hrmj_tidaily_active_tab'); } catch (e) {}
+    const targetTab = urlParams.get('tab') || savedTab || (window.location.pathname.includes('/adm/daily') ? 'dash' : 'form');
 
     const self = this;
     $.get('/ti/daily/api/estrutura', function(data) {
@@ -138,6 +140,12 @@ const tiDaily = {
     const pane = document.getElementById('tab-' + nome);
     if (pane) {
       pane.classList.add('active');
+      try {
+        sessionStorage.setItem('hrmj_tidaily_active_tab', nome);
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', nome);
+        window.history.replaceState({ tab: nome }, '', url.pathname + url.search);
+      } catch (e) {}
       if (nome === 'dash') this.dashCarregar();
       if (nome === 'cal') this.carregarCalendario();
       if (nome === 'form') this.carregar();
@@ -253,6 +261,9 @@ const tiDaily = {
 
     this.applyReveal();
     this.atualizarCalculoBackup();
+    if (respostas['2'] !== undefined && respostas['2'] !== '') {
+      this.atualizarTempBadge(respostas['2']);
+    }
   },
 
   renderBlocoInfra: function(perguntas, respostas, temDados) {
@@ -357,18 +368,38 @@ const tiDaily = {
     }
   },
 
+  setTemperatura: function(val) {
+    const input = document.querySelector('.daily-resposta[data-id="2"]');
+    if (input) {
+      input.value = val;
+      input.focus();
+    }
+    this.atualizarTempBadge(val);
+    document.querySelectorAll('.temp-preset-chip').forEach(function(btn) {
+      btn.classList.toggle('active', parseFloat(btn.getAttribute('data-temp')) === parseFloat(val));
+    });
+  },
+
   atualizarTempBadge: function(val) {
     const pill = document.getElementById('temp-gauge-pill');
     const nocCpd = document.getElementById('noc-cpd-val');
     const t = parseFloat(String(val).replace(',', '.'));
+    document.querySelectorAll('.temp-preset-chip').forEach(function(btn) {
+      btn.classList.toggle('active', !isNaN(t) && Math.abs(parseFloat(btn.getAttribute('data-temp')) - t) < 0.05);
+    });
     if (!isNaN(t) && t > 0) {
       if (nocCpd) nocCpd.textContent = t.toFixed(1) + '°C · Dual A/C OK';
       if (pill) {
-        if (t <= 21) {
+        if (t >= 18 && t <= 22) {
           pill.innerHTML = '<i class="fas fa-snowflake"></i> ' + t.toFixed(1) + '°C (Climatização Ideal)';
           pill.style.background = 'var(--green-bg)';
           pill.style.color = 'var(--green)';
           pill.style.borderColor = 'var(--green-border)';
+        } else if (t < 18) {
+          pill.innerHTML = '<i class="fas fa-icicles"></i> ' + t.toFixed(1) + '°C (Abaixo de 18°C)';
+          pill.style.background = '#eff6ff';
+          pill.style.color = '#1d4ed8';
+          pill.style.borderColor = '#bfdbfe';
         } else if (t <= 24) {
           pill.innerHTML = '<i class="fas fa-temperature-arrow-up"></i> ' + t.toFixed(1) + '°C (Atenção)';
           pill.style.background = 'var(--amber-bg)';
@@ -404,11 +435,18 @@ const tiDaily = {
         var numClean = (valor !== null && valor !== undefined && valor !== '') ? Math.abs(parseFloat(valor) || 0) : '';
         if (p.id === 2 || p.id === '2') {
           html = '<div class="daily-pergunta" data-id="' + p.id + '">';
-          html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
+          html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">';
           html += '  <label class="daily-label" style="margin:0;"><span>' + p.texto + ' <span class="daily-required">*</span></span></label>';
-          html += '  <span id="temp-gauge-pill" class="temp-status-pill" style="background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);"><i class="fas fa-snowflake"></i> Climatização Ideal</span>';
+          html += '  <button type="button" id="temp-gauge-pill" class="temp-status-pill" onclick="document.querySelector(\'.daily-resposta[data-id=\\\'2\\\']\')?.focus()" title="Clique para informar ou ajustar a temperatura da sala" style="background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);cursor:pointer;"><i class="fas fa-snowflake"></i> Climatização Ideal</button>';
           html += '</div>';
-          html += '<input type="number" step="0.5" min="0" oninput="tiDaily.atualizarTempBadge(this.value)" class="daily-resposta form-control" data-id="' + p.id + '" value="' + numClean + '" placeholder="' + (p.placeholder || 'Ex: 18.0') + '">';
+          html += '<input type="number" step="0.5" min="0" oninput="tiDaily.atualizarTempBadge(this.value)" class="daily-resposta form-control" data-id="' + p.id + '" value="' + numClean + '" placeholder="' + (p.placeholder || 'Ex: 19.5') + '">';
+          html += '<div class="temp-presets-bar">';
+          html += '  <span style="font-size:0.70rem;font-weight:700;color:#64748b;margin-right:2px;">Ajuste rápido:</span>';
+          [18.0, 19.0, 20.0, 21.0, 22.0].forEach(function(preset) {
+            var isPresetActive = numClean !== '' && Math.abs(parseFloat(numClean) - preset) < 0.05;
+            html += '<button type="button" class="temp-preset-chip' + (isPresetActive ? ' active' : '') + '" data-temp="' + preset.toFixed(1) + '" onclick="tiDaily.setTemperatura(\'' + preset.toFixed(1) + '\')">' + preset.toFixed(1) + '°C</button>';
+          });
+          html += '</div>';
           html += '</div>';
           return html;
         }
@@ -689,6 +727,144 @@ const tiDaily = {
     const elCount = document.getElementById('dash-table-count');
     if (elCount) elCount.textContent = ultimos.length + ' registro(s) encontrado(s)';
 
+    // Temperature Statistics & Room Average KPIs
+    const tempsList = data.temperaturas || [];
+    const tempStats = data.temp_stats || {};
+    const validTemps = tempsList.map(t => parseFloat(t.temp)).filter(n => !isNaN(n) && n > 0);
+    const mediaTempSala = (tempStats.media !== undefined && tempStats.media !== null)
+      ? parseFloat(tempStats.media)
+      : (validTemps.length > 0 ? Number((validTemps.reduce((a, b) => a + b, 0) / validTemps.length).toFixed(1)) : null);
+    const minTempSala = (tempStats.minima !== undefined && tempStats.minima !== null)
+      ? parseFloat(tempStats.minima)
+      : (validTemps.length > 0 ? Number(Math.min(...validTemps).toFixed(1)) : null);
+    const maxTempSala = (tempStats.maxima !== undefined && tempStats.maxima !== null)
+      ? parseFloat(tempStats.maxima)
+      : (validTemps.length > 0 ? Number(Math.max(...validTemps).toFixed(1)) : null);
+    const pctConfTemp = (tempStats.pct_conformidade !== undefined && tempStats.pct_conformidade !== null)
+      ? tempStats.pct_conformidade
+      : (validTemps.length > 0 ? Math.round((validTemps.filter(v => v >= 18 && v <= 22).length / validTemps.length) * 100) : 100);
+
+    const elTempAvgKpi = document.getElementById('dash-temp-avg-kpi');
+    if (elTempAvgKpi) {
+      if (mediaTempSala !== null && !isNaN(mediaTempSala)) {
+        elTempAvgKpi.textContent = mediaTempSala.toFixed(1) + '°C';
+        elTempAvgKpi.className = (mediaTempSala >= 18 && mediaTempSala <= 22) ? 'num green' : (mediaTempSala <= 24 ? 'num gold' : 'num red');
+      } else {
+        elTempAvgKpi.textContent = '--°C';
+        elTempAvgKpi.className = 'num green';
+      }
+    }
+
+    const elTempRangeKpi = document.getElementById('dash-temp-range-kpi');
+    if (elTempRangeKpi) {
+      if (minTempSala !== null && maxTempSala !== null && !isNaN(minTempSala) && !isNaN(maxTempSala)) {
+        elTempRangeKpi.textContent = 'Mín: ' + minTempSala.toFixed(1) + '°C · Máx: ' + maxTempSala.toFixed(1) + '°C';
+      } else {
+        elTempRangeKpi.textContent = 'Meta CPD: 18.0°C a 22.0°C';
+      }
+    }
+
+    const elTempHeaderBadge = document.getElementById('dash-temp-header-badge');
+    if (elTempHeaderBadge) {
+      if (mediaTempSala !== null && !isNaN(mediaTempSala)) {
+        elTempHeaderBadge.innerHTML = '<i class="fas fa-scale-balanced"></i> Média da Sala: ' + mediaTempSala.toFixed(1) + '°C (Meta: 18°C–22°C)';
+      } else {
+        elTempHeaderBadge.textContent = 'Meta: 18.0°C – 22.0°C';
+      }
+    }
+
+    const elStatMedia = document.getElementById('dash-temp-stat-media');
+    if (elStatMedia) elStatMedia.textContent = (mediaTempSala !== null && !isNaN(mediaTempSala)) ? mediaTempSala.toFixed(1) + ' °C' : '-- °C';
+
+    const elStatMin = document.getElementById('dash-temp-stat-min');
+    if (elStatMin) elStatMin.textContent = (minTempSala !== null && !isNaN(minTempSala)) ? minTempSala.toFixed(1) + ' °C' : '-- °C';
+
+    const elStatMax = document.getElementById('dash-temp-stat-max');
+    if (elStatMax) elStatMax.textContent = (maxTempSala !== null && !isNaN(maxTempSala)) ? maxTempSala.toFixed(1) + ' °C' : '-- °C';
+
+    const elStatConf = document.getElementById('dash-temp-stat-conf');
+    if (elStatConf) elStatConf.textContent = validTemps.length > 0 ? (pctConfTemp + '% (' + validTemps.length + ' leituras)') : 'Sem leituras';
+
+    const elTempAvgPill = document.getElementById('dash-temp-avg-pill');
+    if (elTempAvgPill) {
+      elTempAvgPill.innerHTML = '<i class="fas fa-scale-balanced"></i> Média Geral da Sala: <strong>' + ((mediaTempSala !== null && !isNaN(mediaTempSala)) ? mediaTempSala.toFixed(1) + ' °C' : '-- °C') + '</strong>';
+    }
+
+    const elTempHistCount = document.getElementById('dash-temp-history-count');
+    if (elTempHistCount) {
+      elTempHistCount.textContent = tempsList.length + ' medição(ões)';
+    }
+
+    // Temperature History Table & Average Footer
+    const tempHistBody = document.getElementById('dash-temp-history-body');
+    const tempHistFoot = document.getElementById('dash-temp-history-foot');
+    if (tempHistBody) {
+      tempHistBody.innerHTML = '';
+      if (tempsList.length > 0) {
+        const likertLabels = {'1': 'Crítico', '2': 'Ruim', '3': 'Regular', '4': 'Bom', '5': 'Excelente'};
+        const turnoLabels = {'entrada': 'Matutino (Entrada)', 'tarde': 'Vespertino (Tarde)', 'noite': 'Noturno (Noite)'};
+        // Display newest first in table
+        const sortedTemps = tempsList.slice().reverse();
+        sortedTemps.forEach(function(item) {
+          const tVal = parseFloat(item.temp);
+          const diff = (mediaTempSala !== null && !isNaN(tVal)) ? (tVal - mediaTempSala) : 0;
+          const diffStr = (diff > 0 ? '+' : '') + diff.toFixed(1) + ' °C';
+          const diffColor = Math.abs(diff) <= 1.5 ? '#15803d' : (Math.abs(diff) <= 3.0 ? '#b45309' : '#dc2626');
+
+          let statusBadge = '<span style="background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);padding:3px 9px;border-radius:99px;font-size:0.73rem;font-weight:800;white-space:nowrap;"><i class="fas fa-snowflake"></i> Ideal (18°C–22°C)</span>';
+          let tempValColor = '#15803d';
+          if (tVal < 18) {
+            statusBadge = '<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:3px 9px;border-radius:99px;font-size:0.73rem;font-weight:800;white-space:nowrap;"><i class="fas fa-icicles"></i> Abaixo (&lt; 18°C)</span>';
+            tempValColor = '#1d4ed8';
+          } else if (tVal > 22 && tVal <= 24) {
+            statusBadge = '<span style="background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);padding:3px 9px;border-radius:99px;font-size:0.73rem;font-weight:800;white-space:nowrap;"><i class="fas fa-temperature-arrow-up"></i> Atenção (22°C–24°C)</span>';
+            tempValColor = '#b45309';
+          } else if (tVal > 24) {
+            statusBadge = '<span style="background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);padding:3px 9px;border-radius:99px;font-size:0.73rem;font-weight:800;white-space:nowrap;"><i class="fas fa-fire"></i> Alerta (&gt; 24°C)</span>';
+            tempValColor = '#dc2626';
+          }
+
+          const dParts = (item.data || '').split('-');
+          const dFmt = dParts.length === 3 ? (dParts[2] + '/' + dParts[1] + '/' + dParts[0]) : (item.data || '-');
+          const hFmt = item.hora || '08:00';
+          const turnoFmt = turnoLabels[item.turno] || item.turno || 'Matutino';
+          const acFmt = likertLabels[String(item.ac)] || item.ac || 'Operacional';
+
+          tempHistBody.insertAdjacentHTML('beforeend',
+            '<tr>' +
+              '<td><strong style="color:var(--primary-dark);">' + dFmt + '</strong> <span style="color:var(--gold);font-weight:800;font-size:0.78rem;margin-left:4px;">' + hFmt + '</span></td>' +
+              '<td><span style="font-size:0.78rem;font-weight:700;color:#475569;">' + turnoFmt + '</span></td>' +
+              '<td><span style="font-weight:800;color:#0f172a;">' + (item.tecnico || '-') + '</span></td>' +
+              '<td><span style="font-weight:900;font-size:0.92rem;color:' + tempValColor + ';"><i class="fas fa-temperature-half"></i> ' + tVal.toFixed(1) + ' °C</span></td>' +
+              '<td><span style="font-weight:800;color:#1e293b;background:#f1f5f9;padding:2px 8px;border-radius:6px;">' + (mediaTempSala !== null ? mediaTempSala.toFixed(1) + ' °C' : '-') + '</span></td>' +
+              '<td><span style="font-weight:800;color:' + diffColor + ';">' + diffStr + '</span></td>' +
+              '<td><span style="font-size:0.78rem;font-weight:700;color:#334155;">' + acFmt + '</span></td>' +
+              '<td>' + statusBadge + '</td>' +
+            '</tr>'
+          );
+        });
+
+        if (tempHistFoot && mediaTempSala !== null) {
+          tempHistFoot.innerHTML =
+            '<tr style="background:#f0fdf4;border-top:2px solid #86efac;">' +
+              '<td colspan="3" style="font-weight:900;color:#14532d;font-size:0.84rem;padding:12px 14px;">' +
+                '<i class="fas fa-calculator" style="margin-right:6px;color:#15803d;"></i> MÉDIA GERAL DE TEMPERATURA DA SALA DE SERVIDORES (CPD) NO PERÍODO' +
+              '</td>' +
+              '<td style="font-weight:900;color:#15803d;font-size:0.98rem;padding:12px 14px;">' + mediaTempSala.toFixed(1) + ' °C</td>' +
+              '<td colspan="2" style="font-weight:800;color:#166534;font-size:0.80rem;padding:12px 14px;">' +
+                'Mín: ' + (minTempSala !== null ? minTempSala.toFixed(1) : '-') + ' °C · Máx: ' + (maxTempSala !== null ? maxTempSala.toFixed(1) : '-') + ' °C' +
+              '</td>' +
+              '<td colspan="2" style="font-weight:800;color:#15803d;font-size:0.80rem;padding:12px 14px;">' +
+                'Conformidade Térmica: ' + pctConfTemp + '% (' + validTemps.length + ' medições)' +
+              '</td>' +
+            '</tr>';
+        }
+      } else {
+        tempHistBody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:#94a3b8;">Nenhuma medição de temperatura encontrada para o período selecionado.</td></tr>';
+        if (tempHistFoot) tempHistFoot.innerHTML = '';
+      }
+    }
+
     // Proxmox Storage Cards
     const storageContainer = document.getElementById('dash-storage-cards');
     if (storageContainer) {
@@ -830,30 +1006,54 @@ const tiDaily = {
         gradient.addColorStop(0, 'rgba(74, 14, 23, 0.22)');
         gradient.addColorStop(1, 'rgba(74, 14, 23, 0.00)');
 
+        const chartDatasets = [{
+          label: 'Temperatura da Sala (°C)',
+          data: data.temperaturas.map(function(t) { return t.temp; }),
+          borderColor: '#4a0e17',
+          backgroundColor: gradient,
+          borderWidth: 2.5,
+          tension: 0.35,
+          fill: true,
+          pointRadius: 4,
+          pointBackgroundColor: '#c69214',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2,
+          pointHoverRadius: 6
+        }];
+
+        if (mediaTempSala !== null && !isNaN(mediaTempSala)) {
+          chartDatasets.push({
+            label: 'Média da Sala (' + mediaTempSala.toFixed(1) + ' °C)',
+            data: data.temperaturas.map(function() { return mediaTempSala; }),
+            borderColor: '#15803d',
+            borderDash: [6, 4],
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            fill: false
+          });
+        }
+
         this.tempChart = new Chart(ctx, {
           type: 'line',
           data: {
             labels: data.temperaturas.map(function(t) { return t.data.split('-')[2] + '/' + t.data.split('-')[1]; }),
-            datasets: [{
-              label: 'Temperatura (°C)',
-              data: data.temperaturas.map(function(t) { return t.temp; }),
-              borderColor: '#4a0e17',
-              backgroundColor: gradient,
-              borderWidth: 2.5,
-              tension: 0.35,
-              fill: true,
-              pointRadius: 4,
-              pointBackgroundColor: '#c69214',
-              pointBorderColor: '#ffffff',
-              pointBorderWidth: 2,
-              pointHoverRadius: 6
-            }]
+            datasets: chartDatasets
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-              legend: { display: false },
+              legend: {
+                display: true,
+                position: 'top',
+                labels: {
+                  font: { family: 'Outfit', size: 11, weight: 'bold' },
+                  color: '#334155',
+                  usePointStyle: true,
+                  boxWidth: 8
+                }
+              },
               tooltip: {
                 backgroundColor: '#0f172a',
                 titleFont: { family: 'Outfit', size: 12, weight: 'bold' },
@@ -861,7 +1061,7 @@ const tiDaily = {
                 padding: 10,
                 cornerRadius: 8,
                 callbacks: {
-                  label: function(ctx) { return 'Temperatura: ' + ctx.raw + ' °C'; }
+                  label: function(ctx) { return ctx.dataset.label + ': ' + ctx.raw + ' °C'; }
                 }
               }
             },
@@ -1013,11 +1213,12 @@ const tiDaily = {
       const dataHoraStr = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} às ${pad(now.getHours())}:${pad(now.getMinutes())}`;
       
       const elSla = document.getElementById('dash-sla-rate')?.textContent || '100%';
+      const elTempMedia = document.getElementById('dash-temp-avg-kpi')?.textContent || '--°C';
 
       if (sub && elIni && elFim) {
         const d1 = elIni.split('-').reverse().join('/');
         const d2 = elFim.split('-').reverse().join('/');
-        sub.innerHTML = `Período Auditado: <strong>${d1} a ${d2}</strong> · Emitido em: ${dataHoraStr} · Conformidade SLA: <strong>${elSla}</strong>`;
+        sub.innerHTML = `Período Auditado: <strong>${d1} a ${d2}</strong> · Emitido em: ${dataHoraStr} · Conformidade SLA: <strong>${elSla}</strong> · Média Temp. Sala (CPD): <strong>${elTempMedia}</strong>`;
       }
 
       // Update timestamp in footnote

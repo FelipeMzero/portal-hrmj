@@ -3972,8 +3972,10 @@ router.get('/ti/daily/api/get', (req, res) => {
   const turno = req.query.turno || 'entrada';
   const db = getTiDaily();
   const dia = db.dias ? db.dias[dataStr] : null;
-  const respostas = (dia && dia[turno]) ? (dia[turno].respostas || {}) : {};
-  res.json({ data: dataStr, turno, respostas });
+  const turnoObj = (dia && dia[turno]) ? dia[turno] : null;
+  const respostas = turnoObj ? (turnoObj.respostas || {}) : {};
+  const hora_registro = turnoObj ? (turnoObj.hora_registro || '') : '';
+  res.json({ data: dataStr, turno, respostas, hora_registro });
 });
 
 router.get('/ti/daily/api/proxmox', requireAuth, async (req, res) => {
@@ -4139,7 +4141,7 @@ router.get('/ti/daily/api/dashboard', (req, res) => {
     const dia = dias[dataStr];
     if (!dia) return;
 
-    ['entrada'].forEach(turno => {
+    ['entrada', 'tarde', 'noite'].forEach(turno => {
       const turnoData = dia[turno];
       if (!turnoData) return;
       const resp = turnoData.respostas || {};
@@ -4229,7 +4231,11 @@ router.get('/ti/daily/api/dashboard', (req, res) => {
           if (!isNaN(tempVal)) {
             temperaturas.push({
               data: dataStr,
+              hora: createdTime,
               turno,
+              tecnico: resp['1'] || turnoData.criado_por || '',
+              ac: resp['3'] || '',
+              observacoes: resp['4'] || '',
               temp: tempVal
             });
           }
@@ -4255,7 +4261,26 @@ router.get('/ti/daily/api/dashboard', (req, res) => {
     }
   });
 
-  temperaturas.sort((a, b) => a.data.localeCompare(b.data));
+  temperaturas.sort((a, b) => a.data.localeCompare(b.data) || (a.hora || '').localeCompare(b.hora || ''));
+
+  const tempVals = temperaturas.map(t => t.temp).filter(v => !isNaN(v));
+  const temp_media = tempVals.length > 0
+    ? Math.round((tempVals.reduce((acc, v) => acc + v, 0) / tempVals.length) * 10) / 10
+    : 0;
+  const temp_min = tempVals.length > 0 ? Math.round(Math.min(...tempVals) * 10) / 10 : 0;
+  const temp_max = tempVals.length > 0 ? Math.round(Math.max(...tempVals) * 10) / 10 : 0;
+  const temp_conformes = tempVals.filter(v => v >= 17 && v <= 22).length;
+  const temp_pct_conformidade = tempVals.length > 0
+    ? Math.round((temp_conformes / tempVals.length) * 1000) / 10
+    : 100;
+  const temp_stats = {
+    media: temp_media,
+    minima: temp_min,
+    maxima: temp_max,
+    total_medicoes: tempVals.length,
+    conformes: temp_conformes,
+    pct_conformidade: temp_pct_conformidade
+  };
 
   const mapa_compliance = {};
   const todayStr = getLocalDateTime().dateStr;
@@ -4294,6 +4319,7 @@ router.get('/ti/daily/api/dashboard', (req, res) => {
     pct_job_sucesso,
     storage_devices,
     temperaturas,
+    temp_stats,
     ultimos,
     mapa_compliance
   });
@@ -5550,20 +5576,29 @@ router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
     headerRow.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
 
     const likertLabels = { '1': 'Crítico', '2': 'Ruim', '3': 'Regular', '4': 'Bom', '5': 'Excelente' };
+    const turnoLabels = {
+      'entrada': 'Entrada (Matutino)',
+      'tarde': 'Verificação (Vespertino)',
+      'noite': 'Plantão Noturno'
+    };
 
     let totalCheckins = 0;
     let onTimeCheckins = 0;
     let totalAnomalias = 0;
     let sumTemp = 0;
     let countTemp = 0;
+    let minTemp = null;
+    let maxTemp = null;
+    let tempConformes = 0;
     let sumJobsT = 0;
     let sumJobsS = 0;
+    const tempHistoryRows = [];
 
     sortedDates.forEach((dataStr, idx) => {
       const dia = dias[dataStr];
       if (!dia) return;
 
-      ['entrada'].forEach(turno => {
+      ['entrada', 'tarde', 'noite'].forEach(turno => {
         const turnoData = dia[turno];
         if (!turnoData) return;
         totalCheckins++;
@@ -5576,12 +5611,30 @@ router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
         if (!late) onTimeCheckins++;
 
         const tempVal = parseFloat(String(resp['2'] || '').replace(',', '.'));
-        if (!isNaN(tempVal)) { sumTemp += tempVal; countTemp++; }
-
         let climaStatus = 'Normal';
-        if (tempVal <= 21) climaStatus = 'Ideal (Excelente)';
-        else if (tempVal <= 24) climaStatus = 'Atenção (Aquecimento)';
-        else if (tempVal > 24) climaStatus = 'Crítico (Superaquecimento)';
+        if (!isNaN(tempVal)) {
+          sumTemp += tempVal;
+          countTemp++;
+          if (minTemp === null || tempVal < minTemp) minTemp = tempVal;
+          if (maxTemp === null || tempVal > maxTemp) maxTemp = tempVal;
+          if (tempVal >= 17 && tempVal <= 22) tempConformes++;
+
+          if (tempVal <= 21) climaStatus = '🟢 Ideal (Excelente)';
+          else if (tempVal <= 22) climaStatus = '🟢 Ideal (Dentro da Faixa)';
+          else if (tempVal <= 24) climaStatus = '🟡 Atenção (Aquecimento)';
+          else climaStatus = '🔴 Crítico (Superaquecimento)';
+
+          tempHistoryRows.push({
+            dataFmt: dataStr.split('-').reverse().join('/'),
+            hora: createdTime,
+            turno: turnoLabels[turno] || turno,
+            tecnico: resp['1'] || turnoData.criado_por || '',
+            temp: tempVal,
+            ac: likertLabels[resp['3']] || resp['3'] || 'Excelente',
+            status: climaStatus,
+            obs: resp['4'] || 'Operação normal da sala de servidores'
+          });
+        }
 
         const calcPct = (o, t) => {
           const numO = parseFloat(String(o || '').replace(',', '.'));
@@ -5605,7 +5658,7 @@ router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
 
         const row = sheet.addRow({
           data: dataStr.split('-').reverse().join('/'),
-          turno: 'Entrada (Matutino)',
+          turno: turnoLabels[turno] || 'Entrada (Matutino)',
           hora: createdTime,
           sla: late ? '🔴 Atrasado (> 08:30)' : '🟢 No Prazo (≤ 08:30)',
           tecnico: resp['1'] || turnoData.criado_por || '',
@@ -5664,8 +5717,130 @@ router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
       });
     });
 
+    const slaPct = totalCheckins > 0 ? (Math.round((onTimeCheckins / totalCheckins) * 1000) / 10) : 100;
+    const avgTemp = countTemp > 0 ? (Math.round((sumTemp / countTemp) * 10) / 10) : 18.0;
+    const minTempVal = minTemp !== null ? (Math.round(minTemp * 10) / 10) : avgTemp;
+    const maxTempVal = maxTemp !== null ? (Math.round(maxTemp * 10) / 10) : avgTemp;
+    const tempConfPct = countTemp > 0 ? (Math.round((tempConformes / countTemp) * 1000) / 10) : 100;
+    const bkSuccPct = sumJobsT > 0 ? (Math.round((sumJobsS / sumJobsT) * 1000) / 10) : 100;
+
+    // Linha de Resumo / Média de Temperatura da Sala na Aba 1 (Auditoria Proxmox & CPD)
+    if (totalCheckins > 0) {
+      const avgFooterRow = sheet.addRow({
+        data: 'MÉDIA / TOTAL',
+        turno: `${totalCheckins} registros`,
+        hora: '-',
+        sla: `${slaPct}% no Prazo`,
+        tecnico: 'MÉDIA DE TEMPERATURA DA SALA (CPD):',
+        temp: `${avgTemp.toFixed(1)} °C`,
+        clima_status: `Mín: ${minTempVal.toFixed(1)}°C | Máx: ${maxTempVal.toFixed(1)}°C`,
+        ac: (avgTemp >= 17 && avgTemp <= 22) ? '🟢 Média Ideal' : '🟡 Atenção',
+        jobs_t: sumJobsT,
+        jobs_s: sumJobsS,
+        jobs_f: Math.max(0, sumJobsT - sumJobsS),
+        jobs_pct: `${bkSuccPct}%`,
+        anomalia: `${totalAnomalias} anomalia(s)`,
+        obs: `Média térmica da sala de servidores no período (${data_inicio.split('-').reverse().join('/')} a ${data_fim.split('-').reverse().join('/')}): ${avgTemp.toFixed(1)} °C`
+      });
+      avgFooterRow.height = 24;
+      avgFooterRow.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF4A0E17' } };
+      avgFooterRow.alignment = { vertical: 'middle', horizontal: 'center' };
+      avgFooterRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFDF2F4' } };
+      avgFooterRow.border = {
+        top: { style: 'medium', color: { argb: 'FF4A0E17' } },
+        bottom: { style: 'medium', color: { argb: 'FF4A0E17' } }
+      };
+    }
+
     // ═══════════════════════════════════════════════════════════════
-    // ABA 2: Resumo Executivo & Indicadores (KPIs)
+    // ABA 2: Histórico de Temperatura da Sala de Servidores (CPD)
+    // ═══════════════════════════════════════════════════════════════
+    const tempSheet = workbook.addWorksheet('Histórico de Temperatura CPD', {
+      views: [{ showGridLines: true }]
+    });
+
+    tempSheet.columns = [
+      { header: 'Data da Medição', key: 'data', width: 16 },
+      { header: 'Hora Reg.', key: 'hora', width: 13 },
+      { header: 'Turno', key: 'turno', width: 22 },
+      { header: 'Técnico Responsável', key: 'tecnico', width: 26 },
+      { header: 'Temp. da Sala (°C)', key: 'temp', width: 18 },
+      { header: 'Média da Sala (°C)', key: 'media', width: 18 },
+      { header: 'Variação vs Média', key: 'delta', width: 18 },
+      { header: 'Faixa Ideal CPD', key: 'faixa', width: 18 },
+      { header: 'Ares Condicionados', key: 'ac', width: 20 },
+      { header: 'Classificação Térmica', key: 'status', width: 26 },
+      { header: 'Observações do Ambiente CPD', key: 'obs', width: 38 }
+    ];
+
+    const tempHeader = tempSheet.getRow(1);
+    tempHeader.height = 28;
+    tempHeader.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+    tempHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4A0E17' } };
+    tempHeader.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+
+    tempHistoryRows.forEach((tr, i) => {
+      const diff = Math.round((tr.temp - avgTemp) * 10) / 10;
+      const diffStr = (diff > 0 ? `+${diff.toFixed(1)} °C` : `${diff.toFixed(1)} °C`);
+      const r = tempSheet.addRow({
+        data: tr.dataFmt,
+        hora: tr.hora,
+        turno: tr.turno,
+        tecnico: tr.tecnico,
+        temp: Number(tr.temp.toFixed(1)),
+        media: Number(avgTemp.toFixed(1)),
+        delta: diffStr,
+        faixa: '18.0 °C a 22.0 °C',
+        ac: tr.ac,
+        status: tr.status,
+        obs: tr.obs
+      });
+      r.height = 21;
+      r.font = { name: 'Calibri', size: 9.5 };
+      r.alignment = { vertical: 'middle', horizontal: 'center' };
+      r.getCell('tecnico').alignment = { vertical: 'middle', horizontal: 'left' };
+      r.getCell('obs').alignment = { vertical: 'middle', horizontal: 'left' };
+      r.getCell('temp').numFmt = '0.0" °C"';
+      r.getCell('media').numFmt = '0.0" °C"';
+      r.getCell('temp').font = { name: 'Calibri', size: 10, bold: true, color: { argb: tr.temp > 22 ? 'FFB91C1C' : 'FF15803D' } };
+      if (i % 2 === 0) {
+        r.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+      }
+      r.border = {
+        top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+      };
+    });
+
+    // Linha Final de Consolidação da Média de Temperatura da Sala
+    const tempSummaryRow = tempSheet.addRow({
+      data: 'MÉDIA DA SALA',
+      hora: `${countTemp} medições`,
+      turno: 'Período Consolidado',
+      tecnico: 'MÉDIA GERAL DE TEMPERATURA DA SALA (CPD):',
+      temp: Number(avgTemp.toFixed(1)),
+      media: Number(avgTemp.toFixed(1)),
+      delta: `Mín: ${minTempVal.toFixed(1)}°C | Máx: ${maxTempVal.toFixed(1)}°C`,
+      faixa: '18.0 °C a 22.0 °C',
+      ac: `${tempConfPct}% dentro da meta`,
+      status: (avgTemp >= 17 && avgTemp <= 22) ? '🟢 MÉDIA IDEAL CONFORME' : '🟡 ATENÇÃO TÉRMICA',
+      obs: `Média aritmética das ${countTemp} medições da sala de servidores no período: ${avgTemp.toFixed(1)} °C`
+    });
+    tempSummaryRow.height = 26;
+    tempSummaryRow.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF4A0E17' } };
+    tempSummaryRow.alignment = { vertical: 'middle', horizontal: 'center' };
+    tempSummaryRow.getCell('temp').numFmt = '0.0" °C"';
+    tempSummaryRow.getCell('media').numFmt = '0.0" °C"';
+    tempSummaryRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+    tempSummaryRow.border = {
+      top: { style: 'medium', color: { argb: 'FF15803D' } },
+      bottom: { style: 'medium', color: { argb: 'FF15803D' } }
+    };
+
+    // ═══════════════════════════════════════════════════════════════
+    // ABA 3: Resumo Executivo & Indicadores (KPIs)
     // ═══════════════════════════════════════════════════════════════
     const summarySheet = workbook.addWorksheet('Resumo Executivo (KPIs)', {
       views: [{ showGridLines: true }]
@@ -5684,15 +5859,13 @@ router.get('/ti/daily/export/excel', requireAuth, async (req, res) => {
     sumHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4A0E17' } };
     sumHeader.alignment = { vertical: 'middle', horizontal: 'center' };
 
-    const slaPct = totalCheckins > 0 ? (Math.round((onTimeCheckins / totalCheckins) * 1000) / 10) : 100;
-    const avgTemp = countTemp > 0 ? (Math.round((sumTemp / countTemp) * 10) / 10) : 18.0;
-    const bkSuccPct = sumJobsT > 0 ? (Math.round((sumJobsS / sumJobsT) * 1000) / 10) : 100;
-
     const summaryData = [
       { kpi: 'Período Auditado', val: `${data_inicio} até ${data_fim}`, meta: 'Mensal / Periódico', status: 'Concluído' },
       { kpi: 'Total de Rotinas Daily Check Realizadas', val: `${totalCheckins} check-ins`, meta: '1 por dia (100%)', status: totalCheckins > 0 ? '🟢 Conforme' : '🔴 Sem dados' },
       { kpi: 'Índice de Pontualidade SLA (Entrada ≤ 08:30 AM)', val: `${slaPct}% (${onTimeCheckins}/${totalCheckins})`, meta: '≥ 95.0% no Prazo', status: slaPct >= 95 ? '🟢 Excelente' : (slaPct >= 80 ? '🟡 Atenção' : '🔴 Crítico') },
-      { kpi: 'Temperatura Média da Sala de Servidores (CPD)', val: `${avgTemp} °C`, meta: '18.0°C a 22.0°C', status: (avgTemp >= 17 && avgTemp <= 22) ? '🟢 Ideal' : '🟡 Atenção' },
+      { kpi: 'Temperatura Média da Sala de Servidores (CPD)', val: `${avgTemp.toFixed(1)} °C (${countTemp} medições)`, meta: '18.0°C a 22.0°C', status: (avgTemp >= 17 && avgTemp <= 22) ? '🟢 Ideal' : '🟡 Atenção' },
+      { kpi: 'Oscilação Térmica da Sala (Mínima / Máxima)', val: `Mín: ${minTempVal.toFixed(1)} °C | Máx: ${maxTempVal.toFixed(1)} °C`, meta: 'Amplitude ≤ 4.0°C', status: (maxTempVal <= 22) ? '🟢 Estável' : '🟡 Oscilação' },
+      { kpi: 'Taxa de Conformidade Térmica da Sala (CPD)', val: `${tempConfPct}% (${tempConformes}/${countTemp} leituras)`, meta: '100% entre 17°C e 22°C', status: tempConfPct >= 95 ? '🟢 Excelente' : '🟡 Atenção' },
       { kpi: 'Saúde e Integridade das Rotinas de Backup Veeam', val: `${bkSuccPct}% Sucesso (${sumJobsS}/${sumJobsT} jobs)`, meta: '100% Sucesso', status: bkSuccPct >= 99 ? '🟢 100% Íntegro' : '🔴 Falhas' },
       { kpi: 'Total de Inconformidades / Alertas Críticos', val: `${totalAnomalias} anomalias`, meta: '0 Anomalias Críticas', status: totalAnomalias === 0 ? '🟢 Sem Anomalias' : '🔴 Chamado Aberto' },
       { kpi: 'Cluster Proxmox VE (PVE1 & PVE2)', val: '2 Nós Ativos (Quorum 2/2)', meta: 'Alta Disponibilidade (HA)', status: '🟢 Operacional' },

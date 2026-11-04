@@ -65,10 +65,10 @@
       line-height: 1.5;
     }
 
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    ::-webkit-scrollbar-thumb { background: #9c384f; border-radius: 99px; border: 2px solid #f1f5f9; }
+    ::-webkit-scrollbar-thumb:hover { background: #6b1d29; }
 
     .app-wrap {
       max-width: 1360px;
@@ -353,18 +353,22 @@
       box-shadow: 0 0 0 3px rgba(74, 14, 23, 0.08);
     }
 
-    .shift-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
+    .shift-select {
+      padding: 9px 14px;
       border-radius: var(--radius-sm);
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 800;
-      background: var(--green-bg);
-      color: var(--green);
-      border: 1px solid var(--green-border);
+      background: #ffffff;
+      color: var(--primary);
+      border: 1.5px solid var(--border);
       height: 42px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .shift-select:hover, .shift-select:focus {
+      border-color: var(--primary);
+      background: var(--primary-surface);
+      box-shadow: 0 0 0 3px rgba(74, 14, 23, 0.08);
     }
 
     .btn-action-group {
@@ -648,9 +652,12 @@
     /* Dashboard Executive KPIs */
     .dash-kpis {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 16px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
       margin-bottom: 24px;
+    }
+    @media (max-width: 1200px) {
+      .dash-kpis { grid-template-columns: repeat(3, 1fr); }
     }
     .dash-kpi {
       background: var(--bg-card);
@@ -1024,14 +1031,80 @@
       align-items: center;
       gap: 12px;
       z-index: 99999;
-      transform: translateY(120%);
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(calc(100% + 40px));
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, visibility 0.25s ease;
     }
     #ti-toast.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
       transform: translateY(0);
     }
     #ti-toast.toast-success { border-left-color: #22c55e; }
     #ti-toast.toast-error   { border-left-color: #ef4444; }
+
+    /* Resumo & Histórico Térmico da Sala de Servidores (CPD) */
+    .temp-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .temp-stat-chip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .temp-stat-chip.highlight-avg {
+      background: #fdf2f4;
+      border-color: rgba(74, 14, 23, 0.22);
+    }
+    .temp-stat-chip .t-lbl {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .temp-stat-chip .t-val {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .temp-stat-chip.highlight-avg .t-val {
+      color: var(--primary);
+    }
+    .temp-presets-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .temp-preset-btn {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .temp-preset-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
 
     /* Print Styles */
     @media print {
@@ -1068,7 +1141,7 @@
       }
       .dash-kpis {
         display: grid !important;
-        grid-template-columns: repeat(5, 1fr) !important;
+        grid-template-columns: repeat(6, 1fr) !important;
         gap: 8px !important;
         margin-bottom: 12px !important;
       }
@@ -1398,12 +1471,12 @@
         </div>
 
         <div class="control-group">
-          <label class="control-label"><i class="fas fa-sun"></i> Turno de Execução</label>
-          <div class="shift-pill">
-            <i class="fas fa-sun" style="color:#16a34a;"></i>
-            <span>Entrada (Plantão Matutino)</span>
-          </div>
-          <input type="hidden" id="daily-turno" value="entrada">
+          <label class="control-label" for="daily-turno"><i class="fas fa-sun"></i> Turno de Execução</label>
+          <select id="daily-turno" class="control-field shift-select" onchange="tiDaily.carregar()">
+            <option value="entrada">☀️ Entrada (Plantão Matutino — 08:00)</option>
+            <option value="tarde">🌤️ Verificação Vespertina (Tarde — 14:00)</option>
+            <option value="noite">🌙 Plantão Noturno / Intercorrência</option>
+          </select>
         </div>
 
         <div class="control-group">
@@ -1515,6 +1588,17 @@
         <div class="dash-kpi">
           <div class="dash-kpi-top">
             <div>
+              <div class="num green" id="dash-temp-avg-kpi">18.0°C</div>
+              <div class="label">Média Temp. Sala (CPD)</div>
+            </div>
+            <div class="dash-kpi-icon kpi-icon-green"><i class="fas fa-temperature-three-quarters"></i></div>
+          </div>
+          <div style="font-size:0.75rem;color:var(--text-muted);font-weight:600;" id="dash-temp-range-kpi">Mín: 18.0°C · Máx: 18.0°C</div>
+        </div>
+
+        <div class="dash-kpi">
+          <div class="dash-kpi-top">
+            <div>
               <div class="num red" id="dash-anomalias">0</div>
               <div class="label">Anomalias / Alertas</div>
             </div>
@@ -1539,19 +1623,80 @@
           </div>
         </div>
 
-        <!-- Temperature Graph -->
+        <!-- Temperature Graph & Room Average Summary -->
         <div class="dash-panel-box">
           <div class="dash-panel-header">
             <span style="display:flex;align-items:center;gap:8px;">
-              <i class="fas fa-temperature-three-quarters" style="color:var(--green);"></i> Climatização da Sala de Servidores (°C)
+              <i class="fas fa-temperature-three-quarters" style="color:var(--green);"></i> Climatização & Média Térmica da Sala (CPD)
             </span>
-            <span style="font-size:0.72rem;background:#dcfce7;color:#166534;font-weight:800;padding:2px 8px;border-radius:99px;border:1px solid #bbf7d0;">
-              Faixa Ideal: 18°C — 22°C
+            <span id="dash-temp-header-badge" style="font-size:0.72rem;background:#dcfce7;color:#166534;font-weight:800;padding:3px 10px;border-radius:99px;border:1px solid #bbf7d0;">
+              Média da Sala: 18.0°C (Meta: 18°C–22°C)
             </span>
           </div>
+
+          <!-- Resumo Térmico da Sala de Servidores -->
+          <div class="temp-summary-strip">
+            <div class="temp-stat-chip highlight-avg">
+              <span class="t-lbl">Média da Sala</span>
+              <span class="t-val" id="dash-temp-stat-media">18.0 °C</span>
+            </div>
+            <div class="temp-stat-chip">
+              <span class="t-lbl">Mínima</span>
+              <span class="t-val" id="dash-temp-stat-min">18.0 °C</span>
+            </div>
+            <div class="temp-stat-chip">
+              <span class="t-lbl">Máxima</span>
+              <span class="t-val" id="dash-temp-stat-max">18.0 °C</span>
+            </div>
+            <div class="temp-stat-chip">
+              <span class="t-lbl">Conformidade</span>
+              <span class="t-val" style="color:var(--green);" id="dash-temp-stat-conf">100%</span>
+            </div>
+          </div>
+
           <div class="chart-container-wrap">
             <canvas id="tempChart"></canvas>
           </div>
+        </div>
+      </div>
+
+      <!-- Histórico Consolidado de Temperatura da Sala de Servidores (CPD) + Média da Sala -->
+      <div class="dash-ultimos" id="dash-temp-history-section" style="margin-bottom:24px;">
+        <div class="dash-table-header">
+          <h3>
+            <i class="fas fa-temperature-half" style="color:var(--green);"></i> Histórico de Temperatura da Sala de Servidores (CPD)
+          </h3>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="dash-temp-avg-pill" style="background:var(--primary-surface);color:var(--primary);border:1px solid rgba(74,14,23,0.2);font-size:0.80rem;font-weight:900;padding:5px 12px;border-radius:99px;">
+              Média de Temperatura da Sala: 18.0 °C
+            </span>
+            <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);" id="dash-temp-history-count">
+              0 medições no período
+            </span>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="hrmj-table">
+            <thead>
+              <tr>
+                <th>Data & Hora</th>
+                <th>Turno</th>
+                <th>Técnico Responsável</th>
+                <th>Temperatura da Sala (°C)</th>
+                <th>Média do Período (°C)</th>
+                <th>Variação vs Média</th>
+                <th>Ares-Condicionados</th>
+                <th>Status Térmico</th>
+              </tr>
+            </thead>
+            <tbody id="dash-temp-history-body">
+              <tr>
+                <td colspan="8" style="text-align:center;padding:24px;color:#94a3b8;">Carregando histórico de temperatura da sala...</td>
+              </tr>
+            </tbody>
+            <tfoot id="dash-temp-history-foot"></tfoot>
+          </table>
         </div>
       </div>
 
@@ -1656,6 +1801,6 @@ var TI_DAILY_USERNAME = <%- JSON.stringify(typeof username !== 'undefined' ? use
 </script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="/js/ti_daily.js?v=10"></script>
+<script src="/js/ti_daily.js?v=11"></script>
 </body>
 </html>
