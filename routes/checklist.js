@@ -2036,9 +2036,6 @@ router.post('/salvar', (req, res) => {
     auditorias.unshift(newAudit);
     saveChecklistAuditorias(auditorias);
     syncAuditToPrisma(newAudit);
-    if (bothCompleted) {
-      removeAuditFromPrisma('sess_' + data.currentPairKey);
-    }
 
     // Atualizar session
     const updatedAuditorias = getChecklistAuditorias();
@@ -2046,6 +2043,10 @@ router.post('/salvar', (req, res) => {
     const updatedMyCount    = updatedProgress.myCount;
     const updatedTotal      = updatedProgress.totalDupla;
     const bothCompleted     = updatedProgress.isComplete;
+
+    if (bothCompleted) {
+      removeAuditFromPrisma('sess_' + data.currentPairKey);
+    }
 
     session[mySlot].completed   = updatedMyCount >= 4;
     session[mySlot].completedAt = session[mySlot].completed ? new Date().toISOString() : null;
