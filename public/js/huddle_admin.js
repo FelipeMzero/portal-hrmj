@@ -555,6 +555,8 @@
     const areasMap = (pautaSalva && pautaSalva.areas) || pautaSalva || {};
 
     (estrutura || []).forEach(grupo => {
+      const isAssistencial = (grupo.tipo || '').toUpperCase().includes('ASSISTENCIAL');
+
       html += `
         <div class="pauta-grupo-block">
           <div class="pauta-grupo-title-banner">${grupo.tipo || 'GERAL'}</div>
@@ -600,7 +602,8 @@
 
           const demandaVal = salva.demanda || '';
           const responsavelVal = salva.responsavel || '';
-          const statusVal = salva.status || '';
+          const rawStatus = salva.status || '';
+          const statusVal = isAssistencial ? '' : rawStatus;
           const criticaVal = salva.critica || 'NAO';
           const prazoVal = salva.prazo || '';
           const retornoVal = salva.retorno || '';
@@ -645,7 +648,7 @@
 
           if (isApenasInformativo) {
             html += `
-              <tr class="pauta-row-item pauta-row-informativo" data-area="${area.nome}" data-idx="${qIdx}" data-informativo="true">
+              <tr class="pauta-row-item pauta-row-informativo" data-area="${area.nome}" data-idx="${qIdx}" data-informativo="true" data-is-assistencial="${isAssistencial ? 'true' : 'false'}">
                 <td class="pauta-q-text" style="font-weight:600;line-height:1.3;color:var(--text);">${perguntaText}</td>
                 <td>${confirmacaoCellHtml}</td>
                 <td colspan="8" style="background:#f8fafc;color:#64748b;font-size:0.8rem;font-style:italic;text-align:center;padding:10px;">
@@ -711,8 +714,16 @@
             respSelectOptions += `<option value="${responsavelVal}" selected>${responsavelVal}</option>`;
           }
 
+          let dotColor = '#ffffff';
+          let dotBorder = '#cbd5e1';
+          if (!isAssistencial) {
+            if (statusVal === 'Resolvido') { dotColor = '#10b981'; dotBorder = '#059669'; }
+            else if (statusVal === 'Pendente') { dotColor = '#ef4444'; dotBorder = '#dc2626'; }
+            else if (statusVal === 'Em Andamento') { dotColor = '#f59e0b'; dotBorder = '#d97706'; }
+          }
+
           html += `
-            <tr class="pauta-row-item" data-area="${area.nome}" data-idx="${qIdx}">
+            <tr class="pauta-row-item" data-area="${area.nome}" data-idx="${qIdx}" data-is-assistencial="${isAssistencial ? 'true' : 'false'}" data-saved-status="${rawStatus}">
               <td class="pauta-q-text" style="font-weight:600;line-height:1.3;color:var(--text);">${perguntaText}</td>
               <td>${confirmacaoCellHtml}</td>
               <td>
@@ -723,12 +734,15 @@
               </td>
               <td><select class="pauta-responsavel" ${dis}>${respSelectOptions}</select></td>
               <td>
-                <select class="pauta-status" ${dis}>
-                  <option value="" ${!statusVal ? 'selected' : ''}>-- Em branco --</option>
-                  <option value="Pendente" ${statusVal === 'Pendente' ? 'selected' : ''}>Pendente</option>
-                  <option value="Em Andamento" ${statusVal === 'Em Andamento' ? 'selected' : ''}>Em Andamento</option>
-                  <option value="Resolvido" ${statusVal === 'Resolvido' ? 'selected' : ''}>Resolvido</option>
-                </select>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <span class="pauta-status-dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${dotColor};border:1.5px solid ${dotBorder};flex-shrink:0;" title="${isAssistencial ? 'Status em branco (oculto para visualização)' : (statusVal || 'Em branco')}"></span>
+                  <select class="pauta-status" ${dis} style="flex:1;">
+                    <option value="" ${!statusVal ? 'selected' : ''}>⚪ Em branco</option>
+                    <option value="Pendente" ${statusVal === 'Pendente' ? 'selected' : ''}>🔴 Pendente</option>
+                    <option value="Em Andamento" ${statusVal === 'Em Andamento' ? 'selected' : ''}>🟡 Em Andamento</option>
+                    <option value="Resolvido" ${statusVal === 'Resolvido' ? 'selected' : ''}>🟢 Resolvido</option>
+                  </select>
+                </div>
               </td>
               <td><input type="text" class="pauta-prazo" value="${prazoVal}" placeholder="Prazo..." ${dis}></td>
               <td><textarea class="pauta-demanda" rows="2" style="min-height:54px;resize:vertical;" placeholder="Descrever demandas/problemas..." ${dis}>${demandaVal}</textarea></td>
@@ -772,6 +786,7 @@
     const horaStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
     if (statusSel) statusSel.value = 'Resolvido';
+    row.setAttribute('data-saved-status', 'Resolvido');
     if (dataInput) dataInput.value = todayStr;
     if (retornoInput && !retornoInput.value.trim()) {
       retornoInput.value = `Resolvido em ${todayStr.split('-').reverse().join('/')} às ${horaStr}`;
@@ -823,14 +838,29 @@
       const confirmacao = row.querySelector('.pauta-confirmacao')?.value || '';
       const quantidade = row.querySelector('.pauta-quantidade')?.value || '';
       const isInformativo = row.getAttribute('data-informativo') === 'true';
+      const isAssistencial = row.getAttribute('data-is-assistencial') === 'true';
+      const savedStatus = row.getAttribute('data-saved-status') || '';
 
       const critica = row.querySelector('.pauta-critica')?.value || 'NAO';
       const responsavel = row.querySelector('.pauta-responsavel')?.value || '';
-      const status = row.querySelector('.pauta-status')?.value || '';
+      let status = row.querySelector('.pauta-status')?.value || '';
       const prazo = row.querySelector('.pauta-prazo')?.value || '';
       const demanda = row.querySelector('.pauta-demanda')?.value || '';
       const retorno = row.querySelector('.pauta-retorno')?.value || '';
       const dataResolucao = row.querySelector('.pauta-data-resolucao')?.value || '';
+
+      if (isAssistencial) {
+        if (!demanda.trim()) {
+          status = '';
+          row.setAttribute('data-saved-status', '');
+        } else if (status) {
+          // O usuário selecionou ativamente um status no dropdown para salvar
+          row.setAttribute('data-saved-status', status);
+        } else if (savedStatus) {
+          // O dropdown estava na opção "⚪ Em branco", preserva o status gravado no banco
+          status = savedStatus;
+        }
+      }
 
       areasObj[area].perguntas[idx] = {
         confirmacao,
@@ -858,6 +888,19 @@
           alert(res.error);
           return;
         }
+
+        // Na parte de ASSISTENCIAL & GESTÃO CLÍNICA:
+        // O status volta imediatamente a ficar branco (ícone branco) mesmo após salvar
+        document.querySelectorAll('.pauta-row-item[data-is-assistencial="true"]').forEach(r => {
+          const sel = r.querySelector('.pauta-status');
+          if (sel) sel.value = '';
+          const dot = r.querySelector('.pauta-status-dot');
+          if (dot) {
+            dot.style.background = '#ffffff';
+            dot.style.borderColor = '#cbd5e1';
+          }
+        });
+
         const msgSuccess = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Pauta Salva com Sucesso!`;
         const msgDefault = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Dados Atualizados`;
         $('#pauta-save-indicator, #pauta-save-indicator-mob').html(msgSuccess);
@@ -871,6 +914,17 @@
       }
     });
   };
+
+  // Listener para capturar quando o usuário altera o status na área assistencial
+  $(document).on('change', '.pauta-row-item[data-is-assistencial="true"] .pauta-status', function () {
+    const row = this.closest('.pauta-row-item');
+    if (!row) return;
+    if (this.value === '') {
+      row.setAttribute('data-saved-status', '');
+    } else {
+      row.setAttribute('data-saved-status', this.value);
+    }
+  });
 
   // ═══ SESSION CONTROLS ═══
   window.openSession = function () {
