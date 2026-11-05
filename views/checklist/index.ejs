@@ -566,6 +566,8 @@
                 [👥 Dupla fez <%= s.partnerCount %>/2 · Liberado]
               <% } else if (s.status === 'auditado_outra') { %>
                 [✓ Auditado por outra dupla]
+              <% } else if (s.isEscala) { %>
+                [📋 Na sua escala]
               <% } %>
             </option>
           <% }) %>

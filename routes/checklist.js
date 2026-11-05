@@ -1047,20 +1047,18 @@ router.get('/', (req, res) => {
 
   const progress = getDuplaProgress(currentUser, currentDupla, auditorias, null, duplaConfig);
 
-  // Setores atribuídos à dupla na escala pelo administrador (ou todos caso nenhum tenha sido selecionado)
-  let availableSectors = HOSPITAL_SETORES;
-  if (duplaConfig && Array.isArray(duplaConfig.setores) && duplaConfig.setores.length > 0) {
-    availableSectors = [...duplaConfig.setores];
-    // Se a dupla já auditou outro setor hoje, garante que também apareça para verem o histórico
-    if (progress && Array.isArray(progress.pairSectors)) {
-      progress.pairSectors.forEach(s => {
-        if (!availableSectors.includes(s)) availableSectors.push(s);
-      });
-    }
+  // Setores hospitalares: TODOS os setores do hospital devem estar sempre disponíveis e desbloqueados para os auditores
+  const duplaEscalaSetores = (duplaConfig && Array.isArray(duplaConfig.setores)) ? duplaConfig.setores : [];
+  const allSectorsSet = new Set([...HOSPITAL_SETORES]);
+  duplaEscalaSetores.forEach(s => allSectorsSet.add(s));
+  if (progress && Array.isArray(progress.pairSectors)) {
+    progress.pairSectors.forEach(s => allSectorsSet.add(s));
   }
+  const availableSectors = Array.from(allSectorsSet);
 
   const setoresStatus = availableSectors.map(setor => {
     let status = 'livre', detalhe = null, bloqueado = false;
+    const isEscala = duplaEscalaSetores.includes(setor);
     const myCountSector      = (progress.mySectorsMap      && progress.mySectorsMap[setor])      || 0;
     const partnerCountSector = (progress.partnerSectorsMap && progress.partnerSectorsMap[setor]) || 0;
     const pairCountSector    = (progress.pairSectorsMap    && progress.pairSectorsMap[setor])    || 0;
@@ -1085,7 +1083,7 @@ router.get('/', (req, res) => {
         detalhe = `Já auditado hoje por ${lastAudit.auditor1_nome} & ${lastAudit.auditor2_nome}. Disponível para preenchimento.`;
       }
     }
-    return { nome: setor, status, detalhe, bloqueado: false, myCount: myCountSector, partnerCount: partnerCountSector };
+    return { nome: setor, status, detalhe, bloqueado: false, isEscala, myCount: myCountSector, partnerCount: partnerCountSector };
   });
 
   // Auditorias da dupla hoje
@@ -1545,15 +1543,13 @@ router.get('/api/session/status', (req, res) => {
 
   const userDuplaConfig = findDuplaConfigForUser(currentUser) || findDuplaConfigForPair(currentUser, currentDupla);
   const duplaConfig = userDuplaConfig ? (userDuplaConfig.dupla || userDuplaConfig) : null;
-  let dynamicSectors = HOSPITAL_SETORES;
-  if (duplaConfig && Array.isArray(duplaConfig.setores) && duplaConfig.setores.length > 0) {
-    dynamicSectors = [...duplaConfig.setores];
-    if (progress && Array.isArray(progress.pairSectors)) {
-      progress.pairSectors.forEach(s => {
-        if (!dynamicSectors.includes(s)) dynamicSectors.push(s);
-      });
-    }
+  const duplaEscalaSetores = (duplaConfig && Array.isArray(duplaConfig.setores)) ? duplaConfig.setores : [];
+  const allDynamicSet = new Set([...HOSPITAL_SETORES]);
+  duplaEscalaSetores.forEach(s => allDynamicSet.add(s));
+  if (progress && Array.isArray(progress.pairSectors)) {
+    progress.pairSectors.forEach(s => allDynamicSet.add(s));
   }
+  const dynamicSectors = Array.from(allDynamicSet);
 
   res.json({
     success: true,
@@ -3411,14 +3407,13 @@ function createChecklistRouter(options = {}) {
     const metas = getMetasLocal(); const auditorias = getAuditoriasLocal(); const nowInfo = getLocalDateTime();
     const progress = getDuplaProgress(currentUser, currentDupla, auditorias);
     let availableSectors = HOSPITAL_SETORES;
-    if (duplaConfig && Array.isArray(duplaConfig.setores) && duplaConfig.setores.length > 0) {
-      availableSectors = [...duplaConfig.setores];
-      if (progress && Array.isArray(progress.pairSectors)) {
-        progress.pairSectors.forEach(s => {
-          if (!availableSectors.includes(s)) availableSectors.push(s);
-        });
-      }
+    const duplaEscalaSetores = (duplaConfig && Array.isArray(duplaConfig.setores)) ? duplaConfig.setores : [];
+    const allSectorsSet = new Set([...HOSPITAL_SETORES]);
+    duplaEscalaSetores.forEach(s => allSectorsSet.add(s));
+    if (progress && Array.isArray(progress.pairSectors)) {
+      progress.pairSectors.forEach(s => allSectorsSet.add(s));
     }
+    availableSectors = Array.from(allSectorsSet);
     const setoresStatus = availableSectors.map(setor => {
       const myC = (progress.mySectorsMap && progress.mySectorsMap[setor]) || 0;
       const pairC = (progress.pairSectorsMap && progress.pairSectorsMap[setor]) || 0;
