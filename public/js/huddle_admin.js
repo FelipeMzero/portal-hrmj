@@ -336,40 +336,6 @@
     }
   }
 
-    if (sorted.length === 0) {
-      container.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:1rem;">Nenhum dado de setor.</div>`;
-      return;
-    }
-
-    let html = '';
-    sorted.forEach((item, idx) => {
-      let medalSvg = `<span class="ranking-pos-num">#${idx + 1}</span>`;
-      if (idx === 0) medalSvg = MEDAL_SVGS.gold;
-      else if (idx === 1) medalSvg = MEDAL_SVGS.silver;
-      else if (idx === 2) medalSvg = MEDAL_SVGS.bronze;
-
-      html += `
-        <div class="ranking-item">
-          <div class="ranking-left">
-            <div class="ranking-pos">${medalSvg}</div>
-            <div class="ranking-info">
-              <span class="ranking-setor">${item.setor}</span>
-              <span class="ranking-stats">${item.resolvidas} de ${item.total} demandas solucionadas</span>
-            </div>
-          </div>
-          <div class="ranking-right">
-            <div class="ranking-pct-bar">
-              <div class="ranking-pct-fill" style="width:${item.pct_resolucao}%"></div>
-            </div>
-            <span class="ranking-pct-num">${item.pct_resolucao}%</span>
-          </div>
-        </div>
-      `;
-    });
-
-    container.innerHTML = html;
-  }
-
   // Render Sector Table
   function RenderSectorTable(setores) {
     const tbody = document.getElementById('dash-table-body');

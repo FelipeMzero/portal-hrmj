@@ -764,7 +764,7 @@
 <script>
   window.huddlePermissions = <%- JSON.stringify(typeof permissions !== 'undefined' ? permissions : { isTi: false, isNayana: false, isPautaOnly: true, canManageSessions: false, canViewPresencas: false, canViewPendencias: false, canExport: false, canFillPauta: true }) %>;
 </script>
-<script src="/js/huddle_admin.js"></script>
+<script src="/js/huddle_admin.js?v=<%= Date.now() %>"></script>
 
 </body>
 </html>
