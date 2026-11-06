@@ -201,15 +201,41 @@ async function syncAuditToPrisma(audit) {
   }
 }
 
-async function removeAuditFromPrisma(auditId) {
+async function removeAuditFromPrisma(auditOrId, deletedBy = 'Auditor') {
+  const auditId = typeof auditOrId === 'object' ? auditOrId?.id : auditOrId;
+  const auditObj = typeof auditOrId === 'object' ? auditOrId : null;
   if (!auditId) return;
   try {
     const existing = await prisma.checklistAuditLog.findFirst({ where: { auditId } });
+    const nowIso = new Date().toISOString();
+    const metaInfo = `Excluída por ${deletedBy} em ${nowIso}`;
     if (existing) {
-      await prisma.checklistAuditLog.delete({ where: { id: existing.id } });
+      await prisma.checklistAuditLog.update({
+        where: { id: existing.id },
+        data: {
+          status: 'excluido',
+          meta: metaInfo,
+          payload: auditObj || existing.payload || {}
+        }
+      });
+    } else if (auditObj) {
+      await prisma.checklistAuditLog.create({
+        data: {
+          auditId: auditObj.id,
+          setor: auditObj.setor || 'Setor',
+          auditor: auditObj.auditor_avaliador_username || auditObj.auditor1_username || deletedBy,
+          auditorNome: auditObj.auditor_avaliador_nome || auditObj.auditor1_nome || deletedBy,
+          data: auditObj.data || nowIso.slice(0, 10),
+          hora: auditObj.hora || nowIso.slice(11, 16),
+          score: auditObj.estatisticas?.taxaGeral != null ? auditObj.estatisticas.taxaGeral : 0,
+          status: 'excluido',
+          meta: metaInfo,
+          payload: auditObj
+        }
+      });
     }
   } catch (err) {
-    console.error('[Prisma Checklist] Erro ao remover auditoria do banco:', err.message);
+    console.error('[Prisma Checklist] Erro ao preservar auditoria excluída no banco:', err.message);
   }
 }
 
@@ -1063,27 +1089,31 @@ router.get('/', (req, res) => {
     const partnerCountSector = (progress.partnerSectorsMap && progress.partnerSectorsMap[setor]) || 0;
     const pairCountSector    = (progress.pairSectorsMap    && progress.pairSectorsMap[setor])    || 0;
 
-    if (myCountSector === 1) {
+    if (myCountSector >= 2) {
+      status = 'concluido_individual_meu';
+      detalhe = `Limite individual atingido: você já realizou 2 de 2 auditorias neste setor. Por favor, selecione outro setor.`;
+      bloqueado = true;
+    } else if (myCountSector === 1) {
       status = 'meu_setor_em_andamento';
       detalhe = `Seu setor em andamento (${myCountSector}/2 auditorias realizadas por você).`;
       bloqueado = false;
-    } else if (myCountSector >= 2) {
-      status = 'concluido_individual_meu';
-      detalhe = `Você já realizou ${myCountSector} auditoria(s) neste setor. Liberado para preenchimento.`;
-      bloqueado = false;
+    } else if (pairCountSector >= 4) {
+      status = 'setor_lotado_dupla';
+      detalhe = `Limite da dupla atingido: já foram realizadas 4 auditorias neste setor pela dupla.`;
+      bloqueado = true;
     } else if (partnerCountSector > 0) {
       status = 'setor_parceiro_com_vaga';
-      detalhe = `Sua dupla (${currentDupla}) realizou ${partnerCountSector} auditoria(s) aqui. Liberado para preenchimento.`;
+      detalhe = `Sua dupla (${currentDupla}) realizou ${partnerCountSector} auditoria(s) aqui. Liberado para você (${myCountSector}/2).`;
       bloqueado = false;
     } else {
-      const auditsSetorHoje = auditorias.filter(a => a.status !== 'inativo' && a.setor === setor && (a.data === hoje || (a.dataHora && a.dataHora.startsWith(hoje))));
+      const auditsSetorHoje = auditorias.filter(a => a.status !== 'inativo' && a.status !== 'excluido' && a.setor === setor && (a.data === hoje || (a.dataHora && a.dataHora.startsWith(hoje))));
       if (auditsSetorHoje.length > 0) {
         status = 'auditado_outra';
         const lastAudit = auditsSetorHoje[0];
         detalhe = `Já auditado hoje por ${lastAudit.auditor1_nome} & ${lastAudit.auditor2_nome}. Disponível para preenchimento.`;
       }
     }
-    return { nome: setor, status, detalhe, bloqueado: false, isEscala, myCount: myCountSector, partnerCount: partnerCountSector };
+    return { nome: setor, status, detalhe, bloqueado, isEscala, myCount: myCountSector, partnerCount: partnerCountSector };
   });
 
   // Auditorias da dupla hoje
@@ -1676,13 +1706,27 @@ router.post('/api/session/discard-draft', (req, res) => {
   res.json({ success: true });
 });
 
-// ── 10. API Setor Auditorias Count ────────────────────────────────────────────
+// ── 10. API Setor Auditorias Count & Lista ───────────────────────────────────
 router.get('/api/setor-auditorias', (req, res) => {
   const setor = req.query.setor || '';
-  if (!setor) return res.json({ success: true, count: 0 });
+  if (!setor) return res.json({ success: true, count: 0, auditorias: [], setor: '' });
   const auditorias = getChecklistAuditorias();
-  const count = auditorias.filter(a => a.status !== 'inativo' && a.setor === setor).length;
-  res.json({ success: true, count });
+  const list = auditorias.filter(a => a.status !== 'inativo' && a.status !== 'excluido' && a.setor === setor).map(a => ({
+    id: a.id,
+    data: a.data_formatada || a.data || '',
+    hora: a.hora || '',
+    dupla: a.dupla_nome || `${a.auditor1_nome} & ${a.auditor2_nome}`,
+    avaliador: a.auditor_avaliador_nome || a.auditor1_nome,
+    setor: a.setor,
+    taxaGeral: a.estatisticas?.taxaGeral != null ? a.estatisticas.taxaGeral : (a.taxaGeral != null ? a.taxaGeral : 0),
+    paciente: a.paciente || {
+      nome: a.paciente_nome,
+      prontuario: a.paciente_prontuario,
+      leito: a.paciente_leito,
+      nascimento: a.paciente_nascimento
+    }
+  }));
+  res.json({ success: true, count: list.length, auditorias: list, setor });
 });
 
 // ── 11. API Get Single Auditoria ──────────────────────────────────────────────
@@ -1781,7 +1825,7 @@ router.post('/api/auditoria/:id/editar', (req, res) => {
 });
 
 // ── API Delete Auditoria ──────────────────────────────────────────────
-router.post('/api/auditoria/:id/excluir', (req, res) => {
+router.post('/api/auditoria/:id/excluir', async (req, res) => {
   try {
     const auditorias = getChecklistAuditorias();
     const index = auditorias.findIndex(a => a.id === req.params.id);
@@ -1790,7 +1834,7 @@ router.post('/api/auditoria/:id/excluir', (req, res) => {
     }
     const deletedAudit = auditorias.splice(index, 1)[0];
     saveToDellChelist(deletedAudit);
-    removeAuditFromPrisma(deletedAudit.id);
+    await removeAuditFromPrisma(deletedAudit, req.session?.checklist_name || req.session?.checklist_user || 'Auditor');
     saveChecklistAuditorias(auditorias);
 
     // Recalcular status da sessão da dupla se aplicável
@@ -1810,12 +1854,12 @@ router.post('/api/auditoria/:id/excluir', (req, res) => {
         evento: 'EXCLUSAO_AUDITORIA', tipo: 'AUDITOR_EXCLUSAO',
         audit_id: deletedAudit.id, setor: deletedAudit.setor,
         auditor_avaliador: req.session?.checklist_user || req.session?.user?.username || 'Auditor',
-        motivo: `Auditoria excluída pelo auditor (${req.session?.checklist_name || req.session?.checklist_user || 'Auditor'}).`,
+        motivo: `Auditoria excluída pelo auditor (${req.session?.checklist_name || req.session?.checklist_user || 'Auditor'}). Armazenada no banco de dados.`,
         ip_origem: getClientIp(req)
       });
     } catch (e) {}
 
-    res.json({ success: true, message: 'Auditoria excluída com sucesso.' });
+    res.json({ success: true, message: 'Auditoria excluída com sucesso. Armazenada no banco de dados e removida do histórico do setor.' });
   } catch (err) {
     console.error('Erro ao excluir auditoria:', err);
     res.status(500).json({ success: false, error: 'Erro interno ao excluir auditoria: ' + err.message });
@@ -1924,21 +1968,31 @@ router.post('/salvar', (req, res) => {
     }
     */
 
-    // Validação de limites da dupla
+    // Validação de limites da dupla e individual (máximo 2 auditorias por setor por indivíduo)
     const progress = getDuplaProgress(currentUser, currentDupla, auditorias);
-    if (progress.totalDupla >= 8) {
-      console.log("Limite bypass dupla"); //return res.status(400).json({ success: false, error: .Sua dupla já completou o limite máximo de 8 auditorias no total.' });
+    const myCountInSector = (progress.mySectorsMap && progress.mySectorsMap[effectiveSetor]) || 0;
+    if (myCountInSector >= 2) {
+      activeSubmissions.delete(`${currentUser}_${effectiveSetor}`);
+      return res.status(400).json({
+        success: false,
+        error: `Limite individual atingido: você já realizou ${myCountInSector} auditorias no setor "${effectiveSetor}". Cada auditor da dupla pode realizar no máximo 2 auditorias por setor. Por favor, selecione outro setor.`
+      });
     }
-    if (progress.myCompleted) {
-      console.log("Limite bypass individual"); //return res.status(400).json({ success: false, error: .Você já completou o seu limite individual de 4 auditorias.' });
+
+    if (progress.myCount >= 4) {
+      activeSubmissions.delete(`${currentUser}_${effectiveSetor}`);
+      return res.status(400).json({
+        success: false,
+        error: `Você já completou o seu limite individual máximo de 4 auditorias no ciclo.`
+      });
     }
-    if (progress.mySectorsMap[effectiveSetor] >= 2) {
-      console.log("Limite bypass setor individual");
-      // return res.status(400).json({ success: false, error: `Você já realizou o limite de 2 auditorias no setor "${effectiveSetor}".` });
-    }
+
     if ((progress.pairSectorsMap[effectiveSetor] || 0) >= 4) {
-      console.log("Limite bypass setor dupla");
-      // return res.status(400).json({ success: false, error: `A dupla já completou o limite de 4 auditorias no setor "${effectiveSetor}".` });
+      activeSubmissions.delete(`${currentUser}_${effectiveSetor}`);
+      return res.status(400).json({
+        success: false,
+        error: `A sua dupla já completou o limite máximo de 4 auditorias no setor "${effectiveSetor}".`
+      });
     }
 
     // Calcular respostas e estatísticas
@@ -2556,7 +2610,7 @@ router.post('/admin/descartar-sessao/:pairKey', requireChecklistAdmin, (req, res
 });
 
 // ── 18. Admin: Delete Audit ───────────────────────────────────────────────────
-router.post(['/admin/delete/:id', '/admin/excluir/:id'], requireChecklistAdmin, (req, res) => {
+router.post(['/admin/delete/:id', '/admin/excluir/:id'], requireChecklistAdmin, async (req, res) => {
   let auditorias = getChecklistAuditorias();
   const index = auditorias.findIndex(a => a.id === req.params.id);
   if (index === -1) {
@@ -2565,16 +2619,16 @@ router.post(['/admin/delete/:id', '/admin/excluir/:id'], requireChecklistAdmin, 
   }
   const deleted = auditorias.splice(index, 1)[0];
   saveToDellChelist(deleted);
-  removeAuditFromPrisma(deleted.id);
+  await removeAuditFromPrisma(deleted, req.session?.checklist_name || req.session?.user?.displayName || 'Admin');
   saveChecklistAuditorias(auditorias);
   logChecklistEvent({
     evento: 'EXCLUSAO_AUDITORIA', tipo: 'ADMIN_EXCLUSAO',
     audit_id: deleted.id, setor: deleted.setor,
     auditor_avaliador: deleted.auditor_avaliador_nome || deleted.auditor1_nome,
-    motivo: `Auditoria excluída pelo administrador (${req.session.checklist_name || req.session.user?.displayName || 'Admin'}).`,
+    motivo: `Auditoria excluída pelo administrador (${req.session.checklist_name || req.session.user?.displayName || 'Admin'}). Armazenada no banco de dados.`,
     ip_origem: getClientIp(req)
   });
-  req.session.success = `Auditoria do setor "${deleted.setor}" (${deleted.data_formatada || deleted.data}) excluída com sucesso.`;
+  req.session.success = `Auditoria do setor "${deleted.setor}" (${deleted.data_formatada || deleted.data}) excluída com sucesso (armazenada no banco de dados).`;
   res.redirect('/checklist/admin');
 });
 

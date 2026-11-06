@@ -1274,7 +1274,11 @@ async function marcarProntoParaIniciar() {
     return;
   }
 
-  // Setor livre para iniciar auditoria sem bloqueio
+  const selectedOpt = select.options[select.selectedIndex];
+  if (selectedOpt && selectedOpt.getAttribute('data-bloqueado') === 'true') {
+    showAlert(selectedOpt.getAttribute('data-detalhe') || `Você já realizou o limite máximo de 2 auditorias no setor "${select.value}". Por favor, selecione outro setor.`);
+    return;
+  }
 
   const btn = document.getElementById('btnReadyToStart');
   if (btn) {
@@ -1514,6 +1518,16 @@ function initSectorValidation() {
   const onUpdateSetor = async () => {
     const selectedOpt = select.options[select.selectedIndex];
     const detalhe = selectedOpt ? selectedOpt.getAttribute('data-detalhe') : null;
+    const isBloqueado = selectedOpt && selectedOpt.getAttribute('data-bloqueado') === 'true';
+
+    if (isBloqueado) {
+      alertBox.style.display = 'flex';
+      alertBox.className = 'alert alert-danger';
+      alertBox.innerHTML = `<i class="fas fa-ban"></i> <div><strong>Limite Atingido:</strong> ${detalhe || 'Você já realizou o limite de 2 auditorias neste setor. Por favor, selecione outro setor.'}</div>`;
+      const btnFinish = document.getElementById('btnOpenModal');
+      if (btnFinish) btnFinish.disabled = true;
+      return;
+    }
 
     if (detalhe) {
       alertBox.style.display = 'flex';
@@ -1573,7 +1587,11 @@ function openSubmitModal() {
     return;
   }
 
-  // Setor livre para envio sem bloqueio
+  const selOpt = setorSelect.options[setorSelect.selectedIndex];
+  if (selOpt && selOpt.getAttribute('data-bloqueado') === 'true') {
+    showAlert(selOpt.getAttribute('data-detalhe') || `Você já realizou o limite máximo de 2 auditorias no setor "${setorSelect.value}". Por favor, selecione outro setor.`);
+    return;
+  }
 
   // Validação de obrigatoriedade dos dados do paciente para setores assistenciais/críticos
   if (isPacienteObrigatorio(setorSelect.value)) {
@@ -1703,7 +1721,11 @@ async function submitChecklist(isRetryFromPending = false, retryPayload = null) 
       return;
     }
 
-    // Setor livre para envio sem bloqueio
+    const selOpt = setorSelect ? setorSelect.options[setorSelect.selectedIndex] : null;
+    if (selOpt && selOpt.getAttribute('data-bloqueado') === 'true') {
+      showAlert(selOpt.getAttribute('data-detalhe') || `Você já realizou o limite máximo de 2 auditorias no setor "${setor}". Por favor, selecione outro setor.`);
+      return;
+    }
 
     // Validação de dados do paciente
     if (isPacienteObrigatorio(setor)) {
@@ -2249,7 +2271,7 @@ window.salvarEdicaoAuditoria = async function(e) {
 
 
 window.excluirAuditoria = async function(auditId) {
-  if (!confirm('ATENÇÃO: Você tem certeza que deseja excluir esta auditoria? Essa ação não pode ser desfeita.')) {
+  if (!confirm('Deseja realmente excluir esta auditoria? Ela será arquivada no banco de dados e removida do histórico do setor para liberar nova avaliação.')) {
     return;
   }
   
@@ -2259,7 +2281,7 @@ window.excluirAuditoria = async function(auditId) {
     });
     const data = await res.json();
     if (data && data.success) {
-      toastSuccess('Auditoria excluída com sucesso.');
+      toastSuccess('Auditoria excluída com sucesso! Armazenada no banco de dados e setor liberado.');
       setTimeout(() => {
         window.location.reload();
       }, 400);

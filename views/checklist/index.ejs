@@ -552,18 +552,19 @@
           <option value="">-- Selecione o setor para auditar --</option>
           <% setores.forEach(s => { %>
             <option value="<%= s.nome %>" 
-                    data-bloqueado="false"
+                    data-bloqueado="<%= s.bloqueado ? 'true' : 'false' %>"
                     data-status="<%= s.status %>"
-                    data-detalhe="<%= s.detalhe || '' %>">
+                    data-detalhe="<%= s.detalhe || '' %>"
+                    <%= s.bloqueado ? 'disabled style="color:#94a3b8; background:#f8fafc;"' : '' %>>
               <%= s.nome %>
-              <% if (s.status === 'meu_setor_em_andamento') { %>
+              <% if (s.bloqueado || s.myCount >= 2) { %>
+                [🔒 Limite atingido (2/2 por você)]
+              <% } else if (s.status === 'meu_setor_em_andamento') { %>
                 [👤 Seu Setor em Andamento (<%= s.myCount %>/2)]
-              <% } else if (s.status === 'concluido_individual_meu') { %>
-                [✓ <%= s.myCount %> realizada(s) por você]
               <% } else if (s.status === 'setor_lotado_dupla') { %>
                 [👥 <%= s.myCount + s.partnerCount %> realizada(s) pela dupla]
               <% } else if (s.status === 'setor_parceiro_com_vaga') { %>
-                [👥 Dupla fez <%= s.partnerCount %>/2 · Liberado]
+                [👥 Dupla fez <%= s.partnerCount %>/2 · Liberado para você (<%= s.myCount %>/2)]
               <% } else if (s.status === 'auditado_outra') { %>
                 [✓ Auditado por outra dupla]
               <% } else if (s.isEscala) { %>
@@ -1004,6 +1005,6 @@
   <script>
     window.__CHECKLIST_BASE_URL__ = "<%= _base %>";
   </script>
-  <script src="/js/checklist.js"></script>
+  <script src="/js/checklist.js?v=20261106_2"></script>
 </body>
 </html>
