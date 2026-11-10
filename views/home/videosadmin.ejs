@@ -110,7 +110,12 @@
 
 <header class="admin-header">
   <div class="header-inner">
-    <a href="/"><img src="https://www.institutomaissaude.org.br/wp-content/uploads/2024/04/cropped-IMS_logo_horizontal_principal_RGB-1-300x107.png" class="logo-img" alt="IMS"></a>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <a href="/"><img src="/images/hrmj.png" class="logo-img" alt="HRMJ" style="height:38px;"></a>
+      <a href="/adm" style="color:rgba(255,255,255,0.9);font-size:0.82rem;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);padding:6px 14px;border-radius:99px;">
+        <i class="fas fa-arrow-left"></i> Painel TI
+      </a>
+    </div>
     <div class="user-badge">
       <i class="fas fa-user-shield"></i>
       TI · <%= typeof user !== 'undefined' && user ? (user.displayName || user.username || '').toUpperCase() : 'USUÁRIO' %>
@@ -120,6 +125,11 @@
 </header>
 
 <main class="container">
+  <div style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:18px;">
+    <a href="/adm" style="color:var(--navy);text-decoration:none;display:inline-flex;align-items:center;gap:6px;"><i class="fas fa-house"></i> Gestão da Intranet</a>
+    <i class="fas fa-chevron-right" style="font-size:0.7rem;color:#cbd5e1;"></i>
+    <span>Vídeos institucionais</span>
+  </div>
   <div class="page-title">
     <div class="page-title-icon"><i class="fas fa-film"></i></div>
     <div>

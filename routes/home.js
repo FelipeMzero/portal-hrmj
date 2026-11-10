@@ -1484,10 +1484,16 @@ router.post('/api/noticias-hrmj/sync', async (req, res) => {
   }
 });
 
-// Proxy seguro de imagens da SESPA para estações da rede interna sem saída externa direta
+// Proxy seguro de imagens de notícias para estações da rede interna sem saída externa direta
 router.get('/api/noticias-hrmj/img', (req, res) => {
   const rawUrl = String(req.query.url || '').trim();
-  if (!rawUrl || !/^https?:\/\/(www\.)?saude\.pa\.gov\.br\/wp-content\/uploads\//i.test(rawUrl)) {
+  if (!rawUrl) {
+    return res.redirect('/images/logo_maissaude_new.png');
+  }
+  if (rawUrl.startsWith('/images/')) {
+    return res.redirect(rawUrl);
+  }
+  if (!/^https?:\/\/(www\.)?(saude\.pa\.gov\.br|agenciapara\.com\.br|institutomaissaude\.org\.br)\//i.test(rawUrl)) {
     return res.redirect('/images/logo_maissaude_new.png');
   }
 
@@ -2685,7 +2691,7 @@ router.get('/admaniversario/remover/:id', requireModuleAuth('admaniversario'), (
   res.redirect('/admaniversario');
 });
 
-router.get('/videosadmin', requireModuleAuth('videosadmin'), (req, res) => {
+router.get(['/videosadmin', '/adm/videos'], requireModuleAuth('videosadmin'), (req, res) => {
   const meta = getVideosMeta();
   const selectedCategory = req.query.category || '';
   const files = [];
@@ -2719,37 +2725,39 @@ router.get('/videosadmin', requireModuleAuth('videosadmin'), (req, res) => {
 
 router.post('/videos/add_category', requireModuleAuth('videosadmin'), (req, res) => {
   const name = (req.body.name || '').trim();
+  const returnUrl = req.headers.referer && req.headers.referer.includes('/videosadmin') ? '/videosadmin' : '/adm/videos';
   if (!name) {
     req.session.error = 'Nome da categoria é obrigatório.';
-    return res.redirect('/videosadmin');
+    return res.redirect(returnUrl);
   }
 
   const meta = getVideosMeta();
   if (meta.categories.includes(name)) {
     req.session.error = 'Categoria já existe.';
-    return res.redirect('/videosadmin');
+    return res.redirect(returnUrl);
   }
 
   meta.categories.push(name);
   saveVideosMeta(meta);
   req.session.success = `Categoria '${name}' adicionada com sucesso.`;
-  res.redirect('/videosadmin');
+  res.redirect(returnUrl);
 });
 
 router.post('/videos/edit_category', requireModuleAuth('videosadmin'), (req, res) => {
   const oldName = (req.body.old_name || '').trim();
   const newName = (req.body.new_name || '').trim();
+  const returnUrl = req.headers.referer && req.headers.referer.includes('/videosadmin') ? '/videosadmin' : '/adm/videos';
 
   if (!oldName || !newName) {
     req.session.error = 'Dados inválidos para edição de categoria.';
-    return res.redirect('/videosadmin');
+    return res.redirect(returnUrl);
   }
 
   const meta = getVideosMeta();
   const idx = meta.categories.indexOf(oldName);
   if (idx === -1) {
     req.session.error = 'Categoria original não encontrada.';
-    return res.redirect('/videosadmin');
+    return res.redirect(returnUrl);
   }
 
   meta.categories[idx] = newName;
@@ -2759,11 +2767,12 @@ router.post('/videos/edit_category', requireModuleAuth('videosadmin'), (req, res
 
   saveVideosMeta(meta);
   req.session.success = `Categoria alterada de '${oldName}' para '${newName}'.`;
-  res.redirect('/videosadmin');
+  res.redirect(returnUrl);
 });
 
 router.post('/videos/delete_category/:cat_name', requireModuleAuth('videosadmin'), (req, res) => {
   const { cat_name } = req.params;
+  const returnUrl = req.headers.referer && req.headers.referer.includes('/videosadmin') ? '/videosadmin' : '/adm/videos';
   const meta = getVideosMeta();
 
   meta.categories = meta.categories.filter(c => c !== cat_name);
@@ -2780,13 +2789,14 @@ router.post('/videos/delete_category/:cat_name', requireModuleAuth('videosadmin'
 
   saveVideosMeta(meta);
   req.session.success = `Categoria '${cat_name}' e seus vídeos foram removidos.`;
-  res.redirect('/videosadmin');
+  res.redirect(returnUrl);
 });
 
 router.post('/upload_video', requireModuleAuth('videosadmin'), (req, res) => {
+  const returnUrl = req.headers.referer && req.headers.referer.includes('/videosadmin') ? '/videosadmin' : '/adm/videos';
   if (!req.files || req.files.length === 0) {
     req.session.error = 'Nenhum arquivo enviado.';
-    return res.redirect('/videosadmin');
+    return res.redirect(returnUrl);
   }
 
   const file = req.files[0];
@@ -2807,17 +2817,18 @@ router.post('/upload_video', requireModuleAuth('videosadmin'), (req, res) => {
   meta.videos.push(entry);
   saveVideosMeta(meta);
   req.session.success = 'Vídeo enviado com sucesso.';
-  res.redirect('/videosadmin');
+  res.redirect(returnUrl);
 });
 
 router.post('/editar_video/:filename', requireModuleAuth('videosadmin'), (req, res) => {
   const { filename } = req.params;
+  const returnUrl = req.headers.referer && req.headers.referer.includes('/videosadmin') ? '/videosadmin' : '/adm/videos';
   const meta = getVideosMeta();
   const video = meta.videos.find(v => v.filename === filename);
 
   if (!video) {
     req.session.error = 'Vídeo não encontrado.';
-    return res.redirect('/videosadmin');
+    return res.redirect(returnUrl);
   }
 
   if (req.body.titulo) video.titulo = req.body.titulo;
@@ -2826,11 +2837,12 @@ router.post('/editar_video/:filename', requireModuleAuth('videosadmin'), (req, r
 
   saveVideosMeta(meta);
   req.session.success = 'Vídeo atualizado com sucesso.';
-  res.redirect('/videosadmin');
+  res.redirect(returnUrl);
 });
 
 router.get('/deletar_video/:filename', requireModuleAuth('videosadmin'), (req, res) => {
   const { filename } = req.params;
+  const returnUrl = req.headers.referer && req.headers.referer.includes('/videosadmin') ? '/videosadmin' : '/adm/videos';
   const meta = getVideosMeta();
   meta.videos = meta.videos.filter(v => v.filename !== filename);
   saveVideosMeta(meta);
@@ -2844,7 +2856,7 @@ router.get('/deletar_video/:filename', requireModuleAuth('videosadmin'), (req, r
   }
 
   req.session.success = 'Vídeo deletado com sucesso.';
-  res.redirect('/videosadmin');
+  res.redirect(returnUrl);
 });
 
 router.get('/stream_video/:filename', (req, res) => {

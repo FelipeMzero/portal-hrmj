@@ -125,6 +125,14 @@ const MODULE_DEFINITIONS = [
     icon: 'fa-graduation-cap',
     badgeColor: '#8b5cf6',
     url: '/treinamentos'
+  },
+  {
+    id: 'videosadmin',
+    name: 'Vídeos Institucionais',
+    desc: 'Gestão, upload e categorização de vídeos institucionais',
+    icon: 'fa-film',
+    badgeColor: '#e11d48',
+    url: '/adm/videos'
   }
 ];
 
