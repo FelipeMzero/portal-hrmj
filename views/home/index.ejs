@@ -2188,6 +2188,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="/css/mini-ti.css">
 </head>
 <body>
   <div class="cipa-bg-deco" aria-hidden="true"></div>
@@ -3241,15 +3242,16 @@
         const _noticiasRestantes = _noticiasArr.length > 1 ? _noticiasArr.slice(1) : [];
         function _proxyImgUrl(raw) {
           if (!raw) return '/images/logo_maissaude_new.png';
+          if (raw.startsWith('/images/')) return raw;
           if (/^https?:\/\/(www\.)?saude\.pa\.gov\.br\/wp-content\/uploads\//i.test(raw)) {
             return '/api/noticias-hrmj/img?url=' + encodeURIComponent(raw);
           }
           return raw;
         }
-        let _ultimaSyncFmt = 'Sincronização automática ativa (a cada 24h)';
-        if (_noticiasObj.ultima_atualizacao) {
+        let _ultimaSyncFmt = 'Sincronização automática ativa (ciclo de 10 min)';
+        if (_noticiasObj.ultima_atualizacao || _noticiasObj.lastSync) {
           try {
-            const dtSync = new Date(_noticiasObj.ultima_atualizacao);
+            const dtSync = new Date(_noticiasObj.ultima_atualizacao || _noticiasObj.lastSync);
             if (!isNaN(dtSync.getTime())) {
               _ultimaSyncFmt = dtSync.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
             }
@@ -3261,25 +3263,31 @@
           <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:16px; position:relative; z-index:1;">
             <div>
               <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.28); padding:4px 12px; border-radius:99px; font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px;">
-                <i class="fas fa-satellite-dish" style="color:#fde047;"></i> Web Scraper Oficial · Portal SESPA (<span id="noticiasCountBadge"><%= _noticiasArr.length %></span> matérias)
+                <i class="fas fa-satellite-dish" style="color:#fde047;"></i> Web Scraper Oficial · SESPA · Agência Pará · Mais Saúde (<span id="noticiasCountBadge"><%= _noticiasArr.length %></span> matérias)
               </div>
               <h2 style="font-family:'Outfit',sans-serif; font-size:1.68rem; font-weight:800; margin:0 0 6px; color:#ffffff; display:flex; align-items:center; gap:10px;">
                 <i class="fas fa-newspaper"></i> Notícias do HRMJ
               </h2>
               <p style="margin:0; font-size:0.9rem; color:rgba(255,255,255,0.88); max-width:680px; line-height:1.5;">
-                Acompanhe as notícias, projetos humanizados e avanços assistenciais do <strong>Hospital Regional Público dos Caetés / Menino Jesus (HRMJ)</strong> coletados automaticamente do portal oficial da Secretaria de Estado de Saúde Pública do Pará.
+                Acompanhe as notícias, projetos humanizados e avanços assistenciais do <strong>Hospital Regional Menino Jesus (HRMJ)</strong> coletados a cada 10 minutos das fontes oficiais da SESPA, Agência Pará e Instituto Social Mais Saúde.
               </p>
             </div>
             <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
               <div style="font-size:0.76rem; color:rgba(255,255,255,0.9); background:rgba(0,0,0,0.24); padding:6px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.14);">
-                <i class="fas fa-clock" style="color:#fde047;"></i> Última coleta (ciclo 24h): <strong id="noticiasLastSyncText"><%= _ultimaSyncFmt %></strong>
+                <i class="fas fa-clock" style="color:#fde047;"></i> Última coleta (ciclo 10min): <strong id="noticiasLastSyncText"><%= _ultimaSyncFmt %></strong>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" id="btnSyncNoticiasHrmj" class="btn-sync-noticias" onclick="sincronizarNoticiasAgora()">
                   <i class="fas fa-rotate" id="iconSyncNoticias"></i> <span id="labelSyncNoticias">Atualizar Agora</span>
                 </button>
-                <a href="https://www.saude.pa.gov.br/?s=hrmj" target="_blank" rel="noopener noreferrer" class="btn-sync-noticias" style="text-decoration:none;">
-                  <i class="fas fa-up-right-from-square"></i> Fonte SESPA
+                <a href="https://www.saude.pa.gov.br/?s=hrmj" target="_blank" rel="noopener noreferrer" class="btn-sync-noticias" style="text-decoration:none;" title="Portal SESPA">
+                  <i class="fas fa-hospital"></i> SESPA
+                </a>
+                <a href="https://agenciapara.com.br/pesquisa?q=hrmj" target="_blank" rel="noopener noreferrer" class="btn-sync-noticias" style="text-decoration:none;" title="Agência Pará">
+                  <i class="fas fa-bullhorn"></i> Agência Pará
+                </a>
+                <a href="https://www.instagram.com/institutosocialmaissaude/" target="_blank" rel="noopener noreferrer" class="btn-sync-noticias" style="text-decoration:none;" title="Instagram Mais Saúde">
+                  <i class="fab fa-instagram" style="color:#fde047;"></i> Instagram
                 </a>
               </div>
             </div>
@@ -3309,7 +3317,7 @@
                   <% if (_noticiaDestaque.data_publicacao) { %>
                     <span class="noticia-date-pill"><i class="far fa-calendar-days"></i> <%= _noticiaDestaque.data_publicacao %></span>
                   <% } %>
-                  <span><i class="fas fa-building-columns"></i> <%= _noticiaDestaque.autor || 'Ascom / SESPA' %></span>
+                  <span style="font-size:0.76rem; color:#0284c7; font-weight:700;"><i class="fas fa-building-columns"></i> <%= _noticiaDestaque.autor || 'Ascom' %> <%= _noticiaDestaque.fonte ? '· ' + _noticiaDestaque.fonte : '' %></span>
                 </div>
                 <h3 class="noticia-featured-title"><%= _noticiaDestaque.titulo %></h3>
                 <p class="noticia-featured-resumo"><%= _noticiaDestaque.resumo %></p>
@@ -3335,12 +3343,12 @@
                     <% if (item.data_publicacao) { %>
                       <span class="noticia-date-pill"><i class="far fa-calendar"></i> <%= item.data_publicacao %></span>
                     <% } %>
-                    <span style="font-size:0.72rem; color:#94a3b8;"><%= item.autor || 'SESPA' %></span>
+                    <span style="font-size:0.72rem; color:#0284c7; font-weight:700;"><%= item.fonte || item.autor || 'HRMJ' %></span>
                   </div>
                   <h4 class="noticia-card-title"><%= item.titulo %></h4>
                   <p class="noticia-card-resumo"><%= item.resumo %></p>
                   <div class="noticia-card-footer">
-                    <span style="font-size:0.74rem; color:#64748b; font-weight:600;"><i class="far fa-newspaper"></i> HRMJ</span>
+                    <span style="font-size:0.74rem; color:#64748b; font-weight:600;"><i class="far fa-newspaper"></i> <%= item.fonte || 'HRMJ' %></span>
                     <span class="ler-mais-btn">Ler notícia <i class="fas fa-book-open"></i></span>
                   </div>
                 </div>
@@ -3741,6 +3749,7 @@
 
     function obterUrlImagemNoticiaProxy(url) {
       if (!url) return '/images/logo_maissaude_new.png';
+      if (url.startsWith('/images/')) return url;
       if (/^https?:\/\/(www\.)?saude\.pa\.gov\.br\/wp-content\/uploads\//i.test(url)) {
         return '/api/noticias-hrmj/img?url=' + encodeURIComponent(url);
       }
@@ -3802,8 +3811,8 @@
 
       if (imgEl) imgEl.src = obterUrlImagemNoticiaProxy(item.imagem);
       if (tituloEl) tituloEl.textContent = item.titulo || 'Notícia do HRMJ';
-      if (dataEl) dataEl.innerHTML = '<i class="far fa-calendar-days"></i> ' + (item.data_publicacao || 'Publicação SESPA');
-      if (autorEl) autorEl.innerHTML = '<i class="fas fa-pen-nib"></i> ' + (item.autor || 'Ascom / SESPA');
+      if (dataEl) dataEl.innerHTML = '<i class="far fa-calendar-days"></i> ' + (item.data_publicacao || 'Publicação Recente');
+      if (autorEl) autorEl.innerHTML = '<i class="fas fa-pen-nib"></i> ' + (item.autor || 'Ascom') + (item.fonte ? ' · <strong style="color:#0284c7;">' + item.fonte + '</strong>' : '');
       if (contEl) contEl.textContent = `Matéria ${index + 1} de ${lista.length}`;
       if (linkEl) linkEl.href = item.url || 'https://www.saude.pa.gov.br/?s=hrmj';
 
@@ -3922,7 +3931,7 @@
           <div class="noticia-featured-body">
             <div class="noticia-meta-row">
               ${dest.data_publicacao ? `<span class="noticia-date-pill"><i class="far fa-calendar-days"></i> ${escaparHtmlNoticia(dest.data_publicacao)}</span>` : ''}
-              <span><i class="fas fa-building-columns"></i> ${escaparHtmlNoticia(dest.autor || 'Ascom / SESPA')}</span>
+              <span style="font-size:0.76rem; color:#0284c7; font-weight:700;"><i class="fas fa-building-columns"></i> ${escaparHtmlNoticia(dest.autor || 'Ascom')} ${dest.fonte ? '· ' + escaparHtmlNoticia(dest.fonte) : ''}</span>
             </div>
             <h3 class="noticia-featured-title">${escaparHtmlNoticia(dest.titulo)}</h3>
             <p class="noticia-featured-resumo">${escaparHtmlNoticia(dest.resumo)}</p>
@@ -3948,12 +3957,12 @@
             <div class="noticia-card-body">
               <div class="noticia-meta-row">
                 ${item.data_publicacao ? `<span class="noticia-date-pill"><i class="far fa-calendar"></i> ${escaparHtmlNoticia(item.data_publicacao)}</span>` : ''}
-                <span style="font-size:0.72rem; color:#94a3b8;">${escaparHtmlNoticia(item.autor || 'SESPA')}</span>
+                <span style="font-size:0.72rem; color:#0284c7; font-weight:700;">${escaparHtmlNoticia(item.fonte || item.autor || 'HRMJ')}</span>
               </div>
               <h4 class="noticia-card-title">${escaparHtmlNoticia(item.titulo)}</h4>
               <p class="noticia-card-resumo">${escaparHtmlNoticia(item.resumo)}</p>
               <div class="noticia-card-footer">
-                <span style="font-size:0.74rem; color:#64748b; font-weight:600;"><i class="far fa-newspaper"></i> HRMJ</span>
+                <span style="font-size:0.74rem; color:#64748b; font-weight:600;"><i class="far fa-newspaper"></i> ${escaparHtmlNoticia(item.fonte || 'HRMJ')}</span>
                 <span class="ler-mais-btn">Ler notícia <i class="fas fa-book-open"></i></span>
               </div>
             </div>
@@ -3977,7 +3986,7 @@
 
       if (btn) btn.disabled = true;
       if (icon) icon.classList.add('fa-spin');
-      if (label) label.textContent = 'Coletando da SESPA...';
+      if (label) label.textContent = 'Buscando fontes (10 min)...';
 
       try {
         const resp = await fetch('/api/noticias-hrmj/sync', { method: 'POST', headers: { 'Accept': 'application/json' } });
@@ -4506,5 +4515,67 @@
     const dadosAniversariantes = <%- JSON.stringify(aniversariantes || []) %>;
   </script>
   <script src="/js/main.js"></script>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       mini TI — WIDGET DE CHAT FLUTUANTE (CANTO INFERIOR DIREITO)
+       ═══════════════════════════════════════════════════════════════ -->
+  <div class="mini-ti-launcher" id="miniTiLauncher">
+    <div class="mini-ti-tooltip-bubble" id="miniTiTooltipBubble">
+      <span>Precisa de ajuda? <strong>Fale com o mini TI</strong></span>
+      <button type="button" class="mini-ti-tooltip-close" id="miniTiTooltipClose" title="Fechar">&times;</button>
+    </div>
+    <button type="button" class="mini-ti-btn-trigger" id="miniTiTriggerBtn" aria-label="Abrir assistente virtual mini TI" title="mini TI - Assistente Virtual HRMJ">
+      <i class="fas fa-robot"></i>
+      <span class="mini-ti-online-dot"></span>
+    </button>
+  </div>
+
+  <div class="mini-ti-window" id="miniTiWindow" role="dialog" aria-modal="true" aria-label="Assistente Virtual mini TI">
+    <div class="mini-ti-header">
+      <div class="mini-ti-header-info">
+        <div class="mini-ti-avatar">
+          <i class="fas fa-robot"></i>
+        </div>
+        <div class="mini-ti-title-box">
+          <h3>mini TI <span style="font-size:0.7rem;font-weight:700;background:rgba(255,255,255,0.22);padding:1px 6px;border-radius:4px;margin-left:4px;">IA HRMJ</span></h3>
+          <span><span class="badge-online-pill"></span> Online · Assistente do Portal</span>
+        </div>
+      </div>
+      <div class="mini-ti-header-actions">
+        <button type="button" id="miniTiMinBtn" title="Minimizar"><i class="fas fa-minus"></i></button>
+        <button type="button" id="miniTiCloseBtn" title="Fechar"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+
+    <div class="mini-ti-messages" id="miniTiMessages">
+      <!-- Boas-vindas Inicial -->
+      <div class="mini-ti-msg bot">
+        <div class="mini-ti-msg-bubble">
+          <p>Olá! Sou o <strong>mini TI</strong>, assistente virtual do Portal HRMJ. 👋</p>
+          <p>Estou aqui para tirar dúvidas do dia a dia. Você pode me perguntar sobre o <strong>cardápio</strong>, pesquisar <strong>ramais</strong>, acessar <strong>links de sistemas</strong> ou obter ajuda se estiver com problemas de rede.</p>
+          <div class="mini-ti-quick-replies">
+            <button type="button" class="mini-ti-quick-btn" onclick="miniTiAsk('Qual o cardápio de hoje?')"><i class="fas fa-utensils"></i> Cardápio de hoje</button>
+            <button type="button" class="mini-ti-quick-btn" onclick="miniTiAsk('Qual o ramal da TI?')"><i class="fas fa-phone"></i> Ramal da TI</button>
+            <button type="button" class="mini-ti-quick-btn" onclick="miniTiAsk('Quais os links dos sistemas?')"><i class="fas fa-link"></i> Links de sistemas</button>
+            <button type="button" class="mini-ti-quick-btn" onclick="miniTiAsk('Estou sem internet')"><i class="fas fa-wifi"></i> Estou sem internet</button>
+            <button type="button" class="mini-ti-quick-btn" onclick="miniTiAsk('Quero abrir um chamado no GLPI')"><i class="fas fa-headset"></i> Abrir chamado</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mini-ti-lgpd-bar">
+      <i class="fas fa-shield-halved"></i> mini TI · Em conformidade com a LGPD. Não compartilhe dados de pacientes.
+    </div>
+
+    <div class="mini-ti-footer">
+      <input type="text" class="mini-ti-input" id="miniTiInput" placeholder="Pergunte sobre cardápio, ramal, link..." autocomplete="off">
+      <button type="button" class="mini-ti-btn-send" id="miniTiSendBtn" title="Enviar mensagem">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+
+  <script src="/js/mini-ti.js"></script>
 </body>
 </html>

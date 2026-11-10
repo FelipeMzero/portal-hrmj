@@ -133,6 +133,14 @@ const MODULE_DEFINITIONS = [
     icon: 'fa-film',
     badgeColor: '#e11d48',
     url: '/adm/videos'
+  },
+  {
+    id: 'mini_ti',
+    name: 'mini TI (Chatbot)',
+    desc: 'Configuração da IA, Guardrails LGPD e suporte GLPI',
+    icon: 'fa-robot',
+    badgeColor: '#2563eb',
+    url: '/adm/mini-ti'
   }
 ];
 

@@ -116,11 +116,13 @@ const nqspRoutes = require('./routes/nqsp');
 const cmeRoutes = require('./routes/cme');
 const checklistRoutes = require('./routes/checklist');
 const homologacaoNqspRoutes = require('./routes/homologacao_nqsp');
+const miniTiRoutes = require('./routes/miniTi');
 
 app.use('/auth', authRoutes);
 app.use('/', authRoutes);
 app.use('/auditorio', auditorioRoutes);
 app.use('/diretoria', diretoriaRoutes);
+app.use('/', miniTiRoutes);
 app.use('/', homeRoutes);
 app.use('/rsatweb', rsatwebRoutes);
 app.use('/trilha', trilhaRoutes);
