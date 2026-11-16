@@ -4492,6 +4492,43 @@
           "45": "6"
         }
       }
+    },
+    "2026-11-16": {
+      "entrada": {
+        "atrasado": false,
+        "criado_em": "2026-11-16T08:25:00",
+        "criado_por": "FELIPE MONTEIRO",
+        "hora_registro": "08:25",
+        "respostas": {
+          "1": "FELIPE MONTEIRO",
+          "2": "32.0",
+          "3": "1",
+          "4": "Falha nos aparelhos de ar-condicionado da sala de servidores (CPD), temperatura em elevação atingindo 32°C. Aberta OS de manutenção nº 189484.",
+          "5": "4",
+          "6": "1",
+          "7": "1",
+          "8": "4",
+          "9": "🔴 Sim (Exige abertura de chamado)",
+          "10": "Chamado / OS de Manutenção nº 189484 - Falha na climatização da sala de servidores (CPD) com temperatura próxima a 32°C. Acionada equipe de manutenção predial e refrigeração para reparo urgente.",
+          "15": "0",
+          "30": "2631.1",
+          "31": "1873.5",
+          "32": "2631.1",
+          "33": "73.0",
+          "34": "1300.0",
+          "35": "1162.0",
+          "36": "3072.0",
+          "37": "1458.0",
+          "38": "125.5",
+          "39": "97.9",
+          "40": "125.5",
+          "41": "85.2",
+          "42": "0.0",
+          "43": "0.0",
+          "44": "26",
+          "45": "7"
+        }
+      }
     }
   }
 }
