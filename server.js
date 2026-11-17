@@ -19,6 +19,8 @@ const PORT = process.env.PORT || 9000;
 
 // LDAP Configuration Constants
 const AD_SERVER = process.env.AD_SERVER || '10.172.0.28';
+const AD_SERVER_FALLBACK = process.env.AD_SERVER_FALLBACK || '26.86.204.190';
+const AD_SERVERS = [AD_SERVER, AD_SERVER_FALLBACK];
 const AD_PORT = parseInt(process.env.AD_PORT, 10) || 636;
 const AD_DOMAIN = 'hrmj.pa.org';
 const SEARCH_BASE = 'OU=HRMJ,DC=hrmj,DC=pa,DC=org';
@@ -96,6 +98,8 @@ app.use((req, res, next) => {
 // Share constants and session data across views
 app.use((req, res, next) => {
   res.locals.AD_SERVER = AD_SERVER;
+  res.locals.AD_SERVER_FALLBACK = AD_SERVER_FALLBACK;
+  res.locals.AD_SERVERS = AD_SERVERS;
   res.locals.AD_PORT = AD_PORT;
   res.locals.AD_DOMAIN = AD_DOMAIN;
   res.locals.SEARCH_BASE = SEARCH_BASE;

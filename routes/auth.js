@@ -111,6 +111,9 @@ const ROUTE_GROUPS = {
   huddle: [AD_GROUP_TI],
   checklist: [AD_GROUP_TI],
   cme: [AD_GROUP_CME_ENF, AD_GROUP_CME_TEC, AD_GROUP_TI],
+  votacao: [AD_GROUP_TI],
+  cipa: [AD_GROUP_TI, AD_GROUP_SESMT],
+  cipa_admin: [AD_GROUP_TI, AD_GROUP_SESMT],
   gerencia: [AD_GROUP_TI],
   ti: [AD_GROUP_TI],
   adm: [AD_GROUP_TI]
@@ -536,6 +539,9 @@ router.get(['/login/:route', '/auth/login/:route'], (req, res) => {
     huddle: '/huddle/admin',
     checklist: '/checklist/admin',
     cme: '/cme/admin',
+    votacao: '/votacao/admin',
+    cipa: '/cipa/admin',
+    cipa_admin: '/cipa/admin',
     gerencia: '/adm/gerencia',
     ti: '/ti',
     adm: '/adm'
@@ -587,6 +593,9 @@ router.post(['/login/:route', '/auth/login/:route'], async (req, res) => {
     huddle: '/huddle/admin',
     checklist: '/checklist/admin',
     cme: '/cme/admin',
+    votacao: '/votacao/admin',
+    cipa: '/cipa/admin',
+    cipa_admin: '/cipa/admin',
     gerencia: '/adm/gerencia',
     ti: '/ti',
     adm: '/adm'
@@ -711,6 +720,11 @@ router.get(['/documentos/logout', '/adm/documentos/logout'], (req, res) => res.r
 
 router.get(['/adm/huddle/login'], (req, res) => res.redirect('/huddle/login'));
 router.get(['/adm/huddle/logout'], (req, res) => res.redirect('/huddle/logout'));
+
+router.get(['/cipa/admin/login', '/adm/cipa/login', '/cipa_admin/login'], (req, res) => res.redirect('/login/cipa'));
+router.get(['/cipa/admin/logout', '/adm/cipa/logout', '/cipa_admin/logout'], (req, res) => res.redirect('/logout/cipa'));
+router.get(['/votacao/admin/login', '/adm/votacao/login', '/votacao_admin/login'], (req, res) => res.redirect('/login/votacao'));
+router.get(['/votacao/admin/logout', '/adm/votacao/logout', '/votacao_admin/logout'], (req, res) => res.redirect('/logout/votacao'));
 
 router.get(['/logout/:route', '/auth/logout/:route'], (req, res) => {
   const { route } = req.params;

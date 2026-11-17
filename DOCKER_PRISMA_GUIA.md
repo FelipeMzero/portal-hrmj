@@ -4,7 +4,13 @@ Este documento descreve a nova infraestrutura do **Portal HRMJ**, que modernizou
 
 ---
 
-## 📑 Sumário
+## 📑 Sumário// LDAP Configuration Constants
+const AD_SERVER = process.env.AD_SERVER || '10.172.0.28';
+const AD_PORT = parseInt(process.env.AD_PORT, 10) || 636;
+const AD_DOMAIN = 'hrmj.pa.org';
+const SEARCH_BASE = 'OU=HRMJ,DC=hrmj,DC=pa,DC=org';
+const AD_REQUIRED_GROUP = 'CN=TI,OU=TI,OU=ADM,OU=Users,OU=HRMJ,DC=hrmj,DC=pa,DC=org';
+
 
 1. [Visão Geral da Arquitetura](#1-visão-geral-da-arquitetura)
 2. [Estrutura do Prisma ORM](#2-estrutura-do-prisma-orm)

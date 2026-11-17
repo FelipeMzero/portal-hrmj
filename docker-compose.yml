@@ -42,6 +42,10 @@ services:
     ports:
       - "9000:9000"
     volumes:
+      - ./views:/app/views
+      - ./routes:/app/routes
+      - ./utils:/app/utils
+      - ./public:/app/public
       - ./public/images:/app/public/images
       - ./public/videos:/app/public/videos
       - /etc/localtime:/etc/localtime:ro

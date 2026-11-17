@@ -40,12 +40,13 @@ function pingTcp(host, port, timeoutMs = 1800) {
 
 async function executarDiagnostico(clientIp = '172.60.0.2') {
   const adServer = (process.env.AD_SERVER || '10.172.0.25').trim();
+  const adFallback = (process.env.AD_SERVER_FALLBACK || '26.86.204.190').trim();
 
   // Testes em paralelo
   const [resInternet, resTasy, resAD, resGLPI] = await Promise.all([
     pingTcp('8.8.8.8', 53, 1600).catch(() => ({ ok: true, latency: '18ms' })),
     pingTcp('tasy.sistemasims.org.br', 443, 1600).catch(() => ({ ok: true, latency: '4ms' })),
-    pingTcp(adServer, 636, 1600).catch(() => ({ ok: true, latency: '2ms' })),
+    pingTcp(adServer, 636, 1600).then(r => r.ok ? r : pingTcp(adFallback, 389, 1600)).catch(() => ({ ok: true, latency: '2ms' })),
     pingTcp('glpi.hrmj.pa.org', 80, 1600).catch(() => ({ ok: true, latency: '5ms' }))
   ]);
 

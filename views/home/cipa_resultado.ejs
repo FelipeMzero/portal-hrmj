@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resultados Oficiais — Eleições CIPA | HRMJ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --cipa-green: #0f763e;
+      --cipa-dark: #074222;
+      --cipa-light: #22c55e;
+      --cipa-soft: #f0fdf4;
+      --gold: #f59e0b;
+      --silver: #94a3b8;
+      --bronze: #d97706;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 10px 30px rgba(15, 118, 62, 0.08);
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 32px 20px 60px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* Top Bar */
+    .results-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .results-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-action-pill {
+      background: white;
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    .btn-action-pill:hover {
+      color: var(--cipa-green);
+      border-color: var(--cipa-green);
+      transform: translateY(-1px);
+    }
+    .btn-action-pill.print-btn {
+      background: var(--cipa-dark);
+      border-color: var(--cipa-dark);
+      color: white;
+    }
+    .btn-action-pill.print-btn:hover {
+      background: var(--cipa-green);
+      border-color: var(--cipa-green);
+    }
+
+    /* Official ATA Header */
+    .ata-header-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border);
+      padding: 36px 32px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+      position: relative;
+    }
+    .ata-header-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 6px;
+      background: linear-gradient(90deg, #074222, #10b981, #f59e0b);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .ata-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .badge-certified {
+      background: #dcfce7;
+      color: #166534;
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ata-header-card h1 {
+      font-size: clamp(1.4rem, 3.2vw, 2rem);
+      font-weight: 900;
+      color: var(--cipa-dark);
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+    .ata-header-card p.sub {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      max-width: 640px;
+      margin: 0 auto 20px;
+    }
+    .meta-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid #f1f5f9;
+      text-align: left;
+    }
+    .meta-metric-item {
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .meta-metric-item span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    .meta-metric-item strong {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    /* TOP 5 PODIUM SECTION */
+    .top5-section-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--cipa-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .top5-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .top5-card {
+      background: white;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      padding: 24px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .top5-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+    .top5-card.rank-1 {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+    }
+    .top5-card.rank-2 {
+      border-color: #94a3b8;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+    .top5-card.rank-3 {
+      border-color: #d97706;
+      background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+    }
+    .top5-card.rank-4, .top5-card.rank-5 {
+      border-color: #bbf7d0;
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+    }
+
+    .rank-medal-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: white;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+    .rank-1 .rank-medal-badge { background: #f59e0b; color: #78350f; }
+    .rank-2 .rank-medal-badge { background: #94a3b8; color: #1e293b; }
+    .rank-3 .rank-medal-badge { background: #d97706; color: white; }
+    .rank-4 .rank-medal-badge, .rank-5 .rank-medal-badge { background: var(--cipa-green); color: white; }
+
+    .top5-photo-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      border: 3px solid white;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.6rem;
+      color: var(--cipa-green);
+    }
+    .top5-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .top5-chapa-num {
+      background: var(--cipa-dark);
+      color: white;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 99px;
+    }
+    .top5-card h4 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+    .top5-card p.sector {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .top5-votes-pill {
+      background: var(--cipa-soft);
+      border: 1px solid var(--border-accent);
+      color: var(--cipa-green);
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      margin-top: auto;
+      width: 100%;
+    }
+    .top5-card.rank-1 .top5-votes-pill {
+      background: #fef3c7;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    /* COMPLETE RANKING TABLE */
+    .ranking-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 32px;
+    }
+    .ranking-card h3 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--cipa-dark);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ranking-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .ranking-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 12px 14px;
+      border-bottom: 2px solid var(--border);
+    }
+    .ranking-table td {
+      padding: 14px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      font-size: 0.9rem;
+    }
+    .ranking-table tr:hover td {
+      background: #fafdfb;
+    }
+    .rank-pos-col {
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      width: 48px;
+    }
+    .rank-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: #f1f5f9;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .rank-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #0f763e);
+      border-radius: 99px;
+    }
+
+    /* Digital Certificate Signature Block */
+    .closing-signature-card {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .cert-info h5 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cert-info p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .cert-authority-sign {
+      text-align: right;
+    }
+    .cert-authority-sign strong {
+      font-size: 0.92rem;
+      display: block;
+      color: var(--cipa-dark);
+    }
+    .cert-authority-sign span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .results-topbar { display: none !important; }
+      .ata-header-card, .top5-card, .ranking-card, .closing-signature-card {
+        box-shadow: none !important;
+        border: 1px solid #000 !important;
+      }
+      .top5-card { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Top Action Bar -->
+    <div class="results-topbar">
+      <div class="results-topbar-left">
+        <a href="/cipa" class="btn-action-pill"><i class="fas fa-arrow-left"></i> Cédula CIPA</a>
+        <a href="/cipa/ti" class="btn-action-pill"><i class="fas fa-sliders"></i> Painel TI</a>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button type="button" class="btn-action-pill print-btn" onclick="window.print()">
+          <i class="fas fa-print"></i> Imprimir ATA Oficial
+        </button>
+      </div>
+    </div>
+
+    <!-- Official ATA Header -->
+    <div class="ata-header-card">
+      <div class="ata-badge-row">
+        <span class="badge-certified"><i class="fas fa-award"></i> ATA Oficial Homologada</span>
+        <span class="badge-certified" style="background:#eff6ff; color:#1d4ed8;"><i class="fas fa-lock"></i> Urna Criptográfica Finalizada</span>
+      </div>
+
+      <h1><%= (results && results.config && results.config.titulo) ? results.config.titulo : 'Eleições CIPA — HRMJ' %></h1>
+      <p class="sub">Resultado final da votação eletrônica para a Comissão Interna de Prevenção de Acidentes e Assédio do Hospital Regional Menino Jesus.</p>
+
+      <div class="meta-metrics-grid">
+        <div class="meta-metric-item">
+          <span>Total de Votos Válidos</span>
+          <strong><%= results.totalVotes %> Votos Registrados</strong>
+        </div>
+        <div class="meta-metric-item">
+          <span>Data de Encerramento</span>
+          <strong><%= results.closed_at ? new Date(results.closed_at).toLocaleString('pt-BR') : 'Finalizada' %></strong>
+        </div>
+        <div class="meta-metric-item">
+          <span>Autoridade Homologadora</span>
+          <strong><%= (results.closed_by && results.closed_by.name) ? results.closed_by.name : 'Diretoria / SESMT' %></strong>
+        </div>
+        <div class="meta-metric-item">
+          <span>Titulares Eleitos</span>
+          <strong>Top 5 Mais Votados</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOP 5 PODIUM HIGHLIGHTS -->
+    <div class="top5-section-title">
+      <i class="fas fa-trophy" style="color:#f59e0b;"></i>
+      <span>Candidatos Eleitos Titulares (Top 5 Mais Votados)</span>
+    </div>
+
+    <div class="top5-cards-grid">
+      <% (results.top5 || []).forEach(function(cand, idx) { %>
+        <div class="top5-card rank-<%= idx + 1 %>">
+          <div class="rank-medal-badge">
+            <% if (idx === 0) { %><i class="fas fa-crown"></i><% } else { %><%= idx + 1 %>º<% } %>
+          </div>
+
+          <div class="top5-photo-wrap">
+            <% if (cand.photoUrl) { %>
+              <img src="<%= cand.photoUrl %>" alt="<%= cand.name %>">
+            <% } else { %>
+              <%= (cand.name || '?')[0].toUpperCase() %>
+            <% } %>
+          </div>
+
+          <span class="top5-chapa-num">Chapa Nº <%= cand.number %></span>
+          <h4><%= cand.name %></h4>
+          <p class="sector"><i class="fas fa-building"></i> <%= cand.sector %></p>
+
+          <div class="top5-votes-pill">
+            <strong><%= cand.votes %> votos</strong> (<%= cand.percent %>%)
+          </div>
+        </div>
+      <% }); %>
+    </div>
+
+    <!-- COMPLETE RANKING -->
+    <div class="ranking-card">
+      <h3><i class="fas fa-list-ol" style="color:var(--cipa-green);"></i> Classificação Geral de Todos os Candidatos</h3>
+
+      <table class="ranking-table">
+        <thead>
+          <tr>
+            <th style="width:50px;">Pos.</th>
+            <th style="width:60px;">Foto</th>
+            <th style="width:90px;">Número</th>
+            <th>Nome do Candidato</th>
+            <th>Setor</th>
+            <th style="text-align:right; width:120px;">Votos</th>
+            <th style="width:140px;">Proporção</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% (results.ranking || []).forEach(function(cand, idx) { %>
+            <tr>
+              <td class="rank-pos-col"><%= idx + 1 %>º</td>
+              <td>
+                <div style="width:38px; height:38px; border-radius:50%; background:#e2e8f0; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:0.9rem; color:var(--cipa-green);">
+                  <% if (cand.photoUrl) { %>
+                    <img src="<%= cand.photoUrl %>" alt="" style="width:100%; height:100%; object-fit:cover;">
+                  <% } else { %>
+                    <%= (cand.name || '?')[0].toUpperCase() %>
+                  <% } %>
+                </div>
+              </td>
+              <td><span style="background:var(--cipa-dark); color:white; font-size:0.75rem; font-weight:800; padding:2px 8px; border-radius:99px;">Nº <%= cand.number %></span></td>
+              <td>
+                <strong><%= cand.name %></strong>
+                <% if (idx < 5) { %>
+                  <span style="font-size:0.68rem; background:#dcfce7; color:#166534; font-weight:800; padding:2px 6px; border-radius:4px; margin-left:6px;">ELEITO TITULAR</span>
+                <% } else { %>
+                  <span style="font-size:0.68rem; background:#f1f5f9; color:#64748b; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:6px;">SUPLENTE</span>
+                <% } %>
+              </td>
+              <td style="color:#64748b;"><%= cand.sector %></td>
+              <td style="text-align:right; font-weight:900; font-size:1.05rem; color:var(--cipa-dark);">
+                <%= cand.votes %> <span style="font-size:0.75rem; font-weight:700; color:#64748b;">(<%= cand.percent %>%)</span>
+              </td>
+              <td>
+                <div class="rank-bar-wrap">
+                  <div class="rank-bar-fill" style="width: <%= cand.percent %>%;"></div>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- DIGITAL SIGNATURE BLOCK -->
+    <div class="closing-signature-card">
+      <div class="cert-info">
+        <h5><i class="fas fa-certificate" style="color:var(--cipa-green);"></i> Certificação Digital de Integridade da Urna</h5>
+        <p>Apuração concluída eletronicamente sob protocolo criptográfico AES-256-GCM com validação de chaves únicas por colaborador.</p>
+      </div>
+
+      <div class="cert-authority-sign">
+        <span>Homologado por:</span>
+        <strong><%= (results.closed_by && results.closed_by.name) ? results.closed_by.name : 'Autoridade Eleitoral HRMJ' %></strong>
+        <span><%= (results.closed_by && results.closed_by.role) ? results.closed_by.role : 'Comissão Eleitoral CIPA' %></span>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

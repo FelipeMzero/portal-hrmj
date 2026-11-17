@@ -1,123 +1,1174 @@
 ﻿<!DOCTYPE html>
 <html lang="pt-br">
-
+<head>
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Eleições CIPA — HRMJ</title>
+  <title><%= (election && election.config && election.config.titulo) ? election.config.titulo : 'Eleições CIPA — HRMJ' %></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
     :root {
-      --verde: #1a6b3c; --verde-deep: #0f5c33; --verde-light: #38b870; --verde-glow: rgba(26,107,60,0.16);
-      --bg: #f0f9f4; --card: #ffffff; --text: #1a1e2e; --text-muted: #5a7a68; --text-light: #8aab98;
-      --border: rgba(26,107,60,0.10); --border-s: rgba(26,107,60,0.22);
-      --shadow-sm: 0 2px 8px rgba(15,92,51,0.06); --shadow-md: 0 6px 24px rgba(15,92,51,0.10);
-      --radius-sm: 10px; --radius-md: 16px; --radius-lg: 22px;
-      --ease: cubic-bezier(0.4,0,0.2,1); --t: all 0.28s var(--ease);
+      --cipa-green: #0f763e;
+      --cipa-dark: #074222;
+      --cipa-light: #22c55e;
+      --cipa-soft: #f0fdf4;
+      --cipa-glow: rgba(34, 197, 94, 0.22);
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-accent: rgba(15, 118, 62, 0.2);
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 10px 30px rgba(15, 118, 62, 0.08);
+      --shadow-lg: 0 20px 45px rgba(15, 118, 62, 0.12);
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh;
-      background-image: radial-gradient(ellipse 800px 500px at 100% 0%, rgba(26,107,60,0.05) 0%, transparent 60%);
-      display: flex; flex-direction: column; align-items: center; padding: 32px 20px;
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
     }
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-thumb { background: var(--verde-light); border-radius: 99px; }
-    .page-wrap { width: 100%; max-width: 680px; animation: fadeUp 0.55s var(--ease) both; }
-    .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-img { height: 36px; }
-    .brand-text { font-weight: 800; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
-    .back-link { display: flex; align-items: center; gap: 6px; color: var(--text-muted); text-decoration: none; font-size: 0.78rem; font-weight: 600; padding: 8px 14px; border: 1.5px solid var(--border); border-radius: 99px; transition: var(--t); }
-    .back-link:hover { color: var(--verde); border-color: var(--border-s); }
-    .hero { text-align: center; margin-bottom: 36px; }
-    .hero-icon { width: 72px; height: 72px; background: linear-gradient(135deg, var(--verde-deep), var(--verde)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 2rem; color: white; box-shadow: 0 8px 24px var(--verde-glow); }
-    .hero h1 { font-weight: 900; font-size: clamp(1.6rem,4vw,2.2rem); color: var(--verde); letter-spacing: -0.02em; }
-    .hero p { font-size: 0.92rem; color: var(--text-muted); margin-top: 6px; }
-    .voted-banner { background: linear-gradient(135deg, #16a34a, #15803d); color: white; border-radius: var(--radius-md); padding: 16px 20px; display: flex; align-items: center; gap: 12px; margin-bottom: 24px; box-shadow: 0 4px 16px rgba(22,163,74,0.25); }
-    .voted-banner i { font-size: 1.4rem; }
-    .voted-banner span { font-weight: 600; font-size: 0.92rem; }
-    .candidate-card { background: var(--card); border-radius: var(--radius-md); padding: 20px 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 14px; display: flex; align-items: center; gap: 18px; transition: var(--t); }
-    .candidate-card:hover { box-shadow: var(--shadow-md); border-color: var(--border-s); transform: translateY(-2px); }
-    .candidate-avatar { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--verde-deep), var(--verde)); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; flex-shrink: 0; }
-    .candidate-info { flex: 1; min-width: 0; }
-    .candidate-name { font-weight: 700; font-size: 1rem; color: var(--text); }
-    .candidate-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; display: flex; align-items: center; gap: 12px; }
-    .candidate-meta i { font-size: 0.7rem; }
-    .btn-vote { display: inline-flex; align-items: center; gap: 7px; padding: 10px 22px; background: linear-gradient(135deg, var(--verde-deep), var(--verde)); color: white; border: none; border-radius: 10px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; transition: var(--t); box-shadow: 0 4px 14px var(--verde-glow); flex-shrink: 0; }
-    .btn-vote:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 8px 24px var(--verde-glow); }
-    .btn-vote:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
-    .btn-voted { background: #a0a0b8; box-shadow: none; }
-    .btn-voted:hover { transform: none; filter: none; }
-    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-light); }
-    .empty-state i { font-size: 3rem; opacity: 0.15; margin-bottom: 16px; display: block; }
-    .flash { margin-bottom: 20px; }
-    .alert { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px; font-size: 0.83rem; }
-    .alert-success { background: #f0fff4; color: #16a34a; border: 1px solid #b0edc8; }
-    .alert-error { background: #fff0f0; color: #dc2626; border: 1px solid #ffd0d0; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-    @media (max-width: 520px) { body { padding: 20px 12px; } .candidate-card { flex-direction: column; text-align: center; padding: 18px; } }
+
+    /* Background aesthetic gradient */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; height: 380px;
+      background: radial-gradient(circle at 50% -20%, rgba(34, 197, 94, 0.15) 0%, rgba(15, 118, 62, 0.04) 50%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Top Navigation Bar */
+    .cipa-navbar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .cipa-nav-inner {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cipa-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+    .cipa-logo-shield {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cipa-dark), var(--cipa-green));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      box-shadow: 0 4px 14px var(--cipa-glow);
+    }
+    .cipa-brand-text h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .cipa-brand-text span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--cipa-green);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .cipa-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--cipa-soft);
+      border: 1px solid var(--border-accent);
+      padding: 5px 14px 5px 6px;
+      border-radius: 99px;
+    }
+    .user-avatar-small {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--cipa-green);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .user-name-small {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--cipa-dark);
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-nav-action {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    .btn-nav-action:hover {
+      color: var(--cipa-green);
+      border-color: var(--cipa-light);
+      transform: translateY(-1px);
+    }
+    .btn-nav-action.ti-link {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+    .btn-nav-action.ti-link:hover {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    /* Main Area */
+    .cipa-main-area {
+      flex: 1;
+      padding: 36px 0 60px;
+    }
+
+    /* Hero Section */
+    .hero-election-card {
+      background: linear-gradient(135deg, #074222, #0d5f32);
+      border-radius: var(--radius-lg);
+      padding: 36px 40px;
+      color: white;
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(7, 66, 34, 0.22);
+    }
+    .hero-election-card::after {
+      content: '';
+      position: absolute;
+      right: -40px;
+      bottom: -40px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-status.open {
+      background: #22c55e;
+      color: #064e26;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+    }
+    .badge-status.closed {
+      background: #fca5a5;
+      color: #7f1d1d;
+    }
+    .badge-status.draft {
+      background: #fde047;
+      color: #713f12;
+    }
+    .badge-pill-light {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: white;
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-election-card h1 {
+      font-size: clamp(1.4rem, 3.5vw, 2.1rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .hero-election-card p {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 680px;
+      line-height: 1.5;
+    }
+
+    /* Alerts */
+    .cipa-alert {
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: fadeIn 0.3s ease;
+    }
+    .cipa-alert-error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    .cipa-alert-success {
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    /* Login Box (when not logged in) */
+    .login-container-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      max-width: 480px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+    .login-icon-box {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--cipa-soft);
+      color: var(--cipa-green);
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+      border: 2px solid var(--border-accent);
+    }
+    .login-container-card h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    .login-container-card p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+    .form-group-cipa {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+    .form-group-cipa label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .input-wrapper {
+      position: relative;
+    }
+    .input-wrapper i.input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+    .form-group-cipa input {
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.92rem;
+      outline: none;
+      transition: var(--transition);
+      background: #fafcfb;
+    }
+    .form-group-cipa input:focus {
+      border-color: var(--cipa-green);
+      background: white;
+      box-shadow: 0 0 0 4px var(--cipa-glow);
+    }
+    .btn-cipa-primary {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--cipa-dark), var(--cipa-green));
+      color: white;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 6px 20px var(--cipa-glow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-cipa-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+      box-shadow: 0 10px 28px rgba(15, 118, 62, 0.32);
+    }
+    .security-guarantee {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--cipa-green);
+    }
+
+    /* Candidate Voting Grid */
+    .ballot-heading {
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .ballot-heading h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ballot-heading span {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .candidates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .candidate-card-btn {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      padding: 22px 20px;
+      text-align: left;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+    }
+    .candidate-card-btn:hover, .candidate-card-btn:focus-visible {
+      border-color: var(--cipa-green);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      background: #fafdfb;
+    }
+    .cand-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cand-number-badge {
+      background: linear-gradient(135deg, var(--cipa-dark), var(--cipa-green));
+      color: white;
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 4px 14px;
+      border-radius: 99px;
+      letter-spacing: 0.04em;
+    }
+    .cand-meta-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--cipa-green);
+      background: var(--cipa-soft);
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border-accent);
+    }
+    .cand-profile-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .cand-photo-wrap {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      border: 3px solid var(--border-accent);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 900;
+      font-size: 1.5rem;
+      color: var(--cipa-green);
+    }
+    .cand-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .cand-details {
+      min-width: 0;
+      flex: 1;
+    }
+    .cand-details h4 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+    .cand-details p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cand-action-footer {
+      border-top: 1px solid #f1f5f9;
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--cipa-green);
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    /* Voter Receipt Card (After voting) */
+    .receipt-container {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      padding: 40px;
+      max-width: 680px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .receipt-check-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #16a34a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      margin: 0 auto 20px;
+      box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.15);
+    }
+    .receipt-container h2 {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #064e26;
+      margin-bottom: 8px;
+    }
+    .receipt-container p.sub {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 28px;
+    }
+    .receipt-hash-box {
+      background: #072615;
+      color: #4ade80;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 18px 24px;
+      border-radius: var(--radius-md);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+    .btn-copy-hash {
+      background: rgba(255, 255, 255, 0.15);
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-copy-hash:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Decrypted Vote Consultation Box */
+    .my-vote-box {
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin: 24px 0;
+      text-align: left;
+    }
+    .my-vote-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .my-vote-head h4 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-consultar-voto {
+      background: var(--cipa-soft);
+      border: 1.5px solid var(--border-accent);
+      color: var(--cipa-green);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 6px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-consultar-voto:hover {
+      background: var(--cipa-green);
+      color: white;
+    }
+    .decrypted-vote-content {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: white;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .decrypted-vote-photo {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--cipa-soft);
+      border: 2px solid var(--border-accent);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--cipa-green);
+      flex-shrink: 0;
+    }
+    .decrypted-vote-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .decrypted-vote-info h5 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .decrypted-vote-info p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .receipt-security-note {
+      font-size: 0.74rem;
+      color: #64748b;
+      margin-top: 12px;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    /* Modal Confirmation */
+    .cipa-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+    .cipa-modal-backdrop.active {
+      display: flex;
+    }
+    .cipa-modal-box {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+      animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal-cand-photo-wrap {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: var(--cipa-soft);
+      border: 3px solid var(--cipa-light);
+      margin: 0 auto 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 2.2rem;
+      color: var(--cipa-green);
+    }
+    .modal-cand-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .modal-number-badge {
+      display: inline-block;
+      background: var(--cipa-dark);
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+    .cipa-modal-box h3 {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .cipa-modal-box p.sector {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+    .modal-confirm-question {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 24px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #14532d;
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .btn-modal-cancel {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: white;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-modal-cancel:hover {
+      background: #f8fafc;
+      color: var(--text-main);
+    }
+    .btn-modal-confirm {
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--cipa-dark), var(--cipa-green));
+      color: white;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 14px var(--cipa-glow);
+    }
+    .btn-modal-confirm:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    /* Print styles */
+    @media print {
+      body { background: white; }
+      .cipa-navbar, .btn-consultar-voto, .btn-copy-hash, .btn-print, .btn-nav-action { display: none !important; }
+      .receipt-container { box-shadow: none; border: 2px solid #000; width: 100%; max-width: 100%; }
+      .receipt-hash-box { background: #eee !important; color: #000 !important; }
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   </style>
 </head>
 <body>
-  <div class="page-wrap">
-    <div class="top-bar">
-      <div class="brand">
-        <img src="https://www.institutomaissaude.org.br/wp-content/uploads/2024/04/cropped-IMS_logo_horizontal_principal_RGB-1-300x107.png" class="brand-img" alt="IMS">
-        <span class="brand-text">HRMJ</span>
-      </div>
-      <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> Portal</a>
-    </div>
 
-    <div class="hero">
-      <div class="hero-icon"><i class="fas fa-vote-yea"></i></div>
-      <h1>Eleições CIPA</h1>
-      <p>Escolha seu representante para a Comissão Interna de Prevenção de Acidentes</p>
-    </div>
-
-    <div class="flash">
-      <% if (typeof success !== 'undefined' && success) { %><div class="alert alert-success"><i class="fas fa-check-circle"></i> <%= success %></div><% } %>
-      <% if (typeof error !== 'undefined' && error) { %><div class="alert alert-error"><i class="fas fa-circle-exclamation"></i> <%= error %></div><% } %>
-    </div>
-
-    <% if (jaVotou) { %>
-    <div class="voted-banner">
-      <i class="fas fa-check-circle"></i>
-      <span>Você já registrou seu voto. Obrigado por participar!</span>
-    </div>
-    <% } %>
-
-    <% if (candidatos && candidatos.length > 0) { %>
-      <% candidatos.forEach(function(c) { %>
-      <div class="candidate-card">
-        <div class="candidate-avatar"><%= (c.nome || '?')[0] %></div>
-        <div class="candidate-info">
-          <div class="candidate-name"><%= c.nome %></div>
-          <div class="candidate-meta">
-            <span><i class="fas fa-building"></i> <%= c.setor || '—' %></span>
-            <span><i class="fas fa-hashtag"></i> <%= c.numero || '' %></span>
-          </div>
+  <!-- Top Navigation Bar -->
+  <header class="cipa-navbar">
+    <div class="container cipa-nav-inner">
+      <a href="/" class="cipa-brand">
+        <div class="cipa-logo-shield">
+          <i class="fas fa-shield-heart"></i>
         </div>
-        <% if (!jaVotou) { %>
-        <form action="/cipa/votar" method="POST">
-          <input type="hidden" name="candidatoId" value="<%= c.id %>">
-          <button type="submit" class="btn-vote"><i class="fas fa-check"></i> Votar</button>
-        </form>
+        <div class="cipa-brand-text">
+          <h2>CIPA HRMJ</h2>
+          <span>Votação Segura &amp; Secreta</span>
+        </div>
+      </a>
+
+      <div class="cipa-nav-right">
+        <% if (user) { %>
+          <div class="user-pill" title="Colaborador autenticado no AD">
+            <div class="user-avatar-small"><%= user.username ? user.username.slice(0, 2).toUpperCase() : 'HR' %></div>
+            <span class="user-name-small"><%= user.displayName || user.username %></span>
+          </div>
+          <% if (typeof isTiUser !== 'undefined' && isTiUser) { %>
+            <a href="/cipa/ti" class="btn-nav-action ti-link" title="Painel de Controle da TI">
+              <i class="fas fa-sliders"></i> Painel TI
+            </a>
+          <% } %>
+          <a href="/cipa/logout" class="btn-nav-action" title="Sair da votação">
+            <i class="fas fa-right-from-bracket"></i> Sair
+          </a>
         <% } else { %>
-        <button class="btn-vote btn-voted" disabled><i class="fas fa-check"></i> Votado</button>
+          <a href="/" class="btn-nav-action" title="Voltar ao portal principal">
+            <i class="fas fa-arrow-left"></i> Portal
+          </a>
         <% } %>
       </div>
-      <% }) %>
-    <% } else { %>
-    <div class="empty-state">
-      <i class="fas fa-users-slash"></i>
-      <h3>Nenhum candidato disponível</h3>
-      <p>As inscrições para a eleição CIPA ainda não foram abertas.</p>
     </div>
-    <% } %>
+  </header>
+
+  <main class="cipa-main-area">
+    <div class="container">
+
+      <!-- Hero Header -->
+      <div class="hero-election-card">
+        <div class="hero-badge-row">
+          <% const status = (election && election.status) ? election.status : 'open'; %>
+          <span class="badge-status <%= status %>">
+            <i class="fas <%= status === 'open' ? 'fa-circle-check' : (status === 'closed' ? 'fa-lock' : 'fa-hourglass-half') %>"></i>
+            <%= status === 'open' ? 'Votação Aberta' : (status === 'closed' ? 'Eleição Finalizada' : 'Aguardando Abertura') %>
+          </span>
+          <% if (election && election.config && election.config.data_inicio && election.config.data_fim) { %>
+            <span class="badge-pill-light">
+              <i class="fas fa-calendar-days"></i> <%= election.config.data_inicio %> <%= election.config.hora_inicio || '' %> até <%= election.config.data_fim %> <%= election.config.hora_fim || '' %>
+            </span>
+          <% } %>
+          <span class="badge-pill-light">
+            <i class="fas fa-shield-halved"></i> Criptografia de Ponta a Ponta
+          </span>
+        </div>
+
+        <h1><%= (election && election.config && election.config.titulo) ? election.config.titulo : 'Eleições CIPA — HRMJ' %></h1>
+        <p><%= (election && election.config && election.config.descricao) ? election.config.descricao : 'Escolha seu representante para a Comissão Interna de Prevenção de Acidentes e Assédio.' %></p>
+      </div>
+
+      <!-- Flash Notifications -->
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="cipa-alert cipa-alert-error"><i class="fas fa-circle-exclamation"></i> <%= error %></div>
+      <% } %>
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="cipa-alert cipa-alert-success"><i class="fas fa-circle-check"></i> <%= success %></div>
+      <% } %>
+
+      <!-- VIEW 1: NOT AUTHENTICATED -> LOGIN FORM -->
+      <% if (!user) { %>
+        <div class="login-container-card">
+          <div class="login-icon-box">
+            <i class="fas fa-id-card-clip"></i>
+          </div>
+          <h3>Identificação do Eleitor</h3>
+          <p>Informe suas credenciais de rede (Active Directory) do HRMJ para acessar a cédula de votação segura.</p>
+
+          <form action="/cipa/login" method="POST">
+            <div class="form-group-cipa">
+              <label for="cipa_login_username">Usuário de Rede (AD)</label>
+              <div class="input-wrapper">
+                <i class="fas fa-user input-icon"></i>
+                <input type="text" id="cipa_login_username" name="username" placeholder="Ex.: felipe.picanco" required autofocus autocomplete="username">
+              </div>
+            </div>
+
+            <div class="form-group-cipa">
+              <label for="cipa_login_password">Senha de Rede</label>
+              <div class="input-wrapper">
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" id="cipa_login_password" name="password" placeholder="Sua senha do computador" required autocomplete="current-password">
+              </div>
+            </div>
+
+            <button type="submit" class="btn-cipa-primary">
+              <i class="fas fa-vote-yea"></i> Entrar para Votar
+            </button>
+          </form>
+
+          <div class="security-guarantee">
+            <i class="fas fa-shield-check"></i> Seu voto é estritamente secreto e criptografado
+          </div>
+        </div>
+
+      <!-- VIEW 2: AUTHENTICATED -> HAS ALREADY VOTED (RECEIPT & CONSULTATION) -->
+      <% } else if (hasVoted) { %>
+        <div class="receipt-container">
+          <div class="receipt-check-icon">
+            <i class="fas fa-circle-check"></i>
+          </div>
+          <h2>Voto Registrado com Sucesso!</h2>
+          <p class="sub">Obrigado por participar da eleição CIPA do Hospital Regional Menino Jesus.</p>
+
+          <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px; letter-spacing:0.06em;">
+            Comprovante Oficial de Votação (Hash Seguro)
+          </div>
+          <div class="receipt-hash-box">
+            <span id="receiptHashText"><%= (receipt && receipt.receiptHash) ? receipt.receiptHash : 'CIPA-CONFIRMADO' %></span>
+            <button type="button" class="btn-copy-hash" onclick="copiarHash()" title="Copiar código hash">
+              <i class="fas fa-copy"></i> Copiar
+            </button>
+          </div>
+
+          <!-- Secret Consultation Box -->
+          <div class="my-vote-box">
+            <div class="my-vote-head">
+              <h4><i class="fas fa-user-secret" style="color:var(--cipa-green);"></i> Consulta do Meu Voto</h4>
+              <button type="button" class="btn-consultar-voto" id="btnConsultarVoto" onclick="consultarMeuVoto()">
+                <i class="fas fa-eye"></i> Revelar Escolha
+              </button>
+            </div>
+
+            <div id="decryptedVoteCard" style="display:none;">
+              <div class="decrypted-vote-content">
+                <div class="decrypted-vote-photo" id="decPhoto">
+                  <i class="fas fa-user"></i>
+                </div>
+                <div class="decrypted-vote-info">
+                  <h5 id="decName">Carregando...</h5>
+                  <p id="decDetails">Nº -- · Setor</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="receipt-security-note">
+              <i class="fas fa-shield-halved" style="color:var(--cipa-green); font-size:0.9rem;"></i>
+              <span>Esta informação foi descriptografada exclusivamente no seu navegador com a sua sessão ativa. Nenhum administrador da TI ou terceiros conseguem visualizar seu voto.</span>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:center; gap:12px; margin-top:24px; flex-wrap:wrap;">
+            <button type="button" class="btn-nav-action btn-print" onclick="window.print()">
+              <i class="fas fa-print"></i> Imprimir Comprovante
+            </button>
+            <a href="/cipa/logout" class="btn-nav-action" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;">
+              <i class="fas fa-right-from-bracket"></i> Encerrar Sessão
+            </a>
+          </div>
+        </div>
+
+      <!-- VIEW 3: AUTHENTICATED -> BALLOT / CANDIDATE SELECTION -->
+      <% } else if (election && election.status === 'open') { %>
+        <div class="ballot-heading">
+          <h3><i class="fas fa-users-viewfinder" style="color:var(--cipa-green);"></i> Cédula Oficial de Votação</h3>
+          <span>Selecione seu candidato clicando na foto ou no nome</span>
+        </div>
+
+        <% if (candidates && candidates.length > 0) { %>
+          <div class="candidates-grid">
+            <% candidates.forEach(function(c) { %>
+              <div class="candidate-card-btn" onclick="abrirModalVoto('<%= c.id %>', '<%= c.name %>', '<%= c.number %>', '<%= c.sector %>', '<%= c.photoUrl %>')">
+                <div class="cand-header-row">
+                  <span class="cand-number-badge">Nº <%= c.number %></span>
+                  <span class="cand-meta-badge"><i class="fas fa-building"></i> <%= c.sector %></span>
+                </div>
+
+                <div class="cand-profile-row">
+                  <div class="cand-photo-wrap">
+                    <% if (c.photoUrl) { %>
+                      <img src="<%= c.photoUrl %>" alt="<%= c.name %>" loading="lazy">
+                    <% } else { %>
+                      <%= (c.name || '?')[0].toUpperCase() %>
+                    <% } %>
+                  </div>
+                  <div class="cand-details">
+                    <h4><%= c.name %></h4>
+                    <p><i class="fas fa-user-tag"></i> Candidato(a) Titular</p>
+                  </div>
+                </div>
+
+                <div class="cand-action-footer">
+                  <span>Clique para Votar</span>
+                  <i class="fas fa-check-circle" style="font-size:1.1rem;"></i>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <div style="background:white; border-radius:var(--radius-md); padding:48px 20px; text-align:center; border:1px solid var(--border);">
+            <i class="fas fa-user-slash" style="font-size:3rem; color:#94a3b8; margin-bottom:14px; display:block;"></i>
+            <h3 style="font-size:1.15rem; font-weight:800; color:var(--text-main);">Nenhum Candidato Homologado</h3>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">Aguarde a equipe de TI finalizar o cadastro dos candidatos da CIPA.</p>
+          </div>
+        <% } %>
+
+      <!-- VIEW 4: AUTHENTICATED -> ELECTION CLOSED / NOT OPEN -->
+      <% } else { %>
+        <div style="background:white; border-radius:var(--radius-lg); padding:48px 24px; text-align:center; border:1px solid var(--border); max-width:600px; margin:0 auto; box-shadow:var(--shadow-md);">
+          <div style="width:72px; height:72px; border-radius:50%; background:#fef2f2; color:#dc2626; display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 18px;">
+            <i class="fas fa-lock"></i>
+          </div>
+          <h2 style="font-size:1.45rem; font-weight:900; color:var(--text-main); margin-bottom:8px;">Votação Encerrada</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.5; margin-bottom:24px;">
+            O período eleitoral foi oficialmente concluído e lacrado. Você pode acompanhar a apuração e o Top 5 mais votados clicando abaixo.
+          </p>
+          <a href="/cipa/resultado" class="btn-cipa-primary" style="text-decoration:none; max-width:300px; margin:0 auto;">
+            <i class="fas fa-trophy"></i> Ver Resultados Oficiais
+          </a>
+        </div>
+      <% } %>
+
+    </div>
+  </main>
+
+  <!-- CONFIRMATION MODAL -->
+  <div class="cipa-modal-backdrop" id="modalVotoBackdrop">
+    <div class="cipa-modal-box">
+      <div class="modal-cand-photo-wrap" id="modalCandPhoto">
+        <i class="fas fa-user"></i>
+      </div>
+      <div class="modal-number-badge" id="modalCandNumber">Nº --</div>
+      <h3 id="modalCandName">Nome do Candidato</h3>
+      <p class="sector" id="modalCandSector"><i class="fas fa-building"></i> Setor</p>
+
+      <div class="modal-confirm-question">
+        <i class="fas fa-circle-question" style="margin-right:6px;"></i>
+        Você confirma seu voto neste candidato?
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" onclick="fecharModalVoto()">
+          <i class="fas fa-xmark"></i> Escolher Outro
+        </button>
+        <button type="button" class="btn-modal-confirm" id="btnConfirmarVoto" onclick="confirmarVoto()">
+          <i class="fas fa-check"></i> Sim, Confirmar
+        </button>
+      </div>
+    </div>
   </div>
+
+  <script>
+    let candidatoSelecionadoId = null;
+
+    function abrirModalVoto(id, name, number, sector, photoUrl) {
+      candidatoSelecionadoId = id;
+      document.getElementById('modalCandName').textContent = name;
+      document.getElementById('modalCandNumber').textContent = 'Nº ' + number;
+      document.getElementById('modalCandSector').innerHTML = '<i class="fas fa-building"></i> ' + (sector || 'HRMJ');
+
+      const photoBox = document.getElementById('modalCandPhoto');
+      if (photoUrl) {
+        photoBox.innerHTML = '<img src="' + photoUrl + '" alt="' + name + '">';
+      } else {
+        photoBox.innerHTML = (name || '?')[0].toUpperCase();
+      }
+
+      document.getElementById('modalVotoBackdrop').classList.add('active');
+    }
+
+    function fecharModalVoto() {
+      candidatoSelecionadoId = null;
+      document.getElementById('modalVotoBackdrop').classList.remove('active');
+    }
+
+    function confirmarVoto() {
+      if (!candidatoSelecionadoId) return;
+      const btn = document.getElementById('btnConfirmarVoto');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Criptografando...';
+
+      fetch('/cipa/votar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ candidateId: candidatoSelecionadoId })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          window.location.reload();
+        } else {
+          alert(data.error || 'Erro ao registrar voto.');
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-check"></i> Sim, Confirmar';
+        }
+      })
+      .catch(err => {
+        alert('Falha na comunicação com o servidor de votação.');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-check"></i> Sim, Confirmar';
+      });
+    }
+
+    function copiarHash() {
+      const text = document.getElementById('receiptHashText').innerText.trim();
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Hash do comprovante copiado com sucesso!');
+      }).catch(() => {
+        prompt('Copie seu hash:', text);
+      });
+    }
+
+    let votoRevelado = false;
+    function consultarMeuVoto() {
+      const card = document.getElementById('decryptedVoteCard');
+      const btn = document.getElementById('btnConsultarVoto');
+
+      if (votoRevelado) {
+        card.style.display = 'none';
+        btn.innerHTML = '<i class="fas fa-eye"></i> Revelar Escolha';
+        votoRevelado = false;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Descriptografando...';
+
+      fetch('/cipa/consultar-voto', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      })
+      .then(res => res.json())
+      .then(data => {
+        btn.disabled = false;
+        if (data.success && data.details) {
+          const d = data.details;
+          document.getElementById('decName').textContent = d.candidateName;
+          document.getElementById('decDetails').textContent = 'Nº ' + d.candidateNumber + ' · ' + (d.candidateSector || 'Geral');
+
+          const photoBox = document.getElementById('decPhoto');
+          if (d.candidatePhoto) {
+            photoBox.innerHTML = '<img src="' + d.candidatePhoto + '" alt="">';
+          } else {
+            photoBox.innerHTML = (d.candidateName || '?')[0].toUpperCase();
+          }
+
+          card.style.display = 'block';
+          btn.innerHTML = '<i class="fas fa-eye-slash"></i> Ocultar Escolha';
+          votoRevelado = true;
+        } else {
+          alert('Não foi possível descriptografar o comprovante. Verifique sua sessão.');
+          btn.innerHTML = '<i class="fas fa-eye"></i> Revelar Escolha';
+        }
+      })
+      .catch(() => {
+        btn.disabled = false;
+        alert('Erro ao consultar comprovante de votação.');
+        btn.innerHTML = '<i class="fas fa-eye"></i> Revelar Escolha';
+      });
+    }
+  </script>
 </body>
 </html>
-

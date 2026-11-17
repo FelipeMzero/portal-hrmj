@@ -1,2 +1,1039 @@
-﻿<!DOCTYPE html><html lang="pt-br">
-  <link rel="icon" type="image/png" href="/assets/favicon.png"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Admin — CIPA</title><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Outfit',sans-serif;background:#f0f9f4;color:#1a1e2e;min-height:100vh;padding:32px 20px}.container{width:100%;max-width:800px;margin:0 auto}.card{background:#fff;border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:0 2px 8px rgba(15,92,51,0.06);border:1px solid rgba(26,107,60,0.1)}.card h2{font-size:0.7rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#5a7a68;margin-bottom:16px;display:flex;align-items:center;gap:8px}.card h2 i{color:#1a6b3c}.result-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(26,107,60,0.06)}.result-item:last-child{border-bottom:none}.result-rank{width:28px;height:28px;border-radius:50%;background:#f0f9f4;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.75rem;color:#5a7a68}.result-rank.gold{background:#fbbf24;color:#1a1e2e}.result-info{flex:1}.result-info .name{font-weight:700;font-size:0.95rem}.result-info .count{font-size:0.78rem;color:#5a7a68}.result-votes{font-weight:800;font-size:1.1rem;color:#1a6b3c}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.btn{padding:10px 20px;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-weight:700;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.05em;cursor:pointer;transition:all 0.25s}.btn-danger{background:#dc2626;color:#fff}.btn-success{background:#16a34a;color:#fff}.btn-primary{background:linear-gradient(135deg,#0f5c33,#1a6b3c);color:#fff}.btn-warning{background:#d97706;color:#fff}.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.back-link{color:#5a7a68;text-decoration:none;font-size:0.85rem;font-weight:600;padding:8px 14px;border:1.5px solid rgba(26,107,60,0.1);border-radius:99px}.back-link:hover{color:#1a6b3c}.form-group{margin-bottom:12px}.form-group label{display:block;font-size:0.68rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#5a7a68;margin-bottom:4px}.form-group input{width:100%;padding:10px 14px;border:1.5px solid rgba(26,107,60,0.1);border-radius:8px;font-family:'Outfit',sans-serif;font-size:0.88rem;outline:none}.form-group input:focus{border-color:#38b870}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.status-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:0.72rem;text-transform:uppercase}.status-open{background:#dcfce7;color:#16a34a}.status-closed{background:#fef2f2;color:#dc2626}</style></head><body><div class="container"><div class="top-bar"><a href="/cipa" class="back-link"><i class="fas fa-arrow-left"></i> Voltar</a><h1 style="font-size:1.4rem;font-weight:800;color:#1a6b3c">Admin - CIPA</h1></div><div class="card"><h2><i class="fas fa-info-circle"></i> Status</h2><span class="status-badge <%= data.status === 'open' ? 'status-open' : 'status-closed' %>"><i class="fas <%= data.status === 'open' ? 'fa-check-circle' : 'fa-times-circle' %>"></i> <%= data.status === 'open' ? 'Aberta' : 'Encerrada' %></span></div><div class="card"><h2><i class="fas fa-trophy"></i> Resultados</h2><% (results || []).forEach(function(r,i){ %><div class="result-item"><div class="result-rank <%= i===0?'gold':'' %>"><%= i+1 %></div><div class="result-info"><div class="name"><%= r.name %></div><div class="count"><%= r.sector %> · <%= r.count %> voto(s)</div></div><div class="result-votes"><%= r.count %></div></div><% }) %><% if (!results || results.length === 0) { %><p style="color:#5a7a68;text-align:center;padding:20px">Nenhum voto registrado.</p><% } %></div><div class="card"><h2><i class="fas fa-user-plus"></i> Cadastrar Candidato</h2><form id="candForm" onsubmit="return cadastrar()"><div class="form-row"><div class="form-group"><label>Nome</label><input type="text" id="candNome" required></div><div class="form-group"><label>Setor</label><input type="text" id="candSetor" required></div></div><div class="form-group"><label>Foto (opcional)</label><input type="file" id="candFoto" accept="image/*"></div><button type="submit" class="btn btn-success"><i class="fas fa-plus"></i> Cadastrar</button></form></div><div class="card"><h2><i class="fas fa-cog"></i> Ações</h2><div class="actions"><button class="btn btn-success" onclick="statusAction('open')"><i class="fas fa-play"></i> Abrir Votação</button><button class="btn btn-danger" onclick="statusAction('closed')"><i class="fas fa-stop"></i> Fechar Votação</button><button class="btn btn-warning" onclick="reiniciar()"><i class="fas fa-redo"></i> Reiniciar</button></div></div></div><script>function statusAction(s){fetch('/cipa_admin/status',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'status='+s}).then(function(r){return r.json()}).then(function(d){if(d.success)location.reload()})}function reiniciar(){if(!confirm('Reiniciar votação? Isso limpará todos os votos!'))return;fetch('/cipa_admin/reiniciar',{method:'POST'}).then(function(r){return r.json()}).then(function(d){if(d.success)location.reload()})}function cadastrar(){var form=new FormData();form.append('name',document.getElementById('candNome').value);form.append('sector',document.getElementById('candSetor').value);var foto=document.getElementById('candFoto').files[0];if(foto)form.append('foto',foto);fetch('/cipa_admin/cadastrar',{method:'POST',body:form}).then(function(r){return r.json()}).then(function(d){if(d.success){alert('Candidato cadastrado!');location.reload()}else{alert(d.error)}}).catch(function(){alert('Erro')});return false}</script></body></html>
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão da CIPA — Painel TI | HRMJ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --cipa-green: #0f763e;
+      --cipa-dark: #074222;
+      --cipa-light: #22c55e;
+      --cipa-soft: #f0fdf4;
+      --cipa-glow: rgba(34, 197, 94, 0.22);
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-accent: rgba(15, 118, 62, 0.2);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 118, 62, 0.08);
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 28px 20px 60px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Top Bar */
+    .top-bar-admin {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .top-bar-title h1 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--cipa-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .top-bar-title p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .top-bar-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-top-link {
+      background: white;
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+    .btn-top-link:hover {
+      border-color: var(--cipa-green);
+      color: var(--cipa-green);
+      transform: translateY(-1px);
+    }
+    .btn-top-link.highlight-btn {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    /* High-Priority Result Announcement Banner */
+    .banner-results-ready {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.28);
+      animation: pulseBanner 2.5s infinite;
+    }
+    .banner-results-info h3 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .banner-results-info p {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 4px;
+    }
+    .btn-access-results {
+      background: #fbbf24;
+      color: #78350f;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .btn-access-results:hover {
+      background: #f59e0b;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Status Grid Bar */
+    .election-overview-card {
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .status-summary-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .status-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+    .status-icon-box.open { background: #dcfce7; color: #16a34a; }
+    .status-icon-box.closed { background: #fee2e2; color: #dc2626; }
+    .status-icon-box.draft { background: #fef3c7; color: #d97706; }
+    .status-summary-text span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .status-summary-text strong {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+    .status-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Grid Sections */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+
+    .admin-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+    .admin-card h2 {
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cipa-dark);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 12px;
+    }
+    .admin-card h2 i {
+      color: var(--cipa-green);
+    }
+
+    /* Form Styles */
+    .form-row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
+      outline: none;
+      transition: var(--transition);
+      background: #fafcfb;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--cipa-green);
+      background: white;
+      box-shadow: 0 0 0 3px var(--cipa-glow);
+    }
+
+    /* Autocomplete Dropdown */
+    .autocomplete-results {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1.5px solid var(--cipa-green);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      z-index: 50;
+      max-height: 220px;
+      overflow-y: auto;
+      display: none;
+    }
+    .autocomplete-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.15s;
+    }
+    .autocomplete-item:hover {
+      background: var(--cipa-soft);
+    }
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+    .autocomplete-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .autocomplete-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Authority Capsule */
+    .authority-capsule {
+      background: var(--cipa-soft);
+      border: 1px solid var(--border-accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .authority-info-text strong {
+      font-size: 0.84rem;
+      display: block;
+      color: var(--cipa-dark);
+    }
+    .authority-info-text span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn-admin {
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: none;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+    .btn-admin-green {
+      background: linear-gradient(135deg, var(--cipa-dark), var(--cipa-green));
+      color: white;
+      box-shadow: 0 4px 12px var(--cipa-glow);
+    }
+    .btn-admin-green:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+    .btn-admin-red {
+      background: #dc2626;
+      color: white;
+    }
+    .btn-admin-red:hover {
+      background: #b91c1c;
+      transform: translateY(-1px);
+    }
+
+    /* Candidate List Table */
+    .candidates-list-card {
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+    .cand-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    .cand-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--border);
+    }
+    .cand-table td {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 0.88rem;
+    }
+    .cand-table tr:hover td {
+      background: #fafdfb;
+    }
+    .cand-avatar-sm {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--cipa-soft);
+      border: 2px solid var(--border-accent);
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: var(--cipa-green);
+    }
+    .cand-avatar-sm img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .cand-num-tag {
+      background: var(--cipa-dark);
+      color: white;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+    .btn-del-cand {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: var(--transition);
+      font-size: 0.95rem;
+    }
+    .btn-del-cand:hover {
+      background: #fef2f2;
+      color: #991b1b;
+      transform: scale(1.1);
+    }
+
+    /* Modal Authorities Closing */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box-admin {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+      animation: modalPop 0.25s ease;
+    }
+    .modal-authority-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #fef2f2;
+      color: #dc2626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 16px;
+    }
+    .modal-box-admin h3 {
+      font-size: 1.35rem;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+    .modal-box-admin p.desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
+    .modal-security-rule {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: #1e40af;
+      margin-bottom: 18px;
+    }
+
+    @keyframes pulseBanner { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.006); } }
+    @keyframes modalPop { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Top Bar Navigation -->
+    <header class="top-bar-admin">
+      <div class="top-bar-title">
+        <h1><i class="fas fa-award"></i> Gestão da CIPA — Painel TI</h1>
+        <p>Configuração, homologação de candidatos e autorização de encerramento da urna</p>
+      </div>
+
+      <div class="top-bar-nav">
+        <a href="/adm" class="btn-top-link"><i class="fas fa-sliders"></i> Painel Geral TI</a>
+        <a href="/cipa" class="btn-top-link highlight-btn" target="_blank"><i class="fas fa-external-link-alt"></i> Ver Cédula Eleitoral</a>
+      </div>
+    </header>
+
+    <!-- BANNER: IF ELECTION IS CLOSED -> DIRECT LINK TO TOP 5 RESULTS -->
+    <% if (election && election.status === 'closed') { %>
+      <div class="banner-results-ready">
+        <div class="banner-results-info">
+          <h3><i class="fas fa-trophy" style="color:#fbbf24;"></i> Votação Concluída — Apuração Liberada!</h3>
+          <p>A urna foi lacrada e a apuração oficial foi destravada. Os 5 candidatos mais votados e a ATA estão disponíveis.</p>
+        </div>
+        <a href="/cipa/resultado" class="btn-access-results">
+          <i class="fas fa-award"></i> Visualizar Resultados Oficiais (Top 5)
+        </a>
+      </div>
+    <% } %>
+
+    <!-- Status Overview Bar -->
+    <div class="election-overview-card">
+      <div class="status-summary-item">
+        <div class="status-icon-box <%= election.status %>">
+          <i class="fas <%= election.status === 'open' ? 'fa-play' : (election.status === 'closed' ? 'fa-lock' : 'fa-hourglass-half') %>"></i>
+        </div>
+        <div class="status-summary-text">
+          <span>Status da Eleição</span>
+          <strong><%= election.status === 'open' ? 'Aberta (Em Votação)' : (election.status === 'closed' ? 'Encerrada' : 'Em Rascunho / Configuração') %></strong>
+        </div>
+      </div>
+
+      <div class="status-summary-item">
+        <div class="status-icon-box" style="background:#eff6ff; color:#2563eb;">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="status-summary-text">
+          <span>Candidatos Registrados</span>
+          <strong><%= (election.candidates) ? election.candidates.length : 0 %> Candidatos</strong>
+        </div>
+      </div>
+
+      <div class="status-summary-item">
+        <div class="status-icon-box" style="background:#f3e8ff; color:#7c3aed;">
+          <i class="fas fa-check-to-slot"></i>
+        </div>
+        <div class="status-summary-text">
+          <span>Votos Criptografados</span>
+          <strong><%= (election.encrypted_votes) ? election.encrypted_votes.length : 0 %> Votos (Lacrados)</strong>
+        </div>
+      </div>
+
+      <div class="status-actions-right">
+        <% if (election.status === 'draft') { %>
+          <button type="button" class="btn-admin btn-admin-green" onclick="iniciarEleicao()">
+            <i class="fas fa-play"></i> Iniciar Eleição
+          </button>
+        <% } else if (election.status === 'open') { %>
+          <button type="button" class="btn-admin btn-admin-red" onclick="abrirModalEncerramento()">
+            <i class="fas fa-lock"></i> Encerrar Votação (Autoridades)
+          </button>
+        <% } else { %>
+          <button type="button" class="btn-top-link" onclick="reiniciarEleicaoNova()">
+            <i class="fas fa-rotate-left"></i> Zerar &amp; Nova Eleição
+          </button>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Grid -->
+    <div class="admin-grid">
+
+      <!-- CARD 1: Configuração Geral e Autoridades -->
+      <div class="admin-card">
+        <h2><i class="fas fa-sliders"></i> Parâmetros da Eleição</h2>
+
+        <form id="formConfig" onsubmit="return salvarConfiguracao(event)">
+          <div class="form-group">
+            <label for="confTitulo">Título Oficial da Eleição</label>
+            <input type="text" id="confTitulo" value="<%= election.config.titulo || '' %>" required placeholder="Ex.: Eleições CIPA 2026/2027">
+          </div>
+
+          <div class="form-group">
+            <label for="confDescricao">Mensagem / Descrição Institucional</label>
+            <textarea id="confDescricao" rows="2"><%= election.config.descricao || '' %></textarea>
+          </div>
+
+          <div class="form-row-2col">
+            <div class="form-group">
+              <label for="confDataInicio">Data Início</label>
+              <input type="date" id="confDataInicio" value="<%= election.config.data_inicio || '' %>" required>
+            </div>
+            <div class="form-group">
+              <label for="confHoraInicio">Hora Início</label>
+              <input type="time" id="confHoraInicio" value="<%= election.config.hora_inicio || '08:00' %>" required>
+            </div>
+          </div>
+
+          <div class="form-row-2col">
+            <div class="form-group">
+              <label for="confDataFim">Data Término</label>
+              <input type="date" id="confDataFim" value="<%= election.config.data_fim || '' %>" required>
+            </div>
+            <div class="form-group">
+              <label for="confHoraFim">Hora Término</label>
+              <input type="time" id="confHoraFim" value="<%= election.config.hora_fim || '18:00' %>" required>
+            </div>
+          </div>
+
+          <!-- Authority 1: Técnico de Segurança do Trabalho -->
+          <div class="form-group">
+            <label><i class="fas fa-shield-virus" style="color:var(--cipa-green);"></i> Autoridade 1: Técnico(a) de Segurança do Trabalho (SESMT)</label>
+            <input type="text" id="inputBuscaTec" placeholder="Buscar no AD por nome ou usuário..." oninput="buscarUsuarioAD('tec', this.value)">
+            <div class="autocomplete-results" id="resultsTec"></div>
+            <input type="hidden" id="confTecUsername" value="<%= (election.config.tec_seguranca && election.config.tec_seguranca.username) ? election.config.tec_seguranca.username : '' %>">
+            <input type="hidden" id="confTecNome" value="<%= (election.config.tec_seguranca && election.config.tec_seguranca.nome) ? election.config.tec_seguranca.nome : '' %>">
+            <input type="hidden" id="confTecSetor" value="<%= (election.config.tec_seguranca && election.config.tec_seguranca.setor) ? election.config.tec_seguranca.setor : 'SESMT' %>">
+
+            <div class="authority-capsule" id="capsuleTec">
+              <div class="authority-info-text">
+                <strong id="displayTecNome"><%= (election.config.tec_seguranca && election.config.tec_seguranca.nome) ? election.config.tec_seguranca.nome : 'Não vinculado' %></strong>
+                <span id="displayTecMeta"><%= (election.config.tec_seguranca && election.config.tec_seguranca.username) ? ('@' + election.config.tec_seguranca.username + ' · ' + election.config.tec_seguranca.setor) : 'Selecione pelo AD acima' %></span>
+              </div>
+              <i class="fas fa-circle-check" style="color:var(--cipa-green);"></i>
+            </div>
+          </div>
+
+          <!-- Authority 2: Diretor Geral -->
+          <div class="form-group">
+            <label><i class="fas fa-user-tie" style="color:#2563eb;"></i> Autoridade 2: Diretor(a) Geral da Unidade</label>
+            <input type="text" id="inputBuscaDir" placeholder="Buscar no AD por nome ou usuário..." oninput="buscarUsuarioAD('dir', this.value)">
+            <div class="autocomplete-results" id="resultsDir"></div>
+            <input type="hidden" id="confDirUsername" value="<%= (election.config.diretor_geral && election.config.diretor_geral.username) ? election.config.diretor_geral.username : '' %>">
+            <input type="hidden" id="confDirNome" value="<%= (election.config.diretor_geral && election.config.diretor_geral.nome) ? election.config.diretor_geral.nome : '' %>">
+            <input type="hidden" id="confDirSetor" value="<%= (election.config.diretor_geral && election.config.diretor_geral.setor) ? election.config.diretor_geral.setor : 'Diretoria' %>">
+
+            <div class="authority-capsule" id="capsuleDir">
+              <div class="authority-info-text">
+                <strong id="displayDirNome"><%= (election.config.diretor_geral && election.config.diretor_geral.nome) ? election.config.diretor_geral.nome : 'Não vinculado' %></strong>
+                <span id="displayDirMeta"><%= (election.config.diretor_geral && election.config.diretor_geral.username) ? ('@' + election.config.diretor_geral.username + ' · ' + election.config.diretor_geral.setor) : 'Selecione pelo AD acima' %></span>
+              </div>
+              <i class="fas fa-circle-check" style="color:#2563eb;"></i>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-admin btn-admin-green" style="width:100%; margin-top:8px;">
+            <i class="fas fa-floppy-disk"></i> Salvar Parâmetros
+          </button>
+        </form>
+      </div>
+
+      <!-- CARD 2: Cadastro de Participantes (Candidatos) -->
+      <div class="admin-card">
+        <h2><i class="fas fa-user-plus"></i> Cadastrar Participante (Candidato)</h2>
+
+        <form id="formCandidato" onsubmit="return cadastrarCandidato(event)">
+          <div class="form-group">
+            <label for="candBuscaAD">Buscar Colaborador no Active Directory</label>
+            <input type="text" id="candBuscaAD" placeholder="Ex.: felipe.picanco ou nome..." oninput="buscarUsuarioAD('cand', this.value)" autocomplete="off">
+            <div class="autocomplete-results" id="resultsCand"></div>
+          </div>
+
+          <div class="form-row-2col">
+            <div class="form-group">
+              <label for="candNome">Nome Completo</label>
+              <input type="text" id="candNome" placeholder="Nome do colaborador" required>
+            </div>
+            <div class="form-group">
+              <label for="candNumero">Número da Chapa</label>
+              <input type="text" id="candNumero" placeholder="Ex.: 10, 12, 55" required style="font-weight:900;">
+            </div>
+          </div>
+
+          <div class="form-row-2col">
+            <div class="form-group">
+              <label for="candSetor">Setor / Departamento</label>
+              <input type="text" id="candSetor" placeholder="Ex.: Enfermagem / Pronto Atend." required>
+            </div>
+            <div class="form-group">
+              <label for="candUsername">Usuário de Rede (AD)</label>
+              <input type="text" id="candUsername" placeholder="username no AD" readonly style="background:#f1f5f9;">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="candFoto">Foto do Participante (Anexo)</label>
+            <input type="file" id="candFoto" accept="image/*" onchange="previewFoto(event)">
+          </div>
+
+          <div id="fotoPreviewContainer" style="display:none; margin-bottom:14px; text-align:center;">
+            <img id="imgPreview" src="" alt="Preview" style="width:70px; height:70px; border-radius:50%; object-fit:cover; border:2px solid var(--cipa-green);">
+          </div>
+
+          <button type="submit" class="btn-admin btn-admin-green" id="btnSalvarCand" style="width:100%;">
+            <i class="fas fa-user-check"></i> Cadastrar Participante na Eleição
+          </button>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- CARD 3: Tabela de Candidatos Registrados -->
+    <div class="candidates-list-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <h2 style="font-size:0.92rem; font-weight:800; text-transform:uppercase; color:var(--cipa-dark);"><i class="fas fa-list-check" style="color:var(--cipa-green);"></i> Candidatos Homologados (<%= election.candidates.length %>)</h2>
+        <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Participantes habilitados para votação</span>
+      </div>
+
+      <% if (election.candidates && election.candidates.length > 0) { %>
+        <table class="cand-table">
+          <thead>
+            <tr>
+              <th style="width:60px;">Foto</th>
+              <th style="width:90px;">Número</th>
+              <th>Nome Completo</th>
+              <th>Setor</th>
+              <th>Usuário AD</th>
+              <th style="text-align:right; width:80px;">Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% election.candidates.forEach(function(c) { %>
+              <tr>
+                <td>
+                  <div class="cand-avatar-sm">
+                    <% if (c.photoUrl) { %>
+                      <img src="<%= c.photoUrl %>" alt="<%= c.name %>">
+                    <% } else { %>
+                      <%= (c.name || '?')[0].toUpperCase() %>
+                    <% } %>
+                  </div>
+                </td>
+                <td><span class="cand-num-tag">Nº <%= c.number %></span></td>
+                <td><strong><%= c.name %></strong></td>
+                <td><%= c.sector %></td>
+                <td style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:#64748b;">@<%= c.username || '—' %></td>
+                <td style="text-align:right;">
+                  <% if (election.status !== 'open') { %>
+                    <button type="button" class="btn-del-cand" onclick="excluirCandidato('<%= c.id %>', '<%= c.name %>')" title="Remover Candidato">
+                      <i class="fas fa-trash-can"></i>
+                    </button>
+                  <% } else { %>
+                    <span style="font-size:0.72rem; color:#94a3b8;"><i class="fas fa-lock"></i> Lacrado</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% } else { %>
+        <div style="text-align:center; padding:32px 10px; color:var(--text-muted);">
+          <i class="fas fa-users-slash" style="font-size:2rem; opacity:0.3; margin-bottom:8px; display:block;"></i>
+          Nenhum participante cadastrado ainda. Utilize o formulário acima para adicionar candidatos.
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+
+  <!-- MODAL: ENCERRAMENTO AUTORIZADO (TÉC DE SEGURANÇA OU DIRETOR GERAL) -->
+  <div class="modal-overlay" id="modalEncerramento">
+    <div class="modal-box-admin">
+      <div class="modal-authority-badge">
+        <i class="fas fa-key"></i>
+      </div>
+      <h3>Encerramento da Urna CIPA</h3>
+      <p class="desc">A votação só pode ser finalizada e apurada com a autenticação de senha do(a) Técnico(a) de Segurança do Trabalho ou do(a) Diretor(a) Geral.</p>
+
+      <div class="modal-security-rule">
+        <i class="fas fa-shield-halved"></i> <strong>Autoridades Habilitadas:</strong><br>
+        • <%= (election.config.tec_seguranca && election.config.tec_seguranca.nome) ? election.config.tec_seguranca.nome : 'Técnico(a) de Segurança' %><br>
+        • <%= (election.config.diretor_geral && election.config.diretor_geral.nome) ? election.config.diretor_geral.nome : 'Diretoria Geral' %>
+      </div>
+
+      <form id="formEncerramento" onsubmit="return autorizarEncerramento(event)">
+        <div class="form-group">
+          <label for="authUsername">Usuário de Rede da Autoridade</label>
+          <input type="text" id="authUsername" placeholder="Ex.: maria.silva ou diretor" required autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label for="authPassword">Senha de Rede (Active Directory)</label>
+          <input type="password" id="authPassword" placeholder="Senha do computador" required autocomplete="current-password">
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px;">
+          <button type="button" class="btn-admin" style="background:#f1f5f9; color:#475569;" onclick="fecharModalEncerramento()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn-admin btn-admin-red" id="btnConfirmarEncerramento">
+            <i class="fas fa-lock"></i> Encerrar e Apurar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Live AD Search for Candidates & Authorities
+    let debounceTimer = null;
+    function buscarUsuarioAD(target, q) {
+      clearTimeout(debounceTimer);
+      const resBox = document.getElementById(target === 'tec' ? 'resultsTec' : (target === 'dir' ? 'resultsDir' : 'resultsCand'));
+
+      if (!q || q.trim().length < 2) {
+        resBox.style.display = 'none';
+        return;
+      }
+
+      debounceTimer = setTimeout(() => {
+        fetch('/cipa/api/search-ad-users?q=' + encodeURIComponent(q.trim()))
+          .then(res => res.json())
+          .then(users => {
+            if (!users || users.length === 0) {
+              resBox.innerHTML = '<div style="padding:10px; font-size:0.78rem; color:#94a3b8; text-align:center;">Nenhum colaborador encontrado no AD.</div>';
+              resBox.style.display = 'block';
+              return;
+            }
+
+            let html = '';
+            users.forEach(u => {
+              const uJson = JSON.stringify(u).replace(/"/g, '&quot;');
+              html += `<div class="autocomplete-item" onclick="selecionarUsuarioAD('${target}', ${uJson})">
+                <div class="autocomplete-name">${u.fullName || u.username}</div>
+                <div class="autocomplete-meta">@${u.username} · ${u.department || 'HRMJ'}</div>
+              </div>`;
+            });
+            resBox.innerHTML = html;
+            resBox.style.display = 'block';
+          })
+          .catch(() => {
+            resBox.style.display = 'none';
+          });
+      }, 250);
+    }
+
+    function selecionarUsuarioAD(target, user) {
+      if (target === 'cand') {
+        document.getElementById('candNome').value = user.fullName || user.username;
+        document.getElementById('candUsername').value = user.username;
+        document.getElementById('candSetor').value = user.department || 'Geral';
+        document.getElementById('candBuscaAD').value = user.fullName || user.username;
+        document.getElementById('resultsCand').style.display = 'none';
+        document.getElementById('candNumero').focus();
+      } else if (target === 'tec') {
+        document.getElementById('confTecUsername').value = user.username;
+        document.getElementById('confTecNome').value = user.fullName || user.username;
+        document.getElementById('confTecSetor').value = user.department || 'SESMT';
+        document.getElementById('displayTecNome').textContent = user.fullName || user.username;
+        document.getElementById('displayTecMeta').textContent = '@' + user.username + ' · ' + (user.department || 'SESMT');
+        document.getElementById('inputBuscaTec').value = '';
+        document.getElementById('resultsTec').style.display = 'none';
+      } else if (target === 'dir') {
+        document.getElementById('confDirUsername').value = user.username;
+        document.getElementById('confDirNome').value = user.fullName || user.username;
+        document.getElementById('confDirSetor').value = user.department || 'Diretoria';
+        document.getElementById('displayDirNome').textContent = user.fullName || user.username;
+        document.getElementById('displayDirMeta').textContent = '@' + user.username + ' · ' + (user.department || 'Diretoria');
+        document.getElementById('inputBuscaDir').value = '';
+        document.getElementById('resultsDir').style.display = 'none';
+      }
+    }
+
+    function previewFoto(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          document.getElementById('imgPreview').src = evt.target.result;
+          document.getElementById('fotoPreviewContainer').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function cadastrarCandidato(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSalvarCand');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cadastrando...';
+
+      const form = new FormData();
+      form.append('name', document.getElementById('candNome').value);
+      form.append('username', document.getElementById('candUsername').value);
+      form.append('number', document.getElementById('candNumero').value);
+      form.append('sector', document.getElementById('candSetor').value);
+
+      const fotoInput = document.getElementById('candFoto');
+      if (fotoInput.files && fotoInput.files[0]) {
+        form.append('foto', fotoInput.files[0]);
+      }
+
+      fetch('/cipa/ti/cadastrar-candidato', {
+        method: 'POST',
+        body: form
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          alert('Candidato cadastrado com sucesso!');
+          window.location.reload();
+        } else {
+          alert(data.error || 'Erro ao cadastrar candidato.');
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-user-check"></i> Cadastrar Participante na Eleição';
+        }
+      })
+      .catch(() => {
+        alert('Erro ao enviar dados do candidato.');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-user-check"></i> Cadastrar Participante na Eleição';
+      });
+    }
+
+    function excluirCandidato(id, name) {
+      if (!confirm(`Deseja realmente remover o candidato ${name}?`)) return;
+      fetch('/cipa/ti/excluir-candidato', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ candidateId: id })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) window.location.reload();
+        else alert(data.error || 'Erro ao remover candidato.');
+      });
+    }
+
+    function salvarConfiguracao(e) {
+      e.preventDefault();
+      const payload = {
+        titulo: document.getElementById('confTitulo').value,
+        descricao: document.getElementById('confDescricao').value,
+        data_inicio: document.getElementById('confDataInicio').value,
+        hora_inicio: document.getElementById('confHoraInicio').value,
+        data_fim: document.getElementById('confDataFim').value,
+        hora_fim: document.getElementById('confHoraFim').value,
+        tec_seguranca: {
+          username: document.getElementById('confTecUsername').value,
+          nome: document.getElementById('confTecNome').value,
+          setor: document.getElementById('confTecSetor').value
+        },
+        diretor_geral: {
+          username: document.getElementById('confDirUsername').value,
+          nome: document.getElementById('confDirNome').value,
+          setor: document.getElementById('confDirSetor').value
+        }
+      };
+
+      fetch('/cipa/ti/salvar-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) alert('Parâmetros da eleição salvos com sucesso!');
+        else alert(data.error || 'Erro ao salvar parâmetros.');
+      });
+    }
+
+    function iniciarEleicao() {
+      if (!confirm('Deseja iniciar a Eleição CIPA agora? A partir deste momento os colaboradores poderão votar.')) return;
+      fetch('/cipa/ti/iniciar', { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) window.location.reload();
+          else alert(data.error || 'Erro ao iniciar eleição.');
+        });
+    }
+
+    function abrirModalEncerramento() {
+      document.getElementById('modalEncerramento').classList.add('active');
+      document.getElementById('authUsername').focus();
+    }
+
+    function fecharModalEncerramento() {
+      document.getElementById('modalEncerramento').classList.remove('active');
+    }
+
+    function autorizarEncerramento(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnConfirmarEncerramento');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Autenticando...';
+
+      const payload = {
+        username: document.getElementById('authUsername').value,
+        password: document.getElementById('authPassword').value
+      };
+
+      fetch('/cipa/ti/encerrar-autorizado', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          alert('Eleição encerrada com sucesso pelas autoridades!\nRedirecionando para a ata oficial de resultados.');
+          window.location.href = data.redirect || '/cipa/resultado';
+        } else {
+          alert(data.error || 'Autenticação de encerramento recusada.');
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-lock"></i> Encerrar e Apurar';
+        }
+      })
+      .catch(() => {
+        alert('Falha de conexão com o controlador de domínio.');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-lock"></i> Encerrar e Apurar';
+      });
+    }
+
+    function reiniciarEleicaoNova() {
+      if (!confirm('ATENÇÃO: Deseja zerar os votos e iniciar uma nova gestão de eleição? Essa ação é irreversível.')) return;
+      fetch('/cipa/ti/resetar', { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) window.location.reload();
+          else alert(data.error || 'Erro ao reiniciar.');
+        });
+    }
+  </script>
+</body>
+</html>

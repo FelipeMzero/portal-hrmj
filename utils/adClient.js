@@ -1,11 +1,14 @@
 const ldap = require('ldapjs');
 
-// Active Directory Domain Controllers in priority order (10.172.0.25 primário)
-const DEFAULT_SERVERS = ['10.172.0.25', '10.172.0.28'];
+// Active Directory Domain Controllers in priority order (10.172.0.25 primário, 26.86.204.190 reserva)
+const DEFAULT_SERVERS = ['10.172.0.25', '10.172.0.28', '26.86.204.190'];
 const envServers = (process.env.AD_SERVERS || process.env.AD_SERVER || '')
   .split(',')
   .map(s => s.trim())
   .filter(s => s && s !== '10.172.0.6' && s !== '10.172.0.27');
+if (process.env.AD_SERVER_FALLBACK) {
+  envServers.push(process.env.AD_SERVER_FALLBACK.trim());
+}
 
 const AD_SERVERS = Array.from(new Set([...envServers, ...DEFAULT_SERVERS]));
 

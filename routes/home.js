@@ -12,6 +12,7 @@ const assistenteTi = require('../utils/assistenteTi');
 const ramaisManager = require('../utils/ramaisManager');
 const campanhasManager = require('../utils/campanhasManager');
 const noticiasScraper = require('../utils/noticiasScraper');
+const cipaManager = require('../utils/cipaManager');
 const https = require('https');
 const http = require('http');
 
@@ -100,340 +101,491 @@ const PORTAL_CARDS_PATH = path.join(DATA_DIR, 'portal_cards.json');
 
 const DEFAULT_PORTAL_CARDS = [
   {
-    id: 'sistema-glpi',
-    slug: 'glpi',
-    nome: 'Chamados de TI',
-    descricao: 'Abertura e acompanhamento de chamados e suporte de TI.',
-    categoria: 'Suporte de TI',
-    url: 'http://glpi.hrmj.pa.org',
-    icone: 'TicketCheck',
-    cor: 'blue',
-    keywords: 'chamados, suporte, glpi, ti, computador, impressora',
-    tipo_alvo: '_blank',
+    id: "card-cipa",
+    slug: "cipa",
+    nome: "Eleições CIPA",
+    descricao: "Portal oficial de votação da CIPA. Exerça seu voto com sigilo e segurança digital.",
+    categoria: "Apoio & Geral",
+    url: "/cipa",
+    icone: "fas fa-check-to-slot",
+    cor: "green",
+    keywords: "cipa, eleicao, votacao, candidatos, seguranca do trabalho, voto",
+    tipo_alvo: "_self",
     ordem: 0,
     status: 'Ativo',
     ativo: true
   },
   {
-    id: 'sistema-sa',
-    slug: 'suite-sa',
-    nome: 'Suite SA',
-    descricao: 'Módulo de gestão estratégica e indicadores administrativos.',
-    categoria: 'Administrativos',
-    url: 'http://10.0.10.183:8080/sa',
-    icone: 'BriefcaseBusiness',
-    cor: 'purple',
-    keywords: 'sa, suite sa, administracao, gestao, indicadores',
-    tipo_alvo: '_blank',
+    id: "card-contracheque-online",
+    slug: "contracheque-online",
+    nome: "Contracheque Online",
+    descricao: "Emissão de holerites, informes de rendimentos e comprovantes de pagamento.",
+    categoria: "Administrativo",
+    url: "https://extranetrh.com/",
+    icone: "fas fa-receipt",
+    cor: "blue",
+    keywords: "contracheque online   administrativo sistemas e acesso rápido",
+    tipo_alvo: "_blank",
     ordem: 1,
     status: 'Ativo',
     ativo: true
   },
   {
-    id: 'sistema-tasy',
-    slug: 'tasy',
-    nome: 'Tasy Hospitalar',
-    descricao: 'Prontuário eletrônico do paciente, prescrição médica e evolução clínica.',
-    categoria: 'Assistenciais',
-    url: 'https://tasy.sistemasims.org.br/',
-    icone: 'Globe',
-    cor: 'green',
-    keywords: 'tasy, prontuario, prescricao, paciente, evolucao',
-    tipo_alvo: '_blank',
+    id: "card-avaliacao-de-reacao-hrmj",
+    slug: "avaliacao-de-reacao-hrmj",
+    nome: "Avaliação de Reação - HRMJ",
+    descricao: "Formulário de avaliação institucional dos treinamentos e eventos.",
+    categoria: "Qualidade & NQSP",
+    url: "https://forms.office.com/pages/responsepage.aspx?id=gsJ8IhP2ok6XjZ5-lsJuXlWFTwgvynBPv-v7NdVxGLtUMURLUUVJVDBBMUZEREk0SVNMOUszRUpFMC4u&origin=QRCode&route=shorturl",
+    icone: "fas fa-clipboard-question",
+    cor: "blue",
+    keywords: "avaliação de reação - hrmj   qualidade & nqsp sistemas e acesso rápido",
+    tipo_alvo: "_blank",
     ordem: 2,
     status: 'Ativo',
     ativo: true
   },
   {
-    id: 'sistema-docs',
-    slug: 'documentos-institucionais',
-    nome: 'Documentos Institucionais',
-    descricao: 'Normas, protocolos assistenciais, POPs e fluxos do NQSP.',
-    categoria: 'Qualidade',
-    url: '/documentos',
-    icone: 'FolderGit2',
-    cor: 'amber',
-    keywords: 'pops, normas, protocolos, qualidade, nqsp',
-    tipo_alvo: '_self',
+    id: "card-checklist-de-seguranca-do-paciente",
+    slug: "checklist-de-seguranca-do-paciente",
+    nome: "Checklist de Segurança do Paciente",
+    descricao: "Auditoria clínica diária das metas internacionais de segurança do paciente.",
+    categoria: "Assistencial",
+    url: "/checklist",
+    icone: "fas fa-shield-heart",
+    cor: "blue",
+    keywords: "checklist de segurança do paciente   assistencial sistemas e acesso rápido",
+    tipo_alvo: "_self",
     ordem: 3,
     status: 'Ativo',
     ativo: true
   },
   {
-    id: 'sistema-cardapio',
-    slug: 'cardapio-refeitorio',
-    nome: 'Cardápio de Hoje',
-    descricao: 'Consulta das refeições diárias e cardápio semanal do refeitório.',
-    categoria: 'Apoio',
-    url: 'javascript:abrirCardapio()',
-    icone: 'UtensilsCrossed',
-    cor: 'red',
-    keywords: 'almoco, jantar, refeicao, comida, refeitório, snd',
-    tipo_alvo: '_self',
+    id: "card-trilha-da-seguranca-do-paciente",
+    slug: "trilha-da-seguranca-do-paciente",
+    nome: "Trilha da Segurança do Paciente",
+    descricao: "Gamificação educativa sobre protocolos e segurança clínica da OMS.",
+    categoria: "Assistencial",
+    url: "/trilha",
+    icone: "fas fa-gamepad",
+    cor: "blue",
+    keywords: "trilha da segurança do paciente   assistencial sistemas e acesso rápido",
+    tipo_alvo: "_self",
     ordem: 4,
     status: 'Ativo',
     ativo: true
   },
   {
-    id: 'sistema-informativos',
-    slug: 'informativos',
-    nome: 'Informativos & Avisos',
-    descricao: 'Mural oficial de avisos institucionais, campanhas e comunicados do HRMJ.',
-    categoria: 'Apoio',
-    url: 'javascript:abrirImagemTreinamento()',
-    icone: 'fas fa-bullhorn',
-    cor: 'amber',
-    keywords: 'informativos, avisos, comunicados, mural, nep, treinamento, informaticos, noticias',
-    tipo_alvo: '_self',
+    id: "card-quiz-de-seguranca-do-paciente",
+    slug: "quiz-de-seguranca-do-paciente",
+    nome: "Quiz de Segurança do Paciente",
+    descricao: "Simulador Beira-Leito e LGPD: Checagem dos 5 Certos, apoio à decisão clínica e proteção de dados.",
+    categoria: "Assistencial",
+    url: "/quiz-seguranca",
+    icone: "fas fa-laptop-medical",
+    cor: "blue",
+    keywords: "quiz de segurança do paciente simulador beira-leito e lgpd: checagem dos 5 certos, apoio à decisão clínica e proteção de dados. quiz, seguranca do paciente, beira leito, lgpd, simulador, jogo, ti assistencial sistemas e acesso rápido",
+    tipo_alvo: "_self",
     ordem: 5,
     status: 'Ativo',
     ativo: true
   },
   {
-    id: 'sistema-huddle',
-    slug: 'safety-huddle',
-    nome: 'Safety Huddle',
-    descricao: 'Registro diário de presença e alinhamento assistencial das lideranças.',
-    categoria: 'Assistenciais',
-    url: '/huddle',
-    icone: 'ShieldAlert',
-    cor: 'blue',
-    keywords: 'huddle, seguranca do paciente, liderancas, presenca',
-    tipo_alvo: '_self',
-    ordem: 5,
+    id: "card-relogio-de-ponto",
+    slug: "relogio-de-ponto",
+    nome: "Relógio de Ponto",
+    descricao: "Acesso ao espelho de ponto eletrônico, batidas e registros de jornada RHID.",
+    categoria: "Administrativo",
+    url: "https://www.rhid.com.br/v2/#/login",
+    icone: "fas fa-user-clock",
+    cor: "blue",
+    keywords: "relógio de ponto   administrativo sistemas e acesso rápido",
+    tipo_alvo: "_blank",
+    ordem: 6,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-glpi-interno",
+    slug: "glpi-interno",
+    nome: "GLPI Interno",
+    descricao: "Abertura e acompanhamento de chamados e suporte técnico de TI.",
+    categoria: "Suporte & TI",
+    url: "http://glpi.hrmj.pa.org",
+    icone: "fas fa-headset",
+    cor: "blue",
+    keywords: "glpi interno   suporte & ti sistemas e acesso rápido",
+    tipo_alvo: "_blank",
+    ordem: 7,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-ser-nir",
+    slug: "ser-nir",
+    nome: "Ser - NIR",
+    descricao: "Sistema Estadual de Regulação e gerenciamento de leitos do Pará.",
+    categoria: "Apoio & Geral",
+    url: "https://para.regulacaosaude.com.br/ser/",
+    icone: "fas fa-bed-pulse",
+    cor: "blue",
+    keywords: "ser - nir   apoio & geral sistemas e acesso rápido",
+    tipo_alvo: "_blank",
+    ordem: 8,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-autentique",
+    slug: "autentique",
+    nome: "Autentique",
+    descricao: "Assinatura digital de contratos, termos e documentos institucionais.",
+    categoria: "Administrativo",
+    url: "https://painel.autentique.com.br/",
+    icone: "fas fa-file-signature",
+    cor: "blue",
+    keywords: "autentique   administrativo sistemas e acesso rápido",
+    tipo_alvo: "_blank",
+    ordem: 9,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-tasy",
+    slug: "tasy",
+    nome: "Tasy",
+    descricao: "Prontuário eletrônico do paciente, prescrição médica e evolução clínica.",
+    categoria: "Assistencial",
+    url: "https://tasy.sistemasims.org.br/",
+    icone: "fas fa-hospital-user",
+    cor: "blue",
+    keywords: "tasy   assistencial sistemas e acesso rápido",
+    tipo_alvo: "_blank",
+    ordem: 10,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-laudos-mobilemed",
+    slug: "laudos-mobilemed",
+    nome: "Laudos Mobilemed",
+    descricao: "Visualização e emissão de laudos de telemedicina e diagnóstico por imagem.",
+    categoria: "Assistencial",
+    url: "https://laudos.mobilemed.com.br",
+    icone: "fas fa-x-ray",
+    cor: "blue",
+    keywords: "laudos mobilemed   assistencial sistemas e acesso rápido",
+    tipo_alvo: "_blank",
+    ordem: 11,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-drg",
+    slug: "drg",
+    nome: "DRG",
+    descricao: "Gestão clínica, tempo de permanência e complexidade hospitalar.",
+    categoria: "Qualidade & NQSP",
+    url: "https://sigclinic.sigquali.com.br/qualidade/inicial.do",
+    icone: "fas fa-chart-pie",
+    cor: "blue",
+    keywords: "drg   qualidade & nqsp sistemas e acesso rápido",
+    tipo_alvo: "_blank",
+    ordem: 12,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-neovero",
+    slug: "neovero",
+    nome: "Neovero",
+    descricao: "Gestão e manutenção do parque de equipamentos da Engenharia Clínica.",
+    categoria: "Apoio & Geral",
+    url: "https://orbis.neovero.com/login",
+    icone: "fas fa-microchip",
+    cor: "blue",
+    keywords: "neovero   apoio & geral sistemas e acesso rápido",
+    tipo_alvo: "_blank",
+    ordem: 13,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-outlook",
+    slug: "outlook",
+    nome: "Outlook",
+    descricao: "Acesso corporativo ao e-mail institucional e calendário Microsoft 365.",
+    categoria: "Administrativo",
+    url: "https://outlook.office.com/mail/",
+    icone: "fas fa-envelope-open-text",
+    cor: "blue",
+    keywords: "outlook   administrativo sistemas e acesso rápido",
+    tipo_alvo: "_blank",
+    ordem: 14,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-reserva-auditorio-recepcao-pa-e-in-loco",
+    slug: "reserva-auditorio-recepcao-pa-e-in-loco",
+    nome: "Reserva Auditório, Recepção PA e In Loco",
+    descricao: "Agendamento de reuniões, treinamentos e eventos no auditório e salas.",
+    categoria: "Administrativo",
+    url: "/auditorio",
+    icone: "fas fa-calendar-days",
+    cor: "blue",
+    keywords: "reserva auditório, recepção pa e in loco   administrativo sistemas e acesso rápido",
+    tipo_alvo: "_self",
+    ordem: 15,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-reserva-sala-de-reunioes-diretoria",
+    slug: "reserva-sala-de-reunioes-diretoria",
+    nome: "Reserva Sala de Reuniões Diretoria",
+    descricao: "Agendamento da sala de reuniões e conferências da Diretoria.",
+    categoria: "Administrativo",
+    url: "/diretoria",
+    icone: "fas fa-handshake",
+    cor: "blue",
+    keywords: "reserva sala de reuniões diretoria   administrativo sistemas e acesso rápido",
+    tipo_alvo: "_self",
+    ordem: 16,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-interact-nqsp",
+    slug: "interact-nqsp",
+    nome: "Interact NQSP",
+    descricao: "Gestão estratégica da qualidade, planos de ação e indicadores hospitalares.",
+    categoria: "Qualidade & NQSP",
+    url: "https://osimsbi.ddns.net:8443/sa/apps/cmn/LauncherLogin.jsp",
+    icone: "fas fa-award",
+    cor: "blue",
+    keywords: "interact nqsp   qualidade & nqsp sistemas e acesso rápido",
+    tipo_alvo: "_blank",
+    ordem: 17,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-dashboard-nqsp",
+    slug: "dashboard-nqsp",
+    nome: "Dashboard NQSP",
+    descricao: "Painel de indicadores de desempenho assistencial e metas de qualidade.",
+    categoria: "Qualidade & NQSP",
+    url: "/nqsp",
+    icone: "fas fa-chart-line",
+    cor: "blue",
+    keywords: "dashboard nqsp   qualidade & nqsp sistemas e acesso rápido",
+    tipo_alvo: "_self",
+    ordem: 18,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-ramais-internos",
+    slug: "ramais-internos",
+    nome: "Ramais Internos",
+    descricao: "Consulta rápida de telefonia e ramais dos setores do hospital.",
+    categoria: "Apoio & Geral",
+    url: "javascript:abrirTelefonia()",
+    icone: "fas fa-phone-volume",
+    cor: "blue",
+    keywords: "ramais internos   apoio & geral sistemas e acesso rápido",
+    tipo_alvo: "_self",
+    ordem: 19,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-presenca-safety-huddle",
+    slug: "presenca-safety-huddle",
+    nome: "Presença SAFETY HUDDLE",
+    descricao: "Registro diário de presença e alinhamento assistencial das lideranças.",
+    categoria: "Assistencial",
+    url: "/huddle",
+    icone: "fas fa-users-rays",
+    cor: "blue",
+    keywords: "presença safety huddle   assistencial sistemas e acesso rápido",
+    tipo_alvo: "_self",
+    ordem: 20,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-monitoramento-de-links",
+    slug: "monitoramento-de-links",
+    nome: "Monitoramento de Links",
+    descricao: "Status em tempo real de links de internet e comunicação de dados.",
+    categoria: "Suporte & TI",
+    url: "http://10.172.0.61:3001/status/hrmj",
+    icone: "fas fa-network-wired",
+    cor: "blue",
+    keywords: "monitoramento de links   suporte & ti sistemas e acesso rápido",
+    tipo_alvo: "_blank",
+    ordem: 21,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-sig-cme",
+    slug: "sig-cme",
+    nome: "SIG - CME",
+    descricao: "Rastreabilidade e controle do processamento de materiais esterilizados.",
+    categoria: "Assistencial",
+    url: "/cme",
+    icone: "fas fa-boxes-packing",
+    cor: "blue",
+    keywords: "sig - cme   assistencial sistemas e acesso rápido",
+    tipo_alvo: "_self",
+    ordem: 22,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-cadsus-web",
+    slug: "cadsus-web",
+    nome: "CADSUS Web",
+    descricao: "Cadastro Nacional de Usuários do SUS e emissão do Cartão Nacional de Saúde.",
+    categoria: "Assistencial",
+    url: "https://cadastro.saude.gov.br/operador/",
+    icone: "fas fa-address-card",
+    cor: "blue",
+    keywords: "cadsus web   assistencial sistemas e acesso rápido",
+    tipo_alvo: "_blank",
+    ordem: 23,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-glpi-externo",
+    slug: "glpi-externo",
+    nome: "GLPI Externo",
+    descricao: "Acesso externo à central de chamados e suporte de infraestrutura.",
+    categoria: "Acesso Externo",
+    url: "http://131.72.97.28:5500/front/central.php",
+    icone: "fas fa-headset",
+    cor: "blue",
+    keywords: "glpi externo   acesso externo acesso externo",
+    tipo_alvo: "_blank",
+    ordem: 24,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-videos-institucionais",
+    slug: "videos-institucionais",
+    nome: "Vídeos Institucionais",
+    descricao: "Galeria audiovisual com tutoriais, pronunciamentos e informativos em vídeo.",
+    categoria: "Suporte & TI",
+    url: "/videos",
+    icone: "fas fa-film",
+    cor: "blue",
+    keywords: "vídeos institucionais galeria audiovisual com tutoriais, pronunciamentos e informativos em vídeo. videos, comunicacao, institucional, tutoriais, informativos suporte & ti institucional",
+    tipo_alvo: "_self",
+    ordem: 25,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-informativos-avisos",
+    slug: "informativos-avisos",
+    nome: "Informativos & Avisos",
+    descricao: "Mural de comunicados oficiais, campanhas e avisos institucionais do HRMJ.",
+    categoria: "Apoio & Geral",
+    url: "javascript:abrirImagemTreinamento()",
+    icone: "fas fa-bullhorn",
+    cor: "blue",
+    keywords: "informativos & avisos mural de comunicados oficiais, campanhas e avisos institucionais do hrmj. informativos, avisos, comunicados, mural, nep, treinamento, informaticos, noticias apoio & geral apoio",
+    tipo_alvo: "_self",
+    ordem: 26,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "card-cardapio-de-hoje",
+    slug: "cardapio-de-hoje",
+    nome: "Cardápio de Hoje",
+    descricao: "Consulta das refeições diárias e cardápio semanal do refeitório.",
+    categoria: "Apoio & Geral",
+    url: "javascript:abrirCardapio()",
+    icone: "fas fa-utensils",
+    cor: "blue",
+    keywords: "cardápio de hoje consulta das refeições diárias e cardápio semanal do refeitório. almoco, jantar, refeicao, comida, refeitório, snd apoio & geral apoio",
+    tipo_alvo: "_self",
+    ordem: 27,
+    status: 'Ativo',
+    ativo: true
+  },
+  {
+    id: "sistema-docs",
+    slug: "documentos-institucionais",
+    nome: "Documentos Institucionais",
+    descricao: "Normas, protocolos assistenciais, POPs e fluxos do NQSP.",
+    categoria: "Qualidade & NQSP",
+    url: "/documentos",
+    icone: "fas fa-folder-open",
+    cor: "amber",
+    keywords: "documentos, normas, pops, protocolos, nqsp, qualidade",
+    tipo_alvo: "_self",
+    ordem: 28,
     status: 'Ativo',
     ativo: true
   }
 ];
-
 function getPortalCards() {
   let cards = dbAdapter.readJSON(PORTAL_CARDS_PATH, []);
   if (!Array.isArray(cards) || cards.length === 0) {
     cards = DEFAULT_PORTAL_CARDS;
     dbAdapter.writeJSON(PORTAL_CARDS_PATH, cards);
   } else {
-    // Sincronizar URLs oficiais e sistemas essenciais (Huddle, Trilha, Vídeos)
     let modified = false;
-    cards.forEach(c => {
-      if ((c.slug === 'glpi' || c.id === 'card-glpi-interno') && c.url) {
-        if (c.url !== 'http://glpi.hrmj.pa.org') {
-          c.url = 'http://glpi.hrmj.pa.org';
+
+    // Remover sistemas desativados/inexistentes (ex: Suite SA)
+    const initialLen = cards.length;
+    cards = cards.filter(c => c.id !== 'sistema-sa' && c.slug !== 'suite-sa' && c.nome !== 'Suite SA' && c.url !== 'http://10.0.10.183:8080/sa');
+    if (cards.length !== initialLen) {
+      modified = true;
+    }
+
+    // Sincronizar todos os sistemas essenciais e links do portal
+    DEFAULT_PORTAL_CARDS.forEach(defCard => {
+      const existing = cards.find(c => 
+        (defCard.id && c.id === defCard.id) ||
+        (defCard.slug && c.slug === defCard.slug) ||
+        (defCard.url && c.url === defCard.url) ||
+        (defCard.nome && c.nome && c.nome.toLowerCase().trim() === defCard.nome.toLowerCase().trim())
+      );
+      if (!existing) {
+        cards.push(defCard);
+        modified = true;
+      } else {
+        if (!existing.ativo || existing.status !== 'Ativo') {
+          existing.ativo = true;
+          existing.status = 'Ativo';
           modified = true;
         }
-      }
-      if ((c.slug === 'tasy' || c.id === 'card-tasy') && c.url) {
-        if (c.url !== 'https://tasy.sistemasims.org.br/') {
-          c.url = 'https://tasy.sistemasims.org.br/';
+        if (defCard.icone && (!existing.icone || !existing.icone.startsWith('fa'))) {
+          existing.icone = defCard.icone;
+          modified = true;
+        }
+        if (defCard.url && existing.url !== defCard.url && (defCard.url.startsWith('javascript:') || defCard.url === '/cipa' || defCard.url.includes('hrmj.pa.org') || defCard.url.includes('sistemasims.org.br'))) {
+          existing.url = defCard.url;
+          modified = true;
+        }
+        if (defCard.descricao && !existing.descricao) {
+          existing.descricao = defCard.descricao;
+          modified = true;
+        }
+        if (defCard.categoria && !existing.categoria) {
+          existing.categoria = defCard.categoria;
           modified = true;
         }
       }
     });
-
-    // Safety Huddle
-    const huddleCard = cards.find(c => c.url === '/huddle' || c.id === 'card-huddle' || c.slug === 'safety-huddle');
-    if (huddleCard) {
-      if (!huddleCard.ativo || huddleCard.status !== 'Ativo') {
-        huddleCard.ativo = true;
-        huddleCard.status = 'Ativo';
-        modified = true;
-      }
-      if (!huddleCard.icone || !huddleCard.icone.startsWith('fa')) {
-        huddleCard.icone = 'fas fa-shield-halved';
-        modified = true;
-      }
-    } else {
-      cards.push({
-        id: 'card-huddle',
-        slug: 'safety-huddle',
-        nome: 'Safety Huddle',
-        descricao: 'Registro diário de presença e alinhamento assistencial das lideranças.',
-        categoria: 'Assistenciais',
-        url: '/huddle',
-        icone: 'fas fa-shield-halved',
-        cor: 'blue',
-        keywords: 'huddle, seguranca do paciente, liderancas, presenca',
-        tipo_alvo: '_self',
-        ordem: 6,
-        status: 'Ativo',
-        ativo: true
-      });
-      modified = true;
-    }
-
-    // Quiz de Segurança do Paciente (Simulador Beira-Leito & LGPD)
-    const quizCard = cards.find(c => c.url === '/quiz-seguranca' || c.id === 'card-quiz-seguranca' || c.slug === 'quiz-seguranca');
-    if (quizCard) {
-      if (!quizCard.ativo || quizCard.status !== 'Ativo') {
-        quizCard.ativo = true;
-        quizCard.status = 'Ativo';
-        modified = true;
-      }
-      if (!quizCard.icone || !quizCard.icone.startsWith('fa')) {
-        quizCard.icone = 'fas fa-laptop-medical';
-        modified = true;
-      }
-      if (quizCard.nome !== 'Quiz de Segurança do Paciente') {
-        quizCard.nome = 'Quiz de Segurança do Paciente';
-        modified = true;
-      }
-      if (quizCard.url !== '/quiz-seguranca') {
-        quizCard.url = '/quiz-seguranca';
-        modified = true;
-      }
-    } else {
-      cards.push({
-        id: 'card-quiz-seguranca',
-        slug: 'quiz-seguranca',
-        nome: 'Quiz de Segurança do Paciente',
-        descricao: 'Simulador Beira-Leito e LGPD: Checagem dos 5 Certos, apoio à decisão clínica e proteção de dados.',
-        categoria: 'Assistenciais',
-        url: '/quiz-seguranca',
-        icone: 'fas fa-laptop-medical',
-        cor: 'teal',
-        keywords: 'quiz, seguranca do paciente, beira leito, lgpd, simulador, jogo, ti',
-        tipo_alvo: '_self',
-        ordem: 5,
-        status: 'Ativo',
-        ativo: true
-      });
-      modified = true;
-    }
-
-    // Trilha da Segurança do Paciente
-    const trilhaCard = cards.find(c => c.url === '/trilha' || c.id === 'card-trilha-seguranca');
-    if (trilhaCard) {
-      if (!trilhaCard.ativo || trilhaCard.status !== 'Ativo') {
-        trilhaCard.ativo = true;
-        trilhaCard.status = 'Ativo';
-        modified = true;
-      }
-      if (!trilhaCard.icone || !trilhaCard.icone.startsWith('fa')) {
-        trilhaCard.icone = 'fas fa-gamepad';
-        modified = true;
-      }
-    } else {
-      cards.push({
-        id: 'card-trilha-seguranca',
-        slug: 'trilha-seguranca',
-        nome: 'Trilha da Segurança do Paciente',
-        descricao: 'Desafios educativos e auditoria clínica das metas de segurança do paciente.',
-        categoria: 'Assistenciais',
-        url: '/trilha',
-        icone: 'fas fa-gamepad',
-        cor: 'green',
-        keywords: 'trilha, seguranca do paciente, jogo, desafio, metas',
-        tipo_alvo: '_self',
-        ordem: 7,
-        status: 'Ativo',
-        ativo: true
-      });
-      modified = true;
-    }
-
-    // Vídeos Institucionais
-    const videosCard = cards.find(c => c.url === '/videos' || c.id === 'card-videos');
-    if (videosCard) {
-      if (!videosCard.ativo || videosCard.status !== 'Ativo') {
-        videosCard.ativo = true;
-        videosCard.status = 'Ativo';
-        modified = true;
-      }
-      if (!videosCard.icone || !videosCard.icone.startsWith('fa')) {
-        videosCard.icone = 'fas fa-film';
-        modified = true;
-      }
-    } else {
-      cards.push({
-        id: 'card-videos',
-        slug: 'videos-institucionais',
-        nome: 'Vídeos Institucionais',
-        descricao: 'Galeria audiovisual com tutoriais, pronunciamentos e informativos em vídeo.',
-        categoria: 'Institucional',
-        url: '/videos',
-        icone: 'fas fa-film',
-        cor: 'red',
-        keywords: 'videos, comunicacao, institucional, tutoriais, informativos',
-        tipo_alvo: '_self',
-        ordem: 8,
-        status: 'Ativo',
-        ativo: true
-      });
-      modified = true;
-    }
-
-    // Informativos & Avisos Institucionais
-    const informativosCard = cards.find(c => c.url === 'javascript:abrirImagemTreinamento()' || c.id === 'card-informativos' || c.id === 'sistema-informativos' || c.slug === 'informativos');
-    if (informativosCard) {
-      if (!informativosCard.ativo || informativosCard.status !== 'Ativo') {
-        informativosCard.ativo = true;
-        informativosCard.status = 'Ativo';
-        modified = true;
-      }
-      if (informativosCard.url !== 'javascript:abrirImagemTreinamento()') {
-        informativosCard.url = 'javascript:abrirImagemTreinamento()';
-        modified = true;
-      }
-      if (!informativosCard.icone || !informativosCard.icone.startsWith('fa')) {
-        informativosCard.icone = 'fas fa-bullhorn';
-        modified = true;
-      }
-      if (!informativosCard.keywords || !informativosCard.keywords.includes('informaticos')) {
-        informativosCard.keywords = 'informativos, avisos, comunicados, mural, nep, treinamento, informaticos, noticias';
-        modified = true;
-      }
-    } else {
-      cards.push({
-        id: 'card-informativos',
-        slug: 'informativos',
-        nome: 'Informativos & Avisos',
-        descricao: 'Mural de comunicados oficiais, campanhas e avisos institucionais do HRMJ.',
-        categoria: 'Apoio',
-        url: 'javascript:abrirImagemTreinamento()',
-        icone: 'fas fa-bullhorn',
-        cor: 'amber',
-        keywords: 'informativos, avisos, comunicados, mural, nep, treinamento, informaticos, noticias',
-        tipo_alvo: '_self',
-        ordem: 9,
-        status: 'Ativo',
-        ativo: true
-      });
-      modified = true;
-    }
-
-    // Cardápio de Hoje
-    const cardapioCard = cards.find(c => c.url === 'javascript:abrirCardapio()' || c.id === 'sistema-cardapio' || c.id === 'card-cardapio' || c.slug === 'cardapio-refeitorio');
-    if (cardapioCard) {
-      if (!cardapioCard.ativo || cardapioCard.status !== 'Ativo') {
-        cardapioCard.ativo = true;
-        cardapioCard.status = 'Ativo';
-        modified = true;
-      }
-      if (cardapioCard.url !== 'javascript:abrirCardapio()') {
-        cardapioCard.url = 'javascript:abrirCardapio()';
-        modified = true;
-      }
-      if (!cardapioCard.icone || !cardapioCard.icone.startsWith('fa')) {
-        cardapioCard.icone = 'fas fa-utensils';
-        modified = true;
-      }
-    } else {
-      cards.push({
-        id: 'card-cardapio',
-        slug: 'cardapio-refeitorio',
-        nome: 'Cardápio de Hoje',
-        descricao: 'Consulta das refeições diárias e cardápio semanal do refeitório.',
-        categoria: 'Apoio',
-        url: 'javascript:abrirCardapio()',
-        icone: 'fas fa-utensils',
-        cor: 'red',
-        keywords: 'almoco, jantar, refeicao, comida, refeitório, snd',
-        tipo_alvo: '_self',
-        ordem: 10,
-        status: 'Ativo',
-        ativo: true
-      });
-      modified = true;
-    }
 
     if (modified) {
       dbAdapter.writeJSON(PORTAL_CARDS_PATH, cards);
@@ -1424,10 +1576,14 @@ function requireAdmin(req, res, next) {
   else if (currentUrl.includes('plantao')) modId = 'plantao';
   else if (currentUrl.includes('refeitorio')) modId = 'refeitorio';
   else if (currentUrl.includes('treinamentos')) modId = 'treinamentos';
-  else if (currentUrl.includes('votacao') || currentUrl.includes('cipa')) modId = 'votacao';
+  else if (currentUrl.includes('cipa')) modId = 'cipa';
+  else if (currentUrl.includes('votacao')) modId = 'votacao';
 
   if (modId) {
-    const access = permissionsManager.checkUserAccess(modId, username);
+    let access = permissionsManager.checkUserAccess(modId, username);
+    if (!access.canView && modId === 'cipa') {
+      access = permissionsManager.checkUserAccess('votacao', username);
+    }
     if (access.canView) {
       req.session.current_module_access = access.role;
       req.session[`auth_${modId}`] = true;
@@ -5016,55 +5172,7 @@ router.get('/adm/usuarios/remover/:username', requireAdmin, (req, res) => {
 
 
 
-router.get('/cipa', (req, res) => {
-  const cipa = readJSON(getDataFile('cipa.json'));
-  const votos = readJSON(getDataFile('cipa_votos.json'));
-  res.render('home/cipa', { cipa, votos });
-});
 
-router.post('/cipa/votar', (req, res) => {
-  const votos = readJSON(getDataFile('cipa_votos.json'));
-  const cipa = readJSON(getDataFile('cipa.json'));
-  const { candidatoId, eleitor } = req.body;
-
-  if (!candidatoId || !eleitor) {
-    return res.json({ success: false, error: 'Dados incompletos.' });
-  }
-
-  const jaVotou = votos.some(v => v.eleitor === eleitor && v.sessao === cipa.sessaoAtual);
-
-  if (jaVotou) {
-    return res.json({ success: false, error: 'Você já votou nesta sessão.' });
-  }
-
-  const voto = {
-    id: Date.now().toString(),
-    candidatoId,
-    eleitor,
-    sessao: cipa.sessaoAtual || 'default',
-    dataHora: new Date().toISOString()
-  };
-
-  votos.push(voto);
-  writeJSON(getDataFile('cipa_votos.json'), votos);
-
-  res.json({ success: true, voto });
-});
-
-router.get('/cipa/resultados', (req, res) => {
-  const votos = readJSON(getDataFile('cipa_votos.json'));
-  const cipa = readJSON(getDataFile('cipa.json'));
-  const candidatos = cipa.candidatos || [];
-
-  const resultados = candidatos.map(c => ({
-    ...c,
-    votos: votos.filter(v => v.candidatoId === c.id).length
-  }));
-
-  resultados.sort((a, b) => b.votos - a.votos);
-
-  res.json({ resultados, totalVotos: votos.length, candidatos: resultados });
-});
 
 // ═══════════════════════════════════════════════════════════
 //   VOTAÇÃO — METAS DE SEGURANÇA (port from Flask app.py)
@@ -5158,20 +5266,94 @@ router.get('/votacao/logout', (req, res) => {
 });
 
 // ═══════════════════════════════════════════════════════════
-//   CIPA — VOTAÇÃO ENHANCED (port from Flask app.py)
+//   CIPA — SISTEMA DE VOTAÇÃO SEGURO & GESTÃO DA TI
 // ═══════════════════════════════════════════════════════════
 
-router.get('/cipa/login', (req, res) => {
-  res.render('home/cipa_login');
+function isUserTI(userObj, session) {
+  if (session && (session.is_admin || session.is_ti_admin)) return true;
+  if (!userObj && session && session.user) userObj = session.user;
+  if (!userObj) return false;
+  const username = String(userObj.username || userObj.sAMAccountName || session?.cipa_user || '').toLowerCase().trim();
+  const superadmins = (permissionsManager.getPermissions()?.superadmins || []).map(u => String(u).toLowerCase().trim());
+  const allAdmins = [...new Set([...DEFAULT_ADMIN_USERS, ...HUDDLE_ADMIN_USERS, ...superadmins])];
+  if (allAdmins.includes(username) || username === 'admin' || username === 'ti' || username === 'suporte' || username === 'glpi.server' || username.startsWith('ti.') || username.endsWith('.ti')) {
+    return true;
+  }
+  const memberOf = userObj.memberOf || [];
+  const memberOfList = (Array.isArray(memberOf) ? memberOf : [memberOf]).map(m => String(m).toUpperCase());
+  const userDn = String(userObj.dn || '').toUpperCase();
+  const deptStr = String(userObj.department || userObj.setor || '').toUpperCase();
+  return memberOfList.some(m => m.includes('OU=TI') || m.includes('CN=TI')) ||
+    userDn.includes('OU=TI') || deptStr.includes('TI') || deptStr.includes('TECNOLOGIA') || deptStr.includes('INFORMATICA');
+}
+
+function canAccessCipaAdmin(userObj, session) {
+  if (!userObj && session && session.user) userObj = session.user;
+  if (!userObj) return false;
+
+  const username = String(userObj.username || userObj.sAMAccountName || session?.cipa_user || '').toLowerCase().trim();
+  if (!username) return false;
+
+  // 1. Membro da equipe de TI ou Superadmin
+  if (isUserTI(userObj, session)) return true;
+
+  // 2. Vinculado centralmente pela Gerência ADM de Permissões (/adm/gerencia)
+  const permCipa = permissionsManager.checkUserAccess('cipa', username);
+  if (permCipa && permCipa.canView) return true;
+
+  const permVotacao = permissionsManager.checkUserAccess('votacao', username);
+  if (permVotacao && permVotacao.canView) return true;
+
+  // 3. Vinculado diretamente pelo Painel CIPA como autoridade da eleição
+  const election = cipaManager.getData();
+  const tecUser = String(election.config?.tec_seguranca?.username || '').toLowerCase().trim();
+  const dirUser = String(election.config?.diretor_geral?.username || '').toLowerCase().trim();
+  if (tecUser && username === tecUser) return true;
+  if (dirUser && username === dirUser) return true;
+
+  return false;
+}
+
+// ROTA PRINCIPAL: /cipa (Página do Eleitor, Login Integrado, Cédula e Comprovante)
+router.get(['/cipa', '/cipa/login'], (req, res) => {
+  const election = cipaManager.getData();
+  const user = req.session.user || (req.session.cipa_user ? { username: req.session.cipa_user } : null);
+  const isTi = isUserTI(user, req.session);
+  const isCipaAdmin = canAccessCipaAdmin(user, req.session);
+
+  let hasVoted = false;
+  let receipt = null;
+
+  if (user && user.username) {
+    hasVoted = cipaManager.hasVoted(user.username);
+    if (hasVoted) {
+      receipt = cipaManager.getVoterReceipt(user.username);
+    }
+  }
+
+  res.render('home/cipa', {
+    election,
+    user,
+    isTiUser: isCipaAdmin || isTi,
+    hasVoted,
+    receipt,
+    candidates: election.candidates || []
+  });
 });
 
+// LOGIN DO ELEITOR / TI NO SISTEMA CIPA
 router.post('/cipa/login', async (req, res) => {
   const { username, password } = req.body;
-  if (!username || !password) { req.session.error = 'Usuário e senha obrigatórios.'; return res.redirect('/cipa/login'); }
+  if (!username || !password) {
+    req.session.error = 'Usuário e senha são obrigatórios.';
+    return res.redirect('/cipa');
+  }
+
   try {
     const cleanU = adClient.cleanUsername(username);
     const authResult = await adClient.authenticate(cleanU, password);
     const uObj = authResult.user || authResult;
+
     req.session.cipa_user = cleanU.toLowerCase();
     req.session.user = {
       username: cleanU.toLowerCase(),
@@ -5182,147 +5364,219 @@ router.post('/cipa/login', async (req, res) => {
     };
     req.session.isAuthenticated = true;
 
-    const memberOf = uObj.memberOf || [];
-    const list = (Array.isArray(memberOf) ? memberOf : [memberOf]).map(g => String(g).toUpperCase());
-    const userDn = String(uObj.dn || '').toUpperCase();
-    const fullStr = list.join(';') + ';' + userDn;
-
-    if (
-      fullStr.includes('OU=TI') || fullStr.includes('CN=TI') ||
-      DEFAULT_ADMIN_USERS.includes(cleanU.toLowerCase()) ||
-      VOTING_ADMINS.includes(cleanU.toLowerCase())
-    ) {
-      req.session.is_cipa_admin = true;
+    if (isUserTI(req.session.user, req.session)) {
+      req.session.is_ti_admin = true;
       req.session.is_admin = true;
     }
+
+    const returnTo = req.session.returnTo;
+    delete req.session.returnTo;
+
+    // Se tentou acessar área admin da CIPA, só redireciona se tiver autorização comprovada
+    if (returnTo && (returnTo.includes('/cipa/ti') || returnTo.includes('/cipa/admin') || returnTo.includes('/cipa_admin'))) {
+      if (canAccessCipaAdmin(req.session.user, req.session)) {
+        return res.redirect('/cipa/ti');
+      }
+      req.session.error = 'Acesso restrito: Seu usuário não tem permissão para acessar o Painel Administrativo da CIPA.';
+      return res.redirect('/cipa');
+    }
+
     res.redirect('/cipa');
   } catch (err) {
     req.session.error = err.message || 'Credenciais inválidas no Active Directory.';
-    res.redirect('/cipa/login');
+    res.redirect('/cipa');
   }
 });
 
-router.get('/cipa', (req, res) => {
-  if (!req.session.cipa_user && req.session.user) {
-    req.session.cipa_user = (req.session.user.username || '').toLowerCase();
-  }
-  if (!req.session.cipa_user) return res.redirect('/cipa/login');
-  const data = getCipaData();
-  const u = req.session.cipa_user;
-  const hasVoted = data.voters.includes(hashUsername(u));
-  res.render('home/cipa', { user: u, isAdmin: req.session.is_cipa_admin || isCipaAdmin(u), hasVoted, candidates: data.candidates || [] });
+// LOGOUT DA CIPA
+router.get('/cipa/logout', (req, res) => {
+  req.session.cipa_user = null;
+  res.redirect('/cipa');
 });
 
-router.get(['/cipa_votacao', '/cipa/votacao'], (req, res) => {
-  if (!req.session.cipa_user) return res.redirect('/cipa/login');
-  const u = req.session.cipa_user;
-  const data = getCipaData();
-  if (data.voters.includes(hashUsername(u))) return res.redirect('/cipa');
-  res.render('home/cipa_votacao', { user: u, candidates: data.candidates || [], data });
-});
-
+// REGISTRO DE VOTO (COM CRIPTOGRAFIA DE PONTA A PONTA)
 router.post('/cipa/votar', (req, res) => {
-  if (!req.session.cipa_user) return res.status(401).json({ error: 'Sessão expirada.' });
-  const candId = req.body.candidate_id;
-  if (!candId) return res.status(400).json({ error: 'Selecione um candidato.' });
-  const data = getCipaData();
-  if (data.status !== 'open') return res.status(403).json({ error: 'A votação está encerrada.' });
-  const u = req.session.cipa_user;
-  const uHash = hashUsername(u);
-  if (data.voters.includes(uHash)) return res.status(403).json({ error: 'Você já votou.' });
-  const valCode = String(Math.floor(10000 + Math.random() * 90000));
-  if (!data.voters) data.voters = [];
-  data.voters.push(uHash);
-  if (!data.voters_usernames) data.voters_usernames = [];
-  if (!data.voters_usernames.includes(u)) data.voters_usernames.push(u);
-  if (!data.votes) data.votes = [];
-  data.votes.push({ candidate_id: candId, validation_code: valCode, timestamp: new Date().toISOString() });
-  saveCipaData(data);
-  res.json({ success: true, validation_code: valCode, time: new Date().toLocaleString('pt-BR') });
-});
-
-router.post('/cipa/validar', (req, res) => {
-  const code = (req.body.code || req.query.code || '').toString().trim();
-  if (!code) return res.status(400).json({ error: 'Código inválido.' });
-  const data = getCipaData();
-  const match = (data.votes || []).find(v => String(v.validation_code) === code);
-  if (match) {
-    const dt = new Date(match.timestamp).toLocaleString('pt-BR');
-    return res.json({ success: true, message: `Voto validado com sucesso! Realizado em ${dt}.` });
+  const user = req.session.user || (req.session.cipa_user ? { username: req.session.cipa_user } : null);
+  if (!user || !user.username) {
+    return res.status(401).json({ error: 'Sessão expirada. Faça login para registrar seu voto.' });
   }
-  res.status(404).json({ error: 'Código de validação não encontrado.' });
+
+  const { candidateId } = req.body;
+  if (!candidateId) {
+    return res.status(400).json({ error: 'Selecione um candidato para confirmar seu voto.' });
+  }
+
+  try {
+    const result = cipaManager.registerVote(user.username, candidateId);
+    return res.json(result);
+  } catch (err) {
+    return res.status(400).json({ error: err.message || 'Falha ao registrar voto.' });
+  }
 });
 
-router.get(['/cipa_admin', '/cipa/admin'], (req, res) => {
-  const u = req.session.cipa_user || req.session.user?.username;
-  if (!req.session.is_cipa_admin && !isCipaAdmin(u) && !req.session.isAuthenticated) return res.status(403).send('Acesso Negado');
-  const data = getCipaData();
-  const counts = {};
-  (data.votes || []).forEach(v => { counts[v.candidate_id] = (counts[v.candidate_id] || 0) + 1; });
-  const results = (data.candidates || []).map(c => ({ id: c.id, name: c.name, sector: c.sector, photo: c.photo || '', count: counts[c.id] || 0 }));
-  results.sort((a, b) => b.count - a.count);
-  res.render('home/cipa_admin', { results, data, user: u });
+// CONSULTA INDIVIDUAL DO VOTO (EXCLUSIVA PARA O DONO DO VOTO COM A SESSÃO ATIVA)
+router.post('/cipa/consultar-voto', (req, res) => {
+  const user = req.session.user || (req.session.cipa_user ? { username: req.session.cipa_user } : null);
+  if (!user || !user.username) {
+    return res.status(401).json({ error: 'Sessão expirada.' });
+  }
+
+  try {
+    const receipt = cipaManager.getVoterReceipt(user.username);
+    return res.json({ success: true, ...receipt });
+  } catch (err) {
+    return res.status(400).json({ error: err.message || 'Falha ao consultar voto.' });
+  }
 });
 
-router.post('/cipa_admin/cadastrar', (req, res) => {
-  const u = req.session.cipa_user || req.session.user?.username;
-  if (!req.session.is_cipa_admin && !isCipaAdmin(u)) return res.status(403).json({ error: 'Unauthorized' });
-  const { name, sector } = req.body;
-  if (!name || !sector) return res.status(400).json({ error: 'Nome e setor são obrigatórios.' });
-  let photoData = '';
+// ROTA DO PAINEL DA TI (/cipa/ti e seus aliases seguros)
+router.get(['/cipa/ti', '/cipa_admin', '/cipa/admin', '/adm/cipa'], (req, res) => {
+  const user = req.session.user || (req.session.cipa_user ? { username: req.session.cipa_user } : null);
+
+  // Se não estiver logado, redireciona para a página da CIPA para fazer login (sem loops ou rotas erradas)
+  if (!user || !user.username) {
+    req.session.returnTo = '/cipa/ti';
+    req.session.error = 'Faça login com um usuário autorizado para acessar o Painel da CIPA.';
+    return res.redirect('/cipa');
+  }
+
+  // Verifica se é da TI ou se foi vinculado pelo painel
+  if (!canAccessCipaAdmin(user, req.session)) {
+    req.session.error = 'Acesso restrito: Você não possui permissão para acessar o Painel Administrativo da CIPA. Somente membros da TI ou usuários vinculados pelo painel podem gerenciar a eleição.';
+    return res.redirect('/cipa');
+  }
+
+  const election = cipaManager.getData();
+  res.render('home/cipa_admin', { election, user });
+});
+
+// API DE BUSCA DE COLABORADORES NO AD (PARA CADASTRO DE CANDIDATO E AUTORIDADES)
+router.get('/cipa/api/search-ad-users', (req, res) => {
+  const user = req.session.user || (req.session.cipa_user ? { username: req.session.cipa_user } : null);
+  if (!canAccessCipaAdmin(user, req.session)) {
+    return res.status(403).json({ error: 'Acesso restrito' });
+  }
+  const q = req.query.q || '';
+  const results = cipaManager.searchADUsers(q);
+  res.json(results);
+});
+
+// SALVAR CONFIGURAÇÃO DA ELEIÇÃO
+router.post('/cipa/ti/salvar-config', (req, res) => {
+  const user = req.session.user || (req.session.cipa_user ? { username: req.session.cipa_user } : null);
+  if (!canAccessCipaAdmin(user, req.session)) {
+    return res.status(403).json({ error: 'Acesso restrito' });
+  }
+
+  try {
+    const updated = cipaManager.updateConfig(req.body);
+    res.json({ success: true, config: updated });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// CADASTRAR CANDIDATO NA ELEIÇÃO
+router.post('/cipa/ti/cadastrar-candidato', (req, res) => {
+  const user = req.session.user || (req.session.cipa_user ? { username: req.session.cipa_user } : null);
+  if (!canAccessCipaAdmin(user, req.session)) {
+    return res.status(403).json({ error: 'Acesso restrito' });
+  }
+
+  const { name, username, number, sector } = req.body;
+  if (!name || !number) {
+    return res.status(400).json({ error: 'Nome e número são obrigatórios.' });
+  }
+
+  let photoUrl = '';
   if (req.files && req.files.length > 0) {
     const photoFile = req.files[0];
     const ext = path.extname(photoFile.originalname).toLowerCase();
     if (['.png', '.jpg', '.jpeg', '.gif', '.webp'].includes(ext)) {
-      const data = fs.readFileSync(photoFile.path);
-      photoData = `data:image/${ext.replace('.', '')};base64,${data.toString('base64')}`;
+      photoUrl = `/images/${photoFile.filename}`;
     }
   }
-  const data = getCipaData();
-  const newCand = { id: Date.now().toString().slice(-8), name, sector, photo: photoData };
-  if (!data.candidates) data.candidates = [];
-  data.candidates.push(newCand);
-  saveCipaData(data);
-  res.json({ success: true });
+
+  try {
+    const cand = cipaManager.addCandidate({ name, username, number, sector, photoUrl });
+    res.json({ success: true, candidate: cand });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
-router.post('/cipa_admin/excluir', (req, res) => {
-  const u = req.session.cipa_user || req.session.user?.username;
-  if (!req.session.is_cipa_admin && !isCipaAdmin(u)) return res.status(403).json({ error: 'Unauthorized' });
-  const candId = req.body.candidate_id;
-  const data = getCipaData();
-  data.candidates = (data.candidates || []).filter(c => c.id !== candId);
-  saveCipaData(data);
-  res.json({ success: true });
+// EXCLUIR CANDIDATO DA ELEIÇÃO
+router.post('/cipa/ti/excluir-candidato', (req, res) => {
+  const user = req.session.user || (req.session.cipa_user ? { username: req.session.cipa_user } : null);
+  if (!canAccessCipaAdmin(user, req.session)) {
+    return res.status(403).json({ error: 'Acesso restrito' });
+  }
+
+  const { candidateId } = req.body;
+  try {
+    cipaManager.removeCandidate(candidateId);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
-router.post('/cipa_admin/status', (req, res) => {
-  const u = req.session.cipa_user || req.session.user?.username;
-  if (!req.session.is_cipa_admin && !isCipaAdmin(u)) return res.status(403).json({ error: 'Unauthorized' });
-  const { status } = req.body;
-  if (!['open', 'closed'].includes(status)) return res.status(400).json({ error: 'Status inválido' });
-  const data = getCipaData();
-  data.status = status;
-  saveCipaData(data);
-  res.json({ success: true });
+// INICIAR ELEIÇÃO
+router.post('/cipa/ti/iniciar', (req, res) => {
+  const user = req.session.user || (req.session.cipa_user ? { username: req.session.cipa_user } : null);
+  if (!canAccessCipaAdmin(user, req.session)) {
+    return res.status(403).json({ error: 'Acesso restrito' });
+  }
+
+  try {
+    const data = cipaManager.startElection();
+    res.json({ success: true, status: data.status });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
-router.post('/cipa_admin/reiniciar', (req, res) => {
-  const u = req.session.cipa_user || req.session.user?.username;
-  if (!req.session.is_cipa_admin && !isCipaAdmin(u)) return res.status(403).json({ error: 'Unauthorized' });
-  const data = getCipaData();
-  data.status = 'open';
-  data.voters = [];
-  data.voters_usernames = [];
-  data.votes = [];
-  saveCipaData(data);
-  res.json({ success: true });
+// ENCERRAMENTO COM AUTORIZAÇÃO DE SENHA DO TÉC DE SEGURANÇA OU DIRETOR GERAL
+router.post('/cipa/ti/encerrar-autorizado', async (req, res) => {
+  const user = req.session.user || (req.session.cipa_user ? { username: req.session.cipa_user } : null);
+  if (!canAccessCipaAdmin(user, req.session)) {
+    return res.status(403).json({ error: 'Acesso restrito' });
+  }
+
+  const { username: authUser, password: authPassword } = req.body;
+  try {
+    const result = await cipaManager.closeElectionWithAuthority(authUser, authPassword);
+    res.json({ success: true, redirect: '/cipa/resultado', ...result });
+  } catch (err) {
+    res.status(400).json({ error: err.message || 'Falha ao autorizar encerramento.' });
+  }
 });
 
-router.get('/cipa/logout', (req, res) => {
-  req.session.cipa_user = null;
-  req.session.is_cipa_admin = false;
-  res.redirect('/cipa/login');
+// REINICIAR / ZERAR ELEIÇÃO (TI ACTION)
+router.post('/cipa/ti/resetar', (req, res) => {
+  const user = req.session.user || (req.session.cipa_user ? { username: req.session.cipa_user } : null);
+  if (!canAccessCipaAdmin(user, req.session)) {
+    return res.status(403).json({ error: 'Acesso restrito' });
+  }
+
+  try {
+    cipaManager.resetElection();
+    res.json({ success: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// RESULTADOS OFICIAIS (TOP 5)
+router.get('/cipa/resultado', (req, res) => {
+  const election = cipaManager.getData();
+  if (election.status !== 'closed' || !election.final_results) {
+    req.session.error = 'A apuração oficial e o Top 5 só estarão disponíveis após o encerramento formal pelas autoridades da CIPA.';
+    return res.redirect('/cipa');
+  }
+
+  const results = cipaManager.getOfficialResults();
+  res.render('home/cipa_resultado', { results, election });
 });
 
 // ═══════════════════════════════════════════════════════════

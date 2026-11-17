@@ -12,21 +12,16 @@ const NOMES_MESES = [
   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
 ];
 
-/**
- * Normaliza um item para evitar itens vazios ou repetidos
- */
+
 function cleanItem(text) {
   if (!text) return '';
   return text.replace(/^[•\-\*➡️🟢🟡]\s*/, '').trim();
 }
 
-/**
- * Converte qualquer formato (texto bruto ou objeto) em um objeto estruturado padrão
- */
+
 function parseCardapio(raw) {
   if (!raw) return createEmptyCardapio();
 
-  // Se já for um objeto estruturado com almoco/jantar
   if (typeof raw === 'object' && raw !== null && (raw.almoco || raw.jantar)) {
     return {
       almoco: {
@@ -49,7 +44,6 @@ function parseCardapio(raw) {
     };
   }
 
-  // Se for string bruta (como cardapio.txt ou mensagem colada do WhatsApp)
   const text = String(raw).trim();
   if (!text) return createEmptyCardapio();
 
@@ -67,7 +61,6 @@ function parseCardapio(raw) {
   };
 
   for (let line of lines) {
-    // Remove emojis ou marcadores no início para facilitar a detecção
     const cleanRaw = line.replace(/^[^a-zA-Z0-9áéíóúÁÉÍÓÚâêîôûÂÊÎÔÛãõÃÕçÇ#]+\s*/, '').trim();
     if (!cleanRaw) continue;
     const lower = cleanRaw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');

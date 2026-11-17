@@ -104,11 +104,19 @@ const MODULE_DEFINITIONS = [
   },
   {
     id: 'votacao',
-    name: 'Votações & CIPA',
-    desc: 'Controle de votações institucionais e chapas CIPA',
+    name: 'Votações & Metas',
+    desc: 'Controle de votações institucionais e apuração de metas',
     icon: 'fa-vote-yea',
     badgeColor: '#db2777',
     url: '/votacao/admin'
+  },
+  {
+    id: 'cipa',
+    name: 'CIPA Admin',
+    desc: 'Gestão de candidatos, status da eleição e apuração CIPA',
+    icon: 'fa-award',
+    badgeColor: '#16a34a',
+    url: '/cipa/admin'
   },
   {
     id: 'refeitorio',
