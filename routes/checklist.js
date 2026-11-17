@@ -20,10 +20,10 @@ const AD_REQUIRED_GROUP = 'CN=TI,OU=TI,OU=ADM,OU=Users,OU=HRMJ,DC=hrmj,DC=pa,DC=
 const DATA_DIR = path.join(__dirname, '..', 'data');
 
 const DEFAULT_ADMIN_USERS = [
-  'admin', 'ti', 'suporte', 'felipe.picanco', 
-  'glenda.printes', 'marcus.ferreira', 'marcus.vinicius',
+  'admin', 'ti', 'suporte', 'glpi.server', 'felipe.picanco', 'felipe.monteiro', 'gerencia.adm',
+  'glenda.printes', 'pedro.santos', 'marcus.ferreira', 'marcus.vinicius', 'marcos.vinicius',
   'douglas.silva', 'taylon.tavares', 'kesley.lima', 'mayara.melo',
-  'katiuscya.braga', 'iandra.joice', 'aida.picanco'
+  'christian.narciso', 'katiuscya.braga', 'iandra.joice', 'aida.picanco'
 ];
 
 const HOSPITAL_SETORES = [
@@ -136,7 +136,9 @@ function getClientIp(req) {
 }
 
 function cleanU(u) {
-  return String(u || '').trim().toLowerCase().split('@')[0].split('\\').pop();
+  let str = String(u || '').trim().toLowerCase().split('@')[0].split('\\').pop();
+  if (str === 'felipe.monteiro') return 'felipe.picanco';
+  return str;
 }
 
 function normalizeKey(str) {
@@ -1273,7 +1275,7 @@ router.post('/login', async (req, res) => {
       req.session.isAuthenticated  = true;
 
       // Sincronizar catálogo do Active Directory em background caso bind funcione
-      adClient.getBoundClient(uClean, password).then(({ client }) => {
+      adClient.getAdminBoundClient().then(({ client }) => {
         adSearch.syncFromAd(client);
       }).catch(() => {});
       const returnTo = req.session.returnTo || '/checklist/admin';
@@ -1297,7 +1299,7 @@ router.post('/login', async (req, res) => {
         req.session.user             = { username: uClean, displayName, dn: userDn, department, memberOf: memberOfList };
         req.session.isAuthenticated  = true;
 
-        adClient.getBoundClient(uClean, password).then(({ client }) => {
+        adClient.getAdminBoundClient().then(({ client }) => {
           adSearch.syncFromAd(client);
         }).catch(() => {});
 
@@ -1325,7 +1327,7 @@ router.post('/login', async (req, res) => {
     req.session.user                     = { username: uClean, displayName, dn: userDn, department, memberOf: memberOfList };
     req.session.isAuthenticated          = true;
 
-    adClient.getBoundClient(uClean, password).then(({ client }) => {
+    adClient.getAdminBoundClient().then(({ client }) => {
       adSearch.syncFromAd(client);
     }).catch(() => {});
 
@@ -2509,20 +2511,17 @@ router.get('/admin/api/ad-users', requireChecklistAdmin, async (req, res) => {
 
 router.post('/admin/api/sync-ad-now', requireChecklistAdmin, async (req, res) => {
   try {
-    const sessionUser = req.session.checklist_user || req.session.user?.username || req.session.rsat_user;
-    const sessionPass = req.session.checklist_password || req.session.rsat_password;
-
     let bound = null;
-    if (sessionUser && sessionPass) {
-      try {
-        bound = await adClient.getBoundClient(sessionUser, sessionPass);
-      } catch (e) {
-        console.warn('[Sync AD] Falha ao autenticar com credenciais da sessão, tentando admin client:', e.message);
-      }
-    }
-
-    if (!bound || !bound.client) {
+    // 1. Sempre prioriza a conta administrativa dedicada do Active Directory (glpi.server)
+    try {
       bound = await adClient.getAdminBoundClient();
+    } catch (adminErr) {
+      console.warn('[Sync AD] Falha ao autenticar com conta administrativa institucional, tentando credenciais de sessão:', adminErr.message);
+      const sessionUser = req.session.checklist_user || req.session.user?.username || req.session.rsat_user;
+      const sessionPass = req.session.checklist_password || req.session.rsat_password;
+      if (sessionUser && sessionPass) {
+        bound = await adClient.getBoundClient(sessionUser, sessionPass);
+      }
     }
 
     if (!bound || !bound.client) {
@@ -2540,6 +2539,7 @@ router.post('/admin/api/sync-ad-now', requireChecklistAdmin, async (req, res) =>
       total: totalUsers
     });
   } catch (err) {
+    console.error('[Sync AD] Erro ao sincronizar catálogo do AD:', err);
     return res.status(500).json({ success: false, error: err.message || 'Erro durante a sincronização com o AD.' });
   }
 });

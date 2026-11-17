@@ -15,8 +15,8 @@ const CME_RECOLHIMENTOS_PATH = path.join(DATA_DIR, 'cme_recolhimentos.json');
 const CME_SEMICRITICOS_PATH = path.join(DATA_DIR, 'cme_semicriticos.json');
 
 // AD Constants
-const AD_SERVER = process.env.AD_SERVER || '10.172.0.28';
-const AD_PORT = parseInt(process.env.AD_PORT, 10) || 636;
+const AD_SERVER = process.env.AD_SERVER || '10.172.0.25';
+const AD_PORT = parseInt(process.env.AD_PORT, 10) || 389;
 const AD_DOMAIN = 'hrmj.pa.org';
 const SEARCH_BASE = 'OU=HRMJ,DC=hrmj,DC=pa,DC=org';
 

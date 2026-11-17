@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placar ao Vivo — Quiz de Segurança do Paciente | HRMJ</title>
+
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pontuacao.css">
+</head>
+<body class="scoreboard-body">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="header-logo-icon">
+        <i class="fa-solid fa-trophy"></i>
+      </div>
+      <div class="header-titles">
+        <h1>Hospital Regional de Oriximiná Menino Jesus</h1>
+        <div class="subtitle">
+          <i class="fa-solid fa-tower-broadcast"></i> Quiz de Segurança do Paciente • Placar em Tempo Real
+        </div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div id="liveStatusBadge" class="live-pill connecting" title="Conexão em tempo real com o servidor">
+        <span class="live-dot"></span>
+        <span id="liveStatusText">Conectando...</span>
+      </div>
+      <span id="lastUpdatedText" class="last-updated-tag">Atualizando...</span>
+      <button id="btnToggleFullscreen" type="button" class="audio-btn" title="Alternar Tela Cheia">
+        <i class="fa-solid fa-expand"></i> Tela Cheia
+      </button>
+      <a href="/" class="ranking-quick-btn" style="text-decoration: none;" title="Voltar ao Portal Principal">
+        <i class="fa-solid fa-arrow-left"></i> Portal HRMJ
+      </a>
+      <a href="./" class="ranking-quick-btn" style="text-decoration: none;">
+        <i class="fa-solid fa-gamepad"></i> Ir ao Quiz
+      </a>
+    </div>
+  </header>
+
+  <!-- MAIN LIVE SCOREBOARD -->
+  <main class="scoreboard-main">
+
+    <!-- KPI SUMMARY -->
+    <section class="kpi-strip" aria-label="Resumo da competição">
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-blue"><i class="fa-solid fa-users"></i></div>
+        <div>
+          <div class="kpi-value" id="statTotalGames">0</div>
+          <div class="kpi-label">Partidas Concluídas</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-gold"><i class="fa-solid fa-crown"></i></div>
+        <div>
+          <div class="kpi-value" id="statTopScore">0 pts</div>
+          <div class="kpi-label">Maior Pontuação</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-green"><i class="fa-solid fa-chart-line"></i></div>
+        <div>
+          <div class="kpi-value" id="statAvgScore">0 pts</div>
+          <div class="kpi-label">Média Geral</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-purple"><i class="fa-solid fa-hospital"></i></div>
+        <div>
+          <div class="kpi-value" id="statTotalSectors">0</div>
+          <div class="kpi-label">Setores / Grupos</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PODIUM TOP 3 -->
+    <section class="podium-section" aria-label="Pódio dos 3 melhores">
+      <div id="podiumContainer" class="podium-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- MAIN 2-COLUMN LIVE GRID -->
+    <section class="scoreboard-grid">
+
+      <!-- INDIVIDUAL LEADERBOARD -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2><i class="fa-solid fa-ranking-star"></i> Classificação Geral Individual</h2>
+          <span class="panel-badge" id="rankingCountBadge">0 registros</span>
+        </div>
+        <div class="panel-body table-scroll" id="individualBoardBody">
+          <div class="empty-state">Carregando placar ao vivo...</div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDEBAR: SECTORS + RECENT ACTIVITY -->
+      <div class="scoreboard-side-col">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2><i class="fa-solid fa-sitemap"></i> Disputa dos Setores</h2>
+            <span class="panel-badge">Por média</span>
+          </div>
+          <div class="panel-body" id="sectorBoardBody">
+            <div class="empty-state">Aguardando participações...</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2><i class="fa-solid fa-bolt"></i> Últimas Rodadas Concluídas</h2>
+            <span class="panel-badge">Ao vivo</span>
+          </div>
+          <div class="panel-body" id="recentGamesBody">
+            <div class="empty-state">Nenhuma rodada registrada ainda.</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div>
+      <strong>Placar ao Vivo</strong> • Hospital Regional de Oriximiná Menino Jesus • <em>Segurança do Paciente & TI</em>
+    </div>
+  </footer>
+
+  <script src="js/pontuacao.js"></script>
+</body>
+</html>

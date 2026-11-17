@@ -4,8 +4,8 @@ const ldap = require('ldapjs');
 const adClient = require('../utils/adClient');
 const permissionsManager = require('../utils/permissions');
 
-const AD_SERVER = process.env.AD_SERVER || '10.172.0.28';
-const AD_PORT = parseInt(process.env.AD_PORT, 10) || 636;
+const AD_SERVER = process.env.AD_SERVER || '10.172.0.25';
+const AD_PORT = parseInt(process.env.AD_PORT, 10) || 389;
 const AD_DOMAIN = 'hrmj.pa.org';
 const SEARCH_BASE = 'OU=HRMJ,DC=hrmj,DC=pa,DC=org';
 

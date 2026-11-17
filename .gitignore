@@ -59,6 +59,8 @@ data/*.bak*
 # Bancos de dados de sessao e runtime
 data/sessions.db
 data/audit.db
+data/*_sessions.json
+data/mini_ti_chamados.json
 
 # Sistema Operacional e IDEs
 .DS_Store

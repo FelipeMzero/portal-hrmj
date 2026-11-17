@@ -115,6 +115,7 @@ const trilhaRoutes = require('./routes/trilha');
 const nqspRoutes = require('./routes/nqsp');
 const cmeRoutes = require('./routes/cme');
 const checklistRoutes = require('./routes/checklist');
+const quizSegurancaRoutes = require('./routes/quizSeguranca');
 const homologacaoNqspRoutes = require('./routes/homologacao_nqsp');
 const miniTiRoutes = require('./routes/miniTi');
 
@@ -129,6 +130,8 @@ app.use('/trilha', trilhaRoutes);
 app.use('/nqsp', nqspRoutes);
 app.use('/checklist', checklistRoutes);
 app.use('/checklist-seguranca', checklistRoutes);
+app.use('/quiz-seguranca', quizSegurancaRoutes);
+app.use('/quiz', (req, res) => res.redirect('/quiz-seguranca' + (req.url === '/' ? '' : req.url)));
 app.use('/homologacao/nqsp', homologacaoNqspRoutes);
 app.get('/homologacao', (req, res) => res.redirect('/homologacao/nqsp'));
 app.use('/', cmeRoutes);

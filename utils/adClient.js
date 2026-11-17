@@ -1,11 +1,11 @@
 const ldap = require('ldapjs');
 
 // Active Directory Domain Controllers in priority order (10.172.0.25 primário)
-const DEFAULT_SERVERS = ['10.172.0.25', '10.172.0.27', '10.172.0.28', '10.172.0.6'];
+const DEFAULT_SERVERS = ['10.172.0.25', '10.172.0.28'];
 const envServers = (process.env.AD_SERVERS || process.env.AD_SERVER || '')
   .split(',')
   .map(s => s.trim())
-  .filter(Boolean);
+  .filter(s => s && s !== '10.172.0.6' && s !== '10.172.0.27');
 
 const AD_SERVERS = Array.from(new Set([...envServers, ...DEFAULT_SERVERS]));
 
@@ -40,13 +40,13 @@ function cleanUsername(u) {
 
 function buildCandidateEndpoints() {
   const candidates = [];
-  for (const server of AD_SERVERS) {
+  // 10.172.0.25 is always the primary working DC
+  const orderedServers = ['10.172.0.25', ...AD_SERVERS.filter(s => s !== '10.172.0.25')];
+  for (const server of orderedServers) {
+    if (server === '10.172.0.6' || server === '10.172.0.27') continue;
     candidates.push({ url: `ldap://${server}:389`, server, isTls: false });
-    if (server === '10.172.0.28' || server === '10.172.0.6') {
-      candidates.push({ url: `ldaps://${server}:636`, server, isTls: true });
-    }
   }
-  if (lastWorkingUrl) {
+  if (lastWorkingUrl && candidates.some(c => c.url === lastWorkingUrl)) {
     candidates.sort((a, b) => (a.url === lastWorkingUrl ? -1 : b.url === lastWorkingUrl ? 1 : 0));
   }
   return candidates;

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz de Segurança do Paciente | HRMJ</title>
+  
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- APP HEADER -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="header-logo-icon">
+        <i class="fa-solid fa-laptop-medical"></i>
+      </div>
+      <div class="header-titles">
+        <h1>Hospital Regional de Oriximiná Menino Jesus</h1>
+        <div class="subtitle">
+          <i class="fa-solid fa-shield-virus"></i> Quiz de Segurança do Paciente • TI Beira-Leito & LGPD
+        </div>
+      </div>
+    </div>
+    
+    <div class="header-right">
+      <a href="/" class="ranking-quick-btn" style="text-decoration: none;" title="Voltar ao Portal Principal">
+        <i class="fa-solid fa-arrow-left"></i> Portal HRMJ
+      </a>
+      <div class="ona-pill">
+        <i class="fa-solid fa-shield-halved"></i> Segurança do Paciente
+      </div>
+      <button id="btnHeaderRanking" class="ranking-quick-btn" title="Classificação Geral">
+        <i class="fa-solid fa-trophy"></i> Ranking
+      </button>
+      <button id="btnAudioToggle" class="audio-btn" title="Ligar/Desligar Áudio">
+        <i class="fa-solid fa-volume-high"></i> Áudio
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WRAPPER -->
+  <main class="app-main">
+
+    <!-- 1. SCREEN: WELCOME / INTRO -->
+    <section id="screenWelcome" class="screen active">
+      <div class="hero-card">
+        <div class="hero-layout-grid">
+          <div class="hero-intro-col">
+            <div class="hero-badge-tag">
+              <i class="fa-solid fa-microchip"></i> Quiz Interativo • Tecnologia salvando vidas no beira-leito
+            </div>
+            <h2>Quiz de Segurança do Paciente:<br>Qual é a Conduta Segura?</h2>
+            <p class="hero-desc">
+              Você está no plantão! Analise o prontuário eletrônico (PEP), confira os dados de identificação do paciente e escolha a <strong>conduta mais segura entre 4 alternativas</strong> para proteger vidas e cumprir a LGPD.
+            </p>
+
+            <div class="hero-features">
+              <div class="feat-item">
+                <div class="feat-icon">🏷️</div>
+                <div>
+                  <strong>Checagem Beira-Leito</strong>
+                  <span>Valide os 5 Certos com leitura ótica de pulseira.</span>
+                </div>
+              </div>
+              <div class="feat-item">
+                <div class="feat-icon">🚨</div>
+                <div>
+                  <strong>Apoio à Decisão TI</strong>
+                  <span>Identifique alertas de alergia, dosagem e homônimos.</span>
+                </div>
+              </div>
+              <div class="feat-item">
+                <div class="feat-icon">🔒</div>
+                <div>
+                  <strong>Conformidade LGPD</strong>
+                  <span>Proteja o sigilo dos prontuários e suas credenciais.</span>
+                </div>
+              </div>
+            </div>
+
+            <button id="btnOpenRanking" class="btn-secondary btn-ranking-hero">
+              <i class="fa-solid fa-ranking-star"></i> Ver Placar de Líderes dos Setores
+            </button>
+          </div>
+
+          <div class="hero-form-col">
+            <!-- FORM PLAYER (SIMPLIFICADO E FÁCIL) -->
+            <form id="formPlayer" class="player-form-box">
+              
+              <!-- SELETOR RÁPIDO DE PARTICIPANTE (1 CLIQUE) -->
+              <div class="form-group">
+                <label class="form-label-title"><i class="fa-solid fa-user-check"></i> Como você deseja participar?</label>
+                <div class="simple-role-selector">
+                  
+                  <label class="role-chip">
+                    <input type="radio" name="quickRole" value="paciente_internado" checked>
+                    <div class="chip-content">
+                      <span class="chip-icon">🛏️</span>
+                      <div class="chip-text-wrap">
+                        <span class="chip-title">Paciente Internado</span>
+                        <span class="chip-sub">Nos leitos ou UTI</span>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label class="role-chip">
+                    <input type="radio" name="quickRole" value="acompanhante">
+                    <div class="chip-content">
+                      <span class="chip-icon">🤝</span>
+                      <div class="chip-text-wrap">
+                        <span class="chip-title">Acompanhante</span>
+                        <span class="chip-sub">Familiar / Visitante</span>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label class="role-chip">
+                    <input type="radio" name="quickRole" value="paciente_ambulatorio">
+                    <div class="chip-content">
+                      <span class="chip-icon">🩺</span>
+                      <div class="chip-text-wrap">
+                        <span class="chip-title">Ambulatório / Exames</span>
+                        <span class="chip-sub">Consultas e coleta</span>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label class="role-chip">
+                    <input type="radio" name="quickRole" value="colaborador">
+                    <div class="chip-content">
+                      <span class="chip-icon">🏥</span>
+                      <div class="chip-text-wrap">
+                        <span class="chip-title">Colaborador</span>
+                        <span class="chip-sub">Equipe do Hospital</span>
+                      </div>
+                    </div>
+                  </label>
+
+                </div>
+              </div>
+
+              <!-- NOME -->
+              <div class="form-group">
+                <label for="playerName" id="labelPlayerName"><i class="fa-solid fa-user"></i> Seu Nome (ou como prefere ser chamado):</label>
+                <input type="text" id="playerName" class="form-input" placeholder="Ex: Fulano de Tal" required maxlength="40">
+              </div>
+
+              <!-- CAMPO DO LEITO (Aparece para paciente internado e acompanhante) -->
+              <div class="form-group" id="groupLocationField">
+                <label for="playerLocation" id="labelLocation"><i class="fa-solid fa-bed"></i> Seu Leito / Quarto:</label>
+                <input type="text" id="playerLocation" class="form-input" placeholder="Ex: Leito 14-A, UTI Leito 02" maxlength="30">
+                <span class="input-hint" id="hintLocation"><i class="fa-solid fa-circle-info"></i> Indique o leito em que você está acomodado ou acompanhando.</span>
+              </div>
+
+              <!-- SETOR (Aparece para colaboradores) -->
+              <div class="form-group" id="groupSector" style="display: none;">
+                <label for="playerSector"><i class="fa-solid fa-hospital"></i> Seu Setor no Hospital:</label>
+                <select id="playerSector" class="form-select">
+                  <option value="Internação & Enfermagem">Internação & Enfermagem (Posto / Leitos / UTI)</option>
+                  <option value="Atendimento Ambulatorial">Atendimento Ambulatorial & Consultórios</option>
+                  <option value="Portaria & Recepção">Portaria & Recepção de Entrada</option>
+                  <option value="Farmácia Central / Clínica">Farmácia Central / Clínica</option>
+                  <option value="Laboratório / Agência Transfusional">Laboratório / Agência Transfusional</option>
+                  <option value="Corpo Clínico / Médicos">Corpo Clínico / Médicos</option>
+                  <option value="Qualidade & NSP">Qualidade / Núcleo de Seg. do Paciente</option>
+                  <option value="Tecnologia da Informação">Tecnologia da Informação (TI)</option>
+                  <option value="Outro Setor">Outro Setor Hospitalar</option>
+                </select>
+              </div>
+
+              <!-- CARD EDUCATIVO RÁPIDO (META 1 + LGPD) -->
+              <div class="lgpd-safety-callout" id="lgpdSafetyBox">
+                <div class="callout-header">
+                  <i class="fa-solid fa-shield-halved"></i>
+                  <strong>Meta 1: Identificação Segura do Paciente</strong>
+                </div>
+                <p id="lgpdSafetyText">
+                  <strong>Fácil de lembrar:</strong> O leito identifica a cama, <em>nunca o paciente</em>! 
+                  Antes de qualquer remédio ou exame, confira sempre o seu <strong>Nome Completo</strong> e a <strong>Pulseira com Código de Barras</strong>.
+                </p>
+                <div class="lgpd-privacy-badge">
+                  <i class="fa-solid fa-lock"></i> Seus dados são confidenciais e protegidos pela LGPD (Lei 13.709/2018).
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary">
+                <i class="fa-solid fa-play"></i> Iniciar Simulação Beira-Leito
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SCREEN: GAMEPLAY -->
+    <section id="screenGame" class="screen">
+      <!-- HUD -->
+      <div class="game-hud">
+        <div class="hud-user-info">
+          <div class="hud-user-avatar" id="hudAvatarLetter">F</div>
+          <div>
+            <div class="hud-user-name" id="hudName">Fulano</div>
+            <div class="hud-user-sector" id="hudSector">TI</div>
+          </div>
+        </div>
+        <div class="hud-stats">
+          <div class="stat-box">
+            <span class="stat-label">Caso Atual</span>
+            <span class="stat-val" id="hudCaseProgress">1 de 8</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Pontos</span>
+            <span class="stat-val" id="hudScore">0</span>
+          </div>
+          <div id="hudTimer" class="timer-pill">
+            <i class="fa-solid fa-clock"></i> 35s
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESS BAR -->
+      <div class="progress-bar-wrap">
+        <div class="progress-fill" id="progressBarFill"></div>
+      </div>
+
+      <!-- CLINICAL PEP INTERFACE CARD (COCKPIT INTEGRADO SEM ROLAGEM) -->
+      <div class="clinical-card">
+        <div class="card-top-bar">
+          <div class="case-category-badge" id="caseCategoryBadge">
+            💊 Beira-Leito: Checagem Segura
+          </div>
+          <div class="case-id-tag" id="caseIdTag">
+            Caso #1 • PAC-00000
+          </div>
+        </div>
+
+        <div class="clinical-main-grid">
+          <!-- COLUNA ESQUERDA: DADOS DO PACIENTE & CONFERÊNCIA DE PULSEIRA/PEP -->
+          <div class="clinical-col-patient">
+            <!-- PATIENT BANNER -->
+            <div class="patient-pep-banner">
+              <div class="patient-avatar-box">
+                <i class="fa-solid fa-user-injured"></i>
+              </div>
+              <div class="patient-details">
+                <h3 id="patientName">Nome do Paciente</h3>
+                <div class="patient-meta" id="patientMeta">
+                  <span><i class="fa-solid fa-bed-pulse"></i> Enfermaria</span>
+                  <span><i class="fa-solid fa-cake-candles"></i> 45 anos</span>
+                  <span><i class="fa-solid fa-stethoscope"></i> Diagnóstico</span>
+                </div>
+                <div class="patient-allergies" id="patientAllergyBox">
+                  <!-- Injected by JS -->
+                </div>
+              </div>
+              <div class="barcode-box">
+                <div class="barcode-laser"></div>
+                <div class="barcode-stripes">||||||||||||||||</div>
+                <div class="barcode-label" id="barcodeStatus">BIPAGEM CONCLUÍDA</div>
+              </div>
+            </div>
+
+            <!-- CONFERÊNCIA FÁCIL DE IDENTIFICAÇÃO (PULSEIRA VS SISTEMA) -->
+            <div class="identity-checker-box">
+              <div class="checker-header">
+                <span class="checker-title"><i class="fa-solid fa-id-card-clip"></i> Conferência de Identidade (Meta 1)</span>
+                <span class="checker-badge" id="checkerStatusBadge">🟢 Bipagem Realizada</span>
+              </div>
+              
+              <div class="checker-grid">
+                <!-- PULSEIRA NO BRAÇO -->
+                <div class="wristband-visual-card" id="cardWristbandVisual">
+                  <div class="wristband-label-tag" id="wbLabelTag">
+                    <i class="fa-solid fa-barcode"></i> Pulseira Física no Braço
+                  </div>
+                  <div class="wristband-name" id="wbVisualName">Nome na Pulseira</div>
+                  <div class="wristband-details" id="wbVisualDetails">Código • Leito</div>
+                  <div class="wristband-graphic">
+                    <span class="wb-clip"></span>
+                    <span class="wb-code">||| |||| || |||</span>
+                  </div>
+                </div>
+
+                <!-- COMPARADOR CENTRAL -->
+                <div class="checker-vs-icon" id="checkerVsIcon">
+                  <i class="fa-solid fa-arrows-left-right"></i>
+                </div>
+
+                <!-- TELA DO PRONTUÁRIO PEP -->
+                <div class="pep-visual-card" id="cardPepVisual">
+                  <div class="pep-label-tag" id="pepLabelTag">
+                    <i class="fa-solid fa-laptop-medical"></i> Tela do Sistema TI (PEP)
+                  </div>
+                  <div class="pep-name" id="pepVisualName">Nome no Sistema</div>
+                  <div class="pep-details" id="pepVisualDetails">Prontuário Ativo no Computador</div>
+                  <div class="pep-graphic">
+                    <span class="pep-screen-led"></span>
+                    <span class="pep-status-txt" id="pepStatusTxt">Sistema Conectado</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- AVISO DE CONFERÊNCIA DIRETA -->
+              <div class="checker-match-alert" id="checkerMatchAlert">
+                🟢 Conferência Automática: Nome da pulseira e do prontuário conferidos!
+              </div>
+            </div>
+          </div>
+
+          <!-- COLUNA DIREITA: SITUAÇÃO CLÍNICA, ALERTA TI E BOTÕES DE DECISÃO -->
+          <div class="clinical-col-action card-content-body">
+            <div class="scenario-section">
+              <h4 class="scenario-title" id="scenarioTitle">Situação em Andamento</h4>
+              <div class="scenario-desc" id="scenarioDesc">
+                Carregando detalhes do caso...
+              </div>
+            </div>
+
+            <div id="systemAlertContainer">
+              <!-- System Alert Injected Here -->
+            </div>
+
+            <!-- DECISION OPTIONS (4 ALTERNATIVAS ALEATÓRIAS) -->
+            <div class="decision-actions" id="decisionActionsContainer" role="group" aria-label="Alternativas de resposta">
+              <!-- 4 alternativas embaralhadas inseridas dinamicamente pelo JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SCREEN: RESULTS / GAME OVER -->
+    <section id="screenResults" class="screen">
+      <div class="results-card">
+        <div class="results-badge-icon">🎖️</div>
+        <h2>Simulação Concluída, <span id="resultPlayerName">Participante</span>!</h2>
+        <p class="results-player-sector" id="resultPlayerSector">Setor • Tempo</p>
+
+        <div class="score-highlight-box">
+          <div class="score-col">
+            <strong id="resultScore">0</strong>
+            <span>Pontuação Final</span>
+          </div>
+          <div class="score-col">
+            <strong id="resultAccuracy">0/8</strong>
+            <span>Precisão de Segurança</span>
+          </div>
+          <div class="rank-position-pill" id="resultRankPill">
+            <i class="fa-solid fa-medal"></i> <span id="resultRankPosition">Calculando posição...</span>
+          </div>
+        </div>
+
+        <p style="color: #475569; max-width: 580px; margin: 0 auto 24px; line-height: 1.5; font-size: 0.95rem;">
+          Parabéns por demonstrar como a <strong>identificação correta do paciente</strong>, o <strong>prontuário eletrônico seguro</strong> e a <strong>LGPD</strong> transformam o Hospital Regional Menino Jesus em uma instituição de excelência e segurança do paciente!
+        </p>
+
+        <div class="results-actions">
+          <button id="btnPlayAgain" class="btn-primary" style="max-width: 260px;">
+            <i class="fa-solid fa-rotate-right"></i> Novo Participante
+          </button>
+          <button id="btnViewFullRanking" class="btn-secondary">
+            <i class="fa-solid fa-trophy"></i> Ver Placar de Líderes
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FEEDBACK OVERLAY (POST-DECISION) -->
+  <div id="feedbackOverlay" class="feedback-overlay">
+    <div id="feedbackCard" class="feedback-card">
+      <div class="feedback-icon" id="feedbackIcon">🎯</div>
+      <h3 class="feedback-title" id="feedbackTitle">Excelente Decisão!</h3>
+      <div class="feedback-points-tag" id="feedbackPoints">+150 PONTOS</div>
+      <div class="feedback-explanation" id="feedbackExplanation">
+        Explicação da conduta com base na segurança do paciente e TI...
+      </div>
+      <button id="btnNextCase" class="btn-next-case">
+        Próximo Caso Beira-Leito <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- RANKING MODAL -->
+  <div id="rankingModal" class="ranking-modal">
+    <div class="ranking-content">
+      <div class="ranking-header">
+        <h3><i class="fa-solid fa-trophy" style="color: #fbbf24;"></i> Placar de Líderes • Ranking Geral</h3>
+        <button id="btnCloseRanking" class="btn-close-modal" title="Fechar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      
+      <div class="ranking-tabs">
+        <button id="tabIndividual" class="ranking-tab active">
+          <i class="fa-solid fa-user-astronaut"></i> Individual (Top Participantes)
+        </button>
+        <button id="tabSectors" class="ranking-tab">
+          <i class="fa-solid fa-hospital"></i> Disputa dos Setores
+        </button>
+      </div>
+
+      <!-- Banner Informativo do Jogador Recente -->
+      <div id="rankingRecentAlert" class="ranking-recent-alert" style="display: none;"></div>
+
+      <div class="ranking-body" id="rankingListContainer">
+        <!-- Rendered by JavaScript -->
+      </div>
+
+      <!-- Rodapé com Ação Direta para Novo Jogo -->
+      <div class="ranking-modal-footer">
+        <button id="btnRankingNewGame" class="btn-primary" style="padding: 10px 22px; font-size: 0.95rem; margin: 0;">
+          <i class="fa-solid fa-rotate-right"></i> Novo Jogo • Tela Inicial
+        </button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <a href="pontuacao" target="_blank" rel="noopener" class="btn-secondary" style="padding: 10px 16px; font-size: 0.9rem; text-decoration: none; margin-top: 0;">
+            <i class="fa-solid fa-tower-broadcast"></i> Placar ao Vivo
+          </a>
+          <button id="btnRankingCloseModal" class="btn-secondary" style="padding: 10px 18px; font-size: 0.9rem; margin-top: 0;">
+            <i class="fa-solid fa-xmark"></i> Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    <div>
+      <strong>Dia Mundial da Qualidade</strong> • Hospital Regional de Oriximiná Menino Jesus • <em>Segurança do Paciente & TI</em>
+    </div>
+    <div style="margin-top: 4px; font-size: 0.8rem;">
+      Desenvolvido pela <span class="team-pill">Equipe de TI</span> do Hospital Regional Menino Jesus.
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/cases.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

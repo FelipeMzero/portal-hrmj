@@ -3,254 +3,982 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NQSP Admin — Upload de Dados | HRMJ</title>
+    <title>Administração NQSP — Gestão de Ocorrências & Planilhas | HRMJ</title>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <style>
         :root {
-            --primary: #1a73e8; --primary-dark: #1557b0; --primary-light: #e8f0fe;
-            --success: #34a853; --warning: #fbbc04; --danger: #ea4335;
-            --bg: #f8f9fa; --bg-card: #ffffff; --text: #202124; --text-muted: #5f6368;
-            --border: #e0e0e0; --shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.08);
+            --primary: #0284c7;
+            --primary-dark: #034078;
+            --primary-light: #e0f2fe;
+            --secondary: #0d9488;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 14px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.08);
+            --radius: 14px;
         }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
-        .sidebar { width: 240px; background: #1e293b; color: white; display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 100; }
-        .sidebar-logo { padding: 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-        .sidebar-logo img { width: 36px; height: 36px; border-radius: 8px; }
-        .sidebar-logo-text { font-weight: 700; font-size: 1rem; }
-        .sidebar-logo-sub { font-size: 0.7rem; opacity: 0.6; }
-        .sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
-        .sidebar-section-label { padding: 8px 20px 4px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.4; }
-        .sidebar-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.85rem; font-weight: 500; transition: all 0.15s; cursor: pointer; border: none; background: none; width: 100%; text-align: left; font-family: inherit; }
-        .sidebar-item:hover { background: rgba(255,255,255,0.08); color: white; }
-        .sidebar-item.active { background: rgba(26,115,232,0.2); color: #60a5fa; }
-        .sidebar-footer { padding: 12px 20px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.75rem; opacity: 0.5; }
-        .main-content { flex: 1; margin-left: 240px; display: flex; flex-direction: column; min-height: 100vh; }
-        .topbar { background: white; border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; }
-        .topbar-left { display: flex; align-items: center; gap: 12px; }
-        .topbar-title { font-weight: 700; font-size: 1rem; }
-        .topbar-badge { background: var(--primary-light); color: var(--primary); padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; }
-        .topbar-orgs { display: flex; align-items: center; gap: 16px; }
-        .topbar-orgs img { height: 32px; object-fit: contain; opacity: 0.85; }
-        .page-content { padding: 32px 24px; max-width: 1200px; width: 100%; margin: 0 auto; }
-        .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
-        .upload-card { background: white; border-radius: 12px; padding: 32px 24px; box-shadow: var(--shadow); text-align: center; border: 2px solid transparent; transition: border-color 0.2s; }
-        .upload-card.has-file { border-color: var(--success); }
-        .upload-icon { width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; background: var(--primary-light); color: var(--primary); }
-        .upload-card h2 { font-size: 1.1rem; margin-bottom: 8px; }
-        .upload-card p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; }
-        .drop-zone { border: 2px dashed var(--border); border-radius: 10px; padding: 28px 16px; text-align: center; transition: all 0.2s; cursor: pointer; }
-        .drop-zone:hover, .drop-zone.drag-over { border-color: var(--primary); background: var(--primary-light); }
-        .drop-zone span { display: block; font-size: 0.85rem; color: var(--text-muted); }
-        .drop-or { margin: 8px 0 !important; font-size: 0.75rem !important; opacity: 0.5; }
-        .file-info { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; font-size: 0.85rem; color: var(--success); font-weight: 600; }
-        .file-info.hidden { display: none; }
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 8px; border: none; cursor: pointer; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.85rem; transition: all 0.15s; text-decoration: none; }
-        .btn:hover { transform: translateY(-1px); }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: var(--primary-dark); }
-        .btn-success { background: var(--success); color: white; }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-ghost { background: transparent; color: var(--text-muted); }
-        .btn-ghost:hover { background: #f1f3f4; }
-        .btn-sm { padding: 6px 14px; font-size: 0.78rem; }
-        .btn-large { padding: 14px 40px; font-size: 0.95rem; }
-        .active-file-box { background: #e6f4ea; border: 1px solid #ceead6; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
-        .active-file-box .afi-left { display: flex; align-items: center; gap: 10px; }
-        .active-file-box .afi-icon { color: var(--success); font-size: 1.3rem; }
-        .active-file-box .afi-name { font-weight: 600; font-size: 0.85rem; }
-        .active-file-box .afi-meta { font-size: 0.72rem; color: var(--text-muted); }
-        .history-section { margin-top: 24px; }
-        .history-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: var(--text-muted); }
-        .history-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); background: white; border-radius: 8px 8px 0 0; }
-        .history-item:last-child { border-radius: 0 0 8px 8px; border-bottom: none; }
-        .history-item:hover { background: #f8f9fa; }
-        .hi-left { display: flex; align-items: center; gap: 12px; }
-        .hi-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
-        .hi-icon.csv { background: #e6f4ea; color: var(--success); }
-        .hi-icon.xlsx { background: #e8f0fe; color: var(--primary); }
-        .hi-name { font-weight: 500; font-size: 0.85rem; }
-        .hi-meta { font-size: 0.72rem; color: var(--text-muted); }
-        .hi-actions { display: flex; gap: 6px; }
-        .empty-state { text-align: center; padding: 32px; color: var(--text-muted); }
-        .empty-state i { font-size: 2rem; margin-bottom: 8px; opacity: 0.3; display: block; }
-        .flash { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 0.85rem; display: flex; align-items: center; gap: 10px; }
-        .flash-success { background: #e6f4ea; color: #1e8e3e; border: 1px solid #ceead6; }
-        .flash-error { background: #fce8e6; color: #c5221f; border: 1px solid #f5c6cb; }
-        @media (max-width: 768px) { .sidebar { display: none; } .main-content { margin-left: 0; } .upload-grid { grid-template-columns: 1fr; } }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Header */
+        .admin-header {
+            background: linear-gradient(135deg, #034078 0%, #0284c7 100%);
+            color: white;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(3, 64, 120, 0.25);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            backdrop-filter: blur(8px);
+        }
+        .brand-titles h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+        .brand-titles p {
+            font-size: 0.76rem;
+            opacity: 0.88;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .header-btn:hover {
+            background: white;
+            color: #034078;
+            transform: translateY(-1px);
+        }
+        .header-btn.btn-accent {
+            background: #f59e0b;
+            border-color: #f59e0b;
+            color: #1e293b;
+            font-weight: 700;
+        }
+        .header-btn.btn-accent:hover {
+            background: #d97706;
+            color: white;
+        }
+
+        /* Container */
+        .admin-main {
+            flex: 1;
+            max-width: 1300px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 30px 24px 60px;
+        }
+
+        /* Alerts */
+        .alert-box {
+            padding: 14px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            animation: fadeIn 0.3s ease;
+        }
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* Overview Status Cards */
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 768px) {
+            .status-grid { grid-template-columns: 1fr; }
+        }
+
+        .status-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        .status-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: #cbd5e1;
+        }
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+        .status-card.card-nc::before { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+        .status-card.card-ea::before { background: linear-gradient(90deg, #d97706, #fbbf24); }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        .card-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 4px 12px;
+            border-radius: 99px;
+        }
+        .badge-nc { background: #e0f2fe; color: #0369a1; }
+        .badge-ea { background: #fef3c7; color: #b45309; }
+
+        .active-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: #dcfce7;
+            color: #15803d;
+            padding: 3px 10px;
+            border-radius: 99px;
+        }
+        .active-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+            animation: pulse 2s infinite;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+        .card-meta-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 16px 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .card-meta-list li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-meta-list i {
+            width: 16px;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        .meta-val {
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-top: 16px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .btn-action-download {
+            background: #f8fafc;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-action-download:hover {
+            background: #e2e8f0;
+            color: #034078;
+        }
+
+        /* Upload Section */
+        .section-box {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 28px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+        .section-header {
+            margin-bottom: 20px;
+        }
+        .section-header h2 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-dark);
+        }
+        .section-header p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Upload Type Switcher */
+        .type-selector-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .type-btn {
+            flex: 1;
+            padding: 12px 18px;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+        .type-btn:hover {
+            border-color: #cbd5e1;
+            color: var(--text-main);
+        }
+        .type-btn.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+        .type-btn.active.type-ea {
+            border-color: var(--warning);
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Modern Drop Zone */
+        .dropzone-box {
+            border: 2px dashed #93c5fd;
+            background: #f0f9ff;
+            border-radius: 16px;
+            padding: 40px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+        .dropzone-box:hover, .dropzone-box.drag-over {
+            border-color: var(--primary);
+            background: #e0f2fe;
+            transform: scale(1.005);
+        }
+        .dropzone-icon {
+            width: 68px;
+            height: 68px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 1.8rem;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+        .dropzone-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+        .dropzone-sub {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            max-width: 440px;
+            margin: 0 auto 16px;
+            line-height: 1.5;
+        }
+        .dropzone-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+            transition: all 0.2s ease;
+        }
+        .dropzone-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .file-selected-box {
+            margin-top: 16px;
+            background: white;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            padding: 12px 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            color: #166534;
+            font-size: 0.88rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* History Tables */
+        .history-tabs-nav {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid #f1f5f9;
+            margin-bottom: 16px;
+        }
+        .history-tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 18px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+        .history-tab-btn.active {
+            color: var(--primary-dark);
+            border-bottom-color: var(--primary);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+            text-align: left;
+        }
+        .data-table th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 800;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        .data-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        .data-table tr:hover td {
+            background: #fafafa;
+        }
+
+        .table-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-table {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text-main);
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+        .btn-table:hover {
+            background: #f1f5f9;
+            color: var(--primary);
+        }
+        .btn-table.btn-activate {
+            color: var(--primary);
+            border-color: #bae6fd;
+            background: #f0f9ff;
+        }
+        .btn-table.btn-activate:hover {
+            background: #0284c7;
+            color: white;
+        }
+        .btn-table.btn-delete {
+            color: #ef4444;
+            border-color: #fecaca;
+        }
+        .btn-table.btn-delete:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Footer */
+        .admin-footer {
+            text-align: center;
+            padding: 24px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            background: white;
+            margin-top: auto;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 <body>
-    <aside class="sidebar">
-        <div class="sidebar-logo">
-            <img src="/images/nqsp/hrmj.png" alt="HRMJ">
-            <div><div class="sidebar-logo-text">NQSP</div><div class="sidebar-logo-sub">Admin</div></div>
-        </div>
-        <nav class="sidebar-nav">
-            <div class="sidebar-section-label">Navegação</div>
-            <a class="sidebar-item active" href="/nqsp/admin"><i class="fas fa-upload"></i> Upload</a>
-            <a class="sidebar-item" href="/nqsp"><i class="fas fa-chart-bar"></i> Dashboard</a>
-        </nav>
-        <div class="sidebar-footer"><div class="sidebar-item" style="cursor:default;opacity:0.5;"><i class="fas fa-shield-alt"></i> NQSP v2.0</div></div>
-    </aside>
-    <div class="main-content">
-        <header class="topbar">
-            <div class="topbar-left"><span class="topbar-title">Upload de Dados</span><span class="topbar-badge">NQSP</span></div>
-            <div class="topbar-orgs">
-                <a href="/nqsp/admin" style="font-size:0.78rem;color:var(--text-muted);margin-right:12px;"><i class="fas fa-user"></i> <%= (user && user.displayName) || (user && user.username) || 'Admin' %></a>
-                <a href="/logout/nqsp" class="btn btn-sm btn-danger" style="text-decoration:none;" title="Encerrar sessão e voltar ao login"><i class="fas fa-right-from-bracket"></i> Sair</a>
-                <img src="/images/nqsp/logo_interact.png" alt="Interact">
-                <img src="/images/nqsp/hrmj.png" alt="HRMJ">
+
+    <!-- Header -->
+    <header class="admin-header">
+        <div class="header-brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-shield-virus"></i>
             </div>
-        </header>
-        <div class="page-content">
-            <% if (success) { %><div class="flash flash-success"><i class="fas fa-check-circle"></i> <%- success %></div><% } %>
-            <% if (error) { %><div class="flash flash-error"><i class="fas fa-exclamation-circle"></i> <%- error %></div><% } %>
+            <div class="brand-titles">
+                <h1>Painel Administrativo NQSP</h1>
+                <p>
+                    <i class="fa-solid fa-hospital"></i> Hospital Regional de Oriximiná Menino Jesus • Gestão de Ocorrências
+                </p>
+            </div>
+        </div>
 
-            <div class="upload-grid">
-                <!-- Card NC -->
-                <div class="upload-card<%= ncMeta && ncMeta.active_file ? ' has-file' : '' %>" id="card-nc">
-                    <div class="upload-icon"><i class="fas fa-file-upload" style="font-size:1.8rem;"></i></div>
-                    <h2>Não Conformidades</h2>
-                    <p>Carregue o arquivo CSV ou Excel das Não Conformidades do NQSP.</p>
+        <div class="header-actions">
+            <a href="/nqsp" class="header-btn btn-accent">
+                <i class="fa-solid fa-chart-pie"></i> Ver Dashboard
+            </a>
+            <a href="/" class="header-btn">
+                <i class="fa-solid fa-arrow-left"></i> Portal HRMJ
+            </a>
+        </div>
+    </header>
 
+    <!-- Main Content -->
+    <main class="admin-main">
+
+        <!-- Flash Messages -->
+        <% if (typeof messages !== 'undefined' && messages.success) { %>
+            <div class="alert-box alert-success">
+                <i class="fa-solid fa-circle-check fa-lg"></i>
+                <span><%= messages.success %></span>
+            </div>
+        <% } %>
+        <% if (typeof messages !== 'undefined' && messages.error) { %>
+            <div class="alert-box alert-error">
+                <i class="fa-solid fa-triangle-exclamation fa-lg"></i>
+                <span><%= messages.error %></span>
+            </div>
+        <% } %>
+
+        <!-- Status Cards: Current Active Spreadsheets -->
+        <section class="status-grid">
+            <!-- Card NC -->
+            <div class="status-card card-nc">
+                <div>
+                    <div class="card-top">
+                        <span class="card-type-badge badge-nc">
+                            <i class="fa-solid fa-circle-exclamation"></i> Não Conformidades
+                        </span>
+                        <% if (ncMeta && ncMeta.active_file) { %>
+                            <span class="active-pill">
+                                <span class="active-dot"></span> Ativo no Dashboard
+                            </span>
+                        <% } else { %>
+                            <span class="active-pill" style="background:#fee2e2;color:#991b1b;">Sem Arquivo</span>
+                        <% } %>
+                    </div>
+
+                    <h3 class="card-title">Módulo de Não Conformidades (NC)</h3>
+                    <p style="font-size:0.8rem; color:var(--text-muted);">Processos administrativos, desvios operacionais e auditoria interna.</p>
+
+                    <ul class="card-meta-list">
+                        <li>
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>Arquivo ativo:</span>
+                            <span class="meta-val"><%= (ncMeta && ncMeta.active_file) ? ncMeta.active_file : 'Nenhum' %></span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-database"></i>
+                            <span>Registros computados:</span>
+                            <span class="meta-val" style="color:#0284c7;"><%= (typeof ncCount !== 'undefined') ? ncCount : '—' %> ocorrências</span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>Última atualização:</span>
+                            <span class="meta-val"><%= (ncMeta && ncMeta.uploads && ncMeta.uploads[0]) ? ncMeta.uploads[0].uploaded_at : 'Desconhecida' %></span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-actions">
                     <% if (ncMeta && ncMeta.active_file) { %>
-                    <div class="active-file-box">
-                        <div class="afi-left"><i class="fas fa-check-circle afi-icon"></i>
-                            <div><div class="afi-name"><%= ncMeta.active_file %></div><div class="afi-meta">Arquivo ativo para exibição</div></div>
-                        </div>
-                    </div>
+                        <a href="/nqsp/download/active/nc" class="btn-action-download">
+                            <i class="fa-solid fa-download"></i> Baixar Planilha Ativa
+                        </a>
                     <% } %>
+                    <button type="button" class="btn-action-download" onclick="selecionarTipoUpload('nc')">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Atualizar Este Módulo
+                    </button>
+                </div>
+            </div>
 
-                    <form action="/nqsp/admin/upload" method="POST" enctype="multipart/form-data" id="form-nc">
-                        <input type="hidden" name="tipo" value="nc">
-                        <div class="drop-zone" id="drop-zone-nc">
-                            <span>Arraste e solte o arquivo de NC aqui</span>
-                            <span class="drop-or">ou</span>
-                            <button type="button" class="btn btn-primary" id="btn-select-nc">Selecionar Arquivo</button>
-                            <input type="file" id="file-nc" name="file" accept=".csv,.xlsx,.xls" hidden>
-                        </div>
-                        <div class="file-info hidden" id="file-info-nc"><i class="fas fa-check-circle"></i> <span id="file-name-nc"></span></div>
-                    </form>
-
-                    <div class="history-section">
-                        <div class="history-title">Histórico de Uploads</div>
-                        <% if (ncMeta && ncMeta.uploads && ncMeta.uploads.length) { %>
-                        <% ncMeta.uploads.forEach(function(u) { %>
-                        <div class="history-item">
-                            <div class="hi-left">
-                                <div class="hi-icon <%= u.filename && u.filename.endsWith('.csv') ? 'csv' : 'xlsx' %>">
-                                    <i class="fas fa-file-<%= u.filename && u.filename.endsWith('.csv') ? 'csv' : 'excel' %>"></i>
-                                </div>
-                                <div><div class="hi-name"><%= u.original_name %></div><div class="hi-meta"><%= u.uploaded_at %> · <%= u.uploaded_by %></div></div>
-                            </div>
-                            <div class="hi-actions">
-                                <% if (u.filename === ncMeta.active_file) { %>
-                                <span class="btn btn-sm" style="background:#e6f4ea;color:#1e8e3e;cursor:default;"><i class="fas fa-check"></i> Ativo</span>
-                                <% } else { %>
-                                <form action="/nqsp/admin/set-active/nc/<%= u.filename %>" method="POST" style="display:inline;">
-                                    <button type="submit" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i> Ativar</button>
-                                </form>
-                                <% } %>
-                                <form action="/nqsp/admin/delete/nc/<%= u.filename %>" method="POST" style="display:inline;" onsubmit="return confirm('Excluir este arquivo?');">
-                                    <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--danger);"><i class="fas fa-trash"></i></button>
-                                </form>
-                            </div>
-                        </div>
-                        <% }); %>
+            <!-- Card EA -->
+            <div class="status-card card-ea">
+                <div>
+                    <div class="card-top">
+                        <span class="card-type-badge badge-ea">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Eventos Adversos
+                        </span>
+                        <% if (eaMeta && eaMeta.active_file) { %>
+                            <span class="active-pill">
+                                <span class="active-dot"></span> Ativo no Dashboard
+                            </span>
                         <% } else { %>
-                        <div class="empty-state"><i class="fas fa-inbox"></i><p>Nenhum arquivo carregado</p></div>
+                            <span class="active-pill" style="background:#fee2e2;color:#991b1b;">Sem Arquivo</span>
                         <% } %>
                     </div>
+
+                    <h3 class="card-title">Módulo de Eventos Adversos (EA)</h3>
+                    <p style="font-size:0.8rem; color:var(--text-muted);">Incidentes clínicos, segurança do paciente e gestão de riscos assistenciais.</p>
+
+                    <ul class="card-meta-list">
+                        <li>
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>Arquivo ativo:</span>
+                            <span class="meta-val"><%= (eaMeta && eaMeta.active_file) ? eaMeta.active_file : 'Nenhum' %></span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-database"></i>
+                            <span>Registros computados:</span>
+                            <span class="meta-val" style="color:#d97706;"><%= (typeof eaCount !== 'undefined') ? eaCount : '—' %> ocorrências</span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>Última atualização:</span>
+                            <span class="meta-val"><%= (eaMeta && eaMeta.uploads && eaMeta.uploads[0]) ? eaMeta.uploads[0].uploaded_at : 'Desconhecida' %></span>
+                        </li>
+                    </ul>
                 </div>
 
-                <!-- Card EA -->
-                <div class="upload-card<%= eaMeta && eaMeta.active_file ? ' has-file' : '' %>" id="card-ea">
-                    <div class="upload-icon" style="background:#fce8e6;color:var(--danger);"><i class="fas fa-file-upload" style="font-size:1.8rem;"></i></div>
-                    <h2>Eventos Adversos</h2>
-                    <p>Carregue o arquivo CSV ou Excel dos Eventos Adversos do NQSP.</p>
-
+                <div class="card-actions">
                     <% if (eaMeta && eaMeta.active_file) { %>
-                    <div class="active-file-box">
-                        <div class="afi-left"><i class="fas fa-check-circle afi-icon"></i>
-                            <div><div class="afi-name"><%= eaMeta.active_file %></div><div class="afi-meta">Arquivo ativo para exibição</div></div>
-                        </div>
-                    </div>
+                        <a href="/nqsp/download/active/ea" class="btn-action-download">
+                            <i class="fa-solid fa-download"></i> Baixar Planilha Ativa
+                        </a>
                     <% } %>
-
-                    <form action="/nqsp/admin/upload" method="POST" enctype="multipart/form-data" id="form-ea">
-                        <input type="hidden" name="tipo" value="ea">
-                        <div class="drop-zone" id="drop-zone-ea">
-                            <span>Arraste e solte o arquivo de EA aqui</span>
-                            <span class="drop-or">ou</span>
-                            <button type="button" class="btn btn-primary" id="btn-select-ea">Selecionar Arquivo</button>
-                            <input type="file" id="file-ea" name="file" accept=".csv,.xlsx,.xls" hidden>
-                        </div>
-                        <div class="file-info hidden" id="file-info-ea"><i class="fas fa-check-circle"></i> <span id="file-name-ea"></span></div>
-                    </form>
-
-                    <div class="history-section">
-                        <div class="history-title">Histórico de Uploads</div>
-                        <% if (eaMeta && eaMeta.uploads && eaMeta.uploads.length) { %>
-                        <% eaMeta.uploads.forEach(function(u) { %>
-                        <div class="history-item">
-                            <div class="hi-left">
-                                <div class="hi-icon <%= u.filename && u.filename.endsWith('.csv') ? 'csv' : 'xlsx' %>">
-                                    <i class="fas fa-file-<%= u.filename && u.filename.endsWith('.csv') ? 'csv' : 'excel' %>"></i>
-                                </div>
-                                <div><div class="hi-name"><%= u.original_name %></div><div class="hi-meta"><%= u.uploaded_at %> · <%= u.uploaded_by %></div></div>
-                            </div>
-                            <div class="hi-actions">
-                                <% if (u.filename === eaMeta.active_file) { %>
-                                <span class="btn btn-sm" style="background:#e6f4ea;color:#1e8e3e;cursor:default;"><i class="fas fa-check"></i> Ativo</span>
-                                <% } else { %>
-                                <form action="/nqsp/admin/set-active/ea/<%= u.filename %>" method="POST" style="display:inline;">
-                                    <button type="submit" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i> Ativar</button>
-                                </form>
-                                <% } %>
-                                <form action="/nqsp/admin/delete/ea/<%= u.filename %>" method="POST" style="display:inline;" onsubmit="return confirm('Excluir este arquivo?');">
-                                    <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--danger);"><i class="fas fa-trash"></i></button>
-                                </form>
-                            </div>
-                        </div>
-                        <% }); %>
-                        <% } else { %>
-                        <div class="empty-state"><i class="fas fa-inbox"></i><p>Nenhum arquivo carregado</p></div>
-                        <% } %>
-                    </div>
+                    <button type="button" class="btn-action-download" onclick="selecionarTipoUpload('ea')">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Atualizar Este Módulo
+                    </button>
                 </div>
             </div>
+        </section>
 
-            <div style="text-align:center;">
-                <a href="/nqsp" class="btn btn-primary btn-large"><i class="fas fa-chart-bar"></i> Gerar Dashboard</a>
+        <!-- Upload Form Section -->
+        <section class="section-box" id="uploadSection">
+            <div class="section-header">
+                <h2><i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary);"></i> Enviar Nova Planilha de Ocorrências</h2>
+                <p>Selecione a categoria correspondente e envie a planilha atualizada exportada do Interact ou Tasy (.xlsx, .xls ou .csv).</p>
             </div>
-        </div>
-    </div>
+
+            <form action="/nqsp/admin/upload" method="POST" enctype="multipart/form-data" id="formUploadNqsp">
+                <input type="hidden" name="tipo" id="inputUploadTipo" value="nc">
+
+                <div class="type-selector-tabs">
+                    <button type="button" class="type-btn active" id="btnTabNC" onclick="selecionarTipoUpload('nc')">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>Não Conformidades (NC)</span>
+                    </button>
+                    <button type="button" class="type-btn" id="btnTabEA" onclick="selecionarTipoUpload('ea')">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>Eventos Adversos (EA)</span>
+                    </button>
+                </div>
+
+                <div class="dropzone-box" id="dropzoneArea">
+                    <div class="dropzone-icon">
+                        <i class="fa-solid fa-file-excel"></i>
+                    </div>
+                    <div class="dropzone-title" id="dropzoneTitle">
+                        Arraste e solte o arquivo de Não Conformidades aqui
+                    </div>
+                    <div class="dropzone-sub">
+                        Formatos aceitos: <strong>.xlsx, .xls ou .csv</strong>. Os dados e datas serão higienizados e indexados instantaneamente no Dashboard.
+                    </div>
+                    <button type="button" class="dropzone-btn" id="btnBrowseFile">
+                        <i class="fa-solid fa-folder-open"></i> Selecionar Arquivo do Computador
+                    </button>
+                    <input type="file" name="file" id="fileInputNqsp" accept=".xlsx,.xls,.csv" style="display: none;">
+
+                    <div id="fileSelectedDisplay" style="display: none;">
+                        <div class="file-selected-box">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span id="fileSelectedName">arquivo.xlsx</span>
+                            <span id="fileSelectedSize" style="font-size:0.75rem; color:#15803d; font-weight:normal;"></span>
+                        </div>
+                        <div style="margin-top: 14px;">
+                            <button type="submit" class="dropzone-btn" style="background:#16a34a;">
+                                <i class="fa-solid fa-bolt"></i> Confirmar Upload e Atualizar Dashboard
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Version History Section -->
+        <section class="section-box">
+            <div class="section-header">
+                <h2><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary);"></i> Histórico de Versões & Arquivos Armazenados</h2>
+                <p>Consulte versões anteriores, reative arquivos históricos para auditoria ou baixe cópias de segurança.</p>
+            </div>
+
+            <div class="history-tabs-nav">
+                <button type="button" class="history-tab-btn active" id="tabHistNC" onclick="trocarAbaHistorico('nc')">
+                    Não Conformidades (<%= (ncMeta && ncMeta.uploads) ? ncMeta.uploads.length : 0 %>)
+                </button>
+                <button type="button" class="history-tab-btn" id="tabHistEA" onclick="trocarAbaHistorico('ea')">
+                    Eventos Adversos (<%= (eaMeta && eaMeta.uploads) ? eaMeta.uploads.length : 0 %>)
+                </button>
+            </div>
+
+            <!-- Table NC -->
+            <div id="paneHistNC" class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Arquivo Original</th>
+                            <th>Nome no Servidor</th>
+                            <th>Data de Envio</th>
+                            <th>Enviado Por</th>
+                            <th>Tamanho</th>
+                            <th style="text-align:right;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (ncMeta && ncMeta.uploads && ncMeta.uploads.length > 0) { %>
+                            <% ncMeta.uploads.forEach(u => { 
+                                const isAtivo = (u.filename === ncMeta.active_file);
+                            %>
+                                <tr>
+                                    <td>
+                                        <% if (isAtivo) { %>
+                                            <span class="active-pill"><span class="active-dot"></span> Ativo</span>
+                                        <% } else { %>
+                                            <span style="color:#94a3b8; font-size:0.75rem; font-weight:600;">Histórico</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <strong><%= u.original_name %></strong>
+                                    </td>
+                                    <td><code style="font-size:0.75rem; background:#f1f5f9; padding:2px 6px; border-radius:4px;"><%= u.filename %></code></td>
+                                    <td><%= u.uploaded_at %></td>
+                                    <td><%= u.uploaded_by %></td>
+                                    <td><%= u.size ? Math.round(u.size / 1024) + ' KB' : '—' %></td>
+                                    <td>
+                                        <div class="table-actions" style="justify-content:flex-end;">
+                                            <% if (!isAtivo) { %>
+                                                <form action="/nqsp/admin/set-active/nc/<%= u.filename %>" method="POST" style="display:inline;">
+                                                    <button type="submit" class="btn-table btn-activate" title="Ativar esta versão no Dashboard">
+                                                        <i class="fa-solid fa-play"></i> Ativar
+                                                    </button>
+                                                </form>
+                                            <% } %>
+                                            <a href="/nqsp/admin/download/nc/<%= u.filename %>" class="btn-table" title="Baixar arquivo">
+                                                <i class="fa-solid fa-download"></i>
+                                            </a>
+                                            <form action="/nqsp/admin/delete/nc/<%= u.filename %>" method="POST" style="display:inline;" onsubmit="return confirm('Deseja realmente excluir este arquivo do histórico?');">
+                                                <button type="submit" class="btn-table btn-delete" title="Excluir arquivo">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">Nenhum arquivo de Não Conformidade registrado.</td></tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Table EA -->
+            <div id="paneHistEA" class="table-responsive" style="display: none;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Arquivo Original</th>
+                            <th>Nome no Servidor</th>
+                            <th>Data de Envio</th>
+                            <th>Enviado Por</th>
+                            <th>Tamanho</th>
+                            <th style="text-align:right;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (eaMeta && eaMeta.uploads && eaMeta.uploads.length > 0) { %>
+                            <% eaMeta.uploads.forEach(u => { 
+                                const isAtivo = (u.filename === eaMeta.active_file);
+                            %>
+                                <tr>
+                                    <td>
+                                        <% if (isAtivo) { %>
+                                            <span class="active-pill"><span class="active-dot"></span> Ativo</span>
+                                        <% } else { %>
+                                            <span style="color:#94a3b8; font-size:0.75rem; font-weight:600;">Histórico</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <strong><%= u.original_name %></strong>
+                                    </td>
+                                    <td><code style="font-size:0.75rem; background:#f1f5f9; padding:2px 6px; border-radius:4px;"><%= u.filename %></code></td>
+                                    <td><%= u.uploaded_at %></td>
+                                    <td><%= u.uploaded_by %></td>
+                                    <td><%= u.size ? Math.round(u.size / 1024) + ' KB' : '—' %></td>
+                                    <td>
+                                        <div class="table-actions" style="justify-content:flex-end;">
+                                            <% if (!isAtivo) { %>
+                                                <form action="/nqsp/admin/set-active/ea/<%= u.filename %>" method="POST" style="display:inline;">
+                                                    <button type="submit" class="btn-table btn-activate" title="Ativar esta versão no Dashboard">
+                                                        <i class="fa-solid fa-play"></i> Ativar
+                                                    </button>
+                                                </form>
+                                            <% } %>
+                                            <a href="/nqsp/admin/download/ea/<%= u.filename %>" class="btn-table" title="Baixar arquivo">
+                                                <i class="fa-solid fa-download"></i>
+                                            </a>
+                                            <form action="/nqsp/admin/delete/ea/<%= u.filename %>" method="POST" style="display:inline;" onsubmit="return confirm('Deseja realmente excluir este arquivo do histórico?');">
+                                                <button type="submit" class="btn-table btn-delete" title="Excluir arquivo">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">Nenhum arquivo de Evento Adverso registrado.</td></tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="admin-footer">
+        <div><strong>Portal HRMJ</strong> • Núcleo de Qualidade e Segurança do Paciente (NQSP)</div>
+        <div style="margin-top:4px;">Hospital Regional de Oriximiná Menino Jesus • Sistema de Gestão e Notificação de Ocorrências</div>
+    </footer>
+
     <script>
-        document.querySelectorAll('.drop-zone').forEach(zone => {
-            const form = zone.closest('form');
-            const fileInput = form.querySelector('input[type="file"]');
-            const tipo = form.querySelector('input[name="tipo"]').value;
-            const fileInfo = document.getElementById('file-info-' + tipo);
-            const fileName = document.getElementById('file-name-' + tipo);
-            const btnSelect = zone.querySelector('button');
-            btnSelect.addEventListener('click', function(e) { e.preventDefault(); fileInput.click(); });
-            zone.addEventListener('click', function(e) { if (e.target === zone || e.target.tagName === 'SPAN') fileInput.click(); });
-            zone.addEventListener('dragover', function(e) { e.preventDefault(); zone.classList.add('drag-over'); });
-            zone.addEventListener('dragleave', function() { zone.classList.remove('drag-over'); });
-            zone.addEventListener('drop', function(e) { e.preventDefault(); zone.classList.remove('drag-over'); if (e.dataTransfer.files[0]) { fileInput.files = e.dataTransfer.files; fileInput.dispatchEvent(new Event('change')); } });
-            fileInput.addEventListener('change', function(e) {
-                if (e.target.files[0]) {
-                    fileName.textContent = e.target.files[0].name;
-                    fileInfo.classList.remove('hidden');
-                    zone.querySelector('span').textContent = 'Enviando arquivo...';
-                    zone.classList.add('drag-over');
-                    form.submit();
-                }
-            });
+        let currentType = 'nc';
+
+        function selecionarTipoUpload(tipo) {
+            currentType = tipo;
+            document.getElementById('inputUploadTipo').value = tipo;
+            
+            const btnNC = document.getElementById('btnTabNC');
+            const btnEA = document.getElementById('btnTabEA');
+            const titleEl = document.getElementById('dropzoneTitle');
+
+            if (tipo === 'nc') {
+                btnNC.className = 'type-btn active';
+                btnEA.className = 'type-btn';
+                titleEl.textContent = 'Arraste e solte o arquivo de Não Conformidades (NC) aqui';
+            } else {
+                btnNC.className = 'type-btn';
+                btnEA.className = 'type-btn active type-ea';
+                titleEl.textContent = 'Arraste e solte o arquivo de Eventos Adversos (EA) aqui';
+            }
+
+            // Scroll to upload section smoothly if called from cards
+            const section = document.getElementById('uploadSection');
+            if (section) section.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function trocarAbaHistorico(tipo) {
+            const tabNC = document.getElementById('tabHistNC');
+            const tabEA = document.getElementById('tabHistEA');
+            const paneNC = document.getElementById('paneHistNC');
+            const paneEA = document.getElementById('paneHistEA');
+
+            if (tipo === 'nc') {
+                tabNC.classList.add('active');
+                tabEA.classList.remove('active');
+                paneNC.style.display = 'block';
+                paneEA.style.display = 'none';
+            } else {
+                tabEA.classList.add('active');
+                tabNC.classList.remove('active');
+                paneEA.style.display = 'block';
+                paneNC.style.display = 'none';
+            }
+        }
+
+        // Dropzone interactions
+        const dropzone = document.getElementById('dropzoneArea');
+        const fileInput = document.getElementById('fileInputNqsp');
+        const btnBrowse = document.getElementById('btnBrowseFile');
+        const fileSelectedDisplay = document.getElementById('fileSelectedDisplay');
+        const fileSelectedName = document.getElementById('fileSelectedName');
+        const fileSelectedSize = document.getElementById('fileSelectedSize');
+
+        btnBrowse.addEventListener('click', (e) => {
+            e.stopPropagation();
+            fileInput.click();
         });
+
+        dropzone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('drag-over');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('drag-over');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('drag-over');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                fileInput.files = e.dataTransfer.files;
+                handleFileSelect(fileInput.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files && fileInput.files[0]) {
+                handleFileSelect(fileInput.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            fileSelectedName.textContent = file.name;
+            const sizeKb = Math.round(file.size / 1024);
+            fileSelectedSize.textContent = `(${sizeKb} KB)`;
+            fileSelectedDisplay.style.display = 'block';
+        }
     </script>
 </body>
 </html>

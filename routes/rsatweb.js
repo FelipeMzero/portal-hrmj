@@ -7,8 +7,8 @@ const net = require('net');
 const sqlite3 = require('sqlite3').verbose();
 const { stringify } = require('csv-stringify/sync');
 
-const AD_SERVER = process.env.AD_SERVER || '10.172.0.28';
-const AD_PORT = parseInt(process.env.AD_PORT, 10) || 636;
+const AD_SERVER = process.env.AD_SERVER || '10.172.0.25';
+const AD_PORT = parseInt(process.env.AD_PORT, 10) || 389;
 const AD_DOMAIN_NETBIOS = 'HRMJ';
 const AD_DOMAIN_UPN = 'hrmj.org.pa';
 const SEARCH_BASE = 'OU=HRMJ,DC=hrmj,DC=pa,DC=org';

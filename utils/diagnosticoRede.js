@@ -39,7 +39,7 @@ function pingTcp(host, port, timeoutMs = 1800) {
 }
 
 async function executarDiagnostico(clientIp = '172.60.0.2') {
-  const adServer = (process.env.AD_SERVER || '10.172.0.28').trim();
+  const adServer = (process.env.AD_SERVER || '10.172.0.25').trim();
 
   // Testes em paralelo
   const [resInternet, resTasy, resAD, resGLPI] = await Promise.all([

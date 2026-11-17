@@ -2384,14 +2384,15 @@
             'card-cme': 'Rastreabilidade e controle do processamento de materiais esterilizados.',
             'card-cadsus': 'Cadastro Nacional de Usuários do SUS e emissão do Cartão Nacional de Saúde.',
             'card-glpi-externo': 'Acesso externo à central de chamados e suporte de infraestrutura.',
-            'card-videos': 'Galeria audiovisual com tutoriais, pronunciamentos e informativos em vídeo.'
+            'card-videos': 'Galeria audiovisual com tutoriais, pronunciamentos e informativos em vídeo.',
+            'card-quiz-seguranca': 'Simulador Beira-Leito e LGPD: Checagem dos 5 Certos, apoio à decisão clínica e proteção de dados.'
           };
 
           function categorizarCard(c) {
             const cat = (c.categoria || '').toLowerCase();
             const nome = (c.nome || '').toLowerCase();
             if (cat.includes('extern')) return 'Acesso Externo';
-            if (cat.includes('assist') || nome.includes('tasy') || nome.includes('cme') || nome.includes('cadsus') || nome.includes('laudo') || nome.includes('leito') || nome.includes('huddle') || nome.includes('trilha') || nome.includes('checklist')) return 'Assistencial';
+            if (cat.includes('assist') || nome.includes('tasy') || nome.includes('cme') || nome.includes('cadsus') || nome.includes('laudo') || nome.includes('leito') || nome.includes('huddle') || nome.includes('trilha') || nome.includes('checklist') || nome.includes('quiz')) return 'Assistencial';
             if (cat.includes('admin') || nome.includes('ponto') || nome.includes('contra') || nome.includes('autentique') || nome.includes('outlook') || nome.includes('reserva') || nome.includes('auditorio') || nome.includes('diretoria')) return 'Administrativo';
             if (cat.includes('quali') || cat.includes('nqsp') || nome.includes('drg') || nome.includes('interact') || nome.includes('avalia') || nome.includes('dashboard')) return 'Qualidade & NQSP';
             if (cat.includes('ti') || cat.includes('suporte') || nome.includes('glpi') || nome.includes('link') || nome.includes('telefonia') || nome.includes('ramal')) return 'Suporte & TI';

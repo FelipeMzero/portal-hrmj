@@ -23,8 +23,8 @@ const IMAGES_DIR = path.join(__dirname, '..', 'public', 'images');
 const VIDEOS_DIR = path.join(__dirname, '..', 'public', 'videos');
 const TREINAMENTOS_PASSADOS_DIR = path.join(IMAGES_DIR, 'treinamentos_passados');
 
-const AD_SERVER = process.env.AD_SERVER || '10.172.0.28';
-const AD_PORT = parseInt(process.env.AD_PORT, 10) || 636;
+const AD_SERVER = process.env.AD_SERVER || '10.172.0.25';
+const AD_PORT = parseInt(process.env.AD_PORT, 10) || 389;
 const AD_DOMAIN = 'hrmj.pa.org';
 const SEARCH_BASE = 'DC=hrmj,DC=pa,DC=org';
 function getLocalDateTime(d = new Date()) {
@@ -254,6 +254,45 @@ function getPortalCards() {
         keywords: 'huddle, seguranca do paciente, liderancas, presenca',
         tipo_alvo: '_self',
         ordem: 6,
+        status: 'Ativo',
+        ativo: true
+      });
+      modified = true;
+    }
+
+    // Quiz de Segurança do Paciente (Simulador Beira-Leito & LGPD)
+    const quizCard = cards.find(c => c.url === '/quiz-seguranca' || c.id === 'card-quiz-seguranca' || c.slug === 'quiz-seguranca');
+    if (quizCard) {
+      if (!quizCard.ativo || quizCard.status !== 'Ativo') {
+        quizCard.ativo = true;
+        quizCard.status = 'Ativo';
+        modified = true;
+      }
+      if (!quizCard.icone || !quizCard.icone.startsWith('fa')) {
+        quizCard.icone = 'fas fa-laptop-medical';
+        modified = true;
+      }
+      if (quizCard.nome !== 'Quiz de Segurança do Paciente') {
+        quizCard.nome = 'Quiz de Segurança do Paciente';
+        modified = true;
+      }
+      if (quizCard.url !== '/quiz-seguranca') {
+        quizCard.url = '/quiz-seguranca';
+        modified = true;
+      }
+    } else {
+      cards.push({
+        id: 'card-quiz-seguranca',
+        slug: 'quiz-seguranca',
+        nome: 'Quiz de Segurança do Paciente',
+        descricao: 'Simulador Beira-Leito e LGPD: Checagem dos 5 Certos, apoio à decisão clínica e proteção de dados.',
+        categoria: 'Assistenciais',
+        url: '/quiz-seguranca',
+        icone: 'fas fa-laptop-medical',
+        cor: 'teal',
+        keywords: 'quiz, seguranca do paciente, beira leito, lgpd, simulador, jogo, ti',
+        tipo_alvo: '_self',
+        ordem: 5,
         status: 'Ativo',
         ativo: true
       });

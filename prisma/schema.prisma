@@ -234,3 +234,25 @@ model TrilhaHistory {
   @@index([usuario])
   @@map("trilha_history")
 }
+
+// ── Notícias do HRMJ (SESPA, Agência Pará, Instituto Mais Saúde / Instagram) ──
+model Noticia {
+  id              String   @id
+  titulo          String
+  resumo          String?
+  conteudoHtml    String?  @map("conteudo_html")
+  imagemOriginal  String?  @map("imagem_original")
+  imagemLocal     String?  @map("imagem_local")
+  imagem          String?
+  url             String   @unique
+  autor           String?
+  fonte           String?
+  dataPublicacao  String?  @map("data_publicacao")
+  isoDate         String?  @map("iso_date")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([isoDate])
+  @@index([fonte])
+  @@map("noticias")
+}
